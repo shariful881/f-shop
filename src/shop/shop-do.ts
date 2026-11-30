@@ -46,7 +46,7 @@ import { pushToShop } from "./lib/push";
 import { nextReminder } from "./lib/order-notes";
 import { mediaUsage } from "./lib/media";
 import seedDemoSql from "../../scripts/seed-demo.sql";
-import { generalStatements, nicheByKey, nicheCategoryImages, nicheStatements } from "./lib/niches";
+import { demoRefreshStatements, generalStatements, nicheBannerImage, nicheByKey, nicheCategoryImages, nicheImage, nicheStatements } from "./lib/niches";
 import { NICHE_LOGOS } from "./data/logos";
 
 export const SHOP_MIGRATIONS: [string, string][] = [
@@ -246,8 +246,11 @@ export class ShopDO extends DurableObject<WorkerEnv> {
     const set = (k: string, v: string) =>
       this.db.prepare("INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").bind(k, v);
     await this.db.batch([
-      ...(nicheStatements(this.db, n, { withProducts: true, phone: input.phone }) as never[]),
+      ...(demoRefreshStatements(this.db, n) as never[]),
+      ...(nicheStatements(this.db, n, { withProducts: true, phone: input.phone, demo: true }) as never[]),
       ...(nicheCategoryImages(this.db, n) as never[]),
+      // আবার — নতুন দোকানে ক্যাটাগরি এখন তৈরি, তাই ব্যানারের ক্যাটাগরি-লিংক বসে
+      ...(demoRefreshStatements(this.db, n) as never[]),
       set("site_name", n.name), set("contact_phone", input.phone), set("whatsapp", input.phone),
       set("store_address", "ঢাকা, বাংলাদেশ"), set("demo_mode", "1"), set("demo_niche", n.key), set("demo_signup_url", input.signupUrl),
       this.db.prepare("INSERT OR IGNORE INTO users (name, email, password_hash, is_admin) VALUES ('ডেমো অ্যাডমিন', ?, ?, 1)").bind(input.ownerEmail, input.passwordHash),
@@ -305,16 +308,13 @@ export class ShopDO extends DurableObject<WorkerEnv> {
    */
   async useSharedNicheImages(shopId: string, niche: string): Promise<number> {
     await this.ensureInit(shopId, false);
-    if (!/^[a-z]+$/.test(niche)) return 0;
-    const p = await this.db.prepare(
-      "UPDATE products SET image = 'demo/' || slug || '.jpg' WHERE slug GLOB ? AND (image IS NULL OR image = '')",
-    ).bind(`${niche}-[0-9][0-9]`).run();
-    let n = p.meta.changes ?? 0;
-    for (const i of [1, 2, 3]) {
-      const b = await this.db.prepare("UPDATE settings SET value = ? WHERE key = ? AND value = ''").bind(`demo/${niche}-banner-${i}.jpg`, `banner_${i}`).run();
-      n += b.meta.changes ?? 0;
-    }
-    return n;
+    const nc = nicheByKey(niche);
+    if (!nc) return 0;
+    const res = await this.db.batch([
+      ...nc.products.map((p) => this.db.prepare("UPDATE products SET image = ? WHERE slug IN (?, ?) AND (image IS NULL OR image = '')").bind(nicheImage(p), p.slug, p.old_slug)),
+      ...nc.banners.map((b, i) => this.db.prepare("UPDATE settings SET value = ? WHERE key = ? AND value = ''").bind(nicheBannerImage(b), `banner_${i + 1}`)),
+    ]);
+    return res.reduce((t, r) => t + (r.meta.changes ?? 0), 0);
   }
 
   /**

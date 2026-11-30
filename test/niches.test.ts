@@ -126,7 +126,7 @@ describe("ডেমো দোকান", () => {
     const home = await (await v.fetch("/", { base: shopBase } as RequestInit)).text();
     expect(home).toContain("ডেমো দোকান");
     expect(home).toContain("/signup?niche=sutokotha");
-    const pid = ((await shopDb(s.id).prepare("SELECT id FROM products WHERE slug = 'sutokotha-01'").first()) as any).id;
+    const pid = ((await shopDb(s.id).prepare("SELECT id FROM products WHERE slug = 'floral-print-lawn-three-piece-pink'").first()) as any).id;
     const r = await v.fetch("/order", {
       method: "POST", base: shopBase,
       body: new URLSearchParams({ source: "landing", product_id: String(pid), name: "রহিম উদ্দিন", phone: "01712345678", address: "বাসা ১২, রোড ৩, মিরপুর, ঢাকা", area: "inside" }),
@@ -149,14 +149,14 @@ describe("ডেমো দোকান", () => {
   it("ডেমোর ছবি নতুন দোকানে কপি হয় না — এক জায়গার ছবি (নিশ + নমুনা পণ্য বাছলে)", async () => {
     await signup({ slug: "modhushop", niche: "khatibari" });
     const s = (await pdb().prepare("SELECT id FROM shops WHERE slug = 'modhushop'").first<{ id: string }>())!;
-    expect(((await shopDb(s.id).prepare("SELECT image FROM products WHERE slug = 'khatibari-01'").first()) as any).image).toBe("demo/khatibari-01.jpg");
-    expect(await setting(s.id, "banner_1")).toBe("demo/khatibari-banner-1.jpg");
+    expect(((await shopDb(s.id).prepare("SELECT image FROM products WHERE slug = 'sundarbans-khalisha-honey-1kg'").first()) as any).image).toBe("demo/sundarbans-khalisha-honey-1kg.jpg");
+    expect(await setting(s.id, "banner_1")).toBe("demo/khatibari-sundarbans-honey-banner.jpg");
     expect((await shopDb(s.id).prepare("SELECT COUNT(*) n FROM images").first())!.n).toBe(0);
     const html = await (await new Browser(freshIp()).fetch("/", { base: "https://modhushop.ourdomain.com" } as RequestInit)).text();
     expect(html).toContain("/demo-img/khatibari-");
     const old = await new Browser().fetch("/img/demo/khatibari-01.jpg", { base: "https://modhushop.ourdomain.com" } as RequestInit);
     expect(old.status).toBe(301);
-    expect(old.headers.get("location")).toMatch(/\/demo-img\/khatibari-01\.jpg$/);
+    expect(old.headers.get("location")).toMatch(/\/demo-img\/sundarbans-khalisha-honey-1kg\.jpg$/);
     expect(ghHits.length).toBe(0);
   });
 });
@@ -167,15 +167,15 @@ describe("ডেমোর ছবি এক জায়গায়", () => {
     await spost(b, "/super/demos/gadgetpara");
     expect(ghHits.length).toBe(0);
     const s = (await pdb().prepare("SELECT id FROM shops WHERE demo_niche = 'gadgetpara'").first<{ id: string }>())!;
-    expect(((await shopDb(s.id).prepare("SELECT image FROM products WHERE slug = 'gadgetpara-01'").first()) as any).image).toBe("demo/gadgetpara-01.jpg");
-    expect(await setting(s.id, "banner_1")).toBe("demo/gadgetpara-banner-1.jpg");
+    expect(((await shopDb(s.id).prepare("SELECT image FROM products WHERE slug = 'tws-earbuds-enc-black'").first()) as any).image).toBe("demo/tws-earbuds-enc-black.jpg");
+    expect(await setting(s.id, "banner_1")).toBe("demo/gadgetpara-calling-smartwatch-banner.jpg");
 
     // পুরনো দোকান: ছবি কপি হয়ে আছে
-    await shopDb(s.id).prepare("UPDATE products SET image = NULL WHERE slug = 'gadgetpara-02'").run();
-    await shopStub(s.id).importNicheImages(s.id, [{ key: "p/gadgetpara-02.jpg", type: "image/jpeg", data: PNG.slice().buffer, product: "gadgetpara-02" }]);
+    await shopDb(s.id).prepare("UPDATE products SET image = NULL WHERE slug = 'tws-earbuds-anc-pro-white'").run();
+    await shopStub(s.id).importNicheImages(s.id, [{ key: "p/gadgetpara-02.jpg", type: "image/jpeg", data: PNG.slice().buffer, product: "tws-earbuds-anc-pro-white" }]);
     expect((await shopDb(s.id).prepare("SELECT COUNT(*) n FROM images WHERE key LIKE 'p/%'").first())!.n).toBe(1);
     await spost(b, "/super/demos-share-images");
-    expect(((await shopDb(s.id).prepare("SELECT image FROM products WHERE slug = 'gadgetpara-02'").first()) as any).image).toBe("demo/gadgetpara-02.jpg");
+    expect(((await shopDb(s.id).prepare("SELECT image FROM products WHERE slug = 'tws-earbuds-anc-pro-white'").first()) as any).image).toBe("demo/gadgetpara-02.jpg");
     expect((await shopDb(s.id).prepare("SELECT COUNT(*) n FROM images WHERE key LIKE 'p/%'").first())!.n).toBe(0);
     expect(await (await b.fetch("/super/demos", { base: P } as RequestInit)).text()).toContain("সব দোকান শেষ");
   });
@@ -257,5 +257,39 @@ describe("সব নমুনা পণ্য মুছুন", () => {
     expect(left.length).toBe(0);
     expect(await DB.prepare("SELECT 1 FROM products WHERE slug = 'nijer-ponno'").first()).toBeTruthy();
     expect((await DB.prepare("SELECT value FROM settings WHERE key = 'banner_1'").first<{ value: string }>())?.value ?? "").not.toMatch(/^demo\//);
+  });
+});
+
+describe("ডেমো দোকান: আসল ছবি, SEO নাম আর বিবরণ", () => {
+  it("আগের <key>-NN পণ্য নতুন SEO slug-এ যায় (পুরনো লিংক ৩০১), ছবি/বিবরণ/SEO বসে; পুরনো ছবির নাম নতুন ফাইলে যায়", async () => {
+    const b = await superB();
+    await spost(b, "/super/demos/sutokotha");
+    const s = (await pdb().prepare("SELECT id FROM shops WHERE demo_niche = 'sutokotha'").first<{ id: string }>())!;
+    // পুরনো ডেমো দোকানের মতো করে দেওয়া
+    await shopDb(s.id).batch([
+      shopDb(s.id).prepare("UPDATE products SET slug = 'sutokotha-01', image = 'demo/sutokotha-01.jpg', short_desc = 'পুরনো' WHERE slug = 'floral-print-lawn-three-piece-pink'"),
+      shopDb(s.id).prepare("UPDATE settings SET value = 'demo/sutokotha-banner-1.jpg' WHERE key = 'banner_1'"),
+    ]);
+    await spost(b, "/super/demos/sutokotha");
+    const p = (await shopDb(s.id).prepare("SELECT * FROM products WHERE slug = 'floral-print-lawn-three-piece-pink'").first()) as any;
+    expect(p.image).toBe("demo/floral-print-lawn-three-piece-pink.jpg");
+    expect(p.short_desc).toContain("গোলাপি ফ্লোরাল প্রিন্ট");
+    expect(p.meta_title).toBe("ফ্লোরাল প্রিন্ট লন থ্রি-পিস — গোলাপি | সুতোকথা");
+    expect(p.features).toContain("প্রিমিয়াম কটন লন");
+    expect(p.sku).toBe("SUT-1001");
+    expect((await shopDb(s.id).prepare("SELECT COUNT(*) n FROM products").first())!.n).toBe(20);
+    expect(await setting(s.id, "banner_1")).toBe("demo/sutokotha-summer-lawn-collection-banner.jpg");
+    expect(await setting(s.id, "seo_title")).toContain("সুতোকথা");
+    const v = new Browser(freshIp());
+    const base = "https://sutokotha.ourdomain.com";
+    const old = await v.fetch("/product/sutokotha-01", { base, redirect: "manual" } as RequestInit);
+    expect(old.status).toBe(301);
+    expect(old.headers.get("location")).toContain("/product/floral-print-lawn-three-piece-pink");
+    const page = await (await v.fetch("/product/floral-print-lawn-three-piece-pink", { base } as RequestInit)).text();
+    expect(page).toContain("/demo-img/floral-print-lawn-three-piece-pink.jpg");
+    expect(page).toContain("পণ্যের বৈশিষ্ট্য");
+    // পুরনো দোকানে বসানো পুরনো নাম → নতুন ফাইল
+    const r = await v.fetch("/img/demo/sutokotha-01.jpg", { base, redirect: "manual" } as RequestInit);
+    expect(r.headers.get("location")).toMatch(/\/demo-img\/floral-print-lawn-three-piece-pink\.jpg$/);
   });
 });

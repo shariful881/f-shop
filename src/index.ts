@@ -9,6 +9,7 @@ import { INTERNAL_HEADERS } from "./shop/shop-do";
 import { refreshShopStorage } from "./platform/usage";
 import { r2Cron } from "./platform/r2";
 import { runShopCleanup } from "./platform/cleanup";
+import { demoImagePath } from "./shop/lib/format";
 
 export { ShopDO } from "./shop/shop-do";
 export { SupportHub } from "./support-hub";
@@ -170,7 +171,7 @@ export async function withR2Images(env: WorkerEnv, shop: ShopRow, request: Reque
 async function serveImage(env: WorkerEnv, shop: ShopRow, request: Request, ctx: ExecutionContext) {
   const url = new URL(request.url);
   // ডেমোর ছবি সব দোকানে এক জায়গা থেকে (সাইটের নিজের ফাইল)
-  if (url.pathname.startsWith("/img/demo/")) return Response.redirect(`${url.origin}/demo-img/${url.pathname.slice(10)}`, 301);
+  if (url.pathname.startsWith("/img/demo/")) return Response.redirect(`${url.origin}${demoImagePath(url.pathname.slice(10))}`, 301);
   // R2-তে থাকলে সেখানে পাঠানো (পুরনো লিংক, ফিড, প্যানেলের JS) — দোকানের Durable Object জাগাতে হয় না
   const base = r2Base(env, shop);
   const key = url.pathname.slice(5);

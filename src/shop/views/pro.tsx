@@ -422,12 +422,12 @@ export const StoreHome = ({ s, cfg, sections, picked, latest }: { s: Settings; c
   };
   const per = parseInt(cfg.per_section || "0", 10);
   const hero = cfg.hero_style || "slider";
-  const banners = ([1, 2, 3] as const).map((n) => ({ img: s[`banner_${n}`], link: s[`banner_${n}_link`] })).filter((b) => !!b.img);
+  const banners = ([1, 2, 3] as const).map((n) => ({ img: s[`banner_${n}`], link: s[`banner_${n}_link`], alt: s[`banner_${n}_alt`] })).filter((b) => !!b.img);
   const slider = banners.length ? (
     <div class="px-slider" data-slider>
       <div class="px-slides">
         {banners.map((b, i) => {
-          const img = <img src={imageUrl(b.img!)} alt="" width="1200" height="450" loading={i ? "lazy" : "eager"} fetchpriority={i ? undefined : "high"} />;
+          const img = <img src={imageUrl(b.img!)} alt={b.alt || s.site_name || ""} width="1200" height="450" loading={i ? "lazy" : "eager"} fetchpriority={i ? undefined : "high"} />;
           const href = safeLink(b.link);
           return <div class="px-slide">{href ? <a href={href}>{img}</a> : img}</div>;
         })}

@@ -7,16 +7,38 @@ import data from "../data/niches.json";
 import { defaultLanding } from "./landing";
 import type { Product } from "./products";
 
-export type NicheProduct = { cat: string; name: string; price: number; compare: number; variants: string[] };
+export type NicheProduct = {
+  cat: string; name: string; price: number; compare: number; variants: string[];
+  /** SEO slug = ছবির ফাইলের নাম (demo/<slug>.jpg); আগের slug <key>-NN */
+  slug: string; old_slug: string; desc: string; features: string[];
+};
+export type NicheBanner = { title: string; sub: string; cta: string; badge: string; file: string; link: string };
 export type Niche = {
   key: string; niche: string; name: string; tagline: string; theme: "pro" | "classic" | "minimal" | "bold";
   colors: { primary: string; accent: string }; delivery: [number, number];
   cats: string[]; products: NicheProduct[]; about: string; bullets: string[];
+  seo_title: string; seo_description: string; banners: NicheBanner[];
 };
 
 export const NICHES = data as unknown as Niche[];
 export const nicheByKey = (key: string | undefined | null) => NICHES.find((n) => n.key === key);
+/** আগের নিয়মের slug (<key>-NN) — পুরনো দোকানে এখনো থাকতে পারে */
 export const nicheProductSlug = (key: string, i: number) => `${key}-${String(i + 1).padStart(2, "0")}`;
+/** পণ্যের ছবির key (SEO নামের ফাইল) */
+export const nicheImage = (p: NicheProduct) => `demo/${p.slug}.jpg`;
+export const nicheBannerImage = (b: NicheBanner) => `demo/${b.file}.jpg`;
+/** দোকানের নামের ইংরেজি অক্ষরে SKU-র শুরু (sutokotha → SUT) */
+const skuOf = (n: Niche, i: number) => `${n.key.slice(0, 3).toUpperCase()}-${1001 + i}`;
+
+/** পণ্যের বিবরণ (HTML) — ছোট বর্ণনা, বৈশিষ্ট্য, দোকানের প্রতিশ্রুতি, ডেলিভারি */
+export function nicheDetails(n: Niche, p: NicheProduct): string {
+  const li = (a: string[]) => a.map((b) => `<li>${esc(b)}</li>`).join("");
+  return `<p>${esc(p.desc)}</p><h3>পণ্যের বৈশিষ্ট্য</h3><ul>${li(p.features)}</ul>`
+    + `<h3>কেন ${esc(n.name)} থেকে কিনবেন</h3><ul>${li(n.bullets)}</ul>`
+    + `<p>ঢাকার ভেতরে ১–২ দিনে, ঢাকার বাইরে ২–৪ দিনে ক্যাশ অন ডেলিভারি — পণ্য হাতে পেয়ে দেখে টাকা দিন।</p>`;
+}
+/** Google-এর জন্য বিবরণ (১৬০ অক্ষরের মধ্যে) */
+const metaDesc = (p: NicheProduct) => (p.desc.length > 158 ? p.desc.slice(0, 155).replace(/\s+\S*$/, "") + "…" : p.desc);
 
 type Stmt = { bind(...v: unknown[]): unknown };
 type Db = { prepare(q: string): Stmt };
@@ -39,7 +61,7 @@ function pages(n: Niche, phone: string) {
  * দোকানে নিশ বসানোর SQL (একসাথে batch-এ চালাতে হবে)।
  * withProducts=false হলে শুধু ক্যাটাগরি, থিম, রং, ডেলিভারি, পেজ।
  */
-export function nicheStatements(db: Db, n: Niche, opts: { withProducts: boolean; phone?: string }) {
+export function nicheStatements(db: Db, n: Niche, opts: { withProducts: boolean; phone?: string; demo?: boolean }) {
   const out: unknown[] = [];
   const set = (k: string, v: string) =>
     out.push(db.prepare("INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").bind(k, v));
@@ -47,17 +69,16 @@ export function nicheStatements(db: Db, n: Niche, opts: { withProducts: boolean;
   n.cats.forEach((name, i) => out.push(db.prepare("INSERT INTO categories (name, sort_order) SELECT ?, ? WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = ?)").bind(name, i + 1, name)));
 
   if (opts.withProducts) {
-    const bullets = n.bullets.map((b) => `<li>${esc(b)}</li>`).join("");
     n.products.forEach((p, i) => {
-      const slug = nicheProductSlug(n.key, i);
-      const details = `<h3>পণ্যের বিবরণ</h3><ul>${bullets}</ul><p>ঢাকার ভেতরে ১–২ দিনে, ঢাকার বাইরে ২–৪ দিনে ক্যাশ অন ডেলিভারি।</p>`;
       out.push(db.prepare(
-        `INSERT OR IGNORE INTO products (category_id, name, slug, price, compare_price, headline, short_desc, details_html, is_active, show_on_home, sort_order)
-         VALUES ((SELECT id FROM categories WHERE name = ?), ?, ?, ?, ?, ?, ?, ?, 1, 1, ?)`,
-      ).bind(p.cat, p.name, slug, p.price, p.compare || null, p.name, `${p.name} — ${n.tagline}।`, details, i + 1));
+        `INSERT OR IGNORE INTO products (category_id, name, slug, price, compare_price, headline, short_desc, details_html, image, features,
+           meta_title, meta_description, brand, sku, is_active, show_on_home, sort_order)
+         VALUES ((SELECT id FROM categories WHERE name = ?), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 1, ?)`,
+      ).bind(p.cat, p.name, p.slug, p.price, p.compare || null, p.name, p.desc, nicheDetails(n, p), nicheImage(p), p.features.join("\n"),
+        opts.demo ? `${p.name} | ${n.name}` : null, metaDesc(p), opts.demo ? n.name : null, opts.demo ? skuOf(n, i) : null, i + 1));
       p.variants.forEach((label, vi) => out.push(db.prepare(
         "INSERT OR IGNORE INTO product_variants (product_id, label, sort_order) VALUES ((SELECT id FROM products WHERE slug = ?), ?, ?)",
-      ).bind(slug, label, vi + 1)));
+      ).bind(p.slug, label, vi + 1)));
     });
   }
 
@@ -175,15 +196,57 @@ function sampleLanding(p: GeneralItem, slug: string, short: string, details: str
 }
 
 /** দোকানের নমুনা পণ্য চেনার নিয়ম (সাধারণ নমুনা + নিশের নমুনা) — "সব নমুনা পণ্য মুছুন"-এর জন্য */
-export const SAMPLE_SLUG_SQL = `(slug LIKE 'nomuna-%' OR ${NICHES.map((n) => `slug GLOB '${n.key}-[0-9][0-9]'`).join(" OR ")})`;
+export const SAMPLE_SLUG_SQL = `(slug LIKE 'nomuna-%' OR ${NICHES.map((n) => `slug GLOB '${n.key}-[0-9][0-9]'`).join(" OR ")}`
+  + ` OR slug IN (${NICHES.flatMap((n) => n.products.map((p) => `'${p.slug}'`)).join(",")}))`;
 
 /** নিশের ক্যাটাগরিতে ছবি (প্রথম পণ্যের ডেমো ছবি) — টাইলে খালি আইকন না দেখাতে */
 export function nicheCategoryImages(db: Db, n: Niche) {
   return n.cats.map((name) => {
     const i = n.products.findIndex((p) => p.cat === name);
-    return i < 0 ? null : db.prepare("UPDATE categories SET image = ? WHERE name = ? AND (image IS NULL OR image = '')").bind(`demo/${nicheProductSlug(n.key, i)}.jpg`, name);
+    return i < 0 ? null : db.prepare("UPDATE categories SET image = ? WHERE name = ? AND (image IS NULL OR image = '')").bind(nicheImage(n.products[i]!), name);
   }).filter(Boolean);
 }
 
 /** নমুনার ক্যাটাগরির নাম (খালি হলে মোছা যায়) */
 export const SAMPLE_CATS = [...new Set([...GENERAL_CATS.map((c) => c.name), "ঘর সাজানো", ...NICHES.flatMap((n) => n.cats)])];
+
+/**
+ * ডেমো দোকান আপডেট (আসল ছবি আর SEO, ৩০ নভেম্বর ২০২৬): আগের <key>-NN slug-এর পণ্য নতুন SEO slug-এ (পুরনো লিংক ৩০১),
+ * আর ডেমোর সব নমুনা পণ্যের নাম/ছবি/বিবরণ/SEO নতুন করে — ডেমো দোকান আমাদের নিজের, তাই সরাসরি বদলায়।
+ * শুধু ডেমো দোকানে চালানো হয় (setupDemoShop), দোকানদারের দোকানে নয়।
+ */
+export function demoRefreshStatements(db: Db, n: Niche) {
+  const out: unknown[] = [];
+  n.products.forEach((p, i) => {
+    out.push(db.prepare("UPDATE products SET slug = ? WHERE slug = ? AND NOT EXISTS (SELECT 1 FROM products WHERE slug = ?)").bind(p.slug, p.old_slug, p.slug));
+    out.push(db.prepare("DELETE FROM slug_redirects WHERE old_slug = ?").bind(p.slug));
+    out.push(db.prepare("INSERT OR IGNORE INTO slug_redirects (old_slug, product_id) SELECT ?, id FROM products WHERE slug = ?").bind(p.old_slug, p.slug));
+    out.push(db.prepare(
+      `UPDATE products SET name = ?, headline = ?, short_desc = ?, details_html = ?, image = ?, features = ?, meta_title = ?, meta_description = ?,
+         brand = ?, sku = COALESCE(NULLIF(sku, ''), ?) WHERE slug = ?`,
+    ).bind(p.name, p.name, p.desc, nicheDetails(n, p), nicheImage(p), p.features.join("\n"), `${p.name} | ${n.name}`, metaDesc(p), n.name, skuOf(n, i), p.slug));
+  });
+  // ক্যাটাগরির ছবি: খালি বা আগের ডেমো ছবি হলে নতুনটা
+  n.cats.forEach((name) => {
+    const p = n.products.find((x) => x.cat === name);
+    if (p) out.push(db.prepare("UPDATE categories SET image = ? WHERE name = ? AND (image IS NULL OR image = '' OR image GLOB 'demo/*')").bind(nicheImage(p), name));
+  });
+  const set = (k: string, v: string) =>
+    out.push(db.prepare("INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").bind(k, v));
+  // ব্যানার: খালি বা আগের ডেমো ব্যানার হলে নতুনটা
+  n.banners.forEach((b, i) => out.push(db.prepare(
+    "INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value WHERE settings.value = '' OR settings.value GLOB 'demo/*'",
+  ).bind(`banner_${i + 1}`, nicheBannerImage(b))));
+  // ব্যানারে চাপলে ক্যাটাগরি/পণ্যে যায়, ছবির alt = ব্যানারের লেখা
+  n.banners.forEach((b, i) => {
+    const [kind, target] = b.link.split(/:(.*)/s) as [string, string];
+    out.push(kind === "cat"
+      ? db.prepare("INSERT INTO settings (key, value) SELECT ?, '/c/' || id FROM categories WHERE name = ? ON CONFLICT(key) DO UPDATE SET value = excluded.value").bind(`banner_${i + 1}_link`, target)
+      : db.prepare("INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").bind(`banner_${i + 1}_link`, `/product/${target}`));
+    set(`banner_${i + 1}_alt`, `${b.title} — ${b.sub}`);
+  });
+  set("seo_title", n.seo_title);
+  set("seo_description", n.seo_description);
+  set("seo_image", nicheBannerImage(n.banners[0]!));
+  return out;
+}

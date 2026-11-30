@@ -1,3 +1,4 @@
+import DEMO_ALIAS from "../data/demo-alias.json";
 import { getLang } from "../i18n";
 const BN_DIGITS = "০১২৩৪৫৬৭৮৯";
 
@@ -42,10 +43,20 @@ export function youtubeId(url: string | null | undefined): string | null {
   return m ? m[1]! : null;
 }
 
+/**
+ * ডেমো/নিশের ছবির ফাইল: "demo/<file>" → "/demo-img/<file>"।
+ * আগের নাম (sutokotha-01.jpg, …-banner-1.jpg) নতুন SEO নামে (demo-alias.json — demo/niches.py বানায়)।
+ */
+export function demoImagePath(file: string): string {
+  const m = file.match(/^([a-z0-9-]+)\.jpg$/);
+  const to = m ? (DEMO_ALIAS as Record<string, string>)[m[1]!] : undefined;
+  return `/demo-img/${to ? `${to}.jpg` : file}`;
+}
+
 export function imageUrl(key: string | null | undefined): string {
   if (!key) return "/img/placeholder.svg";
   // ডেমো/নিশের ছবি সব দোকানে এক জায়গা থেকে (সাইটের নিজের ফাইল) — দোকানের জায়গায় গোনা হয় না
-  return key.startsWith("demo/") ? `/demo-img/${key.slice(5)}` : `/img/${key}`;
+  return key.startsWith("demo/") ? demoImagePath(key.slice(5)) : `/img/${key}`;
 }
 
 export function discountPercent(price: number, compare: number | null): number {

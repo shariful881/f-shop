@@ -206,6 +206,18 @@ for s in SHOPS:
 for s in SHOPS:
     s["banner_prompts"] = [BANNER.format(s=b) for b in s.pop("banners")]
 
+# আসল-ছবির মতো ডেমো (৩০ নভেম্বর ২০২৬): ChatGPT-তে বানানো ছবি, SEO নামের ফাইল, পণ্যের বিবরণ/বৈশিষ্ট্য — demo/seo/<key>.json
+# পণ্যের slug = ছবির ফাইলের নাম (ইংরেজি, SEO); আগের <key>-NN slug "old_slug" হিসেবে থাকে (পুরনো দোকান আর ছবির লিংক মেলাতে)
+for s in SHOPS:
+    seo = json.loads(pathlib.Path(__file__).with_name("seo").joinpath(s["key"] + ".json").read_text())
+    assert len(seo["products"]) == len(s["products"]), s["key"]
+    s["seo_title"], s["seo_description"] = seo["seo_title"], seo["seo_description"]
+    s["banners"] = seo["banners"]
+    for i, (p, (slug, desc, features)) in enumerate(zip(s["products"], seo["products"])):
+        p.update(slug=slug, old_slug=f"{s['key']}-{i + 1:02d}", desc=desc, features=features)
+slugs = [p["slug"] for s in SHOPS for p in s["products"]]
+assert len(slugs) == len(set(slugs)), "slug দুইবার"
+
 out = pathlib.Path(__file__).with_name("niches.json")
 out.write_text(json.dumps(SHOPS, ensure_ascii=False, indent=1))
 # অ্যাপের ভেতরের কপি (প্রম্পট ছাড়া)
@@ -213,4 +225,10 @@ slim = [{**{k: v for k, v in s.items() if k != "banner_prompts"},
          "products": [{k: v for k, v in p.items() if k != "prompt"} for p in s["products"]]} for s in SHOPS]
 app = pathlib.Path(__file__).parent.parent / "src/shop/data/niches.json"
 app.write_text(json.dumps(slim, ensure_ascii=False))
+# পুরনো ছবির নাম → নতুন SEO নাম (আগের দোকানে "demo/<key>-NN.jpg" বসানো আছে)
+alias = {}
+for s in SHOPS:
+    for p in s["products"]: alias[p["old_slug"]] = p["slug"]
+    for i, b in enumerate(s["banners"]): alias[f"{s['key']}-banner-{i + 1}"] = b["file"]
+(pathlib.Path(__file__).parent.parent / "src/shop/data/demo-alias.json").write_text(json.dumps(alias, ensure_ascii=False))
 print(len(SHOPS), "shops,", sum(len(s["products"]) for s in SHOPS), "products")

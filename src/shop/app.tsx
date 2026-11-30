@@ -1,3 +1,4 @@
+import { demoImagePath } from "./lib/format";
 import { errorPageHtml } from "./lib/error-page";
 import { ImageQuotaError } from "./lib/images";
 import { mb } from "./lib/media";
@@ -50,7 +51,7 @@ shopApp.get("/verify/email", async (c) => {
 shopApp.get("/img/*", async (c) => {
   const key = c.req.path.slice(5);
   if (!/^[a-z0-9/_.-]+$/i.test(key) || key.includes("..")) return c.text("not found", 404);
-  if (key.startsWith("demo/")) return c.redirect(`/demo-img/${key.slice(5)}`, 301);
+  if (key.startsWith("demo/")) return c.redirect(demoImagePath(key.slice(5)), 301);
   const img = await c.env.IMAGES.get(key);
   if (!img) return c.text("not found", 404);
   return new Response(img.body, {

@@ -27,7 +27,16 @@
     "price": 2150,
     "compare": 2650,
     "prompt": "professional e-commerce product photo, flat lay of unstitched pink floral printed lawn three piece suit fabric: shirt, dupatta and trouser neatly folded, on light beige background, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "floral-print-lawn-three-piece-pink",
+    "old_slug": "sutokotha-01",
+    "desc": "নরম কটন লনের ওপর গোলাপি ফ্লোরাল প্রিন্ট, সাথে প্রিন্টেড লন ওড়না — গরমের দিনে অফিস বা দাওয়াতে আরামদায়ক।",
+    "features": [
+     "কাপড়: প্রিমিয়াম কটন লন",
+     "ওড়না: প্রিন্টেড লন, ২.৫ গজ",
+     "সেলাই করা — সাইজ ফ্রি (বুক ৪২ পর্যন্ত)",
+     "রং ওঠে না, হালকা ধোয়া"
+    ]
    },
    {
     "cat": "লন থ্রি-পিস",
@@ -35,7 +44,16 @@
     "price": 2350,
     "compare": 2900,
     "prompt": "professional e-commerce product photo, flat lay of sky blue digital printed lawn three piece suit fabric neatly folded with matching printed dupatta, on light beige background, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "digital-print-lawn-three-piece-sky-blue",
+    "old_slug": "sutokotha-02",
+    "desc": "আকাশি নীল ডিজিটাল প্রিন্টের লন সেট — ঝকঝকে রং, নিখুঁত প্রিন্ট আর মানানসই ওড়না।",
+    "features": [
+     "কাপড়: ডিজিটাল প্রিন্ট লন",
+     "ওড়না: সফট লন",
+     "সেলাই করা — সাইজ ফ্রি",
+     "হাতা ও গলায় লেস ডিটেইল"
+    ]
    },
    {
     "cat": "লন থ্রি-পিস",
@@ -43,7 +61,16 @@
     "price": 1950,
     "compare": 2450,
     "prompt": "professional e-commerce product photo, flat lay of lemon yellow lawn three piece suit with small white floral print, folded fabric set, on light beige background, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "summer-lawn-three-piece-lemon-yellow",
+    "old_slug": "sutokotha-03",
+    "desc": "লেমন ইয়েলো রঙে ছোট সাদা ফুলের প্রিন্ট — গ্রীষ্মের জন্য হালকা আর উজ্জ্বল লন থ্রি-পিস।",
+    "features": [
+     "কাপড়: সামার লন",
+     "পাজামায় লেস ফিনিশিং",
+     "সেলাই করা — সাইজ ফ্রি",
+     "দৈনন্দিন আর অফিসের জন্য উপযুক্ত"
+    ]
    },
    {
     "cat": "লন থ্রি-পিস",
@@ -51,7 +78,16 @@
     "price": 2250,
     "compare": 2750,
     "prompt": "professional e-commerce product photo, flat lay of mint green cotton lawn three piece suit with delicate white embroidery on neckline, on light beige background, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "cotton-lawn-three-piece-mint-green",
+    "old_slug": "sutokotha-04",
+    "desc": "মিন্ট গ্রিন কটন লনে সাদা এমব্রয়ডারি আর প্রিন্টেড ওড়না — স্নিগ্ধ, পরিপাটি লুক।",
+    "features": [
+     "কাপড়: ১০০% কটন লন",
+     "গলায় সূক্ষ্ম এমব্রয়ডারি",
+     "সেলাই করা — সাইজ ফ্রি",
+     "বাতাস চলাচল করে, ঘাম কম"
+    ]
    },
    {
     "cat": "এমব্রয়ডারি",
@@ -59,7 +95,16 @@
     "price": 3250,
     "compare": 3950,
     "prompt": "professional e-commerce product photo, flat lay of maroon three piece suit with heavy thread embroidered neckline and chiffon dupatta, on cream fabric background, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "neck-embroidery-three-piece-maroon",
+    "old_slug": "sutokotha-05",
+    "desc": "মেরুন রঙে গলা আর সামনের অংশে ভারী সুতার কাজ, সাথে এমব্রয়ডারি করা শিফন ওড়না।",
+    "features": [
+     "কাপড়: লন, গলায় হাতের মতো এমব্রয়ডারি",
+     "ওড়না: এমব্রয়ডারি শিফন",
+     "সেলাই করা — সাইজ ফ্রি",
+     "দাওয়াত আর উৎসবের জন্য"
+    ]
    },
    {
     "cat": "এমব্রয়ডারি",
@@ -67,7 +112,16 @@
     "price": 2950,
     "compare": 3600,
     "prompt": "professional e-commerce product photo, flat lay of white three piece suit with fine chikankari style hand embroidery, folded, on soft grey background, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "chikankari-style-three-piece-white",
+    "old_slug": "sutokotha-06",
+    "desc": "সাদা কাপড়ে চিকেনকারি স্টাইলের সূক্ষ্ম কাজ — হালকা, অভিজাত আর সব মৌসুমে মানানসই।",
+    "features": [
+     "কাপড়: কটন, চিকেনকারি স্টাইল কাজ",
+     "ওড়না: নেট, কাজ করা পাড়",
+     "সেলাই করা — সাইজ ফ্রি",
+     "নিচে পরার জন্য লাইনিং সাথে"
+    ]
    },
    {
     "cat": "এমব্রয়ডারি",
@@ -75,7 +129,16 @@
     "price": 3650,
     "compare": 4400,
     "prompt": "professional e-commerce product photo, flat lay of bottle green lawn three piece suit with full front embroidery and organza dupatta, on cream fabric background, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "full-embroidery-lawn-three-piece-bottle-green",
+    "old_slug": "sutokotha-07",
+    "desc": "বটল গ্রিন লনে পুরো সামনে এমব্রয়ডারি আর অর্গাঞ্জা ওড়না — উৎসবে নজর কাড়বে।",
+    "features": [
+     "কাপড়: লন, পুরো সামনে এমব্রয়ডারি",
+     "ওড়না: অর্গাঞ্জা, কাজ করা পাড়",
+     "সেলাই করা — সাইজ ফ্রি",
+     "পাজামার নিচে এমব্রয়ডারি বর্ডার"
+    ]
    },
    {
     "cat": "এমব্রয়ডারি",
@@ -83,7 +146,16 @@
     "price": 2850,
     "compare": 3450,
     "prompt": "professional e-commerce product photo, flat lay of peach colored three piece suit with embroidered sleeves and border, folded neatly, on cream fabric background, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "sleeve-embroidery-three-piece-peach",
+    "old_slug": "sutokotha-08",
+    "desc": "পিচ রঙে হাতা আর পাড়ে এমব্রয়ডারি — নরম রঙ, সুন্দর কাজ, দিনের দাওয়াতে আদর্শ।",
+    "features": [
+     "কাপড়: লন",
+     "হাতা ও পাড়ে এমব্রয়ডারি",
+     "ওড়না: কাজ করা নেট",
+     "সেলাই করা — সাইজ ফ্রি"
+    ]
    },
    {
     "cat": "পার্টি ওয়্যার",
@@ -91,7 +163,16 @@
     "price": 4650,
     "compare": 5600,
     "prompt": "professional e-commerce product photo, royal blue chiffon party wear three piece suit with sequin and stone work, folded with sparkle details, on dark velvet background, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "chiffon-party-three-piece-royal-blue",
+    "old_slug": "sutokotha-09",
+    "desc": "রয়্যাল ব্লু শিফনে সিকুইন আর স্টোনের কাজ — বিয়ে আর পার্টিতে ঝলমলে লুক।",
+    "features": [
+     "কাপড়: শিফন, ভেতরে সিল্ক লাইনিং",
+     "সিকুইন ও স্টোনের কাজ",
+     "ওড়না: কাজ করা শিফন",
+     "সেলাই করা — সাইজ ফ্রি"
+    ]
    },
    {
     "cat": "পার্টি ওয়্যার",
@@ -99,7 +180,16 @@
     "price": 4950,
     "compare": 5950,
     "prompt": "professional e-commerce product photo, golden organza festive three piece suit with zari embroidery and tassels, on dark velvet background, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "organza-festive-three-piece-golden",
+    "old_slug": "sutokotha-10",
+    "desc": "গোল্ডেন অর্গাঞ্জায় জরির এমব্রয়ডারি আর ট্যাসেল — ঈদ আর বিয়ের জন্য রাজকীয় সেট।",
+    "features": [
+     "কাপড়: অর্গাঞ্জা, জরির কাজ",
+     "ওড়নায় ট্যাসেল ফিনিশ",
+     "ভেতরে লাইনিং",
+     "সেলাই করা — সাইজ ফ্রি"
+    ]
    },
    {
     "cat": "পার্টি ওয়্যার",
@@ -107,7 +197,16 @@
     "price": 5450,
     "compare": 6500,
     "prompt": "professional e-commerce product photo, black velvet three piece suit with gold embroidered shawl, luxurious winter party wear, on dark burgundy background, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "velvet-suit-embroidered-shawl-black",
+    "old_slug": "sutokotha-11",
+    "desc": "কালো ভেলভেট স্যুট আর সোনালি এমব্রয়ডারি শাল — শীতের পার্টির জন্য উষ্ণ আর অভিজাত।",
+    "features": [
+     "কাপড়: প্রিমিয়াম ভেলভেট",
+     "শাল: সোনালি এমব্রয়ডারি",
+     "শীতের জন্য উষ্ণ",
+     "সেলাই করা — সাইজ ফ্রি"
+    ]
    },
    {
     "cat": "পার্টি ওয়্যার",
@@ -115,7 +214,16 @@
     "price": 4250,
     "compare": 5200,
     "prompt": "professional e-commerce product photo, rose pink georgette party three piece suit with pearl and mirror work dupatta, on dark velvet background, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "georgette-party-three-piece-rose-pink",
+    "old_slug": "sutokotha-12",
+    "desc": "রোজ পিংক জর্জেটে পার্ল আর মিরর ওয়ার্ক — নরম, হালকা আর পার্টিতে মানানসই।",
+    "features": [
+     "কাপড়: জর্জেট, ভেতরে লাইনিং",
+     "পার্ল ও মিরর ওয়ার্ক",
+     "ওড়না: কাজ করা নেট",
+     "সেলাই করা — সাইজ ফ্রি"
+    ]
    },
    {
     "cat": "আনস্টিচড",
@@ -123,7 +231,16 @@
     "price": 1850,
     "compare": 2300,
     "prompt": "professional e-commerce product photo, unstitched off white printed fabric set with blue paisley print, rolled and folded fabric pieces, on light wooden surface, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "unstitched-printed-three-piece-off-white",
+    "old_slug": "sutokotha-13",
+    "desc": "অফ হোয়াইট কাপড়ে নরম ফ্লোরাল প্রিন্টের আনস্টিচড সেট — নিজের মাপে বানিয়ে নিন।",
+    "features": [
+     "শার্ট: ৩ গজ প্রিন্টেড লন",
+     "ওড়না: ২.৫ গজ প্রিন্টেড",
+     "পাজামা: ২.৫ গজ সলিড",
+     "আনস্টিচড — দর্জিকে দিয়ে বানান"
+    ]
    },
    {
     "cat": "আনস্টিচড",
@@ -131,7 +248,16 @@
     "price": 1750,
     "compare": 2200,
     "prompt": "professional e-commerce product photo, unstitched orange cotton three piece fabric set with block print border, on light wooden surface, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "unstitched-cotton-three-piece-orange",
+    "old_slug": "sutokotha-14",
+    "desc": "উজ্জ্বল কমলা কটনে ব্লক প্রিন্ট বর্ডার — দৈনন্দিন পরার জন্য আরামদায়ক আনস্টিচড সেট।",
+    "features": [
+     "শার্ট: ৩ গজ কটন",
+     "ওড়না: ২.৫ গজ প্রিন্টেড",
+     "পাজামা: ২.৫ গজ",
+     "আনস্টিচড"
+    ]
    },
    {
     "cat": "আনস্টিচড",
@@ -139,7 +265,16 @@
     "price": 2450,
     "compare": 2950,
     "prompt": "professional e-commerce product photo, unstitched lilac jacquard woven fabric three piece set with self pattern, on light wooden surface, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "unstitched-jacquard-three-piece-lilac",
+    "old_slug": "sutokotha-15",
+    "desc": "লাইলাক জ্যাকার্ড কাপড়ে নিজস্ব বুনন নকশা আর এমব্রয়ডারি ওড়না — নিজের ডিজাইনে বানান।",
+    "features": [
+     "শার্ট: ৩ গজ জ্যাকার্ড",
+     "ওড়না: এমব্রয়ডারি করা",
+     "পাজামা: ২.৫ গজ",
+     "আনস্টিচড"
+    ]
    },
    {
     "cat": "আনস্টিচড",
@@ -147,7 +282,16 @@
     "price": 2650,
     "compare": 3200,
     "prompt": "professional e-commerce product photo, unstitched brown khaddar winter fabric three piece set with printed shawl, on light wooden surface, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "unstitched-khaddar-three-piece-brown",
+    "old_slug": "sutokotha-16",
+    "desc": "শীতের জন্য বাদামি খাদি কাপড়ের আনস্টিচড সেট, সাথে প্রিন্টেড শাল।",
+    "features": [
+     "শার্ট: ৩ গজ খাদি",
+     "শাল: প্রিন্টেড খাদি",
+     "পাজামা: ২.৫ গজ",
+     "শীতে উষ্ণ, আনস্টিচড"
+    ]
    },
    {
     "cat": "রেডিমেড কুর্তি",
@@ -159,6 +303,15 @@
      "M",
      "L",
      "XL"
+    ],
+    "slug": "readymade-embroidered-kurti-navy",
+    "old_slug": "sutokotha-17",
+    "desc": "নেভি ব্লু রেডিমেড কুর্তি, সামনে সূক্ষ্ম এমব্রয়ডারি — সাথে মানানসই পাজামা।",
+    "features": [
+     "কাপড়: কটন",
+     "সামনে ও হাতায় এমব্রয়ডারি",
+     "সাইজ: M, L, XL",
+     "কুর্তি + পাজামা"
     ]
    },
    {
@@ -171,6 +324,15 @@
      "M",
      "L",
      "XL"
+    ],
+    "slug": "readymade-lawn-kurti-teal",
+    "old_slug": "sutokotha-18",
+    "desc": "টিল রঙের প্রিন্টেড লন কুর্তি — অফিস, ক্লাস আর দৈনন্দিন পরার জন্য।",
+    "features": [
+     "কাপড়: প্রিন্টেড লন",
+     "হালকা আর আরামদায়ক",
+     "সাইজ: M, L, XL",
+     "কুর্তি + পাজামা"
     ]
    },
    {
@@ -183,6 +345,15 @@
      "M",
      "L",
      "XL"
+    ],
+    "slug": "readymade-two-piece-baby-pink",
+    "old_slug": "sutokotha-19",
+    "desc": "বেবি পিংক কুর্তি আর ট্রাউজারের টু-পিস সেট — সহজে পরা যায়, সুন্দর দেখায়।",
+    "features": [
+     "কাপড়: কটন লন",
+     "হালকা এমব্রয়ডারি",
+     "সাইজ: M, L, XL",
+     "টু-পিস (কুর্তি + ট্রাউজার)"
     ]
    },
    {
@@ -195,6 +366,15 @@
      "M",
      "L",
      "XL"
+    ],
+    "slug": "readymade-a-line-kurti-mustard",
+    "old_slug": "sutokotha-20",
+    "desc": "মাস্টার্ড রঙের ঘেরওয়ালা এ-লাইন কুর্তি, সোনালি প্রিন্ট — উৎসব আর দাওয়াতে।",
+    "features": [
+     "কাপড়: কটন",
+     "এ-লাইন ঘের",
+     "সাইজ: M, L, XL",
+     "কুর্তি + পাজামা"
     ]
    }
   ],
@@ -209,6 +389,34 @@
    "wide website hero banner photo, folded pastel pakistani lawn three piece suits with embroidered dupatta on a wooden table with flowers, soft natural light, realistic, lots of empty space on the left for text, 16:6 aspect ratio, no text, no logo, no watermark",
    "wide website hero banner photo, rack of colorful embroidered pakistani shalwar kameez in an elegant boutique, soft natural light, realistic, lots of empty space on the left for text, 16:6 aspect ratio, no text, no logo, no watermark",
    "wide website hero banner photo, luxury festive chiffon dupatta with gold embroidery draped on a velvet surface, soft natural light, realistic, lots of empty space on the left for text, 16:6 aspect ratio, no text, no logo, no watermark"
+  ],
+  "seo_title": "সুতোকথা — পাকিস্তানি থ্রি-পিস, লন ও পার্টি ড্রেস অনলাইনে",
+  "seo_description": "পাকিস্তানি স্টাইলের লন থ্রি-পিস, এমব্রয়ডারি, পার্টি ওয়্যার, আনস্টিচড সেট আর রেডিমেড কুর্তি — সারাদেশে ক্যাশ অন ডেলিভারি, পণ্য দেখে টাকা দিন।",
+  "banners": [
+   {
+    "title": "নতুন সামার লন কালেকশন",
+    "sub": "নরম কটন লন, ফ্লোরাল প্রিন্ট — গরমে আরাম",
+    "cta": "এখনই দেখুন",
+    "badge": "২০% পর্যন্ত ছাড়",
+    "file": "sutokotha-summer-lawn-collection-banner",
+    "link": "cat:লন থ্রি-পিস"
+   },
+   {
+    "title": "ঈদ পার্টি ওয়্যার",
+    "sub": "এমব্রয়ডারি আর জরির কাজের এক্সক্লুসিভ ডিজাইন",
+    "cta": "কালেকশন দেখুন",
+    "badge": "নতুন এসেছে",
+    "file": "sutokotha-eid-party-wear-banner",
+    "link": "cat:পার্টি ওয়্যার"
+   },
+   {
+    "title": "আনস্টিচড থ্রি-পিস",
+    "sub": "নিজের মাপে বানান — প্রিন্টেড, জ্যাকার্ড, খাদি",
+    "cta": "কিনুন",
+    "badge": "৳১,৭৫০ থেকে",
+    "file": "sutokotha-unstitched-three-piece-banner",
+    "link": "cat:আনস্টিচড"
+   }
   ]
  },
  {
@@ -239,7 +447,16 @@
     "price": 1150,
     "compare": 1450,
     "prompt": "professional e-commerce product photo, white unbranded sunscreen tube with mint cap, on pastel mint background with soft shadow, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "watery-sun-gel-spf50-50ml",
+    "old_slug": "tokmaya-01",
+    "desc": "পানির মতো হালকা জেল সানস্ক্রিন — ত্বকে মিশে যায়, সাদা দাগ রাখে না, তৈলাক্ত ত্বকেও আরামদায়ক।",
+    "features": [
+     "SPF50+ PA++++ সুরক্ষা",
+     "হালকা জেল টেক্সচার, চটচটে নয়",
+     "মেকআপের নিচে ব্যবহার করা যায়",
+     "সব ধরনের ত্বকের জন্য, ৫০ml"
+    ]
    },
    {
     "cat": "সানস্ক্রিন",
@@ -247,7 +464,16 @@
     "price": 1250,
     "compare": 1600,
     "prompt": "professional e-commerce product photo, matte white unbranded sunscreen squeeze tube with light blue accents, on pastel blue background, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "oil-control-sunscreen-50ml",
+    "old_slug": "tokmaya-02",
+    "desc": "তৈলাক্ত আর মিশ্র ত্বকের জন্য ম্যাট ফিনিশ সানস্ক্রিন — সারাদিন তেলতেলে ভাব কম রাখে।",
+    "features": [
+     "SPF50+ সুরক্ষা",
+     "ম্যাট ফিনিশ, অতিরিক্ত তেল শোষণ করে",
+     "ঘামে সহজে ওঠে না",
+     "৫০ml টিউব"
+    ]
    },
    {
     "cat": "সানস্ক্রিন",
@@ -255,7 +481,16 @@
     "price": 990,
     "compare": 1250,
     "prompt": "professional e-commerce product photo, pink unbranded tone up sun cream tube, on pastel pink background, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "tone-up-sun-cream-40ml",
+    "old_slug": "tokmaya-03",
+    "desc": "হালকা গোলাপি আভার টোন-আপ সান ক্রিম — রোদ থেকে সুরক্ষার সাথে ত্বক উজ্জ্বল দেখায়।",
+    "features": [
+     "SPF50+ সুরক্ষা",
+     "ত্বকের রং সমান দেখায়",
+     "প্রাইমারের কাজও করে",
+     "৪০ml পাম্প বোতল"
+    ]
    },
    {
     "cat": "সানস্ক্রিন",
@@ -263,7 +498,16 @@
     "price": 1350,
     "compare": 1700,
     "prompt": "professional e-commerce product photo, unbranded white sunscreen stick with cap removed, on pastel peach background, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "sun-stick-spf50-20g",
+    "old_slug": "tokmaya-04",
+    "desc": "পকেট সাইজ সান স্টিক — বাইরে থাকা অবস্থায় হাত না লাগিয়ে বারবার লাগান।",
+    "features": [
+     "SPF50+ সুরক্ষা",
+     "স্বচ্ছ, সাদা দাগ নেই",
+     "মেকআপের ওপরেও লাগানো যায়",
+     "২০g, ব্যাগে বহনযোগ্য"
+    ]
    },
    {
     "cat": "সিরাম",
@@ -271,7 +515,16 @@
     "price": 1450,
     "compare": 1850,
     "prompt": "professional e-commerce product photo, amber glass dropper serum bottle with orange slices beside it, on soft cream background, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "vitamin-c-brightening-serum-30ml",
+    "old_slug": "tokmaya-05",
+    "desc": "ভিটামিন সি সিরাম — দাগ হালকা করে আর নিস্তেজ ত্বকে প্রাকৃতিক উজ্জ্বলতা আনে।",
+    "features": [
+     "স্টেবল ভিটামিন সি",
+     "কালো দাগ ও অসমান রঙে কাজ করে",
+     "সকালে সানস্ক্রিনের আগে ব্যবহার করুন",
+     "৩০ml ড্রপার বোতল"
+    ]
    },
    {
     "cat": "সিরাম",
@@ -279,7 +532,16 @@
     "price": 1250,
     "compare": 1600,
     "prompt": "professional e-commerce product photo, clear glass dropper serum bottle with white label area, minimal, on light grey background, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "niacinamide-10-serum-30ml",
+    "old_slug": "tokmaya-06",
+    "desc": "নিয়াসিনামাইড ১০% সিরাম — লোমকূপ ছোট দেখায়, তেল নিয়ন্ত্রণ করে আর ব্রণের দাগ কমায়।",
+    "features": [
+     "১০% নিয়াসিনামাইড + জিংক",
+     "তৈলাক্ত ও ব্রণপ্রবণ ত্বকে উপযুক্ত",
+     "সকাল-রাত দুই বেলা",
+     "৩০ml"
+    ]
    },
    {
     "cat": "সিরাম",
@@ -287,7 +549,16 @@
     "price": 1350,
     "compare": 1700,
     "prompt": "professional e-commerce product photo, blue tinted glass dropper bottle with water droplets, on light blue background, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "hyaluronic-moisture-serum-50ml",
+    "old_slug": "tokmaya-07",
+    "desc": "হায়ালুরোনিক অ্যাসিড সিরাম — ত্বকের গভীরে আর্দ্রতা ধরে রাখে, টানটান ভাব কমায়।",
+    "features": [
+     "মাল্টি-ওয়েট হায়ালুরোনিক অ্যাসিড",
+     "শুষ্ক ও ডিহাইড্রেটেড ত্বকের জন্য",
+     "হালকা, দ্রুত শোষণ হয়",
+     "৫০ml"
+    ]
    },
    {
     "cat": "সিরাম",
@@ -295,7 +566,16 @@
     "price": 1150,
     "compare": 1450,
     "prompt": "professional e-commerce product photo, green glass dropper bottle with centella leaves around it, on soft green background, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "centella-calming-serum-30ml",
+    "old_slug": "tokmaya-08",
+    "desc": "সেন্টেলা সিরাম — লালচে ভাব, জ্বালাপোড়া আর সংবেদনশীল ত্বককে শান্ত করে।",
+    "features": [
+     "সেন্টেলা এশিয়াটিকা নির্যাস",
+     "সংবেদনশীল ত্বকের জন্য",
+     "ব্রণের পরের লালচে দাগে আরাম",
+     "৩০ml"
+    ]
    },
    {
     "cat": "ক্লেনজার",
@@ -303,7 +583,16 @@
     "price": 850,
     "compare": 1100,
     "prompt": "professional e-commerce product photo, unbranded clear gel face cleanser tube, on white marble background, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "low-ph-gel-cleanser-150ml",
+    "old_slug": "tokmaya-09",
+    "desc": "লো পিএইচ জেল ক্লেনজার — ত্বকের প্রাকৃতিক আর্দ্রতা না কেড়ে আলতো করে পরিষ্কার করে।",
+    "features": [
+     "পিএইচ ৫.৫ এর কাছাকাছি",
+     "ধোয়ার পর টানটান লাগে না",
+     "সকাল-রাত ব্যবহারের উপযোগী",
+     "১৫০ml"
+    ]
    },
    {
     "cat": "ক্লেনজার",
@@ -311,7 +600,16 @@
     "price": 750,
     "compare": 950,
     "prompt": "professional e-commerce product photo, white foam cleanser tube with a small bowl of rice grains, on beige linen background, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "rice-foam-cleanser-120ml",
+    "old_slug": "tokmaya-10",
+    "desc": "রাইস ফোম ক্লেনজার — ঘন ফেনায় ময়লা আর তেল দূর করে, ত্বক নরম ও উজ্জ্বল রাখে।",
+    "features": [
+     "চালের নির্যাস",
+     "ঘন নরম ফেনা",
+     "মিশ্র ও তৈলাক্ত ত্বকে ভালো",
+     "১২০ml"
+    ]
    },
    {
     "cat": "ক্লেনজার",
@@ -319,7 +617,16 @@
     "price": 1450,
     "compare": 1800,
     "prompt": "professional e-commerce product photo, pump bottle of golden cleansing oil, unbranded, on white marble background, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "cleansing-oil-200ml",
+    "old_slug": "tokmaya-11",
+    "desc": "ক্লেনজিং অয়েল — মেকআপ আর সানস্ক্রিন সহজে গলিয়ে তোলে, ডাবল ক্লেনজিংয়ের প্রথম ধাপ।",
+    "features": [
+     "ওয়াটারপ্রুফ মেকআপও তোলে",
+     "পানির সাথে দুধের মতো হয়ে ধুয়ে যায়",
+     "লোমকূপ বন্ধ করে না",
+     "২০০ml পাম্প"
+    ]
    },
    {
     "cat": "ক্লেনজার",
@@ -327,7 +634,16 @@
     "price": 950,
     "compare": 1200,
     "prompt": "professional e-commerce product photo, clear plastic bottle of micellar water with cotton pads, on white marble background, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "micellar-water-300ml",
+    "old_slug": "tokmaya-12",
+    "desc": "মাইসেলার ওয়াটার — তুলোয় নিয়ে মুছলেই মেকআপ আর ময়লা পরিষ্কার, ধোয়ার দরকার নেই।",
+    "features": [
+     "অ্যালকোহল-ফ্রি",
+     "চোখ ও ঠোঁটে ব্যবহারযোগ্য",
+     "সংবেদনশীল ত্বকেও আরামদায়ক",
+     "৩০০ml"
+    ]
    },
    {
     "cat": "ময়েশ্চারাইজার",
@@ -335,7 +651,16 @@
     "price": 1550,
     "compare": 1950,
     "prompt": "professional e-commerce product photo, white cream jar with lid open showing thick cream texture, on soft beige background, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "ceramide-barrier-cream-50ml",
+    "old_slug": "tokmaya-13",
+    "desc": "সেরামাইড ক্রিম — ত্বকের প্রাকৃতিক সুরক্ষা স্তর মেরামত করে, শুষ্কতা আর খসখসে ভাব দূর করে।",
+    "features": [
+     "সেরামাইড কমপ্লেক্স",
+     "শুষ্ক ও সংবেদনশীল ত্বকের জন্য",
+     "রাতে ঘন স্তরে ব্যবহার করুন",
+     "৫০ml জার"
+    ]
    },
    {
     "cat": "ময়েশ্চারাইজার",
@@ -343,7 +668,16 @@
     "price": 1150,
     "compare": 1450,
     "prompt": "professional e-commerce product photo, clear jar of light blue gel moisturizer, on pastel blue background, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "oil-free-gel-moisturizer-70ml",
+    "old_slug": "tokmaya-14",
+    "desc": "অয়েল-ফ্রি জেল ময়েশ্চারাইজার — গরমে হালকা আর্দ্রতা, তেলতেলে ভাব ছাড়া।",
+    "features": [
+     "তেলমুক্ত জেল টেক্সচার",
+     "তৈলাক্ত ও ব্রণপ্রবণ ত্বকে উপযুক্ত",
+     "দ্রুত শোষণ হয়",
+     "৭০ml"
+    ]
    },
    {
     "cat": "ময়েশ্চারাইজার",
@@ -351,7 +685,16 @@
     "price": 1650,
     "compare": 2050,
     "prompt": "professional e-commerce product photo, minimal white cream jar with a cream swatch beside it, on light grey background, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "snail-repair-cream-50g",
+    "old_slug": "tokmaya-15",
+    "desc": "স্নেইল মিউসিন রিপেয়ার ক্রিম — ব্রণের দাগ হালকা করে আর ত্বককে নরম ও মসৃণ রাখে।",
+    "features": [
+     "স্নেইল মিউসিন নির্যাস",
+     "দাগ ও অসমান টেক্সচারে কাজ করে",
+     "দিন-রাত ব্যবহারযোগ্য",
+     "৫০g জার"
+    ]
    },
    {
     "cat": "ময়েশ্চারাইজার",
@@ -359,7 +702,16 @@
     "price": 650,
     "compare": 850,
     "prompt": "professional e-commerce product photo, small pink lip balm jar with a tiny spatula and berries, on pastel pink background, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "lip-sleeping-mask-20g",
+    "old_slug": "tokmaya-16",
+    "desc": "লিপ স্লিপিং মাস্ক — রাতে লাগিয়ে ঘুমান, সকালে নরম আর মসৃণ ঠোঁট।",
+    "features": [
+     "ফাটা ঠোঁট নরম করে",
+     "বেরির হালকা ঘ্রাণ",
+     "সাথে ছোট স্প্যাচুলা",
+     "২০g"
+    ]
    },
    {
     "cat": "চুলের যত্ন",
@@ -367,7 +719,16 @@
     "price": 650,
     "compare": 850,
     "prompt": "professional e-commerce product photo, amber glass bottle of hair oil with fresh rosemary sprigs, on light wooden surface, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "rosemary-hair-oil-100ml",
+    "old_slug": "tokmaya-17",
+    "desc": "রোজমেরি হেয়ার অয়েল — চুলের গোড়া মজবুত করে আর নতুন চুল গজাতে সাহায্য করে।",
+    "features": [
+     "রোজমেরি ও প্রাকৃতিক তেলের মিশ্রণ",
+     "চুল পড়া কমাতে সাহায্য করে",
+     "সপ্তাহে ২–৩ বার ম্যাসাজ করুন",
+     "১০০ml ড্রপার বোতল"
+    ]
    },
    {
     "cat": "চুলের যত্ন",
@@ -375,7 +736,16 @@
     "price": 850,
     "compare": 1050,
     "prompt": "professional e-commerce product photo, unbranded white shampoo bottle with green leaves, on white marble background, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "anti-hair-fall-shampoo-300ml",
+    "old_slug": "tokmaya-18",
+    "desc": "অ্যান্টি হেয়ার ফল শ্যাম্পু — আলতো করে পরিষ্কার করে, চুলের ভাঙন কমায়।",
+    "features": [
+     "সালফেট-ফ্রি ফর্মুলা",
+     "চুলের গোড়া মজবুত করে",
+     "প্রতিদিন ব্যবহারযোগ্য",
+     "৩০০ml"
+    ]
    },
    {
     "cat": "চুলের যত্ন",
@@ -383,7 +753,16 @@
     "price": 950,
     "compare": 1200,
     "prompt": "professional e-commerce product photo, tub of creamy hair mask with lid open, on beige background, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "hair-mask-200ml",
+    "old_slug": "tokmaya-19",
+    "desc": "ডিপ কন্ডিশনিং হেয়ার মাস্ক — শুষ্ক, রুক্ষ চুলে আর্দ্রতা আর ঝলমলে ভাব ফেরায়।",
+    "features": [
+     "কেরাটিন ও প্রাকৃতিক তেল",
+     "সপ্তাহে ১–২ বার, ১০ মিনিট",
+     "জট কমায়, নরম করে",
+     "২০০ml জার"
+    ]
    },
    {
     "cat": "চুলের যত্ন",
@@ -391,7 +770,16 @@
     "price": 2950,
     "compare": 3700,
     "prompt": "professional e-commerce product photo, set of three minimal unbranded skincare products: cleanser tube, dropper serum, sunscreen tube arranged together, on pastel pink background with podium, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "skincare-combo-cleanser-serum-sunscreen",
+    "old_slug": "tokmaya-20",
+    "desc": "ক্লেনজার, সিরাম আর সানস্ক্রিন — প্রতিদিনের ৩ ধাপের রুটিন একসাথে, আলাদা কেনার চেয়ে কম দামে।",
+    "features": [
+     "লো পিএইচ জেল ক্লেনজার ১৫০ml",
+     "নিয়াসিনামাইড ১০% সিরাম ৩০ml",
+     "ওয়াটারি সান জেল SPF50+ ৫০ml",
+     "সুন্দর গিফট বক্সে"
+    ]
    }
   ],
   "about": "ত্বকমায়া — কোরিয়ান রুটিনের স্কিনকেয়ার আর চুলের যত্নের পণ্য। বাংলাদেশের গরম আর আর্দ্র আবহাওয়ার কথা ভেবে বাছাই করা।",
@@ -405,6 +793,34 @@
    "wide website hero banner photo, minimal skincare bottles and jars arranged on pastel pink stone podiums with soft shadows, soft natural light, realistic, lots of empty space on the left for text, 16:6 aspect ratio, no text, no logo, no watermark",
    "wide website hero banner photo, dewy glass serum dropper bottles with water droplets and green leaves, soft natural light, realistic, lots of empty space on the left for text, 16:6 aspect ratio, no text, no logo, no watermark",
    "wide website hero banner photo, flat lay of a korean style skincare routine set with towels and flowers, soft natural light, realistic, lots of empty space on the left for text, 16:6 aspect ratio, no text, no logo, no watermark"
+  ],
+  "seo_title": "ত্বকমায়া — কোরিয়ান স্টাইলের স্কিনকেয়ার, সানস্ক্রিন ও সিরাম",
+  "seo_description": "বাংলাদেশের গরম আর আর্দ্র আবহাওয়ার জন্য বাছাই করা সানস্ক্রিন, সিরাম, ক্লেনজার, ময়েশ্চারাইজার আর চুলের যত্নের পণ্য — সারাদেশে ক্যাশ অন ডেলিভারি।",
+  "banners": [
+   {
+    "title": "রোদে নিশ্চিন্ত ত্বক",
+    "sub": "হালকা, চটচটে নয় — SPF50+ সানস্ক্রিন কালেকশন",
+    "cta": "সানস্ক্রিন দেখুন",
+    "badge": "গরমের অফার",
+    "file": "tokmaya-spf50-sunscreen-banner",
+    "link": "cat:সানস্ক্রিন"
+   },
+   {
+    "title": "উজ্জ্বল ত্বকের সিরাম",
+    "sub": "ভিটামিন সি, নিয়াসিনামাইড, হায়ালুরোনিক — আপনার ত্বকের জন্য",
+    "cta": "সিরাম কিনুন",
+    "badge": "বেস্ট সেলার",
+    "file": "tokmaya-brightening-serum-banner",
+    "link": "cat:সিরাম"
+   },
+   {
+    "title": "৩ ধাপের সহজ রুটিন",
+    "sub": "ক্লেনজার + সিরাম + সানস্ক্রিন — একসাথে নিলে বেশি সাশ্রয়",
+    "cta": "কম্বো দেখুন",
+    "badge": "কম্বোতে ছাড়",
+    "file": "tokmaya-skincare-routine-combo-banner",
+    "link": "product:skincare-combo-cleanser-serum-sunscreen"
+   }
   ]
  },
  {
@@ -435,7 +851,16 @@
     "price": 1350,
     "compare": 1650,
     "prompt": "professional e-commerce product photo, glass jar of light golden honey with honeycomb piece and wooden dipper, on rustic wooden table, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "sundarbans-khalisha-honey-1kg",
+    "old_slug": "khatibari-01",
+    "desc": "সুন্দরবনের খলিশা ফুলের প্রাকৃতিক মধু — হালকা সোনালি রং, মিষ্টি সুবাস আর ঘন টেক্সচার।",
+    "features": [
+     "উৎস: সুন্দরবন, মৌয়ালদের সংগ্রহ",
+     "কোনো চিনি বা প্রিজারভেটিভ নেই",
+     "শীতে জমে যাওয়া খাঁটি মধুর লক্ষণ",
+     "১ কেজি ফুড-গ্রেড জার"
+    ]
    },
    {
     "cat": "মধু",
@@ -443,7 +868,16 @@
     "price": 690,
     "compare": 850,
     "prompt": "professional e-commerce product photo, glass jar of creamy crystallized pale honey with yellow mustard flowers, on rustic wooden table, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "mustard-flower-honey-1kg",
+    "old_slug": "khatibari-02",
+    "desc": "সরিষা ফুলের মধু — শীতের মৌসুমের ক্রিমি, দানাদার মধু, চায়ে আর রুটিতে দারুণ।",
+    "features": [
+     "উৎস: সিরাজগঞ্জ-টাঙ্গাইলের সরিষা ক্ষেত",
+     "প্রাকৃতিকভাবে জমে দানাদার হয়",
+     "১০০% খাঁটি, ভেজালমুক্ত",
+     "১ কেজি জার"
+    ]
    },
    {
     "cat": "মধু",
@@ -451,7 +885,16 @@
     "price": 750,
     "compare": 950,
     "prompt": "professional e-commerce product photo, glass jar of amber honey with fresh lychee fruits beside it, on rustic wooden table, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "litchi-flower-honey-1kg",
+    "old_slug": "khatibari-03",
+    "desc": "লিচু ফুলের মধু — লিচুর হালকা সুবাস আর মোলায়েম মিষ্টি স্বাদ।",
+    "features": [
+     "উৎস: দিনাজপুরের লিচু বাগান",
+     "পাতলা, স্বচ্ছ সোনালি রং",
+     "বাচ্চারাও পছন্দ করে",
+     "১ কেজি জার"
+    ]
    },
    {
     "cat": "মধু",
@@ -459,7 +902,16 @@
     "price": 650,
     "compare": 800,
     "prompt": "professional e-commerce product photo, glass jar of dark honey with a small bowl of black seeds, on rustic wooden table, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "black-seed-flower-honey-500g",
+    "old_slug": "khatibari-04",
+    "desc": "কালোজিরা ফুলের মধু — গাঢ় রং, সামান্য তিতকুটে স্বাদ, পুষ্টিগুণে ভরপুর।",
+    "features": [
+     "উৎস: কালোজিরা ক্ষেতের মৌচাক",
+     "গাঢ় অ্যাম্বার রং",
+     "সকালে কুসুম গরম পানিতে খান",
+     "৫০০g জার"
+    ]
    },
    {
     "cat": "ঘি ও তেল",
@@ -467,7 +919,16 @@
     "price": 1650,
     "compare": 1950,
     "prompt": "professional e-commerce product photo, glass jar of grainy golden ghee with a wooden spoon, on dark wooden background, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "pure-cow-ghee-1kg",
+    "old_slug": "khatibari-05",
+    "desc": "গরুর দুধের মাখন থেকে ঘরোয়া পদ্ধতিতে জ্বাল দেওয়া দানাদার গাওয়া ঘি — খাঁটি সুবাস।",
+    "features": [
+     "দানাদার টেক্সচার, খাঁটি সুবাস",
+     "কোনো ডালডা বা ভেজিটেবল অয়েল নেই",
+     "পোলাও, রুটি আর মিষ্টিতে আদর্শ",
+     "১ কেজি কাচের জার"
+    ]
    },
    {
     "cat": "ঘি ও তেল",
@@ -475,7 +936,16 @@
     "price": 850,
     "compare": 1000,
     "prompt": "professional e-commerce product photo, small glass jar of golden ghee, lid beside it, on dark wooden background, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "pure-cow-ghee-500g",
+    "old_slug": "khatibari-06",
+    "desc": "ছোট পরিবারের জন্য ৫০০ গ্রাম গাওয়া ঘি — একই খাঁটি মান, দানাদার আর সুগন্ধি।",
+    "features": [
+     "দানাদার টেক্সচার",
+     "ঘরোয়া পদ্ধতিতে তৈরি",
+     "ভেজালমুক্ত",
+     "৫০০g কাচের জার"
+    ]
    },
    {
     "cat": "ঘি ও তেল",
@@ -483,7 +953,16 @@
     "price": 650,
     "compare": 780,
     "prompt": "professional e-commerce product photo, plastic bottle of golden mustard oil with mustard seeds in a bowl, on rustic wooden table, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "cold-pressed-mustard-oil-2l",
+    "old_slug": "khatibari-07",
+    "desc": "কাঠের ঘানিতে ভাঙা খাঁটি সরিষার তেল — ঝাঁঝালো ঘ্রাণ, ভর্তা আর রান্নায় আসল স্বাদ।",
+    "features": [
+     "কাঠের ঘানিতে ধীরে ভাঙা",
+     "কোনো রাসায়নিক বা রং নেই",
+     "ভর্তা, আচার আর রান্নায়",
+     "২ লিটার বোতল"
+    ]
    },
    {
     "cat": "ঘি ও তেল",
@@ -491,7 +970,16 @@
     "price": 750,
     "compare": 900,
     "prompt": "professional e-commerce product photo, glass bottle of clear coconut oil with half coconut, on rustic wooden table, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "virgin-coconut-oil-500ml",
+    "old_slug": "khatibari-08",
+    "desc": "কোল্ড প্রেসড ভার্জিন নারিকেল তেল — রান্না, চুল আর ত্বকের যত্নে ব্যবহার করুন।",
+    "features": [
+     "কোল্ড প্রেসড, অপরিশোধিত",
+     "নারিকেলের প্রাকৃতিক সুবাস",
+     "রান্না ও চুলের যত্নে",
+     "৫০০ml কাচের বোতল"
+    ]
    },
    {
     "cat": "খেজুর",
@@ -499,7 +987,16 @@
     "price": 1650,
     "compare": 1900,
     "prompt": "professional e-commerce product photo, premium dark ajwa dates in a wooden bowl, on dark wooden table, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "ajwa-dates-1kg",
+    "old_slug": "khatibari-09",
+    "desc": "মদিনার আজওয়া খেজুর — নরম, গাঢ় রঙের আর হালকা মিষ্টি, সুন্নাহর খেজুর।",
+    "features": [
+     "উৎস: মদিনা, সৌদি আরব",
+     "নরম ও রসালো",
+     "এয়ারটাইট বক্সে প্যাক",
+     "১ কেজি"
+    ]
    },
    {
     "cat": "খেজুর",
@@ -507,7 +1004,16 @@
     "price": 1950,
     "compare": 2300,
     "prompt": "professional e-commerce product photo, large juicy medjool dates in a brass bowl, on dark wooden table, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "medjool-dates-jumbo-1kg",
+    "old_slug": "khatibari-10",
+    "desc": "জাম্বো সাইজ মেডজুল খেজুর — বড়, নরম আর ক্যারামেলের মতো মিষ্টি।",
+    "features": [
+     "জাম্বো সাইজ দানা",
+     "নরম, মাংসল",
+     "উপহার দেওয়ার মতো বক্স",
+     "১ কেজি"
+    ]
    },
    {
     "cat": "খেজুর",
@@ -515,7 +1021,16 @@
     "price": 1150,
     "compare": 1350,
     "prompt": "professional e-commerce product photo, soft golden sukkari dates in a basket, on dark wooden table, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "sukkari-dates-1kg",
+    "old_slug": "khatibari-11",
+    "desc": "সুক্কারি খেজুর — মুখে গলে যাওয়া মিষ্টি, সোনালি রঙের প্রিমিয়াম খেজুর।",
+    "features": [
+     "উৎস: আল-কাসিম, সৌদি আরব",
+     "নরম ও খুব মিষ্টি",
+     "ইফতারের জন্য জনপ্রিয়",
+     "১ কেজি"
+    ]
    },
    {
     "cat": "খেজুর",
@@ -523,7 +1038,16 @@
     "price": 950,
     "compare": 1150,
     "prompt": "professional e-commerce product photo, long brown mabroom dates arranged in a box, on dark wooden table, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "mabroom-dates-500g",
+    "old_slug": "khatibari-12",
+    "desc": "লম্বাটে মাবরুম খেজুর — চিবিয়ে খাওয়ার মতো টেক্সচার, কম মিষ্টি।",
+    "features": [
+     "লম্বা, গাঢ় বাদামি দানা",
+     "কম মিষ্টি, চিবানোর মতো",
+     "ডায়াবেটিস রোগীদের অনেকে পছন্দ করেন",
+     "৫০০g"
+    ]
    },
    {
     "cat": "বাদাম ও ড্রাই ফ্রুট",
@@ -531,7 +1055,16 @@
     "price": 990,
     "compare": 1250,
     "prompt": "professional e-commerce product photo, glass jar filled with mixed nuts, dates and raisins soaked in honey, on rustic wooden table, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "honey-nuts-500g",
+    "old_slug": "khatibari-13",
+    "desc": "মধুতে ডোবানো কাজু, কাঠবাদাম, আখরোট আর পেস্তা — সকালের নাশতায় শক্তি।",
+    "features": [
+     "৪ রকম বাদাম + খাঁটি মধু",
+     "চিনি মেশানো নেই",
+     "প্রতিদিন ১–২ চামচ",
+     "৫০০g কাচের জার"
+    ]
    },
    {
     "cat": "বাদাম ও ড্রাই ফ্রুট",
@@ -539,7 +1072,16 @@
     "price": 650,
     "compare": 780,
     "prompt": "professional e-commerce product photo, bowl of raw almonds with some scattered, on linen cloth on wooden table, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "almonds-500g",
+    "old_slug": "khatibari-14",
+    "desc": "বড় দানার ক্যালিফোর্নিয়া কাঠবাদাম — রাতে ভিজিয়ে সকালে খান।",
+    "features": [
+     "উৎস: ক্যালিফোর্নিয়া",
+     "বড় দানা, তাজা",
+     "জিপলক প্যাকে",
+     "৫০০g"
+    ]
    },
    {
     "cat": "বাদাম ও ড্রাই ফ্রুট",
@@ -547,7 +1089,16 @@
     "price": 750,
     "compare": 900,
     "prompt": "professional e-commerce product photo, bowl of whole white cashew nuts, on linen cloth on wooden table, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "cashew-nuts-w320-500g",
+    "old_slug": "khatibari-15",
+    "desc": "W320 গ্রেডের সাদা, আস্ত কাজুবাদাম — নাশতা আর রান্নায়।",
+    "features": [
+     "W320 গ্রেড, আস্ত দানা",
+     "মুচমুচে ও তাজা",
+     "জিপলক প্যাকে",
+     "৫০০g"
+    ]
    },
    {
     "cat": "বাদাম ও ড্রাই ফ্রুট",
@@ -555,7 +1106,16 @@
     "price": 890,
     "compare": 1100,
     "prompt": "professional e-commerce product photo, wooden bowl of mixed dry fruits: apricots, figs, raisins, cranberries, pistachios, on linen cloth on wooden table, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "mixed-dry-fruits-500g",
+    "old_slug": "khatibari-16",
+    "desc": "কাজু, কাঠবাদাম, কিশমিশ, খেজুর আর অ্যাপ্রিকট — এক প্যাকে মিক্সড ড্রাই ফ্রুট।",
+    "features": [
+     "৬ রকম ড্রাই ফ্রুট",
+     "বাচ্চাদের টিফিনে",
+     "উপহার দেওয়ার উপযোগী",
+     "৫০০g"
+    ]
    },
    {
     "cat": "স্বাস্থ্যকর খাবার",
@@ -563,7 +1123,16 @@
     "price": 450,
     "compare": 560,
     "prompt": "professional e-commerce product photo, bowl of chia seeds with a wooden scoop, on white marble, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "chia-seeds-500g",
+    "old_slug": "khatibari-17",
+    "desc": "চিয়া সিড — পানিতে ভিজিয়ে শরবত, স্মুদি আর পুডিংয়ে ব্যবহার করুন।",
+    "features": [
+     "ফাইবার ও ওমেগা-৩ সমৃদ্ধ",
+     "পরিষ্কার, বাছাই করা দানা",
+     "জিপলক প্যাকে",
+     "৫০০g"
+    ]
    },
    {
     "cat": "স্বাস্থ্যকর খাবার",
@@ -571,7 +1140,16 @@
     "price": 180,
     "compare": 230,
     "prompt": "professional e-commerce product photo, small clay bowl of black cumin seeds, on rustic wooden table, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "black-seeds-kalonji-250g",
+    "old_slug": "khatibari-18",
+    "desc": "পরিষ্কার, বাছাই করা কালোজিরা — রান্না, ভর্তা আর প্রতিদিনের খাবারে।",
+    "features": [
+     "বাছাই করা পরিষ্কার দানা",
+     "ঝাঁঝালো সুবাস",
+     "জিপলক প্যাকে",
+     "২৫০g"
+    ]
    },
    {
     "cat": "স্বাস্থ্যকর খাবার",
@@ -579,7 +1157,16 @@
     "price": 450,
     "compare": 550,
     "prompt": "professional e-commerce product photo, round blocks of brown date palm jaggery patali on banana leaf, on rustic wooden table, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "date-palm-jaggery-patali-1kg",
+    "old_slug": "khatibari-19",
+    "desc": "খেজুরের রস জ্বাল দিয়ে তৈরি নলেন পাটালি গুড় — শীতের পিঠা আর পায়েসে আসল স্বাদ।",
+    "features": [
+     "উৎস: যশোরের গাছি",
+     "কোনো চিনি মেশানো নেই",
+     "শীত মৌসুমের তাজা গুড়",
+     "১ কেজি"
+    ]
    },
    {
     "cat": "স্বাস্থ্যকর খাবার",
@@ -587,7 +1174,16 @@
     "price": 3450,
     "compare": 4100,
     "prompt": "professional e-commerce product photo, gift set of honey jar, ghee jar and dates box arranged together with jute ribbon, on rustic wooden table, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "winter-combo-honey-ghee-dates",
+    "old_slug": "khatibari-20",
+    "desc": "শীতের কম্বো — সুন্দরবনের মধু, গাওয়া ঘি আর আজওয়া খেজুর একসাথে, আলাদা কেনার চেয়ে কম দামে।",
+    "features": [
+     "খলিশা মধু ৫০০g",
+     "গাওয়া ঘি ৫০০g",
+     "আজওয়া খেজুর ৫০০g",
+     "গিফট বক্সে"
+    ]
    }
   ],
   "about": "খাঁটিবাড়ি — মধু, ঘি, খেজুর, বাদাম আর স্বাস্থ্যকর খাবার, সরাসরি উৎস থেকে সংগ্রহ করা। ভেজালমুক্ত খাবার ঘরে পৌঁছে দেওয়াই আমাদের কাজ।",
@@ -601,6 +1197,34 @@
    "wide website hero banner photo, glass jars of golden honey with honeycomb and wooden dipper on a rustic table, soft natural light, realistic, lots of empty space on the left for text, 16:6 aspect ratio, no text, no logo, no watermark",
    "wide website hero banner photo, bowls of premium dates, almonds, cashews and honey on a dark wooden table, soft natural light, realistic, lots of empty space on the left for text, 16:6 aspect ratio, no text, no logo, no watermark",
    "wide website hero banner photo, jar of pure ghee with mustard flowers field in soft background, soft natural light, realistic, lots of empty space on the left for text, 16:6 aspect ratio, no text, no logo, no watermark"
+  ],
+  "seo_title": "খাঁটিবাড়ি — খাঁটি মধু, গাওয়া ঘি, খেজুর ও ড্রাই ফ্রুট অনলাইনে",
+  "seo_description": "সুন্দরবনের মধু, গাওয়া ঘি, ঘানি ভাঙা সরিষার তেল, আজওয়া-মেডজুল খেজুর আর বাদাম — সরাসরি উৎস থেকে, সারাদেশে ক্যাশ অন ডেলিভারি।",
+  "banners": [
+   {
+    "title": "সুন্দরবনের খাঁটি মধু",
+    "sub": "চাক ভাঙা প্রাকৃতিক মধু — ভেজাল প্রমাণে টাকা ফেরত",
+    "cta": "মধু কিনুন",
+    "badge": "সরাসরি মৌয়াল থেকে",
+    "file": "khatibari-sundarbans-honey-banner",
+    "link": "cat:মধু"
+   },
+   {
+    "title": "দানাদার গাওয়া ঘি",
+    "sub": "গরুর দুধের মাখন থেকে ঘরোয়া পদ্ধতিতে তৈরি",
+    "cta": "ঘি দেখুন",
+    "badge": "সুবাসে খাঁটি",
+    "file": "khatibari-pure-cow-ghee-banner",
+    "link": "cat:ঘি ও তেল"
+   },
+   {
+    "title": "প্রিমিয়াম খেজুর ও বাদাম",
+    "sub": "আজওয়া, মেডজুল, সুক্কারি — বাছাই করা সেরা মানের",
+    "cta": "কালেকশন দেখুন",
+    "badge": "নতুন চালান এসেছে",
+    "file": "khatibari-premium-dates-nuts-banner",
+    "link": "cat:খেজুর"
+   }
   ]
  },
  {
@@ -631,7 +1255,16 @@
     "price": 1450,
     "compare": 1950,
     "prompt": "professional e-commerce product photo, unbranded black true wireless earbuds with open charging case, on dark gradient background, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "tws-earbuds-enc-black",
+    "old_slug": "gadgetpara-01",
+    "desc": "ENC মাইকসহ TWS ইয়ারবাড — ভিড়ের মধ্যেও পরিষ্কার কল, গান শুনুন সারাদিন।",
+    "features": [
+     "ব্লুটুথ ৫.৩, দ্রুত কানেক্ট",
+     "ENC নয়েজ রিডাকশন মাইক",
+     "কেসসহ মোট ৩০ ঘণ্টা ব্যাকআপ",
+     "টাচ কন্ট্রোল, টাইপ-সি চার্জিং"
+    ]
    },
    {
     "cat": "ইয়ারবাড",
@@ -639,7 +1272,16 @@
     "price": 2950,
     "compare": 3800,
     "prompt": "professional e-commerce product photo, unbranded white noise cancelling earbuds with glossy charging case, on light grey gradient background, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "tws-earbuds-anc-pro-white",
+    "old_slug": "gadgetpara-02",
+    "desc": "অ্যাক্টিভ নয়েজ ক্যান্সেলিং ইয়ারবাড — বাইরের শব্দ বন্ধ করে গানে মনোযোগ দিন।",
+    "features": [
+     "ANC + ট্রান্সপারেন্সি মোড",
+     "গভীর বেস, পরিষ্কার সাউন্ড",
+     "ওয়্যারলেস চার্জিং কেস",
+     "IPX5 পানি-ঘাম প্রতিরোধী"
+    ]
    },
    {
     "cat": "ইয়ারবাড",
@@ -647,7 +1289,16 @@
     "price": 1850,
     "compare": 2450,
     "prompt": "professional e-commerce product photo, unbranded black gaming earbuds with RGB light charging case, on dark background with blue light, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "gaming-earbuds-low-latency",
+    "old_slug": "gadgetpara-03",
+    "desc": "লো ল্যাটেন্সি গেমিং ইয়ারবাড — PUBG আর Free Fire-এ শব্দ পিছিয়ে থাকে না।",
+    "features": [
+     "৪৫ms লো ল্যাটেন্সি গেম মোড",
+     "RGB লাইটের কেস",
+     "দুই কানে আলাদা মাইক",
+     "কেসসহ ২৪ ঘণ্টা ব্যাকআপ"
+    ]
    },
    {
     "cat": "ইয়ারবাড",
@@ -655,7 +1306,16 @@
     "price": 1250,
     "compare": 1650,
     "prompt": "professional e-commerce product photo, small pink unbranded wireless earbuds with case, on pastel background, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "mini-earbuds-pink",
+    "old_slug": "gadgetpara-04",
+    "desc": "ছোট্ট আর হালকা মিনি ইয়ারবাড — ছোট কানে আরামে বসে, দেখতে কিউট।",
+    "features": [
+     "অতি হালকা, ছোট কেস",
+     "পরিষ্কার কল",
+     "কেসসহ ২০ ঘণ্টা ব্যাকআপ",
+     "টাইপ-সি চার্জিং"
+    ]
    },
    {
     "cat": "স্মার্টওয়াচ",
@@ -663,7 +1323,16 @@
     "price": 2450,
     "compare": 3200,
     "prompt": "professional e-commerce product photo, unbranded square black smartwatch with bright display showing watch face, on dark gradient background, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "calling-smartwatch-1-96-black",
+    "old_slug": "gadgetpara-05",
+    "desc": "১.৯৬ ইঞ্চি বড় ডিসপ্লের কলিং স্মার্টওয়াচ — ফোন পকেটে রেখেই কথা বলুন।",
+    "features": [
+     "ব্লুটুথ কলিং — ঘড়ি থেকেই কথা",
+     "১.৯৬\" HD ডিসপ্লে",
+     "হার্ট রেট, ঘুম আর হাঁটার হিসাব",
+     "এক চার্জে ৫–৭ দিন, IP67"
+    ]
    },
    {
     "cat": "স্মার্টওয়াচ",
@@ -671,7 +1340,16 @@
     "price": 3650,
     "compare": 4500,
     "prompt": "professional e-commerce product photo, unbranded round silver smartwatch with metal strap, on light grey background, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "round-amoled-smartwatch-silver",
+    "old_slug": "gadgetpara-06",
+    "desc": "গোল AMOLED ডিসপ্লের স্মার্টওয়াচ — ক্লাসিক ঘড়ির লুক, স্মার্ট সব ফিচার।",
+    "features": [
+     "১.৪৩\" AMOLED, সবসময় চালু ডিসপ্লে",
+     "মেটাল বডি, স্টিল ও সিলিকন বেল্ট",
+     "ব্লুটুথ কলিং",
+     "১০০+ স্পোর্টস মোড"
+    ]
    },
    {
     "cat": "স্মার্টওয়াচ",
@@ -679,7 +1357,16 @@
     "price": 2850,
     "compare": 3600,
     "prompt": "professional e-commerce product photo, unbranded rose gold slim smartwatch with mesh strap, on pastel pink background, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "ladies-smartwatch-rose-gold",
+    "old_slug": "gadgetpara-07",
+    "desc": "রোজ গোল্ড রঙের লেডিস স্মার্টওয়াচ — চিকন, হালকা আর গয়নার মতো সুন্দর।",
+    "features": [
+     "চিকন মেটাল বডি",
+     "পিরিয়ড ট্র্যাকার, হার্ট রেট",
+     "নোটিফিকেশন অ্যালার্ট",
+     "এক চার্জে ৫ দিন"
+    ]
    },
    {
     "cat": "স্মার্টওয়াচ",
@@ -687,7 +1374,16 @@
     "price": 1350,
     "compare": 1750,
     "prompt": "professional e-commerce product photo, unbranded black fitness tracker band with heart rate display, on dark background, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "fitness-band-black",
+    "old_slug": "gadgetpara-08",
+    "desc": "হালকা ফিটনেস ব্যান্ড — হাঁটা, ঘুম আর হার্ট রেটের হিসাব রাখুন।",
+    "features": [
+     "AMOLED ডিসপ্লে",
+     "SpO2 ও হার্ট রেট",
+     "১৪ দিনের ব্যাটারি",
+     "৫ATM পানিরোধী"
+    ]
    },
    {
     "cat": "নেকব্যান্ড ও হেডফোন",
@@ -695,7 +1391,16 @@
     "price": 1050,
     "compare": 1400,
     "prompt": "professional e-commerce product photo, unbranded black wireless neckband earphones coiled, on dark gradient background, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "wireless-neckband-40-hours",
+    "old_slug": "gadgetpara-09",
+    "desc": "৪০ ঘণ্টা ব্যাকআপের ওয়্যারলেস নেকব্যান্ড — সারাদিন গলায় থাকে, পড়ে যায় না।",
+    "features": [
+     "৪০ ঘণ্টা প্লেটাইম",
+     "১০ মিনিট চার্জে ১০ ঘণ্টা",
+     "ম্যাগনেটিক ইয়ারবাড",
+     "ডুয়াল ডিভাইস কানেকশন"
+    ]
    },
    {
     "cat": "নেকব্যান্ড ও হেডফোন",
@@ -703,7 +1408,16 @@
     "price": 2650,
     "compare": 3400,
     "prompt": "professional e-commerce product photo, unbranded matte black over-ear bluetooth headphones, on dark gradient background, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "over-ear-bluetooth-headphone",
+    "old_slug": "gadgetpara-10",
+    "desc": "ওভার-ইয়ার ব্লুটুথ হেডফোন — নরম কুশন, ভাঁজ করা যায়, গভীর বেস।",
+    "features": [
+     "নরম মেমোরি ফোম কুশন",
+     "ভাঁজযোগ্য ডিজাইন",
+     "৫০ ঘণ্টা ব্যাটারি",
+     "AUX ক্যাবল সাথে"
+    ]
    },
    {
     "cat": "নেকব্যান্ড ও হেডফোন",
@@ -711,7 +1425,16 @@
     "price": 2250,
     "compare": 2900,
     "prompt": "professional e-commerce product photo, unbranded gaming headset with microphone and RGB lights, on dark background with purple light, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "rgb-gaming-headset",
+    "old_slug": "gadgetpara-11",
+    "desc": "RGB লাইটের গেমিং হেডসেট — সারাউন্ড সাউন্ড আর নয়েজ ক্যান্সেলিং মাইক।",
+    "features": [
+     "৭.১ ভার্চুয়াল সারাউন্ড",
+     "ঘোরানো যায় এমন মাইক",
+     "RGB লাইট",
+     "PC, PS ও মোবাইলে চলে"
+    ]
    },
    {
     "cat": "নেকব্যান্ড ও হেডফোন",
@@ -719,7 +1442,16 @@
     "price": 1450,
     "compare": 1900,
     "prompt": "professional e-commerce product photo, small round unbranded bluetooth speaker with fabric cover, on dark gradient background, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "mini-bluetooth-speaker",
+    "old_slug": "gadgetpara-12",
+    "desc": "পকেট সাইজ ব্লুটুথ স্পিকার — ছোট কিন্তু জোরালো আওয়াজ।",
+    "features": [
+     "৫W জোরালো সাউন্ড",
+     "TWS — দুটো জুড়ে স্টেরিও",
+     "১০ ঘণ্টা ব্যাটারি",
+     "IPX5 পানি প্রতিরোধী"
+    ]
    },
    {
     "cat": "পাওয়ার ব্যাংক ও চার্জার",
@@ -727,7 +1459,16 @@
     "price": 2150,
     "compare": 2700,
     "prompt": "professional e-commerce product photo, unbranded slim black power bank with digital display, on dark gradient background, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "power-bank-20000mah-22-5w",
+    "old_slug": "gadgetpara-13",
+    "desc": "২০০০০mAh পাওয়ার ব্যাংক, ২২.৫W ফাস্ট চার্জিং — ফোন ৪–৫ বার ফুল চার্জ।",
+    "features": [
+     "২০০০০mAh আসল ক্যাপাসিটি",
+     "২২.৫W ফাস্ট চার্জ (PD/QC)",
+     "একসাথে ৩টা ডিভাইস",
+     "ডিজিটাল ব্যাটারি ডিসপ্লে"
+    ]
    },
    {
     "cat": "পাওয়ার ব্যাংক ও চার্জার",
@@ -735,7 +1476,16 @@
     "price": 1850,
     "compare": 2400,
     "prompt": "professional e-commerce product photo, unbranded white magnetic wireless power bank, on light grey background, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "magnetic-power-bank-10000mah",
+    "old_slug": "gadgetpara-14",
+    "desc": "চুম্বকে ফোনের পেছনে লেগে থাকা ১০০০০mAh পাওয়ার ব্যাংক — তার ছাড়াই চার্জ।",
+    "features": [
+     "ম্যাগনেটিক ওয়্যারলেস চার্জিং",
+     "১০০০০mAh, স্লিম বডি",
+     "২০W টাইপ-সি আউটপুট",
+     "কিকস্ট্যান্ডসহ"
+    ]
    },
    {
     "cat": "পাওয়ার ব্যাংক ও চার্জার",
@@ -743,7 +1493,16 @@
     "price": 950,
     "compare": 1250,
     "prompt": "professional e-commerce product photo, unbranded white wall charger with coiled usb type c cable, on light grey background, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "33w-fast-charger-type-c-cable",
+    "old_slug": "gadgetpara-15",
+    "desc": "৩৩W ফাস্ট চার্জার আর টাইপ-সি কেবল — ৩০ মিনিটে ৫০%+ চার্জ।",
+    "features": [
+     "৩৩W ফাস্ট চার্জিং",
+     "টাইপ-সি টু টাইপ-সি কেবল ১ মিটার",
+     "অতিরিক্ত গরম ও ভোল্টেজ সুরক্ষা",
+     "সব ব্র্যান্ডের ফোনে চলে"
+    ]
    },
    {
     "cat": "পাওয়ার ব্যাংক ও চার্জার",
@@ -751,7 +1510,16 @@
     "price": 550,
     "compare": 750,
     "prompt": "professional e-commerce product photo, unbranded black dual usb car charger, on dark background, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "dual-port-car-charger",
+    "old_slug": "gadgetpara-16",
+    "desc": "দুই পোর্টের কার চার্জার — গাড়িতে একসাথে দুটো ফোন দ্রুত চার্জ।",
+    "features": [
+     "USB-A + টাইপ-সি পোর্ট",
+     "৩৮W মোট আউটপুট",
+     "LED ভোল্টেজ ডিসপ্লে",
+     "মেটাল বডি"
+    ]
    },
    {
     "cat": "মোবাইল এক্সেসরিজ",
@@ -759,7 +1527,16 @@
     "price": 350,
     "compare": 480,
     "prompt": "professional e-commerce product photo, coiled unbranded braided usb type c cable, on dark gradient background, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "braided-type-c-cable-1-5m",
+    "old_slug": "gadgetpara-17",
+    "desc": "নাইলন ব্রেইডেড টাইপ-সি কেবল ১.৫ মিটার — সহজে ছেঁড়ে না, দ্রুত চার্জ।",
+    "features": [
+     "নাইলন ব্রেইডেড, টেকসই",
+     "৬০W ফাস্ট চার্জিং সাপোর্ট",
+     "দ্রুত ডাটা ট্রান্সফার",
+     "১.৫ মিটার লম্বা"
+    ]
    },
    {
     "cat": "মোবাইল এক্সেসরিজ",
@@ -767,7 +1544,16 @@
     "price": 650,
     "compare": 850,
     "prompt": "professional e-commerce product photo, unbranded aluminium foldable phone stand, on light grey background, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "aluminium-mobile-stand",
+    "old_slug": "gadgetpara-18",
+    "desc": "অ্যালুমিনিয়াম মোবাইল স্ট্যান্ড — ভিডিও দেখা, ক্লাস আর ভিডিও কলের জন্য।",
+    "features": [
+     "মজবুত অ্যালুমিনিয়াম বডি",
+     "উচ্চতা ও কোণ বদলানো যায়",
+     "ফোন ও ট্যাবলেটে চলে",
+     "ভাঁজ করে ব্যাগে নিন"
+    ]
    },
    {
     "cat": "মোবাইল এক্সেসরিজ",
@@ -775,7 +1561,16 @@
     "price": 950,
     "compare": 1250,
     "prompt": "professional e-commerce product photo, unbranded black selfie stick tripod with bluetooth remote, on light grey background, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "bluetooth-selfie-stick-tripod",
+    "old_slug": "gadgetpara-19",
+    "desc": "ব্লুটুথ রিমোটসহ সেলফি স্টিক আর ট্রাইপড — একাই ছবি আর ভিডিও করুন।",
+    "features": [
+     "ব্লুটুথ রিমোট শাটার",
+     "ট্রাইপড হিসেবে দাঁড়ায়",
+     "৩৬০° ঘোরানো যায়",
+     "১ মিটার পর্যন্ত লম্বা"
+    ]
    },
    {
     "cat": "মোবাইল এক্সেসরিজ",
@@ -783,7 +1578,16 @@
     "price": 1450,
     "compare": 1850,
     "prompt": "professional e-commerce product photo, 10 inch LED ring light with phone holder on tripod stand, on dark background, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "10-inch-ring-light-with-stand",
+    "old_slug": "gadgetpara-20",
+    "desc": "১০ ইঞ্চি রিং লাইট স্ট্যান্ডসহ — লাইভ, রিলস আর অনলাইন ক্লাসে উজ্জ্বল আলো।",
+    "features": [
+     "৩ রং, ১০ ধাপের উজ্জ্বলতা",
+     "৭ ফুট পর্যন্ত স্ট্যান্ড",
+     "মোবাইল হোল্ডারসহ",
+     "USB পাওয়ার"
+    ]
    }
   ],
   "about": "গ্যাজেটপাড়া — বাজেটের মধ্যে ইয়ারবাড, স্মার্টওয়াচ, পাওয়ার ব্যাংক আর মোবাইল এক্সেসরিজ। প্রতিটা পণ্য পাঠানোর আগে চালু করে পরীক্ষা করা হয়।",
@@ -797,6 +1601,34 @@
    "wide website hero banner photo, wireless earbuds with charging case and smartwatch on a dark desk with blue neon light, soft natural light, realistic, lots of empty space on the left for text, 16:6 aspect ratio, no text, no logo, no watermark",
    "wide website hero banner photo, modern smartwatch on wrist-less stand with glowing screen, dark tech background, soft natural light, realistic, lots of empty space on the left for text, 16:6 aspect ratio, no text, no logo, no watermark",
    "wide website hero banner photo, flat lay of phone accessories: power bank, cables, charger, earbuds on dark surface, soft natural light, realistic, lots of empty space on the left for text, 16:6 aspect ratio, no text, no logo, no watermark"
+  ],
+  "seo_title": "গ্যাজেটপাড়া — ইয়ারবাড, স্মার্টওয়াচ, পাওয়ার ব্যাংক ও মোবাইল এক্সেসরিজ",
+  "seo_description": "বাজেটের মধ্যে ইয়ারবাড, স্মার্টওয়াচ, হেডফোন, পাওয়ার ব্যাংক, চার্জার আর মোবাইল এক্সেসরিজ — ৭ দিনের রিপ্লেসমেন্ট ওয়ারেন্টি, সারাদেশে ক্যাশ অন ডেলিভারি।",
+  "banners": [
+   {
+    "title": "কলিং স্মার্টওয়াচ",
+    "sub": "ঘড়ি থেকেই কল, হার্ট রেট আর ৭ দিনের ব্যাটারি",
+    "cta": "এখনই কিনুন",
+    "badge": "৳২,৪৫০ মাত্র",
+    "file": "gadgetpara-calling-smartwatch-banner",
+    "link": "product:calling-smartwatch-1-96-black"
+   },
+   {
+    "title": "নয়েজ ক্যান্সেলিং ইয়ারবাড",
+    "sub": "পরিষ্কার কল, গভীর বেস — সারাদিনের ব্যাটারি",
+    "cta": "ইয়ারবাড দেখুন",
+    "badge": "২৫% ছাড়",
+    "file": "gadgetpara-anc-earbuds-banner",
+    "link": "cat:ইয়ারবাড"
+   },
+   {
+    "title": "চার্জ শেষের চিন্তা নেই",
+    "sub": "২০০০০mAh পাওয়ার ব্যাংক আর ফাস্ট চার্জার",
+    "cta": "চার্জার দেখুন",
+    "badge": "৭ দিনের রিপ্লেসমেন্ট",
+    "file": "gadgetpara-power-bank-charger-banner",
+    "link": "cat:পাওয়ার ব্যাংক ও চার্জার"
+   }
   ]
  },
  {
@@ -827,7 +1659,16 @@
     "price": 950,
     "compare": 1250,
     "prompt": "professional e-commerce product photo, 14 in 1 vegetable slicer chopper with multiple blades and container, with sliced cucumber, on white kitchen counter, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "14-in-1-vegetable-cutter",
+    "old_slug": "rannaghor-01",
+    "desc": "১৪-ইন-১ ভেজিটেবল কাটার — পেঁয়াজ, আলু, শসা কুচি, স্লাইস আর জুলিয়ান কয়েক সেকেন্ডে।",
+    "features": [
+     "৮টা বদলানো যায় এমন ব্লেড",
+     "স্টেইনলেস স্টিল ব্লেড, মরিচা পড়ে না",
+     "কাটা সবজি জমানোর কন্টেইনারসহ",
+     "হাত কাটার ভয় নেই — সেফটি হোল্ডার"
+    ]
    },
    {
     "cat": "কাটাকাটি",
@@ -835,7 +1676,16 @@
     "price": 550,
     "compare": 750,
     "prompt": "professional e-commerce product photo, manual push down vegetable chopper with chopped onion inside, on white kitchen counter, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "push-chopper-onion-garlic",
+    "old_slug": "rannaghor-02",
+    "desc": "চাপ দিলেই পেঁয়াজ-রসুন-মরিচ কুচি — চোখে পানি ছাড়াই।",
+    "features": [
+     "চাপ দেওয়া পুশ মেকানিজম",
+     "স্টেইনলেস জিগজ্যাগ ব্লেড",
+     "সহজে খুলে ধোয়া যায়",
+     "ছোট, রাখতে জায়গা লাগে না"
+    ]
    },
    {
     "cat": "কাটাকাটি",
@@ -843,7 +1693,16 @@
     "price": 450,
     "compare": 650,
     "prompt": "professional e-commerce product photo, pull cord mini food chopper with chopped garlic and chili, on white kitchen counter, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "pull-cord-mini-chopper-500ml",
+    "old_slug": "rannaghor-03",
+    "desc": "দড়ি টানলেই কুচি — বিদ্যুৎ ছাড়া মিনি চপার, ৫০০ml।",
+    "features": [
+     "৩টা ধারালো ব্লেড",
+     "৫০০ml স্বচ্ছ বাটি",
+     "বিদ্যুৎ লাগে না",
+     "সালাদ, ভর্তা আর পেঁয়াজ কুচিতে"
+    ]
    },
    {
     "cat": "কাটাকাটি",
@@ -851,7 +1710,16 @@
     "price": 1250,
     "compare": 1650,
     "prompt": "professional e-commerce product photo, 6 piece stainless steel kitchen knife set in a block stand, on white kitchen counter, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "stainless-knife-set-6-pcs",
+    "old_slug": "rannaghor-04",
+    "desc": "৬ পিস স্টেইনলেস নাইফ সেট স্ট্যান্ডসহ — মাছ, মাংস আর সবজির জন্য আলাদা ছুরি।",
+    "features": [
+     "শেফ, স্লাইসিং, ইউটিলিটি ও পেয়ারিং নাইফ",
+     "কাঁচিসহ",
+     "অ্যাক্রিলিক স্ট্যান্ড",
+     "আরামদায়ক হাতল"
+    ]
    },
    {
     "cat": "রান্নার সরঞ্জাম",
@@ -859,7 +1727,16 @@
     "price": 890,
     "compare": 1150,
     "prompt": "professional e-commerce product photo, set of 12 silicone kitchen utensils with wooden handles in holder, on light wooden counter, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "silicone-spatula-set-12-pcs",
+    "old_slug": "rannaghor-05",
+    "desc": "১২ পিস সিলিকন স্প্যাচুলা সেট — নন-স্টিক প্যানে দাগ পড়ে না।",
+    "features": [
+     "ফুড-গ্রেড সিলিকন",
+     "২৩০°C পর্যন্ত তাপ সহ্য করে",
+     "কাঠের হাতল",
+     "স্ট্যান্ডসহ"
+    ]
    },
    {
     "cat": "রান্নার সরঞ্জাম",
@@ -867,7 +1744,16 @@
     "price": 350,
     "compare": 480,
     "prompt": "professional e-commerce product photo, glass oil sprayer bottle with olive oil, on light wooden counter, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "oil-sprayer-bottle",
+    "old_slug": "rannaghor-06",
+    "desc": "অয়েল স্প্রেয়ার বোতল — পরিমাণমতো তেল, স্বাস্থ্যকর রান্না।",
+    "features": [
+     "মিস্ট ও স্ট্রিম দুই মোড",
+     "কাচের বোতল, ২০০ml",
+     "এয়ার ফ্রায়ার আর সালাদে",
+     "পরিষ্কার করা সহজ"
+    ]
    },
    {
     "cat": "রান্নার সরঞ্জাম",
@@ -875,7 +1761,16 @@
     "price": 1450,
     "compare": 1850,
     "prompt": "professional e-commerce product photo, black non stick frying pan with granite coating, on light wooden counter, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "non-stick-fry-pan-26cm",
+    "old_slug": "rannaghor-07",
+    "desc": "২৬ সেমি নন-স্টিক ফ্রাই প্যান — কম তেলে ভাজি, ডিম আর পরোটা।",
+    "features": [
+     "গ্রানাইট নন-স্টিক কোটিং",
+     "গ্যাস ও ইন্ডাকশনে চলে",
+     "তাপ না ধরা হাতল",
+     "২৬ সেমি"
+    ]
    },
    {
     "cat": "রান্নার সরঞ্জাম",
@@ -883,7 +1778,16 @@
     "price": 650,
     "compare": 850,
     "prompt": "professional e-commerce product photo, white digital kitchen weighing scale with fruits on it, on white kitchen counter, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "digital-kitchen-scale-10kg",
+    "old_slug": "rannaghor-08",
+    "desc": "ডিজিটাল কিচেন স্কেল — ১ গ্রাম থেকে ১০ কেজি পর্যন্ত নিখুঁত ওজন।",
+    "features": [
+     "১ গ্রাম নির্ভুলতা",
+     "টেয়ার ফাংশন",
+     "LCD ডিসপ্লে",
+     "ব্যাটারিসহ"
+    ]
    },
    {
     "cat": "স্টোরেজ ও অর্গানাইজার",
@@ -891,7 +1795,16 @@
     "price": 1150,
     "compare": 1500,
     "prompt": "professional e-commerce product photo, set of 6 clear airtight food storage containers filled with rice, lentils, pasta, on white kitchen counter, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "airtight-container-set-6-pcs",
+    "old_slug": "rannaghor-09",
+    "desc": "৬ পিস এয়ারটাইট কন্টেইনার সেট — চাল, ডাল, চিনি আর মশলা থাকে তাজা।",
+    "features": [
+     "লক করা ঢাকনা, বাতাস ঢোকে না",
+     "স্বচ্ছ — ভেতরে কী আছে দেখা যায়",
+     "BPA-মুক্ত প্লাস্টিক",
+     "বিভিন্ন মাপের ৬টা"
+    ]
    },
    {
     "cat": "স্টোরেজ ও অর্গানাইজার",
@@ -899,7 +1812,16 @@
     "price": 1650,
     "compare": 2100,
     "prompt": "professional e-commerce product photo, rotating spice rack with 16 glass jars of colorful spices, on white kitchen counter, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "rotating-spice-rack-16-jars",
+    "old_slug": "rannaghor-10",
+    "desc": "১৬ জারের ঘোরানো স্পাইস র‍্যাক — সব মশলা হাতের কাছে, গোছানো।",
+    "features": [
+     "৩৬০° ঘোরে",
+     "১৬টা কাচের জার",
+     "লেবেল স্টিকার সাথে",
+     "মজবুত স্টিল স্ট্যান্ড"
+    ]
    },
    {
     "cat": "স্টোরেজ ও অর্গানাইজার",
@@ -907,7 +1829,16 @@
     "price": 1350,
     "compare": 1750,
     "prompt": "professional e-commerce product photo, over the sink dish drying rack with plates and cups, on modern kitchen, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "sink-organizer-dish-rack",
+    "old_slug": "rannaghor-11",
+    "desc": "সিঙ্কের পাশে ডিশ র‍্যাক — থালা-বাসন শুকাতে আর গুছিয়ে রাখতে।",
+    "features": [
+     "স্টেইনলেস স্টিল, মরিচামুক্ত",
+     "পানি পড়ার ট্রে",
+     "চামচ-কাপের আলাদা জায়গা",
+     "সহজে জোড়া লাগানো যায়"
+    ]
    },
    {
     "cat": "স্টোরেজ ও অর্গানাইজার",
@@ -915,7 +1846,16 @@
     "price": 850,
     "compare": 1100,
     "prompt": "professional e-commerce product photo, clear refrigerator organizer bins with fruits and vegetables, on white background, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "fridge-organizer-box-4-pcs",
+    "old_slug": "rannaghor-12",
+    "desc": "৪ পিস ফ্রিজ অর্গানাইজার বক্স — ফ্রিজ পরিপাটি, খাবার খুঁজে পেতে সুবিধা।",
+    "features": [
+     "স্বচ্ছ, ধরার হাতলসহ",
+     "একটার ওপর আরেকটা রাখা যায়",
+     "BPA-মুক্ত",
+     "৪টা ভিন্ন মাপ"
+    ]
    },
    {
     "cat": "ইলেকট্রিক",
@@ -923,7 +1863,16 @@
     "price": 1150,
     "compare": 1450,
     "prompt": "professional e-commerce product photo, stainless steel electric kettle, on white kitchen counter, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "electric-kettle-1-8l",
+    "old_slug": "rannaghor-13",
+    "desc": "১.৮ লিটার ইলেকট্রিক কেটলি — ৫ মিনিটে পানি গরম, চা-কফি তৈরি।",
+    "features": [
+     "১৫০০W দ্রুত গরম",
+     "পানি ফুটলে নিজে বন্ধ",
+     "স্টেইনলেস স্টিল ভেতর",
+     "৩৬০° ঘোরানো বেস"
+    ]
    },
    {
     "cat": "ইলেকট্রিক",
@@ -931,7 +1880,16 @@
     "price": 1850,
     "compare": 2400,
     "prompt": "professional e-commerce product photo, 3 in 1 hand blender set with whisk and chopper attachments, on white kitchen counter, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "3-in-1-hand-blender",
+    "old_slug": "rannaghor-14",
+    "desc": "৩-ইন-১ হ্যান্ড ব্লেন্ডার — ব্লেন্ড, চপ আর বিট এক মেশিনে।",
+    "features": [
+     "৮০০W মোটর",
+     "চপার বাটি আর হুইস্ক সাথে",
+     "২ স্পিড + টার্বো",
+     "সহজে খুলে ধোয়া যায়"
+    ]
    },
    {
     "cat": "ইলেকট্রিক",
@@ -939,7 +1897,16 @@
     "price": 750,
     "compare": 990,
     "prompt": "professional e-commerce product photo, handheld electric egg beater mixer with bowl of whipped cream, on white kitchen counter, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "electric-egg-beater",
+    "old_slug": "rannaghor-15",
+    "desc": "ইলেকট্রিক এগ বিটার — কেক, ক্রিম আর ডিম ফেটানো সহজ।",
+    "features": [
+     "৫ স্পিড",
+     "২ জোড়া বিটার ও হুক",
+     "হালকা, ধরতে আরাম",
+     "স্টেইনলেস স্টিল অ্যাটাচমেন্ট"
+    ]
    },
    {
     "cat": "ইলেকট্রিক",
@@ -947,7 +1914,16 @@
     "price": 990,
     "compare": 1350,
     "prompt": "professional e-commerce product photo, portable usb juice blender bottle with fresh orange juice and fruits, on white kitchen counter, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "portable-usb-juice-blender",
+    "old_slug": "rannaghor-16",
+    "desc": "USB রিচার্জেবল পোর্টেবল জুস ব্লেন্ডার — অফিস আর জিমে সাথে নিন।",
+    "features": [
+     "USB টাইপ-সি চার্জিং",
+     "৬টা স্টেইনলেস ব্লেড",
+     "৪০০ml বোতল",
+     "এক চার্জে ১৫–২০ বার"
+    ]
    },
    {
     "cat": "পরিষ্কার",
@@ -955,7 +1931,16 @@
     "price": 450,
     "compare": 600,
     "prompt": "professional e-commerce product photo, stack of colorful microfiber kitchen towels, on white background, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "microfiber-kitchen-towel-10-pcs",
+    "old_slug": "rannaghor-17",
+    "desc": "১০ পিস মাইক্রোফাইবার কিচেন টাওয়েল — পানি দ্রুত শোষে, দাগ ছাড়ে না।",
+    "features": [
+     "অতি শোষণক্ষম মাইক্রোফাইবার",
+     "লিন্ট-ফ্রি, বাসনে সুতা থাকে না",
+     "বারবার ধোয়া যায়",
+     "৫ রঙের ১০টা"
+    ]
    },
    {
     "cat": "পরিষ্কার",
@@ -963,7 +1948,16 @@
     "price": 450,
     "compare": 620,
     "prompt": "professional e-commerce product photo, kitchen soap dispenser pump with sponge holder, on white kitchen counter, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "soap-dispenser-sponge-holder",
+    "old_slug": "rannaghor-18",
+    "desc": "সোপ ডিসপেনসার আর স্পঞ্জ হোল্ডার — চাপ দিলেই স্পঞ্জে লিকুইড।",
+    "features": [
+     "চাপ দেওয়া পাম্প",
+     "স্পঞ্জ রাখার জায়গা",
+     "৪০০ml",
+     "সিঙ্ক পরিপাটি থাকে"
+    ]
    },
    {
     "cat": "পরিষ্কার",
@@ -971,7 +1965,16 @@
     "price": 250,
     "compare": 350,
     "prompt": "professional e-commerce product photo, pair of silicone dish washing gloves with scrubber bristles, on white background, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "silicone-dish-washing-gloves",
+    "old_slug": "rannaghor-19",
+    "desc": "সিলিকন ডিশ ওয়াশিং গ্লাভস — হাতের তালুতে স্ক্রাবার, হাত শুকনো আর নিরাপদ।",
+    "features": [
+     "হাতের তালুতে সিলিকন ব্রিসল",
+     "গরম পানিতেও ব্যবহারযোগ্য",
+     "এক সাইজে সবার হাতে",
+     "১ জোড়া"
+    ]
    },
    {
     "cat": "পরিষ্কার",
@@ -979,7 +1982,16 @@
     "price": 2250,
     "compare": 2900,
     "prompt": "professional e-commerce product photo, kitchen gadget bundle: vegetable chopper, oil sprayer and storage containers arranged together, on white kitchen counter, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "kitchen-combo-cutter-sprayer-container",
+    "old_slug": "rannaghor-20",
+    "desc": "কিচেন কম্বো — ভেজিটেবল কাটার, অয়েল স্প্রেয়ার আর কন্টেইনার সেট একসাথে, কম দামে।",
+    "features": [
+     "১৪-ইন-১ ভেজিটেবল কাটার",
+     "অয়েল স্প্রেয়ার বোতল",
+     "এয়ারটাইট কন্টেইনার সেট",
+     "আলাদা কেনার চেয়ে সাশ্রয়ী"
+    ]
    }
   ],
   "about": "রান্নাঘর প্লাস — রান্না আর ঘর গোছানো সহজ করার কিচেন গ্যাজেট, অর্গানাইজার আর সরঞ্জাম। দরকারি জিনিস, সাশ্রয়ী দামে।",
@@ -993,6 +2005,34 @@
    "wide website hero banner photo, bright modern kitchen counter with neatly arranged kitchen gadgets and fresh vegetables, soft natural light, realistic, lots of empty space on the left for text, 16:6 aspect ratio, no text, no logo, no watermark",
    "wide website hero banner photo, vegetable chopper with colorful chopped vegetables on a white kitchen counter, soft natural light, realistic, lots of empty space on the left for text, 16:6 aspect ratio, no text, no logo, no watermark",
    "wide website hero banner photo, organized kitchen shelves with clear storage containers and spice jars, soft natural light, realistic, lots of empty space on the left for text, 16:6 aspect ratio, no text, no logo, no watermark"
+  ],
+  "seo_title": "রান্নাঘর প্লাস — কিচেন গ্যাজেট, কাটার, স্টোরেজ ও ইলেকট্রিক সরঞ্জাম",
+  "seo_description": "ভেজিটেবল কাটার, চপার, নন-স্টিক প্যান, স্পাইস র‍্যাক, এয়ারটাইট কন্টেইনার, কেটলি আর ব্লেন্ডার — রান্না সহজ করার সব জিনিস এক জায়গায়, সারাদেশে ক্যাশ অন ডেলিভারি।",
+  "banners": [
+   {
+    "title": "রান্না হোক সহজ আর দ্রুত",
+    "sub": "কাটাকাটির ঝামেলা শেষ — ১৪-ইন-১ ভেজিটেবল কাটার",
+    "cta": "এখনই কিনুন",
+    "badge": "সবচেয়ে জনপ্রিয়",
+    "file": "rannaghor-vegetable-cutter-banner",
+    "link": "product:14-in-1-vegetable-cutter"
+   },
+   {
+    "title": "গোছানো রান্নাঘর",
+    "sub": "স্পাইস র‍্যাক, এয়ারটাইট কন্টেইনার আর অর্গানাইজার",
+    "cta": "অর্গানাইজার দেখুন",
+    "badge": "৩০% পর্যন্ত ছাড়",
+    "file": "rannaghor-kitchen-organizer-banner",
+    "link": "cat:স্টোরেজ ও অর্গানাইজার"
+   },
+   {
+    "title": "স্মার্ট ইলেকট্রিক কিচেন",
+    "sub": "কেটলি, হ্যান্ড ব্লেন্ডার আর পোর্টেবল জুস মেকার",
+    "cta": "দেখুন",
+    "badge": "৬ মাসের ওয়ারেন্টি",
+    "file": "rannaghor-electric-kitchen-banner",
+    "link": "cat:ইলেকট্রিক"
+   }
   ]
  },
  {
@@ -1023,7 +2063,16 @@
     "price": 750,
     "compare": 950,
     "prompt": "professional e-commerce product photo, anti colic baby feeding bottle with soft nipple, unbranded, on pastel blue background, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "anti-colic-feeding-bottle-260ml",
+    "old_slug": "chhottosona-01",
+    "desc": "অ্যান্টি-কলিক ফিডার — বাতাস কম ঢোকে, পেট ব্যথা আর গ্যাস কম হয়।",
+    "features": [
+     "অ্যান্টি-কলিক ভেন্ট সিস্টেম",
+     "নরম সিলিকন নিপল",
+     "BPA-মুক্ত",
+     "২৬০ml"
+    ]
    },
    {
     "cat": "খাওয়ানো",
@@ -1031,7 +2080,16 @@
     "price": 490,
     "compare": 650,
     "prompt": "professional e-commerce product photo, silicone squeeze spoon feeder bottle for babies, on pastel background, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "spoon-feeder-bottle-180ml",
+    "old_slug": "chhottosona-02",
+    "desc": "চামচওয়ালা ফিডার বোতল — চাপ দিলেই চামচে নরম খাবার।",
+    "features": [
+     "ফুড-গ্রেড নরম সিলিকন",
+     "৬ মাস+ বাচ্চার জন্য",
+     "সহজে খুলে ধোয়া যায়",
+     "১৮০ml"
+    ]
    },
    {
     "cat": "খাওয়ানো",
@@ -1039,7 +2097,16 @@
     "price": 1150,
     "compare": 1450,
     "prompt": "professional e-commerce product photo, pastel silicone baby feeding set: suction bowl, spoon, bib, on light wooden table, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "silicone-baby-feeding-set",
+    "old_slug": "chhottosona-03",
+    "desc": "সিলিকন ফিডিং সেট — সাকশন বাটি, চামচ আর বিব, খাবার ছড়ায় না।",
+    "features": [
+     "সাকশন বেস — টেবিলে আটকে থাকে",
+     "নরম সিলিকন চামচ",
+     "পানি-রোধী বিব",
+     "BPA-মুক্ত, মাইক্রোওয়েভ সেফ"
+    ]
    },
    {
     "cat": "খাওয়ানো",
@@ -1047,7 +2114,16 @@
     "price": 2450,
     "compare": 2950,
     "prompt": "professional e-commerce product photo, white and grey baby high chair with tray, on bright nursery room, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "baby-feeding-high-chair",
+    "old_slug": "chhottosona-04",
+    "desc": "বেবি ফিডিং চেয়ার — খাওয়ানোর সময় বাচ্চা নিরাপদে বসে থাকে।",
+    "features": [
+     "৫-পয়েন্ট সেফটি বেল্ট",
+     "খোলা যায় এমন ট্রে",
+     "উচ্চতা বদলানো যায়",
+     "ভাঁজ করে রাখা যায়"
+    ]
    },
    {
     "cat": "বাচ্চার পোশাক",
@@ -1055,7 +2131,16 @@
     "price": 990,
     "compare": 1300,
     "prompt": "professional e-commerce product photo, three soft cotton newborn rompers folded in pastel colors, on white bed sheet, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "newborn-cotton-romper-set-3-pcs",
+    "old_slug": "chhottosona-05",
+    "desc": "৩ পিস নিউবর্ন কটন রমপার — নরম, ঘাম শোষে, বোতাম খোলা সহজ।",
+    "features": [
+     "১০০% নরম কটন",
+     "স্ন্যাপ বোতাম — ডায়াপার বদলানো সহজ",
+     "সাইজ: ০–৩, ৩–৬, ৬–১২ মাস",
+     "৩টা ভিন্ন প্রিন্ট"
+    ]
    },
    {
     "cat": "বাচ্চার পোশাক",
@@ -1063,7 +2148,16 @@
     "price": 1250,
     "compare": 1600,
     "prompt": "professional e-commerce product photo, cute baby hooded winter jacket with bear ears, on white background, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "baby-warm-winter-jacket",
+    "old_slug": "chhottosona-06",
+    "desc": "বেবি ওয়ার্ম জ্যাকেট — শীতে নরম ফ্লিস ভেতর, কানঢাকা হুড।",
+    "features": [
+     "ভেতরে নরম ফ্লিস",
+     "কানঢাকা হুড",
+     "সামনে জিপার",
+     "৬ মাস – ২ বছর"
+    ]
    },
    {
     "cat": "বাচ্চার পোশাক",
@@ -1071,7 +2165,16 @@
     "price": 450,
     "compare": 600,
     "prompt": "professional e-commerce product photo, baby knitted cap, socks and mittens set in pastel, on white background, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "baby-cap-socks-mittens-set",
+    "old_slug": "chhottosona-07",
+    "desc": "বেবি ক্যাপ, মোজা আর গ্লাভস সেট — নবজাতকের উষ্ণতা আর সুরক্ষা।",
+    "features": [
+     "নরম কটন নিট",
+     "নখের আঁচড় থেকে সুরক্ষা",
+     "০–৬ মাস",
+     "৩ জোড়া সেট"
+    ]
    },
    {
     "cat": "বাচ্চার পোশাক",
@@ -1079,7 +2182,16 @@
     "price": 850,
     "compare": 1100,
     "prompt": "professional e-commerce product photo, two folded soft muslin baby swaddle wraps with tiny prints, on light wooden surface, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "muslin-swaddle-wrap-2-pcs",
+    "old_slug": "chhottosona-08",
+    "desc": "২ পিস মসলিন ওয়্যাপ কাঁথা — হালকা, বাতাস চলাচল করে, গরমেও আরাম।",
+    "features": [
+     "নরম কটন মসলিন",
+     "বড় মাপ ১২০×১২০ সেমি",
+     "ধোয়ার পর আরও নরম",
+     "২টা প্রিন্ট"
+    ]
    },
    {
     "cat": "খেলনা",
@@ -1087,7 +2199,16 @@
     "price": 650,
     "compare": 850,
     "prompt": "professional e-commerce product photo, wooden shape sorter educational toy with colorful blocks, on soft rug, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "wooden-shape-sorter-toy",
+    "old_slug": "chhottosona-09",
+    "desc": "কাঠের শেপ সর্টার খেলনা — আকার আর রং চিনতে শেখায়।",
+    "features": [
+     "প্রাকৃতিক কাঠ, নিরাপদ রং",
+     "আকার ও রং চেনার খেলা",
+     "১২ মাস+",
+     "মসৃণ কিনারা"
+    ]
    },
    {
     "cat": "খেলনা",
@@ -1095,7 +2216,16 @@
     "price": 550,
     "compare": 750,
     "prompt": "professional e-commerce product photo, set of colorful baby rattles and teethers, on pastel background, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "musical-baby-rattle-set-6-pcs",
+    "old_slug": "chhottosona-10",
+    "desc": "৬ পিস মিউজিক্যাল রেটল সেট — হালকা শব্দ আর উজ্জ্বল রঙে বাচ্চার মনোযোগ।",
+    "features": [
+     "নরম, ধরা সহজ",
+     "BPA-মুক্ত প্লাস্টিক",
+     "দাঁত ওঠার সময় চিবানো যায়",
+     "৩ মাস+"
+    ]
    },
    {
     "cat": "খেলনা",
@@ -1103,7 +2233,16 @@
     "price": 990,
     "compare": 1300,
     "prompt": "professional e-commerce product photo, soft cream colored teddy bear sitting, on pastel background, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "soft-teddy-bear-24-inch",
+    "old_slug": "chhottosona-11",
+    "desc": "২৪ ইঞ্চি নরম টেডি বিয়ার — আদরের সঙ্গী আর উপহারের জন্য সেরা।",
+    "features": [
+     "অতি নরম প্লাশ কাপড়",
+     "শক্ত করে সেলাই, চোখ খোলে না",
+     "২৪ ইঞ্চি",
+     "ধোয়া যায়"
+    ]
    },
    {
     "cat": "খেলনা",
@@ -1111,7 +2250,16 @@
     "price": 2250,
     "compare": 2900,
     "prompt": "professional e-commerce product photo, baby activity play gym mat with hanging toys, on bright nursery floor, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "baby-play-gym-mat",
+    "old_slug": "chhottosona-12",
+    "desc": "বেবি প্লে জিম ম্যাট — ঝুলন্ত খেলনা দেখে আর ধরে খেলতে খেলতে বেড়ে ওঠা।",
+    "features": [
+     "নরম প্যাডেড ম্যাট",
+     "৫টা ঝুলন্ত খেলনা",
+     "টামি টাইমের বালিশ",
+     "০–১২ মাস"
+    ]
    },
    {
     "cat": "বাচ্চা বহন",
@@ -1119,7 +2267,16 @@
     "price": 1650,
     "compare": 2100,
     "prompt": "professional e-commerce product photo, grey ergonomic baby carrier with padded straps, unbranded, on white background, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "6-in-1-baby-carrier",
+    "old_slug": "chhottosona-13",
+    "desc": "৬-ইন-১ বেবি ক্যারিয়ার — সামনে, পেছনে আর পাশে, মা-বাবা দুজনের জন্য।",
+    "features": [
+     "৬ ভাবে বহন করা যায়",
+     "চওড়া প্যাডেড কাঁধ ও কোমর বেল্ট",
+     "বাতাস চলাচলের মেশ",
+     "৩–৩৬ মাস, ২০ কেজি পর্যন্ত"
+    ]
    },
    {
     "cat": "বাচ্চা বহন",
@@ -1127,7 +2284,16 @@
     "price": 1450,
     "compare": 1850,
     "prompt": "professional e-commerce product photo, grey multifunction diaper bag backpack with bottle pockets, on white background, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "diaper-bag-backpack",
+    "old_slug": "chhottosona-14",
+    "desc": "ডায়াপার ব্যাগ ব্যাকপ্যাক — বোতল, ডায়াপার আর কাপড়ের আলাদা পকেট।",
+    "features": [
+     "১৪টা পকেট, ইনসুলেটেড বোতল পকেট",
+     "পানি-রোধী কাপড়",
+     "স্ট্রলারে ঝোলানোর হুক",
+     "চেঞ্জিং প্যাড সাথে"
+    ]
    },
    {
     "cat": "বাচ্চা বহন",
@@ -1135,7 +2301,16 @@
     "price": 6950,
     "compare": 8200,
     "prompt": "professional e-commerce product photo, lightweight foldable baby stroller in grey, on bright park background blurred, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "foldable-baby-stroller",
+    "old_slug": "chhottosona-15",
+    "desc": "এক হাতে ভাঁজ হয় এমন হালকা বেবি স্ট্রলার — ঘোরা আর শপিং সহজ।",
+    "features": [
+     "এক হাতে ভাঁজ",
+     "হেলানো যায় এমন সিট",
+     "সানশেড ও নিচে বাস্কেট",
+     "৫-পয়েন্ট সেফটি বেল্ট"
+    ]
    },
    {
     "cat": "বাচ্চা বহন",
@@ -1143,7 +2318,16 @@
     "price": 2650,
     "compare": 3300,
     "prompt": "professional e-commerce product photo, colorful musical baby walker with toy tray, on bright room, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "musical-baby-walker",
+    "old_slug": "chhottosona-16",
+    "desc": "মিউজিক্যাল বেবি ওয়াকার — গান আর খেলনার সাথে হাঁটা শেখা।",
+    "features": [
+     "উচ্চতা ৩ ধাপে বদলায়",
+     "মিউজিক ও লাইট প্যানেল",
+     "পড়ে যাওয়া রোধে চওড়া বেস",
+     "৬–১৮ মাস"
+    ]
    },
    {
     "cat": "গোসল ও যত্ন",
@@ -1151,7 +2335,16 @@
     "price": 1350,
     "compare": 1700,
     "prompt": "professional e-commerce product photo, foldable pastel blue baby bathtub, on white bathroom, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "foldable-baby-bath-tub",
+    "old_slug": "chhottosona-17",
+    "desc": "ফোল্ডিং বেবি বাথ টাব — ভাঁজ করে রাখা যায়, পিছলে না।",
+    "features": [
+     "ভাঁজ করলে চ্যাপ্টা হয়ে যায়",
+     "অ্যান্টি-স্লিপ পা",
+     "পানির তাপমাত্রা দেখার সেন্সর",
+     "নবজাতক থেকে ৩ বছর"
+    ]
    },
    {
     "cat": "গোসল ও যত্ন",
@@ -1159,7 +2352,16 @@
     "price": 550,
     "compare": 750,
     "prompt": "professional e-commerce product photo, soft white hooded baby towel with bear ears folded, on white background, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "hooded-baby-towel",
+    "old_slug": "chhottosona-18",
+    "desc": "হুডওয়ালা বেবি টাওয়েল — গোসলের পর মাথা আর শরীর একসাথে মোড়ানো।",
+    "features": [
+     "নরম বাঁশ-কটন কাপড়",
+     "কিউট কানওয়ালা হুড",
+     "দ্রুত পানি শোষে",
+     "৮০×৮০ সেমি"
+    ]
    },
    {
     "cat": "গোসল ও যত্ন",
@@ -1167,7 +2369,16 @@
     "price": 350,
     "compare": 480,
     "prompt": "professional e-commerce product photo, baby grooming kit with nail clipper, brush and comb in pastel case, on white background, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "baby-nail-cutter-set",
+    "old_slug": "chhottosona-19",
+    "desc": "বেবি নেইল কাটার সেট — ছোট্ট নখ নিরাপদে কাটার সব জিনিস।",
+    "features": [
+     "নেইল ক্লিপার, কাঁচি, ফাইল ও টুইজার",
+     "গোল মাথা — নিরাপদ",
+     "ছোট কেসে",
+     "নবজাতক থেকে"
+    ]
    },
    {
     "cat": "গোসল ও যত্ন",
@@ -1175,7 +2386,16 @@
     "price": 1250,
     "compare": 1600,
     "prompt": "professional e-commerce product photo, foldable baby bed with mosquito net canopy, on bright nursery room, centered, soft natural studio lighting, realistic textures, sharp focus, square 1:1, no text, no logo, no watermark, no people",
-    "variants": []
+    "variants": [],
+    "slug": "foldable-baby-bed-with-mosquito-net",
+    "old_slug": "chhottosona-20",
+    "desc": "মশারিসহ ফোল্ডিং বেবি বেড — মশা থেকে সুরক্ষা, যেকোনো জায়গায় বিছানো যায়।",
+    "features": [
+     "জিপার দেওয়া মশারি",
+     "ভাঁজ করে ব্যাগে নেওয়া যায়",
+     "নরম ম্যাট্রেস",
+     "০–১২ মাস"
+    ]
    }
   ],
   "about": "ছোট্টসোনা — নবজাতক থেকে ছোট বাচ্চাদের জন্য নিরাপদ আর আরামের পণ্য: খাওয়ানো, পোশাক, খেলনা, গোসল আর বহনের জিনিস।",
@@ -1189,6 +2409,34 @@
    "wide website hero banner photo, soft pastel nursery with baby toys, folded baby clothes and a teddy bear, soft natural light, realistic, lots of empty space on the left for text, 16:6 aspect ratio, no text, no logo, no watermark",
    "wide website hero banner photo, baby feeding set: bottles, silicone bib, spoon and bowl in pastel colors, soft natural light, realistic, lots of empty space on the left for text, 16:6 aspect ratio, no text, no logo, no watermark",
    "wide website hero banner photo, colorful wooden educational baby toys on a soft rug, soft natural light, realistic, lots of empty space on the left for text, 16:6 aspect ratio, no text, no logo, no watermark"
+  ],
+  "seo_title": "ছোট্টসোনা — নিরাপদ শিশু পণ্য, বেবি পোশাক, খেলনা ও যত্ন",
+  "seo_description": "ফিডার, বেবি পোশাক, খেলনা, ক্যারিয়ার, স্ট্রলার আর গোসলের পণ্য — নিরাপদ আর আরামদায়ক শিশু পণ্য, সারাদেশে ক্যাশ অন ডেলিভারি।",
+  "banners": [
+   {
+    "title": "সোনামণির নরম আরাম",
+    "sub": "১০০% কটনের নিউবর্ন পোশাক আর মসলিন কাঁথা",
+    "cta": "পোশাক দেখুন",
+    "badge": "নতুন কালেকশন",
+    "file": "chhottosona-newborn-clothes-banner",
+    "link": "cat:বাচ্চার পোশাক"
+   },
+   {
+    "title": "খেলতে খেলতে শেখা",
+    "sub": "কাঠের খেলনা, রেটল আর প্লে জিম — নিরাপদ উপাদানে তৈরি",
+    "cta": "খেলনা দেখুন",
+    "badge": "২০% ছাড়",
+    "file": "chhottosona-baby-toys-banner",
+    "link": "cat:খেলনা"
+   },
+   {
+    "title": "মায়ের ঝামেলা কম",
+    "sub": "বেবি ক্যারিয়ার, ডায়াপার ব্যাগ আর ফোল্ডিং স্ট্রলার",
+    "cta": "এখনই কিনুন",
+    "badge": "ফ্রি গিফট র‍্যাপ",
+    "file": "chhottosona-baby-carrier-stroller-banner",
+    "link": "cat:বাচ্চা বহন"
+   }
   ]
  }
 ]
