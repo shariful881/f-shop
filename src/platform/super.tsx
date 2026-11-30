@@ -246,6 +246,40 @@ function shopQuery(c: PCtx) {
   return { q, filter, sort, where: conds.length ? conds.join(" AND ") : "1=1", binds };
 }
 
+/* ---------- লাইভ: প্যানেল খোলা থাকলে প্রতি ২০ সেকেন্ডে (super-live.js) — নতুন দোকান, অর্ডার, রিচার্জ ---------- */
+const ORDER_TYPES = "('order_fee', 'trial_order', 'plan_order')";
+superApp.get("/live", async (c) => {
+  const db = c.env.PLATFORM_DB;
+  const topups = allowed(c, "topups");
+  const q = (sql: string) => db.prepare(sql);
+  const res = await db.batch([
+    q(`SELECT COUNT(*) total, SUM(created_at >= datetime('now', '-30 days')) s30 FROM shops WHERE ${NO_DEMO}`),
+    q(`SELECT id, name FROM shops WHERE ${NO_DEMO} ORDER BY created_at DESC, id DESC LIMIT 1`),
+    q(`SELECT SUM(created_at >= datetime(date('now', ${DHAKA}), '-6 hours')) today, COUNT(*) d30 FROM ledger
+       WHERE applied = 1 AND type IN ${ORDER_TYPES} AND created_at >= datetime('now', '-30 days') AND ${LEDGER_NO_DEMO}`),
+    q(`SELECT l.id, s.name FROM ledger l JOIN shops s ON s.id = l.shop_id
+       WHERE l.applied = 1 AND l.type IN ${ORDER_TYPES} AND s.demo_niche IS NULL ORDER BY l.id DESC LIMIT 1`),
+    q("SELECT COUNT(*) n FROM topups WHERE status = 'pending'"),
+    q("SELECT t.id, t.amount, s.name FROM topups t JOIN shops s ON s.id = t.shop_id WHERE t.status = 'pending' ORDER BY t.id DESC LIMIT 1"),
+  ]);
+  const one = <T,>(i: number) => (res[i]!.results[0] ?? null) as T | null;
+  const a = one<{ total: number; s30: number }>(0);
+  const o = one<{ today: number; d30: number }>(2);
+  const body: Record<string, unknown> = {
+    shops: a?.total ?? 0,
+    signups30: a?.s30 ?? 0,
+    lastShop: one<{ id: string; name: string }>(1),
+    ordersToday: o?.today ?? 0,
+    orders30: o?.d30 ?? 0,
+    lastOrder: one<{ id: number; name: string }>(3),
+  };
+  if (topups) {
+    body.topups = one<{ n: number }>(4)?.n ?? 0;
+    body.lastTopup = one<{ id: number; amount: number; name: string }>(5);
+  }
+  return c.json(body, 200, { "cache-control": "no-store" });
+});
+
 superApp.get("/shops", async (c) => {
   const db = c.env.PLATFORM_DB;
   const { q, filter, sort, where, binds } = shopQuery(c);
