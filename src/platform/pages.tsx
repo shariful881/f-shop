@@ -15,6 +15,7 @@ export type Fees = { plans: Record<PlanKey, Plan>; staff: number; trialDays: num
 
 /** মূল সাইটের হেডার মেনু — বড় পর্দায় পাশাপাশি লিংক, মোবাইলে ☰ চাপলে নিচে খোলে (JS ছাড়া, <details>) */
 const NAV: { href: string; label: string; icon: IconName; hint: string }[] = [
+  { href: "/services", label: "ওয়েবসাইট সার্ভিস", icon: "globe", hint: "কাস্টম ওয়েবসাইট বানিয়ে দিই" },
   { href: "/pricing", label: "দাম", icon: "tag", hint: "প্ল্যান আর খরচের হিসাব" },
   { href: "/#ready", label: "ডেমো", icon: "store", hint: "রেডি দোকান ঘুরে দেখুন" },
   { href: "/help", label: "সাহায্য", icon: "life-buoy", hint: "হেল্প সেন্টার আর গাইড" },
@@ -63,6 +64,15 @@ export const SiteFooter = ({ support }: { support?: string }) => (
         <a href="/help/open-shop">কীভাবে দোকান খুলবেন</a>
         <a href="/help/landing-page">ল্যান্ডিং পেজ বানানো</a>
         <a href="/contact">যোগাযোগ</a>
+      </nav>
+      <nav>
+        <b>ওয়েবসাইট সার্ভিস</b>
+        <a href="/services">সব সার্ভিস</a>
+        <a href="/services/ecommerce-website">ই-কমার্স ওয়েবসাইট</a>
+        <a href="/services/doctor-website">ডাক্তার ও ক্লিনিক</a>
+        <a href="/services/local-business-website">লোকাল বিজনেস</a>
+        <a href="/services/portfolio-website">পোর্টফোলিও</a>
+        <a href="/services/news-portal-website">নিউজ পোর্টাল</a>
       </nav>
       <nav>
         <b>নীতিমালা</b>

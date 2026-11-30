@@ -13,6 +13,7 @@ import { AboutPage, ContactPage, PlatformNotFoundPage, HelpArticlePage, HelpInde
 import { helpBySlug, HELP } from "./help";
 import { okCover, publishedPosts, postBySlug } from "./blog";
 import { superApp } from "./super";
+import { faqLd, INDEX_FAQ, SERVICES, serviceBySlug, serviceJsonLd, ServicePage, ServicesIndexPage, servicesListLd } from "./services";
 import { sameOriginPost, securityHeaders } from "../shop/middleware/base";
 import { logError } from "./errors";
 import { plans, TRIAL_PLAN } from "./plans";
@@ -125,6 +126,24 @@ platformApp.get("/contact", (c) => publicPage(c, "যোগাযোগ", (f) =>
 platformApp.get("/terms", (c) => publicPage(c, "শর্তাবলি", (f) => <TermsPage f={f} />, 200, { description: "SellxBD ব্যবহারের শর্তাবলি — সেবা, অ্যাকাউন্ট, চার্জ ও রিচার্জ, যা বিক্রি করা যাবে না।", crumbs: [["শর্তাবলি", "/terms"]] }));
 platformApp.get("/privacy", (c) => publicPage(c, "প্রাইভেসি নীতি", () => <PrivacyPage />, 200, { description: "SellxBD দোকানদার আর ক্রেতার কোন তথ্য রাখে, কীভাবে সুরক্ষিত রাখে আর কাদের সাথে শেয়ার হয়।", crumbs: [["প্রাইভেসি নীতি", "/privacy"]] }));
 platformApp.get("/refund", (c) => publicPage(c, "রিফান্ড নীতি", () => <RefundPage />, 200, { description: "SellxBD-তে রিচার্জের টাকা কখন, কীভাবে ফেরত পাবেন — ব্যবহার না হওয়া ব্যালেন্স, ভুল রিচার্জ আর সময়সীমার নিয়ম।", crumbs: [["রিফান্ড নীতি", "/refund"]] }));
+platformApp.get("/services", (c) => publicPage(c, "ওয়েবসাইট ডেভেলপমেন্ট সার্ভিস", (f) => <ServicesIndexPage support={f.support} />, 200, {
+  fullTitle: `ওয়েবসাইট ডেভেলপমেন্ট সার্ভিস — ই-কমার্স, ডাক্তার, লোকাল বিজনেস, পোর্টফোলিও, নিউজ পোর্টাল | ${PLATFORM_NAME}`,
+  description: "বাংলাদেশে কাস্টম ওয়েবসাইট বানানো — ই-কমার্স, ডাক্তার ও ক্লিনিক, লোকাল বিজনেস, পোর্টফোলিও আর নিউজ পোর্টাল। ডিজাইন থেকে লাইভ, ১ বছর হোস্টিং ফ্রি, বাংলায় সাপোর্ট।",
+  crumbs: [["সার্ভিস", "/services"]],
+  jsonLd: [servicesListLd(siteBase(c)), faqLd(INDEX_FAQ)],
+}));
+platformApp.get("/services/:slug", (c) => {
+  const s = serviceBySlug(c.req.param("slug"));
+  if (!s) return publicPage(c, "পাওয়া যায়নি", () => <PlatformNotFoundPage />, 404);
+  const path = `/services/${s.slug}`;
+  return publicPage(c, s.name, (f) => <ServicePage s={s} support={f.support} />, 200, {
+    fullTitle: `${s.title} | ${PLATFORM_NAME}`,
+    description: s.description,
+    path,
+    crumbs: [["সার্ভিস", "/services"], [s.name, path]],
+    jsonLd: serviceJsonLd(s, canon(c, path), siteBase(c)),
+  });
+});
 platformApp.notFound((c) => publicPage(c as PCtx, "পাওয়া যায়নি", () => <PlatformNotFoundPage />, 404));
 platformApp.get("/help", (c) => {
   const q = (c.req.query("q") || "").slice(0, 60);
@@ -197,7 +216,7 @@ platformApp.get("/llms.txt", async (c) => {
 platformApp.get("/robots.txt", (c) => c.text(`User-agent: *\nDisallow: /super\nDisallow: /admin\nDisallow: /help?q=\nSitemap: https://${c.env.PLATFORM_DOMAIN}/sitemap.xml\n`, 200, { "Cache-Control": "public, max-age=3600" }));
 platformApp.get("/sitemap.xml", async (c) => {
   const base = `https://${c.env.PLATFORM_DOMAIN}`;
-  const fixed = ["/", "/pricing", "/signup", "/about", "/contact", "/help", "/blog", "/terms", "/privacy", "/refund", ...HELP.map((h) => `/help/${h.slug}`)];
+  const fixed = ["/", "/services", ...SERVICES.map((x) => `/services/${x.slug}`), "/pricing", "/signup", "/about", "/contact", "/help", "/blog", "/terms", "/privacy", "/refund", ...HELP.map((h) => `/help/${h.slug}`)];
   const posts = await publishedPosts(c.env.PLATFORM_DB, 500);
   const esc = (x: string) => x.replace(/&/g, "&amp;").replace(/</g, "&lt;");
   const urls = [...fixed.map((p) => `<url><loc>${esc(base + p)}</loc></url>`), ...posts.map((p) => `<url><loc>${esc(`${base}/blog/${p.slug}`)}</loc><lastmod>${p.updated_at.slice(0, 10)}</lastmod></url>`)];
