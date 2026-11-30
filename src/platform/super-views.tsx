@@ -123,7 +123,7 @@ export const SuperShell = (p: {
               {n.group && (i === 0 || arr[i - 1]!.group !== n.group) && <div class="sa-nav-group">{n.group}</div>}
               <a href={n.href} class={p.active === n.key ? "active" : ""}>
                 <span class="sa-ico"><Icon name={n.icon} /></span>{n.label}
-                {n.key === "topups" && (p.pendingTopups ?? 0) > 0 && <span class="sa-badge">{bn(p.pendingTopups!)}</span>}
+                {n.key === "topups" && <span class="sa-badge" data-live-badge="topups" hidden={!p.pendingTopups}>{p.pendingTopups ? bn(p.pendingTopups) : ""}</span>}
                 {n.key === "support" && <span class="sa-badge" data-sx-nav-badge hidden={!p.openSupport}>{p.openSupport ? bn(p.openSupport) : ""}</span>}
               </a>
             </>
@@ -146,6 +146,14 @@ export const SuperShell = (p: {
             <input type="search" name="q" placeholder="দোকান, মোবাইল, ইমেইল, ডোমেইন খুঁজুন…" />
           </form>
           <div class="sa-top-actions">{p.actions}</div>
+          <div class="sa-livebar">
+            <span class="sa-live" data-live-state title="নতুন দোকান, অর্ডার আর রিচার্জ নিজে থেকে আসে — পেজ রিফ্রেশ লাগে না"><i></i><b>লাইভ</b></span>
+            <div class="sa-snd">
+              <button type="button" data-snd-btn aria-label="শব্দের সেটিং" aria-expanded="false" title="শব্দ">
+                <span class="sa-snd-on"><Icon name="volume-2" /></span><span class="sa-snd-off" hidden><Icon name="volume-x" /></span>
+              </button>
+            </div>
+          </div>
         </header>
         <main class="sa-content">
           {p.flash && <div class={`sa-alert ${p.flash.type === "ok" ? "sa-alert-ok" : "sa-alert-err"}`}>{p.flash.text}</div>}
@@ -153,17 +161,18 @@ export const SuperShell = (p: {
         </main>
       </div>
       <script src={`/js/admin.js?v=${ASSET_VERSION}`} defer></script>
+      <script src={`/js/super-live.js?v=${ASSET_VERSION}`} defer data-topups={can(p.admin.role, "topups") ? "1" : undefined}></script>
       {can(p.admin.role, "support") && <script src={`/js/support.js?v=${ASSET_VERSION}`} defer data-sx-agent="1"></script>}
     </body>
   </html>
 );
 
 /* ---------- ছোট উপাদান ---------- */
-export const Kpi = (p: { label: string; value: string; sub?: Child; tone?: "up" | "down" | "warn" | ""; href?: string }) => {
+export const Kpi = (p: { label: string; value: string; sub?: Child; tone?: "up" | "down" | "warn" | ""; href?: string; live?: string }) => {
   const inner = (
     <>
       <div class="sa-kpi-label">{p.label}</div>
-      <div class="sa-kpi-value">{p.value}</div>
+      <div class="sa-kpi-value" data-live={p.live}>{p.value}</div>
       {p.sub && <div class={`sa-kpi-sub ${p.tone ? `sa-${p.tone}` : ""}`}>{p.sub}</div>}
     </>
   );
@@ -198,7 +207,7 @@ export const BarChart = (p: { data: { label: string; value: number }[]; color?: 
         const h = Math.max(d.value > 0 ? 2 : 0, H - padB - y(d.value));
         return (
           <g>
-            <rect x={padL + i * bw + bw * 0.15} y={H - padB - h} width={bw * 0.7} height={h} rx="3" fill={p.color ?? "#0f766e"}>
+            <rect x={padL + i * bw + bw * 0.15} y={H - padB - h} width={bw * 0.7} height={h} rx="3" fill={p.color ?? "#0f766e"} style={`--sa-bi:${i}`}>
               <title>{d.label}: {fmt(d.value)}</title>
             </rect>
             {i % step === 0 && <text x={padL + i * bw + bw / 2} y={H - 6} class="sa-axis" text-anchor="middle">{d.label}</text>}
@@ -281,12 +290,12 @@ export const DashboardPage = ({ d, role }: { d: DashData; role: SuperRole }) => 
       <div class="sa-kpis">
         <Kpi label="আনুমানিক MRR" value={taka(d.mrr)} sub={`ARPU ${taka(d.arpu)} · ${bn(d.paying)}টা পেইড দোকান`} href={can(role, "finance") ? "/super/finance" : undefined} />
         <Kpi label="এই মাসের আয়" value={taka(d.revenue.month)} sub={sRev.text.replace("আগের ৩০ দিনের", "গত মাসের")} tone={sRev.tone} />
-        <Kpi label="মোট দোকান" value={n0(d.total)} sub={`আজ +${bn(d.new.today)} · ৭ দিনে +${bn(d.new.d7)}`} tone="up" href="/super/shops" />
+        <Kpi label="মোট দোকান" live="shops" value={n0(d.total)} sub={`আজ +${bn(d.new.today)} · ৭ দিনে +${bn(d.new.d7)}`} tone="up" href="/super/shops" />
         <Kpi label="সক্রিয় দোকান (৭ দিন)" value={n0(d.activeShops7)} sub={`${pct(d.total ? (d.activeShops7 / d.total) * 100 : 0)} দোকানে গত ৭ দিনে অর্ডার`} />
       </div>
       <div class="sa-kpis">
-        <Kpi label="কনফার্ম অর্ডার (৩০ দিন)" value={n0(d.orders.d30)} sub={sOrd.text} tone={sOrd.tone} />
-        <Kpi label="নতুন সাইনআপ (৩০ দিন)" value={n0(d.new.d30)} sub={sNew.text} tone={sNew.tone} />
+        <Kpi label="কনফার্ম অর্ডার (৩০ দিন)" live="orders30" value={n0(d.orders.d30)} sub={sOrd.text} tone={sOrd.tone} />
+        <Kpi label="নতুন সাইনআপ (৩০ দিন)" live="signups30" value={n0(d.new.d30)} sub={sNew.text} tone={sNew.tone} />
         <Kpi label="ট্রায়াল → পেইড" value={pct(d.conversion)} sub={`ট্রায়াল শেষ হওয়া ${bn(d.pastTrial)}টার মধ্যে রিচার্জ করেছে`} />
         <Kpi label="চার্ন (৩০ দিন)" value={pct(d.churnRate)} sub={`${bn(d.churn30)}টা দোকান বন্ধ/স্থগিত`} tone={d.churnRate > 5 ? "down" : ""} />
       </div>
@@ -295,7 +304,7 @@ export const DashboardPage = ({ d, role }: { d: DashData; role: SuperRole }) => 
         <Card title="আয় — শেষ ৩০ দিন" action={<span class="sa-muted">মোট {taka(d.revenue.d30)} · রিচার্জে এসেছে {taka(d.revenue.cash30)}</span>}>
           <BarChart data={d.charts.revenue} money color="#ea580c" />
         </Card>
-        <Card title="কনফার্ম অর্ডার — সব দোকান মিলিয়ে" action={<span class="sa-muted">আজ {n0(d.orders.today)}টা</span>}>
+        <Card title="কনফার্ম অর্ডার — সব দোকান মিলিয়ে" action={<span class="sa-muted">আজ <b data-live="ordersToday">{n0(d.orders.today)}</b>টা</span>}>
           <BarChart data={d.charts.orders} color="#0f766e" />
         </Card>
       </div>
