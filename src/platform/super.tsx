@@ -32,7 +32,7 @@ import { PLAN_KEYS, plans } from "./plans";
 import { clearSession, SUPER_COOKIES } from "../shop/lib/session-cookie";
 import { shopUrl, superFromCookie, type PCtx, type PEnv, type SuperRole } from "./lib";
 import {
-  AccountPage, AnnouncementsPage, GoogleSettings, BlogListPage, BlogEditPage, type BlogRow, ErrorsPage, type ErrorRow, DemosPage, type DemoRow, TemplateForm, TemplatesPage, type TplRow, AuditPage, can, DashboardPage, FinancePage, SecuritySettings, CourierReportSettings, FbPixelSettings, SettingsPage, ShopDetailPage, ShopsPage, SuperShell, TeamPage, TopupsPage,
+  AccountPage, AnnouncementsPage, GoogleSettings, BlogListPage, BlogEditPage, type BlogRow, ErrorsPage, type ErrorRow, DemosPage, type DemoRow, TemplateForm, TemplatesPage, type TplRow, AuditPage, can, DashboardPage, FinancePage, SecuritySettings, CourierReportSettings, FbPixelSettings, SettingsPage, ShopDetailPage, ShopsPage, SuperShell, OwnerPasswordPage, TeamPage, TopupsPage,
   SHOP_FILTERS, SHOP_SORTS, SUPER_ROLE_LABEL,
   type AnnRow, type AuditRow, type DashData, type FinanceData, type LedgerRow, type NoteRow, type SFlash, type ShopRow, type TeamRow, type TopupRow,
 } from "./super-views";
@@ -903,6 +903,36 @@ superApp.post("/demos/:key", async (c) => {
 });
 
 /** আগের ছবি ছাড়া কাঠের নমুনা পণ্য → ছবিসহ সাধারণ নমুনা (একটা দোকানে, বা যেসব দোকানে পুরনো নমুনা এখনো আছে) */
+/** পড়তে-বলতে সহজ পাসওয়ার্ড — গোলমেলে অক্ষর (0/O, 1/l/I) বাদ, যেমন Kp7m-Ra4t-Wq9z */
+export function readablePassword(): string {
+  const up = "ABCDEFGHJKLMNPQRSTUVWXYZ", low = "abcdefghijkmnpqrstuvwxyz", dig = "23456789";
+  const pick = (set: string) => {
+    const lim = 256 - (256 % set.length);
+    for (;;) { const b = crypto.getRandomValues(new Uint8Array(1))[0]!; if (b < lim) return set[b % set.length]!; }
+  };
+  const group = () => pick(up) + pick(low) + pick(dig) + pick(low);
+  return `${group()}-${group()}-${group()}`;
+}
+
+/** দোকানদার পাসওয়ার্ড ভুলে গেলে — সুপার অ্যাডমিন নতুন পাসওয়ার্ড বানিয়ে দেন; একবারই দেখায়, কোথাও সাধারণ লেখায় রাখা হয় না */
+superApp.post("/shops/:id/reset-password", async (c) => {
+  if (!allowed(c, "shop.status")) return forbidden(c);
+  const s = await loadShop(c, c.req.param("id"));
+  if (!s || s.deleted_at) return c.redirect("/super/shops", 303);
+  const password = readablePassword();
+  const u = await c.env.SHOP.getByName(s.id).resetOwnerPassword(s.id, await hashPassword(password), s.owner_email).catch(() => null);
+  if (!u) {
+    flash(c, "error", "এই দোকানে মালিকের অ্যাকাউন্ট পাওয়া যায়নি।");
+    return c.redirect(`/super/shops/${s.id}`, 303);
+  }
+  await audit(c, "shop.password_reset", "shop", s.id, `মালিকের নতুন পাসওয়ার্ড তৈরি (${u.email}) — সব ডিভাইস থেকে লগআউট`);
+  c.header("cache-control", "no-store");
+  const phone = normalizePhone(s.owner_phone);
+  return page(c, "নতুন পাসওয়ার্ড", "shops",
+    <OwnerPasswordPage shopId={s.id} shopName={s.name} ownerName={s.owner_name || u.name} email={u.email} password={password}
+      loginUrl={`${shopUrl(c.env, s.slug).replace(/\/+$/, "")}/admin/login`} phone={phone} />);
+});
+
 superApp.post("/shops/:id/refresh-samples", async (c) => {
   if (!allowed(c, "demos")) return forbidden(c);
   const id = c.req.param("id");

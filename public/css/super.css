@@ -503,3 +503,15 @@ a.sa-kpi:hover { border-color: #99f6e4; box-shadow: 0 6px 18px rgba(15,118,110,.
 .sa-livebar { display: flex; align-items: center; gap: 8px; flex: none; }
 .sa-top-actions:empty { display: none; }
 @media (max-width: 960px) { .sa-top-actions:empty + .sa-livebar { margin-left: auto; } }
+
+/* মালিকের নতুন পাসওয়ার্ড */
+.pw-card { max-width: 720px; }
+.pw-rows { display: grid; gap: 8px; margin: 14px 0; }
+.pw-row { display: grid; grid-template-columns: 110px 1fr auto; gap: 10px; align-items: center; padding: 10px 12px; border: 1px solid var(--sa-border, #e5e7eb); border-radius: 10px; }
+.pw-row > span { color: var(--sa-muted, #6b7280); font-size: 14px; }
+.pw-row code { word-break: break-all; font-size: 15px; }
+.pw-big { font-size: 20px !important; font-weight: 700; letter-spacing: .5px; }
+.pw-warn { background: #fff7ed; color: #9a3412; border: 1px solid #fed7aa; border-radius: 10px; padding: 10px 12px; font-size: 14px; }
+.pw-msg { width: 100%; font: inherit; font-size: 14px; padding: 10px; border: 1px solid var(--sa-border, #e5e7eb); border-radius: 10px; resize: vertical; }
+.pw-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+@media (max-width: 560px) { .pw-row { grid-template-columns: 1fr auto; } .pw-row > span { grid-column: 1 / -1; } }

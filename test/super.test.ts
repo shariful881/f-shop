@@ -168,6 +168,33 @@ describe("দোকানের নিয়ন্ত্রণ", () => {
   });
 });
 
+describe("মালিকের নতুন পাসওয়ার্ড", () => {
+  it("অ্যাডমিন নতুন পাসওয়ার্ড বানায়: একবার দেখায়, আগেরটা বাতিল, সব ডিভাইস লগআউট, অডিটে পাসওয়ার্ড নেই", async () => {
+    const old = await adminBrowser();
+    expect((await old.fetch("/admin")).status).toBe(200);
+    await pdb().prepare("UPDATE shops SET owner_email = 'Admin@test.com' WHERE id = ?").bind(DEMO_SHOP_ID).run();
+    const sup = await member("sup@t.com", "support");
+    expect((await post(sup, `/super/shops/${DEMO_SHOP_ID}/reset-password`)).status).toBe(403);
+    const b = await member("adm@t.com", "admin");
+    expect(await (await get(b, `/super/shops/${DEMO_SHOP_ID}`)).text()).toContain("মালিকের নতুন পাসওয়ার্ড তৈরি করুন");
+    const r = await post(b, `/super/shops/${DEMO_SHOP_ID}/reset-password`);
+    expect(r.status).toBe(200);
+    expect(r.headers.get("cache-control")).toContain("no-store");
+    const html = await r.text();
+    const pw = html.match(/class="pw-big">([^<]+)</)![1]!;
+    expect(pw).toMatch(/^[A-Z][a-z][2-9][a-z]-[A-Z][a-z][2-9][a-z]-[A-Z][a-z][2-9][a-z]$/);
+    expect(html).toContain("admin@test.com");
+    expect(html).toContain(".com/admin/login");
+    // পুরনো লগইন বাতিল, পুরনো পাসওয়ার্ড চলে না, নতুনটা চলে
+    expect((await old.fetch("/admin")).status).toBe(303);
+    expect((await new Browser().post("/admin/login", { email: "admin@test.com", password: "pass12345" })).status).toBe(422);
+    expect((await new Browser().post("/admin/login", { email: "admin@test.com", password: pw })).status).toBe(303);
+    const log = await pdb().prepare("SELECT detail FROM audit_log WHERE action = 'shop.password_reset'").first<{ detail: string }>();
+    expect(log!.detail).toContain("admin@test.com");
+    expect(log!.detail).not.toContain(pw);
+  });
+});
+
 describe("ঘোষণা", () => {
   it("সুপার অ্যাডমিনের ঘোষণা দোকানের অ্যাডমিন প্যানেলে দেখায়", async () => {
     const o = await member("owner@t.com", "owner");

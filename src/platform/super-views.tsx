@@ -10,7 +10,7 @@ import { PENDING_DAYS, PENDING_WARN } from "./domains";
 import type { Child } from "hono/jsx";
 import { ASSET_VERSION } from "../shop/views/layout";
 import { Icon, type IconName } from "../shop/views/icons";
-import { bn, dhakaTime, taka } from "../shop/lib/format";
+import { bn, dhakaTime, enNum, taka } from "../shop/lib/format";
 import type { SuperAdmin, SuperRole } from "./lib";
 import { BrandMark, BrandName, PLATFORM_NAME } from "./views";
 
@@ -570,6 +570,13 @@ export const ShopDetailPage = (p: {
       </div>
 
       <VerifyRiskBox s={s} canEdit={can(r, "shop.status")} />
+
+      {!s.deleted_at && !s.demo_niche && can(r, "shop.status") && (
+        <form method="post" action={`/super/shops/${s.id}/reset-password`} class="sa-form" style="margin:0 0 12px"
+          data-confirm="দোকানের মালিকের জন্য নতুন পাসওয়ার্ড তৈরি হবে। আগের পাসওয়ার্ড আর কাজ করবে না, আর মালিক সব ডিভাইস থেকে লগআউট হয়ে যাবেন। নতুন পাসওয়ার্ড শুধু একবার দেখাবে — তখনই কপি করে দোকানদারকে দিন। চালাবেন?">
+          <button class="sa-btn sa-btn-sm sa-btn-ghost">🔑 মালিকের নতুন পাসওয়ার্ড তৈরি করুন</button>
+        </form>
+      )}
 
       {!s.deleted_at && !s.demo_niche && can(r, "demos") && (
         <form method="post" action={`/super/shops/${s.id}/refresh-samples`} class="sa-form" style="margin:0 0 12px"
@@ -1347,6 +1354,31 @@ const VerifyRiskBox = ({ s, canEdit }: { s: ShopRow; canEdit: boolean }) => {
           )}
         </div>
       )}
+    </div>
+  );
+};
+
+/** নতুন পাসওয়ার্ড — একবারই দেখায়; কপি আর দোকানদারকে পাঠানোর তৈরি মেসেজ */
+export const OwnerPasswordPage = (p: { shopId: string; shopName: string; ownerName: string; email: string; password: string; loginUrl: string; phone: string | null }) => {
+  const msg = `আসসালামু আলাইকুম ${p.ownerName}, আপনার দোকান "${p.shopName}"-এর নতুন পাসওয়ার্ড তৈরি করা হয়েছে।\n\nলগইন লিংক: ${p.loginUrl}\nইমেইল: ${p.email}\nপাসওয়ার্ড: ${p.password}\n\nলগইন করার পর "সেটিংস → পাসওয়ার্ড" থেকে নিজের পছন্দের পাসওয়ার্ড দিয়ে দিন। — SellxBD সাপোর্ট`;
+  const wa = p.phone ? `https://wa.me/${p.phone.replace(/^0/, "880")}?text=${encodeURIComponent(msg)}` : null;
+  return (
+    <div class="sa-card pw-card">
+      <h2>🔑 নতুন পাসওয়ার্ড তৈরি হয়েছে</h2>
+      <p class="sa-muted">{p.shopName} — মালিক {p.ownerName}। আগের পাসওয়ার্ড আর কাজ করবে না, মালিক সব ডিভাইস থেকে লগআউট হয়েছেন।</p>
+      <div class="pw-rows">
+        <div class="pw-row"><span>লগইন লিংক</span><code>{p.loginUrl}</code><button type="button" class="sa-btn sa-btn-sm sa-btn-ghost" data-copy-text={p.loginUrl}><span>কপি</span></button></div>
+        <div class="pw-row"><span>ইমেইল</span><code>{p.email}</code><button type="button" class="sa-btn sa-btn-sm sa-btn-ghost" data-copy-text={p.email}><span>কপি</span></button></div>
+        <div class="pw-row"><span>পাসওয়ার্ড</span><code class="pw-big">{p.password}</code><button type="button" class="sa-btn sa-btn-sm" data-copy-text={p.password}><span>কপি</span></button></div>
+      </div>
+      <p class="pw-warn">⚠️ এই পাসওয়ার্ড শুধু এখনই দেখা যাচ্ছে — পেজ ছেড়ে গেলে আর দেখা যাবে না (আমরা কোথাও সাধারণ লেখায় রাখি না)। দরকার হলে আবার নতুন তৈরি করবেন।</p>
+      <h3>দোকানদারকে পাঠানোর মেসেজ</h3>
+      <textarea class="pw-msg" readonly rows={8}>{msg}</textarea>
+      <div class="pw-actions">
+        <button type="button" class="sa-btn" data-copy-text={msg}><span>কপি</span></button>
+        {wa && <a class="sa-btn sa-btn-ghost" href={wa} target="_blank" rel="noopener">WhatsApp-এ পাঠান ({enNum(p.phone!)})</a>}
+        <a class="sa-btn sa-btn-ghost" href={`/super/shops/${p.shopId}`}>← দোকানে ফিরুন</a>
+      </div>
     </div>
   );
 };

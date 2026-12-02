@@ -384,6 +384,26 @@ export class ShopDO extends DurableObject<WorkerEnv> {
   }
 
   /** সুপার অ্যাডমিনের জন্য দোকানের সংক্ষিপ্ত হিসাব (পণ্য, অর্ডার, বিক্রি) */
+  /**
+   * সুপার অ্যাডমিন থেকে দোকানের মালিকের নতুন পাসওয়ার্ড (শুধু hash আসে, আসল পাসওয়ার্ড DO-তে আসে না)।
+   * মালিক = দোকানের মালিকের ইমেইলের owner, না মিললে সবচেয়ে পুরনো সক্রিয় owner; সব ডিভাইস থেকে লগআউট, ভুল চেষ্টার লক খোলে।
+   */
+  async resetOwnerPassword(shopId: string, passwordHash: string, ownerEmail?: string | null): Promise<{ email: string; name: string } | null> {
+    await this.ensureInit(shopId, false);
+    const u = await this.db.prepare(
+      "SELECT id, email, name FROM users WHERE is_admin = 1 AND role = 'owner' ORDER BY lower(email) = ? DESC, active DESC, id LIMIT 1",
+    ).bind((ownerEmail || "").toLowerCase()).first<{ id: number; email: string; name: string }>();
+    if (!u) return null;
+    await this.db.batch([
+      this.db.prepare("UPDATE users SET password_hash = ?, active = 1 WHERE id = ?").bind(passwordHash, u.id),
+      this.db.prepare("DELETE FROM sessions WHERE user_id = ?").bind(u.id),
+      this.db.prepare("DELETE FROM login_tokens WHERE user_id = ?").bind(u.id),
+      this.db.prepare("DELETE FROM password_resets WHERE user_id = ?").bind(u.id),
+      this.db.prepare("DELETE FROM rate_limits WHERE key LIKE ?").bind(`loginfail:${u.email}:%`),
+    ]);
+    return { email: u.email, name: u.name };
+  }
+
   async quickStats(shopId: string) {
     await this.ensureInit(shopId, false);
     const p = await this.db.prepare("SELECT COUNT(*) total, COALESCE(SUM(is_active), 0) active FROM products").first<{ total: number; active: number }>();
