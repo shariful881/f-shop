@@ -13,7 +13,7 @@ import { raw } from "hono/html";
 
 export type PFlash = { type: "ok" | "error"; text: string } | null;
 
-export const DEFAULT_DESC = "ফেসবুক সেলারদের নিজের অনলাইন দোকান — ফেক অর্ডার আটকানো, রেডি দোকান, ল্যান্ডিং পেজ, Pixel + CAPI, Steadfast/Pathao/RedX এক ক্লিকে, ইনভয়েস, SMS আর ২৪ ঘণ্টা সাপোর্ট। ফ্রি প্ল্যান চিরকাল।";
+export const DEFAULT_DESC = "ফেসবুক সেলারদের নিজের অনলাইন দোকান — ফেক অর্ডার আটকানো, রেডি দোকান, ল্যান্ডিং পেজ, Pixel + CAPI, Steadfast/Pathao/RedX এক ক্লিকে, ইনভয়েস, SMS আর ২৪ ঘণ্টা সাপোর্ট। পুরো সেটআপ আমরা করে দিই।";
 
 /** JSON-LD নিরাপদে বসানো (</script> ভাঙতে না পারে) */
 const ld = (o: unknown) => raw(`<script type="application/ld+json">${JSON.stringify(o).replace(/</g, "\\u003c")}</script>`);
@@ -200,13 +200,13 @@ export const HomePage = ({ devMode, fees: f, demos = [], posts = [] }: { devMode
             রেডি দোকান, অ্যাডের ল্যান্ডিং পেজ, ফেক আটকানো, কুরিয়ারে এক ক্লিক, স্টক আর লাভের হিসাব — দোকান চালানোর সব এক প্যানেলে, মোবাইল থেকেই।
           </p>
           <div class="hp-cta">
-            <a href="/signup" class="btn btn-accent btn-lg">ফ্রিতে দোকান খুলুন <Icon name="arrow-right" /></a>
+            <a href="/signup" class="btn btn-accent btn-lg">দোকান খুলুন <Icon name="arrow-right" /></a>
             <a href="#ready" class="btn hp-ghost btn-lg">রেডি দোকান দেখুন</a>
           </div>
           <ul class="hp-trust">
-            <li><Icon name="check" size="sm" /> {bn(f.trialDays)} দিন সব ফিচার ফ্রি</li>
-            <li><Icon name="check" size="sm" /> কার্ড লাগবে না</li>
-            <li><Icon name="check" size="sm" /> ফ্রি প্ল্যান চিরকাল</li>
+            <li><Icon name="check" size="sm" /> পুরো সেটআপ আমরা করে দিই — ফ্রি</li>
+            <li><Icon name="check" size="sm" /> মাসে {taka(f.plans.small.price)} থেকে</li>
+            <li><Icon name="check" size="sm" /> অর্ডারে কোনো কমিশন নেই</li>
             <li><Icon name="check" size="sm" /> ২৪ ঘণ্টা বাংলায় সাপোর্ট</li>
           </ul>
           {devMode && <p><a href="/?shop=demoshop" class="btn hp-ghost">ডেমো দোকান (লোকাল)</a></p>}
@@ -437,14 +437,14 @@ export const HomePage = ({ devMode, fees: f, demos = [], posts = [] }: { devMode
     <section class="hp-sec hp-soft" id="price">
       <div class="wrap">
         <p class="hp-eyebrow">ন্যায্য দাম</p>
-        <h2 class="hp-title">৳০ থেকে শুরু — যত বড় হবেন, তত প্ল্যান</h2>
-        <p class="hp-sub">সব প্ল্যানে সব ফিচার। পার্থক্য শুধু মাসে কয়টা কনফার্ম অর্ডার। ফেক বা বাতিল অর্ডার গোনা হয় না।</p>
+        <h2 class="hp-title">মাসে {taka(f.plans.small.price)} থেকে — যত বড় হবেন, তত প্ল্যান</h2>
+        <p class="hp-sub">সব প্ল্যানে সব ফিচার, আর দোকানের পুরো সেটআপ আমরা করে দিই — ফ্রি। পার্থক্য শুধু মাসে কয়টা কনফার্ম অর্ডার। ফেক বা বাতিল অর্ডার গোনা হয় না।</p>
         <div class="hp-bill-tabs" role="tablist" aria-label="মাসিক বা বাৎসরিক">
           <button type="button" role="tab" class="on" aria-selected="true" data-bill="month">মাসিক</button>
           <button type="button" role="tab" aria-selected="false" data-bill="year">বাৎসরিক <span>১৫% ছাড়</span></button>
         </div>
         <div class="hp-plans" data-mode="month">
-          {(["free", "small", "grow", "big"] as const).map((k) => (
+          {(["small", "grow", "big"] as const).map((k) => (
             <div class={`hp-plan${k === "grow" ? " hp-plan-hot" : ""}`}>
               {k === "grow" && <span class="hp-plan-badge">সবচেয়ে জনপ্রিয়</span>}
               <h3>{P[k].name}</h3>
@@ -464,12 +464,12 @@ export const HomePage = ({ devMode, fees: f, demos = [], posts = [] }: { devMode
                 <li>{P[k].domain ? <><Icon name="check" size="sm" /> নিজের ডোমেইন</> : <><Icon name="x" size="sm" class="hp-no" /> নিজের ডোমেইন নেই</>}</li>
               </ul>
               {/* পুরো বক্সে চাপলেও সাইনআপে যায় (বাটনের ::after বক্স ঢেকে রাখে) */}
-              <a href="/signup" class={`btn ${k === "grow" ? "btn-accent" : "btn-outline"} hp-plan-cta`}>ফ্রি ট্রায়াল শুরু করুন <Icon name="arrow-right" size="sm" /></a>
+              <a href="/signup" class={`btn ${k === "grow" ? "btn-accent" : "btn-outline"} hp-plan-cta`}>শুরু করুন <Icon name="arrow-right" size="sm" /></a>
             </div>
           ))}
         </div>
         <div class="hp-price-foot">
-          <div class="h-calc" data-plans={JSON.stringify((["free", "small", "grow", "big"] as const).map((k) => ({ n: P[k].name, p: P[k].price, o: P[k].orders, e: P[k].extra })))}>
+          <div class="h-calc" data-plans={JSON.stringify((["small", "grow", "big"] as const).map((k) => ({ n: P[k].name, p: P[k].price, o: P[k].orders, e: P[k].extra })))}>
             <h3>আপনার জন্য কোনটা সস্তা?</h3>
             <label for="h-orders">মাসে কয়টা অর্ডার কনফার্ম হয়?</label>
             <input type="range" id="h-orders" min="0" max="3000" step="50" value="300" />
@@ -478,8 +478,8 @@ export const HomePage = ({ devMode, fees: f, demos = [], posts = [] }: { devMode
             <div class="h-calc-total"><span>মাসে মোট</span><b data-out="total">৳{bn(P.small.price)}</b></div>
           </div>
           <ul class="hp-price-notes">
-            <li><Icon name="gift" /> প্রথম {bn(f.trialDays)} দিন "{P.grow.name}" প্ল্যানের সব সুবিধা ফ্রি</li>
-            <li><Icon name="rotate-ccw" /> রিচার্জ না করলে দোকান বন্ধ হয় না — ফ্রি প্ল্যানে চলতে থাকে</li>
+            <li><Icon name="gift" /> দোকানের পুরো সেটআপ — পণ্য, ল্যান্ডিং পেজ, Pixel, কুরিয়ার — আমরা করে দিই, কোনো চার্জ নেই</li>
+            <li><Icon name="rotate-ccw" /> কোনো চুক্তি নেই — যে মাসে চান, সে মাসে প্যাকেজ নিন</li>
             <li><Icon name="wallet" /> bKash / Nagad দিয়ে রিচার্জ; বছরে নিলে ১৫% ছাড়</li>
             <li><Icon name="info" /> একটা ফেক পার্সেলের খরচেই অনেক সময় এক মাসের প্ল্যান চলে যায়</li>
             <li><a href="/pricing" class="hp-link">সব প্ল্যানের বিস্তারিত <Icon name="arrow-right" size="sm" /></a></li>
@@ -496,7 +496,7 @@ export const HomePage = ({ devMode, fees: f, demos = [], posts = [] }: { devMode
           <table class="h-compare">
             <thead><tr><th></th><th>শুধু ফেসবুক পেজ</th><th>ডেভেলপার দিয়ে সাইট</th><th class="h-us">SellxBD</th></tr></thead>
             <tbody>
-              <tr><td>শুরুর খরচ</td><td>৳০</td><td>হাজার হাজার টাকা</td><td class="h-us">৳০ — ফ্রি প্ল্যান</td></tr>
+              <tr><td>শুরুর খরচ</td><td>৳০</td><td>হাজার হাজার টাকা</td><td class="h-us">মাসে {taka(P.small.price)}, সেটআপ ফ্রি</td></tr>
               <tr><td>চালু হতে সময়</td><td>সাথে সাথে</td><td>কয়েক সপ্তাহ</td><td class="h-us">২ মিনিট, রেডি দোকান</td></tr>
               <tr><td>ফেক অর্ডার আর ক্রেতার রেকর্ড</td><td><Cross /></td><td>আলাদা খরচে</td><td class="h-us"><Check /></td></tr>
               <tr><td>Pixel + CAPI ঠিকমতো</td><td><Cross /></td><td>নির্ভর করে</td><td class="h-us"><Check /></td></tr>
@@ -517,12 +517,12 @@ export const HomePage = ({ devMode, fees: f, demos = [], posts = [] }: { devMode
         <div class="h-faq">
           {[
             ["কম্পিউটার বা কোডিং জানতে হবে?", "না। ফেসবুকে পোস্ট দিতে পারলেই চালাতে পারবেন। মোবাইল দিয়েই পুরো দোকান চালানো যায় — প্যানেল অ্যাপের মতো ফোনে বসিয়ে নিলে নতুন অর্ডারের নোটিফিকেশনও পাবেন।"],
-            ["সত্যিই ফ্রি?", `হ্যাঁ। ফ্রি প্ল্যানে মাসে ${bn(P.free.orders)}টা কনফার্ম অর্ডার পর্যন্ত একদম ৳০, সব ফিচারসহ। বেশি অর্ডার হলে বা স্টাফ/নিজের ডোমেইন লাগলে পেইড প্ল্যান নিন। শুধু খেয়াল রাখবেন: ফ্রি দোকান ৩০ দিন একদম ব্যবহার না হলে মুছে যায় (৭ দিন আগে জানানো হয়)।`],
+            ["ফ্রি প্ল্যান আছে?", `না। প্যাকেজ শুরু মাসে ৳${bn(P.small.price)} থেকে — সাথে দোকানের পুরো সেটআপ আমরা ফ্রিতে করে দিই। কেনার আগে রেডি দোকানগুলো ঘুরে দেখুন, আর দোকান খুলে প্যানেল সাজিয়ে দেখতে পারেন — প্যাকেজ চালু করলেই অর্ডার নেওয়া শুরু হবে।`],
             ["কোন ধরনের পণ্যের জন্য?", "যেকোনো পণ্য — পোশাক, স্কিনকেয়ার, খাবার, গ্যাজেট, কিচেন, শিশু পণ্য, হাতে বানানো জিনিস। ৬টা ধরনের রেডি দোকান আছে, বাকিগুলো নিজের মতো সাজিয়ে নিন।"],
             ["ফেক অর্ডার কীভাবে কমবে?", "ভুল নম্বর আর বারবার অর্ডার নিজে থেকে আটকায়। প্রতিটা অর্ডারে ক্রেতার আগের রেকর্ড দেখায় — কতবার নিয়েছে আর ফেরত দিয়েছে। ঝুঁকি থাকলে অগ্রিম ডেলিভারি চার্জ নিতে পারেন।"],
             ["অনলাইন পেমেন্ট নেওয়া যায়?", "ক্যাশ অন ডেলিভারি মূল। চাইলে ডেলিভারি চার্জ বা পুরো টাকা bKash/Nagad/Rocket-এ অগ্রিম নিতে পারেন — কাস্টমার Transaction ID দেয়, আপনি মিলিয়ে নেন। কার্ড পেমেন্ট এখনো নেই।"],
             ["টাকা কাটে কীভাবে?", `আগে bKash/Nagad দিয়ে রিচার্জ করবেন। প্ল্যানের টাকা (৳${bn(P.small.price)} থেকে) বিলের দিন কাটে; সীমার বেশি অর্ডার হলে মাস শেষে প্রতি অর্ডারে ৳${bn(P.small.extra)}/${bn(P.grow.extra)}/${bn(P.big.extra)} (প্ল্যান অনুযায়ী) — সীমার কাছে গেলে আগেই জানানো হয়। প্রতিটা হিসাব প্যানেলে দেখা যায়।`],
-            ["নিজের ডোমেইন ব্যবহার করা যাবে?", "হ্যাঁ, পেইড প্ল্যানে। প্যানেলে ডোমেইন যোগ করলে দুটো নেমসার্ভার পাবেন, ডোমেইন প্যানেলে বসালেই চালু। ডোমেইন না থাকলে ফ্রি subdomain।"],
+            ["নিজের ডোমেইন ব্যবহার করা যাবে?", "হ্যাঁ, সব প্যাকেজে। প্যানেলে ডোমেইন যোগ করলে দুটো নেমসার্ভার পাবেন, ডোমেইন প্যানেলে বসালেই চালু। ডোমেইন না থাকলে ফ্রি subdomain।"],
             ["কোন কোন কুরিয়ার আর SMS আছে?", "কুরিয়ার: Steadfast, Pathao আর RedX — নিজের মার্চেন্ট অ্যাকাউন্ট, পার্সেলের টাকা সরাসরি আপনার কাছে। SMS: BulkSMSBD, SMS.net.bd অথবা যেকোনো গেটওয়ের লিংক।"],
             ["আমার আর কাস্টমারের তথ্য কি নিরাপদ?", "প্রতিটা দোকানের তথ্য আলাদা ডাটাবেসে থাকে, অন্য দোকান দেখতে পায় না। ক্রেতার রেকর্ডে নম্বর গোপন কোডে রাখা হয়, দোকানের নাম দেখায় না। নিরাপত্তার জন্য প্যানেল থেকে এক ক্লিকে সব কাস্টমারের তালিকা নামানো বন্ধ — Excel কপি লাগলে সাপোর্ট থেকে পাবেন।"],
             ["সমস্যা হলে কীভাবে সাহায্য পাব?", "প্যানেলের কোণে সাপোর্ট বাটন — লাইভ চ্যাট বা স্ক্রিনশটসহ টিকেট, ২৪ ঘণ্টা। এছাড়া হেল্প সেন্টারে ধাপে ধাপে গাইড আছে।"],
@@ -559,10 +559,10 @@ export const HomePage = ({ devMode, fees: f, demos = [], posts = [] }: { devMode
       <div class="wrap hp-final-in">
         <div>
           <h2>আজই নিজের অনলাইন দোকান খুলুন</h2>
-          <p>২ মিনিটে চালু। {bn(f.trialDays)} দিন সব ফিচার ফ্রি, তারপরও ফ্রি প্ল্যানে চলতে পারে। কার্ড লাগবে না।</p>
+          <p>মাসে {taka(f.plans.small.price)} থেকে, পুরো সেটআপ আমরা করে দিই — ফ্রি। অর্ডারে কোনো কমিশন নেই।</p>
         </div>
         <div class="hp-final-cta">
-          <a href="/signup" class="btn btn-accent btn-lg">ফ্রিতে দোকান খুলুন <Icon name="arrow-right" /></a>
+          <a href="/signup" class="btn btn-accent btn-lg">দোকান খুলুন <Icon name="arrow-right" /></a>
           {f.support && <a href={`tel:${f.support}`} class="hp-final-call"><Icon name="phone" size="sm" /> {enNum(f.support)}</a>}
         </div>
       </div>
@@ -570,7 +570,7 @@ export const HomePage = ({ devMode, fees: f, demos = [], posts = [] }: { devMode
 
     <SiteFooter support={f.support} />
     <div class="hp-sticky" data-hp-sticky>
-      <div><b>{bn(f.trialDays)} দিন ফ্রি</b><small>কার্ড লাগবে না</small></div>
+      <div><b>মাসে {taka(f.plans.small.price)} থেকে</b><small>সেটআপ ফ্রি</small></div>
       <a href="/signup" class="btn btn-accent">দোকান খুলুন <Icon name="arrow-right" size="sm" /></a>
     </div>
     <script src={`/js/home.js?v=${ASSET_VERSION}`} defer></script>
@@ -587,7 +587,7 @@ export const SignupPage = (p: { values?: Record<string, string>; errors?: Record
     <div class="wrap narrow">
       <div class="login-box wide">
         <h1>দোকান খুলুন</h1>
-        <p class="muted">১ মাস সব ফিচার ফ্রি। কোনো কার্ড লাগবে না।</p>
+        <p class="muted">দোকান খুলে প্যানেল সাজিয়ে নিন। প্যাকেজ চালু করলেই অর্ডার নেওয়া শুরু — পুরো সেটআপ SellxBD টিম ফ্রিতে করে দেবে।</p>
         {p.alert && <div class="alert alert-error">{p.alert}</div>}
         {p.existing && (
           <div class="signup-exists">

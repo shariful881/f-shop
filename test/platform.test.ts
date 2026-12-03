@@ -53,10 +53,8 @@ describe("সাইনআপ", () => {
     expect(loc).toMatch(/^https:\/\/rahim\.ourdomain\.com\/admin\/auto-login\?t=[0-9a-f]{64}$/);
 
     const s = await shopRow("rahim");
-    expect(s).toMatchObject({ name: "রহিমের দোকান", owner_phone: "01712345678", owner_email: "rahim@example.com", status: "trial", trial_orders_left: 400, plan: "grow" });
-    const days = (new Date(s!.trial_ends_at.replace(" ", "T") + "Z").getTime() - Date.now()) / 86400000;
-    expect(days).toBeGreaterThan(29.9); // ট্রায়াল ১ মাস
-    expect(days).toBeLessThan(30.1);
+    expect(s).toMatchObject({ name: "রহিমের দোকান", owner_phone: "01712345678", owner_email: "rahim@example.com", status: "active", trial_orders_left: 0, plan: "free" });
+    expect(s!.trial_ends_at).toBeNull(); // ফ্রি প্ল্যান/ট্রায়াল নেই — প্যাকেজের টাকা রিচার্জ হলে অর্ডার চালু
 
     // দোকানের নিজস্ব ডাটাবেস: মালিক, দোকানের নাম, যোগাযোগ নম্বর, নমুনা পণ্য
     const db = shopDb(s!.id);
@@ -198,6 +196,8 @@ describe("সুপার অ্যাডমিন", () => {
   it("ট্রায়াল বাড়ানো যায়", async () => {
     await signup({ slug: "trial-x" }).res;
     const s = await shopRow("trial-x");
+    // নতুন দোকানে আর ট্রায়াল নেই — আগের ট্রায়ালের দোকান ধরে নিই
+    await env.PLATFORM_DB.prepare("UPDATE shops SET status = 'trial', trial_ends_at = datetime('now', '+14 days'), trial_orders_left = 400, plan = 'grow' WHERE id = ?").bind(s!.id).run();
     const b = await superBrowser();
     await post(b, `/super/shops/${s!.id}/extend-trial`, { days: "7" });
     const after = await shopRow("trial-x");

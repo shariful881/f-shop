@@ -15,7 +15,7 @@ import { NICHES, nicheByKey } from "../shop/lib/niches";
 import type { NicheImage } from "../shop/shop-do";
 
 /** ডেমো দোকানের আঁকা ছবি (demo/draw.py) — public repo থেকে */
-import { applyLedger, approveTopup, clearSettingsCache, num, platformSettings } from "./billing";
+import { activateIfUnpaid, applyLedger, approveTopup, clearSettingsCache, num, platformSettings } from "./billing";
 import { clearShopCache } from "./resolve";
 import { registerSuperSupport } from "./support-routes";
 import { registerSuperVisitors } from "./visitor-chat";
@@ -551,6 +551,7 @@ superApp.post("/shops/:id/adjust", async (c) => {
   const note = str(b.note, 200);
   if (amount && note && Math.abs(amount) <= 1_000_000) {
     await applyLedger(c.env.PLATFORM_DB, id, "adjust", amount, `adjust:${crypto.randomUUID()}`, `সমন্বয়: ${note}`);
+    if (amount > 0) await activateIfUnpaid(c.env.PLATFORM_DB, id);
     clearShopCache();
     await audit(c, "shop.adjust", "shop", id, `${amount > 0 ? "+" : ""}${amount} ৳ — ${note}`);
     flash(c, "ok", "ব্যালেন্স সমন্বয় হয়েছে।");

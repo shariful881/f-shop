@@ -16,7 +16,7 @@ import { superApp } from "./super";
 import { faqLd, INDEX_FAQ, SERVICES, serviceBySlug, serviceJsonLd, ServicePage, ServicesIndexPage, servicesListLd } from "./services";
 import { sameOriginPost, securityHeaders } from "../shop/middleware/base";
 import { logError } from "./errors";
-import { plans, TRIAL_PLAN } from "./plans";
+import { plans } from "./plans";
 import { errorPageHtml } from "../shop/lib/error-page";
 import { clientIp, isHttps, str, toInt } from "../shop/lib/http";
 import { normalizePhone } from "../shop/lib/phone";
@@ -83,7 +83,7 @@ async function loadFees(c: PCtx): Promise<Fees> {
 }
 
 /** হোমের description — ট্রায়ালের দিন সেটিংস থেকে (আগে "১৪ দিন" লেখা ছিল, আসলে ৩০) */
-const homeDesc = (f: Fees) => `কোড ছাড়া নিজের ই-কমার্স ওয়েবসাইট — রেডি দোকান, ল্যান্ডিং পেজ, ফেক অর্ডার আটকানো, Steadfast/Pathao/RedX, Pixel + CAPI। ${f.trialDays.toLocaleString("bn-BD")} দিন সব ফিচার ফ্রি, ফ্রি প্ল্যান চিরকাল।`;
+const homeDesc = (f: Fees) => `কোড ছাড়া নিজের ই-কমার্স ওয়েবসাইট — রেডি দোকান, ল্যান্ডিং পেজ, ফেক অর্ডার আটকানো, Steadfast/Pathao/RedX, Pixel + CAPI। মাসে ${tk(f.plans.small.price)} থেকে, পুরো সেটআপ আমরা করে দিই।`;
 
 /** Search Console/Bing যাচাই আর GA4 — সুপার অ্যাডমিন → সেটিংস → Google */
 async function siteTags(c: PCtx): Promise<PSeo["site"]> {
@@ -110,8 +110,8 @@ const publicPage = async (c: PCtx, title: string, body: (f: Fees) => Child, stat
 
 const tk = (n: number) => "৳" + n.toLocaleString("bn-BD");
 platformApp.get("/pricing", (c) => publicPage(c, "দাম ও হিসাব", (f) => <PricingPage f={f} />, 200, {
-  fullTitle: `ই-কমার্স ওয়েবসাইটের খরচ ও প্ল্যান — ফ্রি থেকে শুরু | ${PLATFORM_NAME}`,
-  description: (f) => `ই-কমার্স ওয়েবসাইট বানাতে কত খরচ? SellxBD-তে ফ্রি প্ল্যান থেকে শুরু, পেইড প্ল্যান মাসে ${tk(f.plans.small.price)} থেকে — ডোমেইন, হোস্টিং, সব ফিচার একসাথে, লুকানো খরচ নেই। ক্যালকুলেটরে হিসাব করে দেখুন।`,
+  fullTitle: `ই-কমার্স ওয়েবসাইটের খরচ ও প্ল্যান — মাসে ৳৪৪৯ থেকে | ${PLATFORM_NAME}`,
+  description: (f) => `ই-কমার্স ওয়েবসাইট বানাতে কত খরচ? SellxBD-তে প্যাকেজ মাসে ${tk(f.plans.small.price)} থেকে — ডোমেইন, হোস্টিং, সব ফিচার আর দোকানের পুরো সেটআপ একসাথে, লুকানো খরচ নেই। ক্যালকুলেটরে হিসাব করে দেখুন।`,
   crumbs: [["দাম ও হিসাব", "/pricing"]],
 }));
 platformApp.get("/about", (c) => publicPage(c, "আমাদের সম্পর্কে", (f) => <AboutPage f={f} />, 200, {
@@ -204,7 +204,7 @@ platformApp.get("/llms.txt", async (c) => {
   const posts = await publishedPosts(c.env.PLATFORM_DB, 30);
   const lines = [
     `# ${PLATFORM_NAME}`, "",
-    `> বাংলাদেশের ফেসবুক ও অনলাইন সেলারদের জন্য ই-কমার্স ওয়েবসাইট প্ল্যাটফর্ম (SaaS): কোড ছাড়া নিজের অনলাইন দোকান, ল্যান্ডিং পেজ, ফেক অর্ডার আটকানো, Steadfast/Pathao/RedX কুরিয়ার, Facebook Pixel + Conversions API। ফ্রি প্ল্যান আছে; পেইড প্ল্যান মাসে ৳${f.plans.small.price} থেকে।`, "",
+    `> বাংলাদেশের ফেসবুক ও অনলাইন সেলারদের জন্য ই-কমার্স ওয়েবসাইট প্ল্যাটফর্ম (SaaS): কোড ছাড়া নিজের অনলাইন দোকান, ল্যান্ডিং পেজ, ফেক অর্ডার আটকানো, Steadfast/Pathao/RedX কুরিয়ার, Facebook Pixel + Conversions API। প্যাকেজ মাসে ৳${f.plans.small.price} থেকে, দোকানের সেটআপ ফ্রি।`, "",
     "## মূল পেজ",
     `- [দাম ও প্ল্যান](${base}/pricing)`, `- [দোকান খুলুন](${base}/signup)`, `- [হেল্প সেন্টার](${base}/help)`, `- [আমাদের সম্পর্কে](${base}/about)`, `- [যোগাযোগ](${base}/contact)`, "",
     "## গাইড", ...HELP.map((h) => `- [${h.title}](${base}/help/${h.slug}): ${h.summary}`), "",
@@ -256,10 +256,10 @@ platformApp.get("/", async (c) => {
     "@context": "https://schema.org", "@type": "SoftwareApplication", name: PLATFORM_NAME, url: base,
     applicationCategory: "BusinessApplication", operatingSystem: "Web", inLanguage: "bn-BD", description: homeDesc(fees),
     publisher: { "@id": `${base}/#org` },
-    offers: (["free", "small", "grow", "big"] as const).map((k) => ({ "@type": "Offer", name: P[k].name, price: String(P[k].price), priceCurrency: "BDT", url: `${base}/pricing` })),
+    offers: (["small", "grow", "big"] as const).map((k) => ({ "@type": "Offer", name: P[k].name, price: String(P[k].price), priceCurrency: "BDT", url: `${base}/pricing` })),
   };
   const posts = (await publishedPosts(c.env.PLATFORM_DB, 3)).map((p) => ({ slug: p.slug, title: p.title, excerpt: p.excerpt }));
-  return html(c, <PLayout title={`ফ্রিতে ই-কমার্স ওয়েবসাইট বানান — ফেসবুক সেলারদের অনলাইন দোকান | ${PLATFORM_NAME}`} nav={publicNav}
+  return html(c, <PLayout title={`নিজের ই-কমার্স ওয়েবসাইট বানান — ফেসবুক সেলারদের অনলাইন দোকান | ${PLATFORM_NAME}`} nav={publicNav}
     description={homeDesc(fees)}
     seo={{ canonical: `${base}/`, jsonLd: [org, site, app], site: await siteTags(c) }}
     head={<link rel="stylesheet" href={`/css/home.css?v=${ASSET_VERSION}`} />}><HomePage devMode={c.env.DEV_MODE === "1"} fees={fees} demos={await demoLinks(c)} posts={posts} /></PLayout>, 200, true);
@@ -268,8 +268,8 @@ platformApp.get("/", async (c) => {
 /* ---------- সাইনআপ ---------- */
 platformApp.get("/signup", async (c) => {
   const niche = nicheByKey(c.req.query("niche"))?.key ?? "";
-  return html(c, <PLayout title={`দোকান খুলুন, ১ মাস ফ্রি — ${PLATFORM_NAME}`} nav={publicNav}
-    description="২ মিনিটে নিজের অনলাইন দোকান খুলুন — কোনো কোড বা কার্ড লাগবে না। রেডি দোকান, ফেক অর্ডার আটকানো, কুরিয়ার আর Pixel সব সাথেই। ১ মাস ফ্রি।"
+  return html(c, <PLayout title={`দোকান খুলুন — সেটআপ ফ্রি | ${PLATFORM_NAME}`} nav={publicNav}
+    description="২ মিনিটে নিজের অনলাইন দোকান খুলুন — কোনো কোড লাগবে না। রেডি দোকান, ফেক অর্ডার আটকানো, কুরিয়ার আর Pixel সব সাথেই। পুরো সেটআপ SellxBD টিম করে দেয়।"
     seo={{ canonical: canon(c, "/signup"), jsonLd: [crumbs(c, [["দোকান খুলুন", "/signup"]])], site: await siteTags(c) }}>
     <SignupPage domain={c.env.PLATFORM_DOMAIN} values={niche ? { niche } : undefined} {...await signupGuardProps(c)} /></PLayout>);
 });
@@ -374,10 +374,11 @@ platformApp.post("/signup", async (c) => {
   const risk = await riskFlags(c.env, { shop_name: values.shop_name!, slug: values.slug!, email: values.email!, phone: phone!, ip: clientIp(c) });
   try {
     await c.env.PLATFORM_DB.prepare(
-      `INSERT INTO shops (id, slug, name, owner_name, owner_phone, owner_email, status, trial_ends_at, trial_orders_left, niche, plan, usage_reset_at,
+      // ফ্রি প্ল্যান/ট্রায়াল নেই (৩ ডিসেম্বর ২০২৬): দোকান সাজানো যায়, প্রথম প্যাকেজের টাকা রিচার্জ হলে অর্ডার চালু
+      `INSERT INTO shops (id, slug, name, owner_name, owner_phone, owner_email, status, trial_ends_at, trial_orders_left, niche, plan,
          email_verified, phone_verified, signup_ip, risk)
-       VALUES (?, ?, ?, ?, ?, ?, 'trial', datetime('now', '+' || ? || ' days'), ?, ?, ?, datetime('now', '+1 month'), ?, ?, ?, ?)`,
-    ).bind(id, values.slug, values.shop_name, values.owner_name, phone, values.email, num(ps, "trial_days", 30), num(ps, "trial_orders", 400), values.niche || null, TRIAL_PLAN,
+       VALUES (?, ?, ?, ?, ?, ?, 'active', NULL, 0, ?, 'free', ?, ?, ?, ?)`,
+    ).bind(id, values.slug, values.shop_name, values.owner_name, phone, values.email, values.niche || null,
       needs.email ? 0 : 1, needs.phone ? 0 : 1, clientIp(c) || null, risk.join(",") || null).run();
   } catch {
     return fail({ slug: "এই ঠিকানা আগেই নেওয়া হয়েছে" });

@@ -2046,7 +2046,8 @@ async function renderBilling(c: Ctx, form?: { errors: Record<string, string>; va
     pdb.prepare("SELECT id, amount, method, sender, trx_id, status, created_at FROM topups WHERE shop_id = ? ORDER BY id DESC LIMIT 20").bind(shopId),
   ]);
   const plan = shop ? <PlanPanel plans={plansForShop(fees, shop.created_at)} oldPrices={onOldPrices(fees, shop.created_at)} oldUntil={fees.old_prices_until} shop={shop} trial={c.var.shopState.status === "trial"} staffFee={toInt(fees.staff_fee, 49)} settings={fees} /> : null;
-  const usage = shop ? <UsageOverview u={await loadUsage(pdb, shop, fees)} /> : null;
+  // প্যাকেজ চালু নেই (ফ্রি প্ল্যান বন্ধ) — ব্যবহারের হিসাব দেখানোর কিছু নেই
+  const usage = shop && !(shop.status === "active" && shop.plan === "free") ? <UsageOverview u={await loadUsage(pdb, shop, fees)} /> : null;
   return render(c, "বিলিং ও প্ল্যান", "billing",
     <BillingPage state={c.var.shopState} fees={fees} ledger={ledger!.results as LedgerRow[]} topups={topups!.results as TopupRow[]}
       usage={usage} plan={plan} errors={form?.errors} values={form?.values} />,
@@ -2299,7 +2300,7 @@ admin.post("/domain/buy", async (c) => {
   const domain = str(body.domain, 260).toLowerCase();
   const gate = await domainGate(c);
   if (!gate.ready) return renderDomain(c, undefined, { q: domain, offers: [], error: "আগে নিচের সব কাজ শেষ করুন, তারপর ডোমেইন কেনা যাবে।" });
-  if (!(await domainPlanOk(c))) return renderDomain(c, undefined, { q: domain, offers: [], error: "নিজের ডোমেইন ফ্রি প্ল্যানে নেই। বিলিং থেকে \"ছোট দোকান\" বা উপরের প্ল্যান নিন।" });
+  if (!(await domainPlanOk(c))) return renderDomain(c, undefined, { q: domain, offers: [], error: "নিজের ডোমেইন যুক্ত করতে আগে প্যাকেজ চালু করুন — বিলিং থেকে রিচার্জ করলেই চালু হবে।" });
   const n = normalizeDomain(domain, c.env.PLATFORM_DOMAIN);
   if (!n.domain) return renderDomain(c, undefined, { q: domain, offers: [], error: n.error! });
   if (body.agree !== "1") return renderDomain(c, undefined, { q: domain, offers: [], error: "কেনার শর্তে টিক দিন।" });
@@ -2351,7 +2352,7 @@ admin.post("/domain", async (c) => {
   if (c.var.shopState.status !== "trial") {
     const bs = await billingShop(c.env.PLATFORM_DB, c.env.SHOP_ID);
     if (bs && !planForShop(await platformSettings(c.env.PLATFORM_DB), bs.created_at, bs.plan).domain) {
-      return renderDomain(c, { value: input, error: "নিজের ডোমেইন ফ্রি প্ল্যানে নেই। বিলিং → \"ছোট দোকান\" বা উপরের প্ল্যান নিন (৳৩৯৯/মাস থেকে)।" });
+      return renderDomain(c, { value: input, error: "নিজের ডোমেইন যুক্ত করতে আগে প্যাকেজ চালু করুন — বিলিং থেকে রিচার্জ করলেই চালু হবে।" });
     }
   }
   const r = await addDomain(c.env.PLATFORM_DB, cfFromEnv(c.env), c.env.SHOP_ID, n.domain);

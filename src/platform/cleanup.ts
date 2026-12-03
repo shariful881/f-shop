@@ -7,7 +7,7 @@ import { hashPassword } from "../shop/lib/auth";
 
 /**
  * অচল দোকান (মোঃ-এর সিদ্ধান্ত, ১৫ নভেম্বর ২০২৬; বদল ২৭ নভেম্বর):
- * - ফ্রি প্ল্যানের চালু দোকানে ৩০ দিন লগইন/প্যানেল ব্যবহার বা কনফার্ম অর্ডার না হলে দোকানের সব ডাটা মুছে যায়
+ * - প্যাকেজ ছাড়া (plan = free) চালু দোকানে ৩০ দিন লগইন/প্যানেল ব্যবহার বা কনফার্ম অর্ডার না হলে দোকানের সব ডাটা মুছে যায়
  * - ৩০ দিন গোনা শুরু হয় শেষ লগইন/অর্ডার থেকে, কিন্তু **ট্রায়াল শেষের দিনের আগে নয়** — ট্রায়াল শেষে কমপক্ষে ৩০ দিন সময়
  * - বন্ধ (closed) করা দোকানও ৩০ দিন পরে মোছে
  * - পেইড প্ল্যান, ট্রায়াল, স্থগিত আর ডেমো দোকান মোছে না
@@ -26,7 +26,7 @@ export const NUDGE_DAYS = [3, 7] as const;
 
 /** দোকানের শেষ কাজের সময় (লগইন/প্যানেল, কনফার্ম অর্ডার, ট্রায়াল শেষ/চালু হওয়া, না থাকলে খোলার দিন) */
 const LAST_ACTIVE = "MAX(COALESCE(s.last_login_at, ''), COALESCE(s.last_order_at, ''), COALESCE(s.activated_at, ''), s.created_at)";
-/** ফ্রি প্ল্যানের চালু দোকান, পেইড প্ল্যানে যাওয়ার কথা নেই, ডেমো নয় */
+/** প্যাকেজ ছাড়া চালু দোকান (আগের ফ্রি প্ল্যান / টাকা না দেওয়া নতুন দোকান), পেইড প্ল্যানে যাওয়ার কথা নেই, ডেমো নয় */
 const FREE_IDLE = `s.status = 'active' AND s.plan = 'free' AND s.plan_next IS NULL AND s.demo_niche IS NULL AND s.deleted_at IS NULL`;
 /** ট্রায়ালে কতদিন প্যানেলে ঢোকেনি (সুপার অ্যাডমিনের "নিষ্ক্রিয় ট্রায়াল" ফিল্টারও) */
 export const TRIAL_IDLE_SQL = `s.status = 'trial' AND s.demo_niche IS NULL AND s.deleted_at IS NULL
@@ -89,7 +89,7 @@ export async function runShopCleanup(env: WorkerEnv): Promise<CleanupResult> {
       await mailOwner(env, s, `${name} — ${title}`, {
         preheader: "৩০ দিন দোকান ব্যবহার হয়নি — একবার প্যানেলে ঢুকলেই কিছু মুছবে না।", badge: "দোকান মুছে যাবে", title,
         greeting: "আসসালামু আলাইকুম,",
-        intro: `আপনার দোকান <b>${name}</b> প্রায় ৩০ দিন ব্যবহার হয়নি। ফ্রি প্ল্যানে অচল দোকান ${left === 1 ? "আগামীকাল" : "৭ দিন পরে"} নিজে থেকে মুছে যায় — পণ্য, অর্ডার, সেটিংস সব। রাখতে চাইলে নিচের বাটনে চেপে প্যানেলে একবার ঢুকুন, বা একটা প্ল্যান নিন।`,
+        intro: `আপনার দোকান <b>${name}</b> প্রায় ৩০ দিন ব্যবহার হয়নি। প্যাকেজ ছাড়া অচল দোকান ${left === 1 ? "আগামীকাল" : "৭ দিন পরে"} নিজে থেকে মুছে যায় — পণ্য, অর্ডার, সেটিংস সব। রাখতে চাইলে নিচের বাটনে চেপে প্যানেলে একবার ঢুকুন, বা একটা প্ল্যান নিন।`,
         facts: [["দোকান", name], ["ঠিকানা", `${s.slug}.${env.PLATFORM_DOMAIN}`]],
         button: { label: "প্যানেলে ঢুকুন", url: adminUrl(env, s.slug) },
         safety: "দোকান আর না রাখতে চাইলে কিছু করতে হবে না। পাসওয়ার্ড মনে না থাকলে লগইন পেজে \"পাসওয়ার্ড ভুলে গেছেন?\" চাপুন।",
@@ -104,7 +104,7 @@ export async function runShopCleanup(env: WorkerEnv): Promise<CleanupResult> {
     const mark = `d${day}`;
     const { results } = await db.prepare(
       `SELECT s.id, s.slug, s.name, s.owner_email FROM shops s
-       WHERE s.status = 'trial' AND s.demo_niche IS NULL AND s.deleted_at IS NULL
+       WHERE (s.status = 'trial' OR (s.status = 'active' AND s.plan = 'free' AND s.activated_at IS NULL)) AND s.demo_niche IS NULL AND s.deleted_at IS NULL
          AND s.created_at <= datetime('now', '-${day} days') AND s.created_at > datetime('now', '-${day + 7} days')
          AND MAX(COALESCE(s.last_login_at, ''), COALESCE(s.last_order_at, ''), s.created_at) <= datetime('now', '-${Math.min(day, 3)} days')
          AND COALESCE(s.nudged, '') NOT LIKE ? LIMIT ?`,
@@ -117,7 +117,7 @@ export async function runShopCleanup(env: WorkerEnv): Promise<CleanupResult> {
       await mailOwner(env, s, `${name} — দোকান সাজানো বাকি`, {
         preheader: "৫ মিনিটে প্রথম পণ্য যোগ করে দোকান চালু করুন।", badge: day === 3 ? "শুরু করুন" : "মনে করিয়ে দিচ্ছি",
         title: "আপনার দোকান সাজানো বাকি", greeting: "আসসালামু আলাইকুম,",
-        intro: `SellxBD-তে <b>${name}</b> খোলার ${day === 3 ? "৩" : "৭"} দিন হলো, কিন্তু এখনো প্যানেলে কাজ শুরু হয়নি। ফ্রি ট্রায়ালে সব ফিচার খোলা — প্রথম পণ্য যোগ করুন, ল্যান্ডিং পেজ বানান, তারপর Facebook-এ লিংক শেয়ার করলেই অর্ডার আসবে। আটকে গেলে আমাদের ফোন করুন, আমরা সাজিয়ে দিতে সাহায্য করব।`,
+        intro: `SellxBD-তে <b>${name}</b> খোলার ${day === 3 ? "৩" : "৭"} দিন হলো, কিন্তু এখনো প্যানেলে কাজ শুরু হয়নি। প্রথম পণ্য যোগ করুন, ল্যান্ডিং পেজ বানান — প্যাকেজ চালু করলেই Facebook থেকে অর্ডার আসা শুরু হবে। চাইলে পুরো দোকান SellxBD টিম সেটআপ করে দেবে, শুধু আমাদের ফোন করুন।`,
         facts: [["দোকান", name], ["ঠিকানা", `${s.slug}.${env.PLATFORM_DOMAIN}`]],
         button: { label: "দোকান সাজান", url: `${adminUrl(env, s.slug)}/products/new` },
         safety: "এই ইমেইল পেয়েছেন কারণ আপনি SellxBD-তে দোকান খুলেছেন। পাসওয়ার্ড মনে না থাকলে লগইন পেজে \"পাসওয়ার্ড ভুলে গেছেন?\" চাপুন।",

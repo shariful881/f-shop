@@ -2,7 +2,7 @@ import { env } from "cloudflare:test";
 import { beforeEach, describe, expect, it } from "vitest";
 import { adminBrowser, Browser, DB, DEMO_SHOP_ID, lastOrder, resetDb, setStatus } from "./helpers";
 import { hashPassword } from "../src/shop/lib/auth";
-import { chargeConfirmedOrder, runDailyBilling, clearSettingsCache } from "../src/platform/billing";
+import { activateIfUnpaid, approveTopup, chargeConfirmedOrder, runDailyBilling, clearSettingsCache } from "../src/platform/billing";
 import { clearShopCache } from "../src/platform/resolve";
 
 const P = "https://ourdomain.com";
@@ -66,14 +66,51 @@ describe("ট্রায়াল", () => {
     expect((await ledger("monthly")).map((l) => l.amount)).toEqual([-999]);
   });
 
-  it("ট্রায়ালের সময় শেষ, ব্যালেন্স নেই → দোকান বন্ধ হয় না, ফ্রি প্ল্যানে চলে", async () => {
+  it("ট্রায়ালের সময় শেষ, ব্যালেন্স নেই → প্যাকেজ বন্ধ, ৩ দিন অর্ডার চলে, তারপর বন্ধ; রিচার্জে আগের প্যাকেজ চালু", async () => {
     await setShop({ status: "trial", trial_ends_at: "2020-01-01 00:00:00", plan: "grow", balance: 0 });
     await new Browser().get("/");
-    const s = await shop();
+    let s = await shop();
     expect(s.status).toBe("active");
     expect(s.plan).toBe("free");
+    expect(s.plan_next).toBe("grow");
+    expect(s.next_bill_at).toBeNull();
     expect(s.balance).toBe(0);
+    const left = (new Date(s.unpaid_until.replace(" ", "T") + "Z").getTime() - Date.now()) / 86400000;
+    expect(left).toBeGreaterThan(2.9);
+    expect(left).toBeLessThan(3.1);
     expect((await new Browser().order({ phone: "01899999998" })).status).toBe(303);
+    const a = await adminBrowser();
+    expect(await (await a.get("/admin/orders")).text()).toContain("প্যাকেজের টাকা বাকি");
+    // গ্রেস শেষ → অর্ডার বন্ধ
+    await setShop({ unpaid_until: "2020-01-01 00:00:00" });
+    expect((await new Browser().order({ phone: "01899999997" })).status).toBe(403);
+    expect(await (await a.get("/admin/orders")).text()).toContain("কোনো প্যাকেজ চালু নেই");
+    // রিচার্জ অনুমোদন → "বাড়ন্ত" নিজে চালু
+    await pdb().prepare("INSERT INTO topups (shop_id, amount, method, sender, trx_id, status) VALUES (?, 1000, 'bkash', '01711111111', 'TRXG1', 'pending')").bind(DEMO_SHOP_ID).run();
+    const t = (await pdb().prepare("SELECT id FROM topups WHERE trx_id = 'TRXG1'").first<{ id: number }>())!;
+    expect((await approveTopup(pdb(), t.id)).message).toContain("প্যাকেজ চালু হয়েছে");
+    s = await shop();
+    expect([s.plan, s.balance, s.unpaid_until, s.period_orders]).toEqual(["grow", 1, null, 0]);
+    expect(new Date(s.next_bill_at.replace(" ", "T") + "Z").getTime()).toBeGreaterThan(Date.now() + 27 * 86400000);
+    clearShopCache();
+    expect((await new Browser().order({ phone: "01899999996" })).status).toBe(303);
+  });
+
+  it("নতুন দোকান (ফ্রি প্ল্যান নেই): প্যাকেজ চালুর আগে অর্ডার বন্ধ; ব্যালেন্স থাকলে প্যানেল থেকে প্যাকেজ চালু", async () => {
+    await setShop({ status: "active", plan: "free", unpaid_until: null, next_bill_at: null, balance: 449 });
+    expect((await new Browser().order({ phone: "01899999995" })).status).toBe(403);
+    const a = await adminBrowser();
+    const html = await (await a.get("/admin/billing")).text();
+    expect(html).toContain("কোনো প্যাকেজ চালু নেই");
+    expect(html).not.toContain('value="free"');
+    await a.post("/admin/billing/plan", { plan: "small", months: "1" });
+    const s = await shop();
+    expect([s.plan, s.balance, s.unpaid_until]).toEqual(["small", 0, null]);
+    clearShopCache();
+    expect((await new Browser().order({ phone: "01899999994" })).status).toBe(303);
+    // ফ্রি প্ল্যানে ফেরা যায় না
+    await a.post("/admin/billing/plan", { plan: "free", months: "1" });
+    expect((await shop()).plan).toBe("small");
   });
 
   it("ড্যাশবোর্ডে ট্রায়ালের তথ্য দেখায়", async () => {
@@ -184,12 +221,19 @@ describe("প্ল্যানের বিল আর মাস শেষের
     expect(new Date(s.next_bill_at.replace(" ", "T") + "Z").getTime()).toBeGreaterThan(Date.now());
   });
 
-  it("ব্যালেন্সে না কুলালে ফ্রি প্ল্যানে নামে, মাইনাস হয় না", async () => {
+  it("ব্যালেন্সে না কুলালে প্যাকেজ বন্ধ (মাইনাস হয় না), বিল থামে; রিচার্জ/সমন্বয়ে আবার চালু", async () => {
     await setShop({ balance: 100, plan: "small", next_bill_at: await yesterday() });
     await runDailyBilling(pdb());
-    const s = await shop();
-    expect(s.plan).toBe("free");
-    expect(s.balance).toBe(100);
+    await runDailyBilling(pdb());
+    let s = await shop();
+    expect([s.plan, s.plan_next, s.next_bill_at, s.balance]).toEqual(["free", "small", null, 100]);
+    expect(s.unpaid_until).toBeTruthy();
+    expect(await activateIfUnpaid(pdb(), DEMO_SHOP_ID)).toBe(false); // ১০০ টাকায় হয় না
+    await setShop({ balance: 500 });
+    expect(await activateIfUnpaid(pdb(), DEMO_SHOP_ID)).toBe(true);
+    s = await shop();
+    expect([s.plan, s.balance, s.unpaid_until]).toEqual(["small", 51, null]);
+    expect((await ledger("monthly")).map((l) => l.amount)).toEqual([-449]);
   });
 
   it("বাৎসরিক প্যাকে ১৫% ছাড়, পরের বিল ১২ মাস পরে", async () => {

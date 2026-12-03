@@ -49,6 +49,10 @@ export const StateBanner = ({ state }: { state?: ShopState }) => {
       const left = [!v.email && "ইমেইল", !v.phone && "মোবাইল"].filter(Boolean).join(" আর ");
       return <div class="banner banner-warn"><Icon name="shield-check" size="sm" /> {left} যাচাই বাকি{!v.phone ? " (মোবাইল: SellxBD টিম ফোন করে যাচাই করবে)" : ""} — যাচাই না হওয়া পর্যন্ত দোকানে অর্ডার নেওয়া বন্ধ আর Google-এ দেখাবে না। পণ্য, পেজ সব সাজাতে পারবেন। <a href="/admin/verify">এখনই যাচাই করুন</a></div>;
     }
+    case "unpaid":
+      return <div class="banner banner-bad"><Icon name="package" size="sm" /> কোনো প্যাকেজ চালু নেই — তাই দোকানে অর্ডার নেওয়া বন্ধ। রিচার্জ করলেই প্যাকেজ চালু হবে, আর দোকান সাজানো SellxBD টিম করে দেবে। <a href="/admin/billing">প্যাকেজ চালু করুন</a></div>;
+    case "payment_due":
+      return <div class="banner banner-warn"><Icon name="triangle-alert" size="sm" /> প্যাকেজের টাকা বাকি — {dhakaTime(state.grace_ends_at)} এর মধ্যে রিচার্জ না করলে দোকানে নতুন অর্ডার নেওয়া বন্ধ হবে। (ফ্রি প্ল্যান আর নেই।) <a href="/admin/billing">রিচার্জ করুন</a></div>;
     case "suspended":
       return <div class="banner banner-bad"><Icon name="triangle-alert" size="sm" /> দোকানটি সাময়িকভাবে স্থগিত করা হয়েছে। বিস্তারিত জানতে যোগাযোগ করুন।</div>;
     default: {

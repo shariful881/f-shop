@@ -28,7 +28,7 @@ describe("sellxbd.com SEO", () => {
     const types = ldOf(await (await get("/")).text()).map((x) => x["@type"]);
     expect(types).toEqual(["Organization", "WebSite", "SoftwareApplication"]);
     const app = ldOf(await (await get("/")).text())[2];
-    expect(app.offers.length).toBe(4);
+    expect(app.offers.length).toBe(3); // ফ্রি প্ল্যান নেই
     expect(app.offers[0].priceCurrency).toBe("BDT");
     const bc = ldOf(await (await get(`/help/${HELP[0]!.slug}`)).text())[0];
     expect(bc["@type"]).toBe("BreadcrumbList");

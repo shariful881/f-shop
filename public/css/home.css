@@ -162,8 +162,8 @@
 
 /* দাম */
 .hp-plans { display: grid; gap: 14px; margin-top: 28px; }
-@media (min-width: 640px) { .hp-plans { grid-template-columns: 1fr 1fr; } }
-@media (min-width: 1000px) { .hp-plans { grid-template-columns: repeat(4, 1fr); } }
+@media (min-width: 640px) and (max-width: 999px) { .hp-plans { grid-template-columns: 1fr 1fr; } .hp-plans > :last-child:nth-child(odd) { grid-column: 1 / -1; } }
+@media (min-width: 1000px) { .hp-plans { grid-template-columns: repeat(3, 1fr); } }
 .hp-plan { position: relative; background: #fff; border: 1.5px solid var(--hp-line); border-radius: 18px; padding: 22px 20px; display: flex; flex-direction: column; }
 .hp-plan h3 { margin: 0; font-size: 1.15rem; }
 .hp-plan-for { margin: 2px 0 12px; color: #64748b; font-size: .86rem; min-height: 2.6em; }

@@ -94,12 +94,15 @@ describe("ছবির জায়গার সীমা", () => {
   });
 });
 
-describe("ট্রায়াল ১ মাস", () => {
-  it("নতুন দোকানের ট্রায়াল ৩০ দিন, সাইনআপ পেজে লেখা", async () => {
+describe("ফ্রি প্ল্যান/ট্রায়াল নেই (৩ ডিসেম্বর ২০২৬)", () => {
+  it("সাইনআপ আর হোমে ফ্রির দাবি নেই, সেটআপ ফ্রির কথা আছে", async () => {
     const html = await (await new Browser().fetch("/signup", { base: "https://ourdomain.com" } as RequestInit)).text();
-    expect(html).toContain("১ মাস সব ফিচার ফ্রি");
+    expect(html).not.toContain("১ মাস সব ফিচার ফ্রি");
+    expect(html).toContain("পুরো সেটআপ SellxBD টিম ফ্রিতে করে দেবে");
     const home = await (await new Browser().fetch("/", { base: "https://ourdomain.com" } as RequestInit)).text();
-    expect(home).toContain("৩০ দিন");
+    expect(home).not.toContain("ফ্রি প্ল্যান চিরকাল");
+    expect(home).not.toContain("ফ্রিতে দোকান খুলুন");
+    expect(home).toContain("পুরো সেটআপ আমরা করে দিই");
   });
 });
 

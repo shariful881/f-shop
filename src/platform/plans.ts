@@ -26,7 +26,7 @@ export type Plan = {
  * সীমার পরে বাড়তি অর্ডার ৳৫/৪/৩ (ফ্রি-তে ৳৮, যাতে প্ল্যানের ক্রম ঠিক থাকে)।
  */
 const DEFAULTS: Record<PlanKey, Plan> = {
-  free: { key: "free", name: "ফ্রি", price: 0, orders: 30, extra: 8, staff: 0, domain: false, storage: 50, for: "নতুন বিক্রেতা, পরীক্ষা" },
+  free: { key: "free", name: "প্যাকেজ নেই", price: 0, orders: 30, extra: 8, staff: 0, domain: false, storage: 50, for: "টাকা দেওয়া প্যাকেজ চালু নেই (ফ্রি প্ল্যান ৩ ডিসেম্বর ২০২৬ থেকে বন্ধ)" },
   small: { key: "small", name: "ছোট দোকান", price: 449, orders: 150, extra: 5, staff: 1, domain: true, storage: 300, for: "ফেসবুক পেজের বিক্রেতা" },
   grow: { key: "grow", name: "বাড়ন্ত", price: 999, orders: 400, extra: 4, staff: 4, domain: true, storage: 1024, for: "নিয়মিত অ্যাড চালান যারা" },
   big: { key: "big", name: "বড় ব্র্যান্ড", price: 1999, orders: 1000, extra: 3, staff: 14, domain: true, storage: 3072, for: "দল আর গুদাম আছে যাদের" },
@@ -40,7 +40,11 @@ const LEGACY: Record<PlanKey, Plan> = {
   big: { ...DEFAULTS.big, price: 1499, orders: 5000, extra: 0.3 },
 };
 
-/** ট্রায়ালে কোন প্ল্যানের সুবিধা */
+/** নতুন দোকানের প্রথম প্যাকেজ (ফ্রি প্ল্যান নেই, ৩ ডিসেম্বর ২০২৬) */
+export const FIRST_PLAN: PlanKey = "small";
+/** বিক্রির প্যাকেজ — "free" এখন শুধু "প্যাকেজ নেই" বোঝায়, দেখানো হয় না */
+export const PAID_KEYS: PlanKey[] = ["small", "grow", "big"];
+/** পুরনো ট্রায়ালে কোন প্ল্যানের সুবিধা */
 export const TRIAL_PLAN: PlanKey = "grow";
 /** বাৎসরিক: ১২ মাসে ১৫% ছাড়; ৬ মাসে ১০% ছাড় */
 export const YEARLY_OFF = 0.15;
@@ -107,6 +111,7 @@ export function cheapestFor(s: PlatformSettings | Record<PlanKey, Plan>, orders:
   let best: { plan: Plan; cost: number } | null = null;
   const all = "free" in s && typeof (s as Record<PlanKey, Plan>).free === "object" ? (s as Record<PlanKey, Plan>) : plans(s as PlatformSettings);
   for (const p of Object.values(all)) {
+    if (p.key === "free") continue;
     const cost = p.price + overageCharge(p, orders);
     if (!best || cost < best.cost) best = { plan: p, cost };
   }

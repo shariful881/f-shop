@@ -1,13 +1,16 @@
 /**
  * বিলিং — মূল (প্ল্যাটফর্ম) ডাটাবেসে। প্ল্যানের বিবরণ: plans.ts
  * নিয়ম (১৫ নভেম্বর ২০২৬ থেকে):
- * - ট্রায়াল: trial_days দিন "বাড়ন্ত" প্ল্যান ফ্রি (অথবা trial_orders টা কনফার্ম অর্ডার)। কোনো চার্জ নেই
- * - বিলের দিন (next_bill_at) প্ল্যানের দাম আগে কাটে (১/৬/১২ মাস)। ব্যালেন্স না থাকলে দোকান ফ্রি প্ল্যানে নামে — বন্ধ হয় না
+ * - ৩ ডিসেম্বর ২০২৬ থেকে ফ্রি প্ল্যান আর ট্রায়াল নেই। নতুন দোকান প্যানেল সাজাতে পারে, কিন্তু প্রথম প্যাকেজের টাকা
+ *   (সাধারণত "ছোট দোকান") রিচার্জ হওয়া পর্যন্ত অর্ডার নেয় না। কোডে plan = "free" মানে এখন "টাকা দেওয়া প্যাকেজ নেই"।
+ * - পুরনো ট্রায়াল (status = 'trial') তার মেয়াদ পর্যন্ত চলে।
+ * - বিলের দিন (next_bill_at) প্ল্যানের দাম আগে কাটে (১/৬/১২ মাস)। ব্যালেন্স না থাকলে প্যাকেজ বন্ধ হয় (plan = "free"),
+ *   unpaid_until পর্যন্ত (grace_days দিন) অর্ডার চলে, তারপর বন্ধ। রিচার্জ হলে আগের প্যাকেজ নিজে চালু হয়
  * - প্রতিটা কনফার্ম অর্ডার গোনা হয় (ফেক/বাতিল নয়); মাস শেষে (usage_reset_at) সীমার বেশি অর্ডারের চার্জ একবারে কাটে
  * - প্ল্যানের বাইরের স্টাফ: প্রতিজন মাসে staff_fee
  * - ব্যালেন্স মাইনাস হলে grace_days দিন সতর্কবার্তা, তারপর নতুন অর্ডার বন্ধ
  */
-import { cyclePrice, extraStaff, isPlan, overageCharge, planForShop, TRIAL_PLAN, type PlanKey } from "./plans";
+import { cyclePrice, extraStaff, FIRST_PLAN, isPlan, overageCharge, planForShop, TRIAL_PLAN, type PlanKey } from "./plans";
 
 export type PlatformSettings = Record<string, string>;
 
@@ -27,6 +30,8 @@ export type BillingShop = {
   period_orders: number;
   usage_reset_at: string | null;
   created_at: string;
+  /** টাকা দেওয়া প্যাকেজ নেই — এই সময় পর্যন্ত তবুও অর্ডার চলে (না থাকলে সাথে সাথে বন্ধ) */
+  unpaid_until?: string | null;
   /** 0 = যাচাই বাকি (না থাকলে যাচাই করা ধরা হয়) */
   email_verified?: number;
   phone_verified?: number;
@@ -50,7 +55,7 @@ export const num = (s: PlatformSettings, key: string, def: number) => {
   return Number.isFinite(n) && n >= 0 ? n : def;
 };
 
-const SHOP_COLS = "id, status, balance, trial_ends_at, trial_orders_left, next_bill_at, low_balance_since, staff_count, plan, plan_next, cycle_next, cycle_months, period_orders, usage_reset_at, created_at";
+const SHOP_COLS = "id, status, balance, trial_ends_at, trial_orders_left, next_bill_at, low_balance_since, staff_count, plan, plan_next, cycle_next, cycle_months, period_orders, usage_reset_at, created_at, unpaid_until";
 
 export async function billingShop(db: D1Database, shopId: string) {
   return db.prepare(`SELECT ${SHOP_COLS} FROM shops WHERE id = ?`).bind(shopId).first<BillingShop>();
@@ -79,22 +84,26 @@ export async function applyLedger(db: D1Database, shopId: string, type: string, 
 }
 
 /**
- * বিলের দিন: প্ল্যানের দাম (১/৬/১২ মাস) + প্ল্যানের বাইরের স্টাফ। ব্যালেন্সে না কুলালে ফ্রি প্ল্যানে নামে (দোকান চলে)।
- * ফেরত দেয়: কত মাস পরে পরের বিল।
+ * বিলের দিন: প্ল্যানের দাম (১/৬/১২ মাস) + প্ল্যানের বাইরের স্টাফ।
+ * ব্যালেন্সে না কুলালে প্যাকেজ বন্ধ (plan = "free", আগের প্যাকেজ plan_next-এ মনে রাখা), unpaid_until পর্যন্ত অর্ডার চলে।
+ * ফেরত দেয়: কত মাস পরে পরের বিল; 0 = প্যাকেজ বন্ধ, আর বিল নেই (রিচার্জ হলে activateIfUnpaid চালু করে)।
  */
 async function renewPlan(db: D1Database, shop: BillingShop, s: PlatformSettings, periodRef: string): Promise<number> {
-  const scheduled = isPlan(shop.plan_next);
-  let key: PlanKey = scheduled ? (shop.plan_next as PlanKey) : isPlan(shop.plan) ? shop.plan : "free";
-  let months = key === "free" ? 1 : (scheduled && shop.cycle_next) || shop.cycle_months || 1;
-  let plan = planForShop(s, shop.created_at, key);
+  const scheduled = isPlan(shop.plan_next) && shop.plan_next !== "free";
+  const key: PlanKey = scheduled ? (shop.plan_next as PlanKey) : isPlan(shop.plan) ? shop.plan : "free";
+  const months = (scheduled && shop.cycle_next) || shop.cycle_months || 1;
+  const plan = planForShop(s, shop.created_at, key);
   const staffFee = num(s, "staff_fee", 49);
-  let price = cyclePrice(plan.price, months);
-  let staff = extraStaff(plan, shop.staff_count) * staffFee * months;
-  if (key !== "free" && shop.balance < price + staff) {
-    key = "free"; months = 1; plan = planForShop(s, shop.created_at, "free");
-    price = 0; staff = extraStaff(plan, shop.staff_count) * staffFee;
+  const price = cyclePrice(plan.price, months);
+  const staff = extraStaff(plan, shop.staff_count) * staffFee * months;
+  if (key === "free" || shop.balance < price + staff) {
+    await db.prepare(
+      `UPDATE shops SET plan = 'free', plan_next = ?, cycle_next = ?, next_bill_at = NULL,
+         unpaid_until = COALESCE(unpaid_until, datetime('now', ?)) WHERE id = ?`,
+    ).bind(key === "free" ? shop.plan_next ?? null : key, key === "free" ? shop.cycle_next ?? null : months, `+${num(s, "grace_days", 3)} days`, shop.id).run();
+    return 0;
   }
-  await db.prepare("UPDATE shops SET plan = ?, plan_next = NULL, cycle_next = NULL, cycle_months = ? WHERE id = ?").bind(key, months, shop.id).run();
+  await db.prepare("UPDATE shops SET plan = ?, plan_next = NULL, cycle_next = NULL, cycle_months = ?, unpaid_until = NULL WHERE id = ?").bind(key, months, shop.id).run();
   const total = price + staff;
   if (total > 0) {
     const parts = [price ? `${plan.name} ${months > 1 ? `${months} মাস` : "মাসিক"} ৳${price}` : "", staff ? `${extraStaff(plan, shop.staff_count)} জন বাড়তি স্টাফ ৳${staff}` : ""].filter(Boolean);
@@ -103,7 +112,32 @@ async function renewPlan(db: D1Database, shop: BillingShop, s: PlatformSettings,
   return months;
 }
 
-/** ট্রায়াল শেষ → চালু; বেছে নেওয়া প্ল্যানের প্রথম বিল (ব্যালেন্স না থাকলে ফ্রি) */
+/**
+ * প্যাকেজ নেই এমন চালু দোকানে রিচার্জ/সমন্বয়ের পর: ব্যালেন্সে কুলালে প্যাকেজ চালু
+ * (আগে বেছে রাখা বা আগের প্যাকেজ, না থাকলে "ছোট দোকান")। ফেরত দেয়: চালু হলো কি না।
+ */
+export async function activateIfUnpaid(db: D1Database, shopId: string, s?: PlatformSettings): Promise<boolean> {
+  const shop = await billingShop(db, shopId);
+  if (!shop || shop.status !== "active" || shop.plan !== "free") return false;
+  s ??= await platformSettings(db);
+  const key: PlanKey = isPlan(shop.plan_next) && shop.plan_next !== "free" ? (shop.plan_next as PlanKey) : FIRST_PLAN;
+  const months = shop.cycle_next || 1;
+  const plan = planForShop(s, shop.created_at, key);
+  const price = cyclePrice(plan.price, months);
+  const staff = extraStaff(plan, shop.staff_count) * num(s, "staff_fee", 49) * months;
+  if (shop.balance < price + staff) return false;
+  const upd = await db.prepare(
+    `UPDATE shops SET plan = ?, plan_next = NULL, cycle_next = NULL, cycle_months = ?, unpaid_until = NULL,
+       next_bill_at = datetime('now', ?), period_orders = 0, usage_reset_at = datetime('now', '+1 month'),
+       activated_at = COALESCE(activated_at, datetime('now')) WHERE id = ? AND plan = 'free' AND status = 'active'`,
+  ).bind(key, months, `+${months} months`, shopId).run();
+  if (!upd.meta.changes) return false;
+  const parts = [`${plan.name} ${months > 1 ? `${months} মাস` : "মাসিক"} ৳${price}`, staff ? `${extraStaff(plan, shop.staff_count)} জন বাড়তি স্টাফ ৳${staff}` : ""].filter(Boolean);
+  await applyLedger(db, shopId, "monthly", -(price + staff), `activate:${new Date().toISOString().slice(0, 19)}`, `প্যাকেজ চালু: ${parts.join(" + ")}`);
+  return true;
+}
+
+/** ট্রায়াল শেষ → চালু; বেছে নেওয়া প্ল্যানের প্রথম বিল (ব্যালেন্স না থাকলে প্যাকেজ বন্ধ, গ্রেসের পরে অর্ডার বন্ধ) */
 export async function endTrial(db: D1Database, shopId: string, s: PlatformSettings): Promise<boolean> {
   const upd = await db.prepare(
     `UPDATE shops SET status = 'active', activated_at = datetime('now'), status_changed_at = datetime('now'),
@@ -113,7 +147,7 @@ export async function endTrial(db: D1Database, shopId: string, s: PlatformSettin
   const shop = await billingShop(db, shopId);
   if (shop) {
     const months = await renewPlan(db, shop, s, `trial-end:${shopId}`);
-    await db.prepare("UPDATE shops SET next_bill_at = datetime('now', ?) WHERE id = ?").bind(`+${months} months`, shopId).run();
+    if (months) await db.prepare("UPDATE shops SET next_bill_at = datetime('now', ?) WHERE id = ?").bind(`+${months} months`, shopId).run();
   }
   return true;
 }
@@ -183,7 +217,8 @@ export async function approveTopup(db: D1Database, topupId: number): Promise<{ o
   if (!upd.meta.changes) return { ok: false, message: "এটা আগেই সিদ্ধান্ত হয়েছে" };
   await applyLedger(db, t.shop_id, "topup", t.amount, `topup:${t.id}`, `${topupMethod(t.method)} ${t.trx_id}`);
   await db.prepare("UPDATE shops SET first_topup_at = COALESCE(first_topup_at, datetime('now')) WHERE id = ?").bind(t.shop_id).run();
-  return { ok: true, message: `৳${t.amount} ব্যালেন্সে যোগ হয়েছে` };
+  const on = await activateIfUnpaid(db, t.shop_id);
+  return { ok: true, message: `৳${t.amount} ব্যালেন্সে যোগ হয়েছে${on ? " — প্যাকেজ চালু হয়েছে" : ""}` };
 }
 
 /**
@@ -205,16 +240,17 @@ export async function runDailyBilling(db: D1Database): Promise<{ trialsEnded: nu
   ).all<BillingShop>();
   for (const shop of due) {
     // যত বিল বাকি, এক এক করে (সাধারণত একটাই)
-    let next = shop.next_bill_at!;
+    let next: string | null = shop.next_bill_at!;
     let guard = 0;
-    while (next <= sqlNow() && guard++ < 24) {
+    while (next && next <= sqlNow() && guard++ < 24) {
       const cur = (await billingShop(db, shop.id))!;
       const months = await renewPlan(db, cur, s, `month:${next.slice(0, 10)}`);
+      if (!months) { next = null; break; } // প্যাকেজ বন্ধ — renewPlan বিলের দিন মুছে দিয়েছে
       monthsCharged++;
-      const row = await db.prepare("SELECT datetime(?, ?) AS n").bind(next, `+${months} months`).first<{ n: string }>();
+      const row: { n: string } | null = await db.prepare("SELECT datetime(?, ?) AS n").bind(next, `+${months} months`).first<{ n: string }>();
       next = row!.n;
     }
-    await db.prepare("UPDATE shops SET next_bill_at = ? WHERE id = ?").bind(next, shop.id).run();
+    if (next) await db.prepare("UPDATE shops SET next_bill_at = ? WHERE id = ?").bind(next, shop.id).run();
   }
 
   // মাস শেষ: সীমার বেশি অর্ডারের চার্জ, তারপর গোনা শূন্য থেকে
@@ -245,7 +281,7 @@ function sqlNow(): string {
 export type ShopState = {
   status: string;
   accepting: boolean;
-  reason: "ok" | "trial" | "low_balance" | "blocked_balance" | "suspended" | "unverified";
+  reason: "ok" | "trial" | "low_balance" | "blocked_balance" | "suspended" | "unverified" | "unpaid" | "payment_due";
   /** যাচাই বাকি থাকলে কোনটা বাকি (reason "unverified") */
   verify?: { email: boolean; phone: boolean };
   balance: number;
@@ -268,7 +304,7 @@ export function computeState(shop: BillingShop, s: PlatformSettings): ShopState 
     usage: undefined as ShopState["usage"],
     storage_mb: planForShop(s, shop.created_at, shop.status === "trial" ? TRIAL_PLAN : shop.plan).storage,
   };
-  if (shop.status === "active") {
+  if (shop.status === "active" && shop.plan !== "free") {
     const p = planForShop(s, shop.created_at, shop.plan);
     base.usage = { used: shop.period_orders ?? 0, limit: p.orders, extra: p.extra, plan: p.name };
   }
@@ -278,6 +314,12 @@ export function computeState(shop: BillingShop, s: PlatformSettings): ShopState 
     return { ...base, accepting: false, reason: "unverified", verify: { email: shop.email_verified !== 0, phone: shop.phone_verified !== 0 } };
   }
   if (shop.status === "trial") return { ...base, accepting: true, reason: "trial" };
+  // টাকা দেওয়া প্যাকেজ নেই: নতুন দোকানে সাথে সাথে, বিল না দেওয়া দোকানে unpaid_until-এর পরে অর্ডার বন্ধ
+  if (shop.status === "active" && shop.plan === "free") {
+    const until = shop.unpaid_until ? new Date(shop.unpaid_until.replace(" ", "T") + "Z").getTime() : NaN;
+    if (Number.isFinite(until) && Date.now() < until) return { ...base, grace_ends_at: shop.unpaid_until!, accepting: true, reason: "payment_due" };
+    return { ...base, accepting: false, reason: "unpaid" };
+  }
   if (shop.balance < 0 && shop.low_balance_since) {
     const since = new Date(shop.low_balance_since.replace(" ", "T") + "Z").getTime();
     const graceEnd = since + num(s, "grace_days", 3) * 86_400_000;
@@ -319,7 +361,7 @@ export function unusedCredit(paid: number, months: number, nextBillAt: string | 
 export async function changePlan(db: D1Database, shopId: string, key: PlanKey, months: number, s: PlatformSettings): Promise<PlanChange> {
   const shop = await billingShop(db, shopId);
   if (!shop) return { ok: false, message: "দোকান পাওয়া যায়নি" };
-  if (key === "free") months = 1;
+  if (key === "free") return { ok: false, message: "ফ্রি প্ল্যান আর নেই — একটা প্যাকেজ বেছে নিন।" };
   const next = planForShop(s, shop.created_at, key);
   if (shop.status === "trial") {
     await db.prepare("UPDATE shops SET plan = ?, cycle_months = ?, plan_next = NULL, cycle_next = NULL WHERE id = ?").bind(key, months, shopId).run();
@@ -347,8 +389,14 @@ export async function changePlan(db: D1Database, shopId: string, key: PlanKey, m
   const label = `${next.name} ${months > 1 ? `${months} মাস` : "মাসিক"}`;
   if (charge > 0) await applyLedger(db, shopId, "plan_change", -charge, `plan:${key}:${months}:${stamp}`, `${label} ৳${newTotal}${credit ? ` − আগের প্ল্যানের না-ব্যবহৃত ৳${credit}` : ""}`);
   if (refund > 0) await applyLedger(db, shopId, "plan_change", refund, `plan-credit:${key}:${months}:${stamp}`, `আগের প্ল্যানের না-ব্যবহৃত ৳${credit} − ${label} ৳${newTotal} — বাকিটা ব্যালেন্সে`);
-  await db.prepare("UPDATE shops SET plan = ?, plan_next = NULL, cycle_next = NULL, cycle_months = ?, next_bill_at = datetime('now', ?) WHERE id = ?")
-    .bind(key, months, `+${months} months`, shopId).run();
+  // প্যাকেজ ছাড়া দোকান (plan = free) থেকে: নতুন মাস শুরু, অর্ডার গোনা শূন্য থেকে
+  const fresh = cur.key === "free";
+  await db.prepare(
+    `UPDATE shops SET plan = ?, plan_next = NULL, cycle_next = NULL, cycle_months = ?, next_bill_at = datetime('now', ?), unpaid_until = NULL,
+       period_orders = CASE WHEN ? THEN 0 ELSE period_orders END,
+       usage_reset_at = CASE WHEN ? THEN datetime('now', '+1 month') ELSE usage_reset_at END,
+       activated_at = COALESCE(activated_at, datetime('now')) WHERE id = ?`,
+  ).bind(key, months, `+${months} months`, fresh ? 1 : 0, fresh ? 1 : 0, shopId).run();
   const tail = charge ? ` — ৳${charge} কেটেছে` : refund ? ` — আগের প্ল্যানের বাকি ৳${refund} ব্যালেন্সে ফেরত গেছে` : "";
   return { ok: true, message: `"${next.name}" প্ল্যান চালু হয়েছে${tail}।`, charged: charge, credited: refund };
 }

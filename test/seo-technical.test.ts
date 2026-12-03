@@ -29,9 +29,9 @@ beforeEach(async () => {
 describe("title আর description", () => {
   it("হোম, দাম, ব্লগে সার্চের শব্দ; ভুল '১৪ দিন' নেই; FAQ-তে CSV-র পুরনো দাবি নেই", async () => {
     const home = await (await get("/")).text();
-    expect(head(home)).toContain("<title>ফ্রিতে ই-কমার্স ওয়েবসাইট বানান");
+    expect(head(home)).toContain("<title>নিজের ই-কমার্স ওয়েবসাইট বানান");
     expect(head(home)).not.toContain("১৪ দিন");
-    expect(head(home)).toMatch(/<meta name="description" content="[^"]*দিন সব ফিচার ফ্রি/);
+    expect(head(home)).toMatch(/<meta name="description" content="[^"]*পুরো সেটআপ আমরা করে দিই/);
     expect(home).not.toContain("CSV-তে নামাতে পারেন");
     expect(head(await (await get("/pricing")).text())).toContain("<title>ই-কমার্স ওয়েবসাইটের খরচ ও প্ল্যান");
     expect(head(await (await get("/blog")).text())).toContain("<title>অনলাইন বিজনেস গাইড");

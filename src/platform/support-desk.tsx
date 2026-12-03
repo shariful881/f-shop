@@ -37,7 +37,7 @@ export const TierTag = ({ t }: { t: Tier }) => <span class={`hd-tag hd-t-${t}`}>
 const TIER_SQL = `CASE WHEN s.id IS NULL THEN 'visitor' WHEN s.status = 'trial' THEN 'trial' WHEN s.status = 'active' AND COALESCE(s.plan, 'free') != 'free' THEN 'paid'
   WHEN s.status = 'active' THEN 'trial' WHEN s.status = 'suspended' THEN 'expired' ELSE 'closed' END`;
 
-const PLAN_NAME: Record<string, string> = { free: "ফ্রি", small: "ছোট দোকান", grow: "বাড়ন্ত", big: "বড় ব্র্যান্ড" };
+const PLAN_NAME: Record<string, string> = { free: "প্যাকেজ নেই", small: "ছোট দোকান", grow: "বাড়ন্ত", big: "বড় ব্র্যান্ড" };
 
 export const FOLLOW: Record<string, string> = { new: "নতুন", called: "ফোন করা হয়েছে", interested: "আগ্রহী", not_interested: "আগ্রহী না" };
 

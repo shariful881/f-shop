@@ -5,6 +5,8 @@
 import { env } from "cloudflare:test";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Browser, resetDb, shopDb } from "./helpers";
+import { approveTopup } from "../src/platform/billing";
+import { clearShopCache } from "../src/platform/resolve";
 
 const P = "https://ourdomain.com";
 const json = (d: unknown, status = 200) => new Response(JSON.stringify(d), { status, headers: { "content-type": "application/json" } });
@@ -51,9 +53,19 @@ describe("পুরো পথ: সাইনআপ থেকে কুরিয�
     const p = (await db.prepare("SELECT id, slug FROM products WHERE name = 'কাঠের ট্রে'").first<{ id: number; slug: string }>())!;
     expect(p).toBeTruthy();
 
-    // ৪. কাস্টমার দোকানে পণ্য দেখে অর্ডার দেয়
+    // ৪. ফ্রি প্ল্যান নেই: প্যাকেজ চালুর আগে অর্ডার বন্ধ; রিচার্জ হলে "ছোট দোকান" নিজে চালু
     const buyer = new Browser("172.31.0.10");
     expect(await (await buyer.fetch(`/product/${p.slug}`, { base: S } as RequestInit)).text()).toContain("কাঠের ট্রে");
+    const early = await buyer.fetch("/order", { method: "POST", base: S, body: new URLSearchParams({
+      source: "landing", product_id: String(p.id), name: "ক্রেতা", phone: "01712345678", address: "বাসা ৫, মিরপুর, ঢাকা", area: "inside", note: "",
+    }) } as RequestInit);
+    expect(early.status).toBe(403);
+    expect(await (await go("/admin/billing")).text()).toContain("কোনো প্যাকেজ চালু নেই");
+    await env.PLATFORM_DB.prepare("INSERT INTO topups (shop_id, amount, method, sender, trx_id, status) VALUES (?, 449, 'bkash', '01811111111', 'TRXFLOW1', 'pending')").bind(shop.id).run();
+    const tid = (await env.PLATFORM_DB.prepare("SELECT id FROM topups WHERE trx_id = 'TRXFLOW1'").first<{ id: number }>())!.id;
+    expect((await approveTopup(env.PLATFORM_DB, tid)).message).toContain("প্যাকেজ চালু হয়েছে");
+    expect(await env.PLATFORM_DB.prepare("SELECT plan, balance, unpaid_until FROM shops WHERE id = ?").bind(shop.id).first()).toEqual({ plan: "small", balance: 0, unpaid_until: null });
+    clearShopCache();
     const ord = await buyer.fetch("/order", { method: "POST", base: S, body: new URLSearchParams({
       source: "landing", product_id: String(p.id), name: "ক্রেতা", phone: "01712345678", address: "বাসা ৫, মিরপুর, ঢাকা", area: "inside", note: "",
     }) } as RequestInit);
@@ -68,9 +80,9 @@ describe("পুরো পথ: সাইনআপ থেকে কুরিয�
     const after = (await db.prepare("SELECT status, courier, tracking_code FROM orders WHERE id = ?").bind(o.id).first<Record<string, string>>())!;
     expect(after).toMatchObject({ status: "shipped", courier: "steadfast", tracking_code: "SF" + o.order_no });
 
-    // ৬. হিসাব: ট্রায়ালের অর্ডার গোনা হলো, আর CSV-তে অর্ডারটা আছে
-    const s = (await env.PLATFORM_DB.prepare("SELECT trial_orders_left FROM shops WHERE id = ?").bind(shop.id).first<{ trial_orders_left: number }>())!;
-    expect(s.trial_orders_left).toBe(399);
+    // ৬. হিসাব: প্যাকেজের মাসে অর্ডার গোনা হলো
+    const s = (await env.PLATFORM_DB.prepare("SELECT period_orders FROM shops WHERE id = ?").bind(shop.id).first<{ period_orders: number }>())!;
+    expect(s.period_orders).toBe(1);
     expect((await go("/admin/export/orders.csv")).status).toBe(404); // দোকান থেকে CSV বন্ধ
   });
 });

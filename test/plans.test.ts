@@ -33,7 +33,7 @@ describe("প্ল্যানের হিসাব", () => {
     expect(cheapestFor({}, 200).plan.key).toBe("small");
     expect(cheapestFor({}, 500).plan.key).toBe("grow");
     expect(cheapestFor({}, 1500).plan.key).toBe("big");
-    expect(cheapestFor({}, 20).plan.key).toBe("free");
+    expect(cheapestFor({}, 20).plan.key).toBe("small"); // ফ্রি প্ল্যান নেই
   });
 
   it("নতুন দামের আগে খোলা দোকান ৩০ দিন আগের দামে, তারপর নতুন", () => {
@@ -49,12 +49,12 @@ describe("প্ল্যানের হিসাব", () => {
 });
 
 describe("প্ল্যান অনুযায়ী সুবিধা", () => {
-  it("ফ্রি প্ল্যানে নিজের ডোমেইন যোগ করা যায় না", async () => {
+  it("প্যাকেজ চালু না থাকলে নিজের ডোমেইন যোগ করা যায় না", async () => {
     await pdb().prepare("UPDATE shops SET plan = 'free' WHERE id = ?").bind(DEMO_SHOP_ID).run();
     await readyForDomain();
     const a = await adminBrowser();
     const r = await a.post("/admin/domain", { domain: "myshop.com", owns: "1" });
-    expect(await r.text()).toContain("ফ্রি প্ল্যানে নেই");
+    expect(await r.text()).toContain("আগে প্যাকেজ চালু করুন");
     expect(await pdb().prepare("SELECT 1 FROM domains WHERE hostname = 'myshop.com'").first()).toBeNull();
   });
 
@@ -65,9 +65,9 @@ describe("প্ল্যান অনুযায়ী সুবিধা", ()
     expect(html).toContain('class="mb-badge"');
   });
 
-  it("দাম পেজে ৪টা প্ল্যান, হিসাবের ক্যালকুলেটর", async () => {
+  it("দাম পেজে ৩টা প্যাকেজ, ফ্রি প্ল্যান নেই, হিসাবের ক্যালকুলেটর", async () => {
     const html = await (await new Browser().fetch("/pricing", { base: "https://ourdomain.com" } as RequestInit)).text();
-    for (const t of ["ফ্রি", "ছোট দোকান", "বাড়ন্ত", "বড় ব্র্যান্ড", "৳৪৪৯", "৳৯৯৯", "৳১,৯৯৯", "data-calc"]) expect(html).toContain(t);
+    for (const t of ["ফ্রি প্ল্যান বা ট্রায়াল আছে?", "ছোট দোকান", "বাড়ন্ত", "বড় ব্র্যান্ড", "৳৪৪৯", "৳৯৯৯", "৳১,৯৯৯", "data-calc"]) expect(html).toContain(t);
   });
 });
 
@@ -78,7 +78,7 @@ describe("হোমপেজে মাসিক/বাৎসরিক ট্য�
     expect(html).toMatch(/class="on" aria-selected="true" data-bill="month">মাসিক/);
     expect(html.indexOf('data-bill="month"')).toBeLessThan(html.indexOf('data-bill="year"'));
     // প্রতিটা প্যাকেজ বক্সে সাইনআপের বাটন
-    expect(html.match(/href="\/signup" class="btn [a-z-]+ hp-plan-cta">ফ্রি ট্রায়াল শুরু করুন/g)?.length).toBe(4);
+    expect(html.match(/href="\/signup" class="btn [a-z-]+ hp-plan-cta">শুরু করুন/g)?.length).toBe(3);
     expect(html).toContain("৳৪,৫৮০");
     expect(html).toContain("৳৪৪৯");
     expect(html).toContain("/বছর");
