@@ -96,14 +96,21 @@ export function translateHtml(res: Response, scope: "admin" | "site" = "site"): 
 }
 
 /** ব্রাউজারে JavaScript-এর বানানো লেখা আর alert/confirm অনুবাদ */
-export const I18N_VERSION = "1";
+/** অভিধান বদলালে নিজে বদলায় — নইলে ব্রাউজার বছরভর পুরনো অভিধান রাখে (immutable cache) */
+export const I18N_VERSION = (() => {
+  const t = JSON.stringify(EN_CLIENT) + JSON.stringify(EN_SITE);
+  let h = 5381;
+  for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0;
+  return (h >>> 0).toString(36);
+})();
 const scripts: Record<string, string> = {};
 /** scope: admin = প্যানেলের সব লেখা, site = দোকানের ওয়েবসাইটের জন্য ছোট অভিধান */
 export function clientScript(scope: "admin" | "site"): string {
   return (scripts[scope] ??= buildClient(scope === "admin" ? EN_CLIENT : EN_SITE));
 }
 function buildClient(dict: Record<string, string>): string {
-  return `(function(){if(window.__i18n)return;var T=(${makeTranslator.toString()})(${JSON.stringify(dict)});
+  // esbuild-এর keepNames ফাংশনের ভেতরে __name(...) বসায় — ব্রাউজারে সেটা নেই, তাই ছোট বিকল্প
+  return `(function(){if(window.__i18n)return;var __name=function(f){return f};var T=(${makeTranslator.toString()})(${JSON.stringify(dict)});
 var tr=function(s){var o=conv(String(s));return o==null?s:o};window.__i18n=tr;
 ["alert","confirm","prompt"].forEach(function(f){var o=window[f];window[f]=function(m){var a=[].slice.call(arguments);if(a.length)a[0]=tr(m);return o.apply(window,a)}});
 var BN=/[\\u0980-\\u09FF]/,SK={SCRIPT:1,STYLE:1,TEXTAREA:1},AT=${JSON.stringify(ATTRS.filter((a) => a !== "content"))};

@@ -434,12 +434,14 @@ a.sa-kpi:hover { border-color: #99f6e4; box-shadow: 0 6px 18px rgba(15,118,110,.
 /* অংশগুলো একটার পর একটা ভেসে আসে */
 @keyframes sa-rise { from { opacity: 0; transform: translateY(14px) scale(.985); } to { opacity: 1; transform: none; } }
 @keyframes sa-fade { from { opacity: 0; } to { opacity: 1; } }
-.sa-content > * { animation: sa-rise .42s cubic-bezier(.2, .8, .2, 1) both; }
+.sa-content > * { animation: sa-rise .42s cubic-bezier(.2, .8, .2, 1) backwards; }
+/* নিচে আটকানো বার/শিট — চলন্ত ঢোকা নয় (নইলে transform শিটকে খোলা রাখে) */
+.sa-content > :is(.od-actions, .od-bar, .od-scrim, .od-more-t) { animation: none; }
 .sa-content > :nth-child(2) { animation-delay: .05s; } .sa-content > :nth-child(3) { animation-delay: .1s; }
 .sa-content > :nth-child(4) { animation-delay: .15s; } .sa-content > :nth-child(5) { animation-delay: .2s; }
 .sa-content > :nth-child(6) { animation-delay: .25s; } .sa-content > :nth-child(n+7) { animation-delay: .3s; }
 /* ভিতরের কার্ডগুলো আলাদা করে */
-.sa-kpis > *, .sa-grid-2 > *, .sa-grid-3 > * { animation: sa-rise .45s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--sa-d, 0s) + .06s); }
+.sa-kpis > *, .sa-grid-2 > *, .sa-grid-3 > * { animation: sa-rise .45s cubic-bezier(.2, .8, .2, 1) backwards; animation-delay: calc(var(--sa-d, 0s) + .06s); }
 .sa-kpis > :nth-child(2), .sa-grid-2 > :nth-child(2), .sa-grid-3 > :nth-child(2) { --sa-d: .07s; }
 .sa-kpis > :nth-child(3), .sa-grid-3 > :nth-child(3) { --sa-d: .14s; }
 .sa-kpis > :nth-child(4) { --sa-d: .21s; }

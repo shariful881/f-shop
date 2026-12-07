@@ -571,14 +571,14 @@ export const OrderDetailPage = (p: { notes?: OrderNote[]; presets?: { key: strin
             {priceEditable(o) && <a href="#cust-edit" class="btn btn-outline btn-sm" data-cust-edit-open><Icon name="pencil" size="sm" /> এডিট</a>}</div>
           {priceEditable(o) && p.rates && <CustomerEditForm o={o} rates={p.rates} open={!!p.editCustomer} />}
           <dl class="kv">
-            <dt>নাম</dt><dd>{o.name}</dd>
+            <dt>নাম</dt><dd translate="no">{o.name}</dd>
             <dt>মোবাইল</dt><dd class="od-phone"><a href={`tel:${o.phone}`}>{o.phone}</a> <CallButton phone={o.phone} /> {p.blocked.phone && <span class="pill pill-bad">ব্লক</span>}</dd>
             {(p.wa ?? []).length > 0 && <><dt>WhatsApp</dt><dd class="wa-btns">{p.wa!.map((m, i) => <a href={waLink(o.phone, m.text)} target="_blank" rel="noopener" class={`btn btn-sm ${i === 0 ? "btn-wa" : "btn-outline"}`}><Icon name="message-circle" size="sm" /> {m.label}</a>)}</dd></>}
-            <dt>ঠিকানা</dt><dd>{o.address}</dd>
+            <dt>ঠিকানা</dt><dd translate="no">{o.address}</dd>
             <dt>এলাকা</dt><dd>{AREA_LABEL[o.area]}</dd>
             {o.email && <><dt>ইমেইল</dt><dd><a href={`mailto:${o.email}`}>{o.email}</a></dd></>}
             {orderExtras(o).map(([k, val]) => <><dt>{k}</dt><dd>{val}</dd></>)}
-            {o.note && <><dt>ক্রেতার নোট</dt><dd>{o.note}</dd></>}
+            {o.note && <><dt>ক্রেতার নোট</dt><dd translate="no">{o.note}</dd></>}
           </dl>
           {!priceEditable(o) && o.consignment_id && (o.status === "new" || o.status === "confirmed") && <p class="muted small">কুরিয়ারে পাঠানো হয়ে গেছে — ক্রেতার তথ্য বদলাতে কুরিয়ারের প্যানেলে বদলান।</p>}
           {(p.changes ?? []).length > 0 && <OrderChangeLog changes={p.changes!} />}

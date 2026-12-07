@@ -821,3 +821,30 @@ body.admin .orders-table .ot-cr .cr-text { white-space: normal; }
 .cr-chip.cr-t-bad, .cr-chip.cr-t-warn { background: var(--t-bg); }
 body.admin .orders-table .ot-cid { display: block; margin-top: 8px; font-size: .82rem; color: #475569; white-space: nowrap; }
 body.admin .orders-table .ot-cid b { color: #0f172a; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* ---- মোবাইল: উপরের বার এক লাইনে (মেনু | শিরোনাম | আইকন) ---- */
+@media (max-width: 960px) {
+  body.admin .sa-top { flex-wrap: nowrap; gap: 8px; padding: 8px 10px; min-height: 56px; }
+  body.admin .sa-top .sa-burger { padding: 4px; margin-left: -2px; }
+  body.admin .sa-top h1 { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 1.05rem; }
+  body.admin .sa-top-actions { flex: none; gap: 6px; }
+}
+@media (max-width: 600px) {
+  body.admin .sa-top-actions > .sa-btn, body.admin .sa-top-actions .lv-bell-btn { width: 40px; height: 40px; padding: 0; justify-content: center; gap: 0; }
+  body.admin .sa-top-actions .sa-btn > .ic + .ic { display: none; }
+}
+
+/* ---- মোবাইল: অর্ডারের নোট — চিপগুলো ভাঁজ হয়ে নিচে নামে, কাটা পড়ে না ---- */
+@media (max-width: 640px) {
+  .on-quick, .on-remind { flex-wrap: wrap; overflow: visible; gap: 6px; }
+  .on-quick .chip { padding: 7px 11px; font-size: .88rem; }
+  .on-remind-label { width: 100%; }
+  .on-opt span { padding: 6px 10px; font-size: .86rem; }
+  /* অর্ডারের কাজের শিট: ছোট আর গোছানো */
+  .od-actions { gap: 8px; padding: 10px 14px calc(14px + env(safe-area-inset-bottom)); }
+  .od-actions .btn { min-height: 44px; font-size: .95rem; }
+  .od-sheet-head { margin-bottom: 0; }
+  .od-sheet-head b { font-size: 1rem; }
+  .od-sheet-head::before { content: ""; position: absolute; top: 6px; left: 50%; width: 40px; height: 4px; margin-left: -20px; border-radius: 4px; background: #cbd5e1; }
+  .od-x { width: 32px; height: 32px; }
+}

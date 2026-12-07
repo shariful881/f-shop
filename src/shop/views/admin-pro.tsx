@@ -127,7 +127,7 @@ export const ShopShell = (p: {
             <div class="sa-top-actions">
               {/* লাইভ: শব্দ চালু + 🔔 নোটিফিকেশন বেল (live.js) — দোকানদার সেটিংসে বন্ধ রাখলে নেই */}
               {s.live_on !== "0" && <>
-              <button type="button" class="sa-btn sa-btn-ghost sa-btn-sm lv-sound" data-live-sound hidden title="নতুন অর্ডারে শব্দ — একবার চাপলেই চালু"><Icon name="bell" size="sm" /> <span class="sa-hide-sm">সাউন্ড চালু</span></button>
+              <button type="button" class="sa-btn sa-btn-ghost sa-btn-sm lv-sound" data-live-sound hidden title="নতুন অর্ডারে শব্দ — একবার চাপলেই চালু" aria-label="নতুন অর্ডারে শব্দ চালু"><Icon name="volume-2" size="sm" /> <span class="sa-hide-sm">সাউন্ড চালু</span></button>
               <div class="lv-bell" data-live-bell data-tone={s.live_tone || "ting"} data-pop-new={s.live_pop_new === "0" ? "0" : "1"} data-pop-status={s.live_pop_status === "0" ? "0" : "1"} data-refresh={s.live_refresh === "0" ? "0" : "1"}>
                 <button type="button" class="sa-btn sa-btn-ghost sa-btn-sm lv-bell-btn" aria-label="নোটিফিকেশন" aria-expanded="false" title="নোটিফিকেশন"><Icon name="bell" size="sm" /><b class="lv-count" hidden></b></button>
                 <div class="lv-panel" hidden>
@@ -145,7 +145,7 @@ export const ShopShell = (p: {
                   <Icon name="life-buoy" size="sm" /> <span class="sa-hide-sm">কীভাবে?</span>
                 </a>
               )}
-              <a href="/admin/view-shop" target="_blank" rel="noopener" class="sa-btn sa-btn-ghost sa-btn-sm"><Icon name="store" size="sm" /> দোকান দেখুন <Icon name="external-link" size="sm" /></a>
+              <a href="/admin/view-shop" target="_blank" rel="noopener" class="sa-btn sa-btn-ghost sa-btn-sm" title="দোকান দেখুন" aria-label="দোকান দেখুন"><Icon name="store" size="sm" /> <span class="sa-hide-sm">দোকান দেখুন</span> <Icon name="external-link" size="sm" class="sa-hide-sm" /></a>
             </div>
           </header>
           <main class="sa-content admin-main">{p.children}</main>
