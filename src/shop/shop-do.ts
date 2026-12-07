@@ -41,6 +41,7 @@ import m0031 from "../../migrations/shop/0031_slug_redirects.sql";
 import m0032 from "../../migrations/shop/0032_order_changes.sql";
 import m0033 from "../../migrations/shop/0033_order_notes.sql";
 import m0034 from "../../migrations/shop/0034_spam.sql";
+import m0035 from "../../migrations/shop/0035_order_geo.sql";
 import { MirrorImageStore, QuotaImageStore, r2Key, R2_CACHE, SqlImageStore, type ImageStore } from "./lib/images";
 import { pushToShop } from "./lib/push";
 import { nextReminder } from "./lib/order-notes";
@@ -84,6 +85,7 @@ export const SHOP_MIGRATIONS: [string, string][] = [
   ["0032_order_changes", m0032],
   ["0033_order_notes", m0033],
   ["0034_spam", m0034],
+  ["0035_order_geo", m0035],
 ];
 
 export type SetupInput = {
@@ -102,7 +104,7 @@ export type SetupInput = {
 export type NicheImage = { key: string; type: string; data: ArrayBuffer; product?: string; setting?: string };
 
 /** যেসব হেডার শুধু আমাদের Worker বসায় (বাইরে থেকে আসলে মুছে ফেলা হয়) */
-export const INTERNAL_HEADERS = ["x-fshop-id", "x-fshop-slug", "x-fshop-seed", "x-fshop-state"];
+export const INTERNAL_HEADERS = ["x-fshop-id", "x-fshop-slug", "x-fshop-seed", "x-fshop-state", "x-fshop-city"];
 
 /**
  * একটা দোকান = একটা Durable Object = দোকানের নিজস্ব আলাদা SQLite ডাটাবেস।

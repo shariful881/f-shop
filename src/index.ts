@@ -140,6 +140,10 @@ export async function forwardToShop(env: WorkerEnv, shop: ShopRow, request: Requ
   headers.set("x-fshop-id", shop.id);
   headers.set("x-fshop-slug", shop.slug);
   if (shop.seed_demo) headers.set("x-fshop-seed", "1");
+  // ক্রেতার আনুমানিক শহর (Cloudflare IP থেকে) — DO-তে request.cf পৌঁছায় না, তাই হেডারে
+  const cf = (request as { cf?: { city?: string; region?: string } }).cf;
+  const city = cf?.city || cf?.region;
+  if (city && request.method === "POST") headers.set("x-fshop-city", encodeURIComponent(city.slice(0, 60)));
   // বিলিং অবস্থা: দোকান এখন অর্ডার নিতে পারবে কি না (শুধু আমাদের Worker বসায়)
   headers.set("x-fshop-state", encodeURIComponent(JSON.stringify(computeState(shop, await platformSettings(env.PLATFORM_DB)))));
   const stub = env.SHOP.getByName(shop.id);

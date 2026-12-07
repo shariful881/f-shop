@@ -25,6 +25,21 @@ export function taka(n: number): string {
 }
 
 /** UTC সময় ('YYYY-MM-DD HH:MM:SS') → ঢাকার সময়, যেমন 14/11/2026, 09:38 AM */
+/** অর্ডার কতক্ষণ আগে এসেছে — "৪৫ মিনিট আগে", "১ ঘণ্টা ৩০ মিনিট আগে", "গতকাল", "৩ দিন আগে" */
+export function agoBn(utc: string | null | undefined, now = Date.now()): string {
+  if (!utc) return "—";
+  const t = Date.parse(utc.replace(" ", "T") + (utc.endsWith("Z") ? "" : "Z"));
+  if (isNaN(t)) return "—";
+  const m = Math.max(0, Math.floor((now - t) / 60000));
+  if (m < 1) return "এইমাত্র";
+  if (m < 60) return `${bn(m)} মিনিট আগে`;
+  const h = Math.floor(m / 60);
+  if (h < 6) return m % 60 ? `${bn(h)} ঘণ্টা ${bn(m % 60)} মিনিট আগে` : `${bn(h)} ঘণ্টা আগে`;
+  if (h < 24) return `${bn(h)} ঘণ্টা আগে`;
+  const d = Math.floor(h / 24);
+  return d === 1 ? "গতকাল" : `${bn(d)} দিন আগে`;
+}
+
 export function dhakaTime(utc: string | null | undefined): string {
   if (!utc) return "—";
   const d = new Date(utc.replace(" ", "T") + (utc.endsWith("Z") ? "" : "Z"));

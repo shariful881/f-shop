@@ -363,6 +363,12 @@ document.addEventListener("click", function (e) {
   var calc = function () {
     var sub = 0;
     rows.forEach(function (r) {
+      if (r.hasAttribute("data-oe-line")) { // অর্ডার এডিট: আগের পণ্য (সরানো হলে বাদ)
+        var rm = r.querySelector("input[name=remove]");
+        r.classList.toggle("is-removed", !!(rm && rm.checked));
+        if (!rm || !rm.checked) sub += (parseFloat(r.dataset.price) || 0) * Math.max(1, num(r.querySelector("input[name=keep_qty]")));
+        return;
+      }
       var o = r.querySelector("select").selectedOptions[0];
       if (o && o.value) sub += (parseFloat(o.dataset.price) || 0) * Math.max(1, num(r.querySelector("input")));
     });
@@ -378,7 +384,14 @@ document.addEventListener("click", function (e) {
     box.querySelector("[data-mo-grand]").textContent = fmt(sub + del - dis);
   };
   f.addEventListener("input", calc);
-  f.addEventListener("change", calc);
+  f.addEventListener("change", function (e) {
+    // এডিটে এলাকা বদলালে ডেলিভারি চার্জ নতুন এলাকার হারে (হাতে বদলানো যায়)
+    if (f.dataset.edit === "1" && e.target.name === "area") {
+      var d = f.querySelector("input[name=delivery]");
+      if (d) d.value = parseInt(f.dataset[e.target.value], 10) || 0;
+    }
+    calc();
+  });
   calc();
 })();
 
@@ -481,6 +494,35 @@ document.addEventListener("click", function (e) {
     if (e.target.closest && e.target.closest("[data-fr-close]")) dlg.close();
   });
   dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); }); // বাইরে চাপলে বন্ধ
+})();
+
+/* অসম্পূর্ণ অর্ডার: ছোট কুরিয়ার রিপোর্ট — স্ক্রিনে এলে একবার খোঁজা (একসাথে ৩টা) */
+(function () {
+  var chips = document.querySelectorAll("[data-cr-chip]");
+  if (!chips.length) return;
+  var meta = document.querySelector('meta[name="csrf-token"]');
+  var queue = [], running = 0;
+  var run = function (el) {
+    var fd = new FormData();
+    fd.append("phone", el.getAttribute("data-cr-chip"));
+    if (meta) fd.append("_csrf", meta.content);
+    return fetch("/admin/fraud-report/chip", { method: "POST", body: fd, credentials: "same-origin" })
+      .then(function (r) { return r.ok ? r.text() : ""; })
+      .then(function (h) { if (h) el.outerHTML = h; else el.lastChild.textContent = " কুরিয়ার রিপোর্ট দেখুন"; });
+  };
+  var pump = function () {
+    while (running < 3 && queue.length) {
+      running++;
+      run(queue.shift()).catch(function () {}).then(function () { running--; pump(); });
+    }
+  };
+  var want = function (el) { queue.push(el); pump(); };
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { io.unobserve(e.target); want(e.target); } });
+    }, { rootMargin: "200px" });
+    chips.forEach(function (el) { io.observe(el); });
+  } else chips.forEach(want);
 })();
 
 /* ল্যান্ডিং পেজের তথ্য: শেয়ার/Google প্রিভিউ লেখার সাথে সাথে, লিংক বদলালে সতর্কতা */

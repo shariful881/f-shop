@@ -68,6 +68,27 @@ export const CourierCard = ({ phone, orderId, sum, ready, error }: { phone: stri
   );
 };
 
+/** ছোট কুরিয়ার রিপোর্ট (অসম্পূর্ণ অর্ডারের তালিকা) — "৮৭% · ২৬/৩০"; চাপলে পুরো রিপোর্ট (সেখানে খোঁজাও যায়) */
+export const CourierChip = ({ phone, sum, ready, auto }: { phone: string; sum?: CourierSummary | null; ready: boolean; auto?: boolean }) => {
+  if (!sum) {
+    if (!ready) return null;
+    return <button type="button" class="cr-chip cr-t-new" data-cr-open={phone} data-cr-chip={auto ? phone : undefined} title="কুরিয়ার রিপোর্ট খুঁজুন"><Icon name="truck" size="sm" /> {auto ? "কুরিয়ার রিপোর্ট খুঁজছি…" : "কুরিয়ার রিপোর্ট দেখুন"}</button>;
+  }
+  const empty = sum.total === 0 || sum.ratio == null;
+  const g = grade(sum.ratio, sum.total);
+  return (
+    <button type="button" class={`cr-chip cr-t-${g.tone}`} data-cr-open={phone} title="পুরো কুরিয়ার রিপোর্ট">
+      <Icon name="truck" size="sm" />
+      {empty ? <span>কুরিয়ারে পার্সেল নেই</span> : <>
+        <b>{bn(sum.ratio!)}%</b>
+        <span class="cr-chip-bar"><i style={`width:${sum.ratio}%`} /></span>
+        <span>{sum.approx ? SHORT[g.label] ?? g.label : `${bn(sum.success)}/${bn(sum.total)}`}</span>
+      </>}
+      {(sum.reports ?? 0) > 0 && <em class="cr-chip-flag">⚠ {bn(sum.reports!)}</em>}
+    </button>
+  );
+};
+
 export type ReportOrder = { id: number; order_no: string; created_at: string; total: number; status: string; outcome: string | null; consignment_id: string | null };
 export type ReportData = { phone: string; orderId?: number; courier: CourierSummary | null; own?: Own; shared?: Shared; sharing: boolean; orders: ReportOrder[]; ready: boolean; error?: string };
 

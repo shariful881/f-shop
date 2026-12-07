@@ -751,3 +751,71 @@ body.admin .btn.btn-call:hover, .btn.btn-call:hover { background: #15803d !impor
 .sample-box { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 12px; padding: 12px 14px; margin: 0 0 14px; }
 .sample-box p { margin: 0; flex: 1 1 320px; line-height: 1.6; }
 .sample-box-ready { background: #ecfdf5; border: 1px solid #a7f3d0; }
+
+/* ---- অর্ডার তালিকা v2: পণ্যের ছবি, কতক্ষণ আগে, নেট লোকেশন, কুরিয়ার রেকর্ডের আলাদা কলাম ---- */
+body.admin .orders-table .ot-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+body.admin .orders-table .ot-head strong { font-size: 1rem; }
+body.admin .orders-table .ot-prod { display: flex; align-items: center; gap: 10px; margin-top: 10px; color: inherit; text-decoration: none; }
+body.admin .orders-table .ot-img { flex: none; width: 56px; height: 56px; border-radius: 12px; overflow: hidden; display: grid; place-items: center; background: #f1f5f9; border: 1px solid #e5eaf0; color: #94a3b8; }
+body.admin .orders-table .ot-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+body.admin .orders-table .ot-img svg { width: 22px; height: 22px; }
+body.admin .orders-table .ot-prod .ot-items { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; white-space: normal; max-width: 140px; font-size: .86rem; font-weight: 600; color: #1e293b; line-height: 1.35; }
+body.admin .orders-table .ot-prod:hover .ot-items { color: #0f766e; }
+body.admin .orders-table .ot-amt { display: inline-block; padding: 4px 11px; border-radius: 999px; background: #f1f5f9; font-weight: 800; color: #0f172a; white-space: nowrap; font-variant-numeric: tabular-nums; }
+body.admin .orders-table .ot-ago { display: flex; align-items: center; gap: 5px; font-weight: 700; font-size: .9rem; color: #0f766e; white-space: nowrap; }
+body.admin .orders-table .ot-ago svg { width: 15px; height: 15px; flex: none; }
+body.admin .orders-table .ot-ago.late { color: #c2410c; }
+body.admin .orders-table .ot-time small { display: block; margin-top: 3px; font-size: .76rem; color: #64748b; white-space: nowrap; }
+body.admin .orders-table .oc-geo { display: inline-flex; align-items: center; gap: 4px; width: fit-content; margin-top: 5px; padding: 2px 9px; border-radius: 999px; background: #f1f5f9; font-size: .74rem; color: #475569; }
+body.admin .orders-table .oc-geo svg { width: 12px; height: 12px; color: #64748b; }
+body.admin .orders-table .oc-geo b { font-weight: 600; color: #1e293b; }
+body.admin .orders-wrap .orders-table td.ot-cr { width: 215px; }
+body.admin .orders-table .ot-cr .cr-card { width: 100%; max-width: 250px; margin: 0; box-sizing: border-box; min-width: 0; }
+body.admin .orders-wrap .orders-table td.ot-no { min-width: 175px; }
+body.admin .orders-table .ot-cr .cr-text { white-space: normal; }
+.orders-new-m { display: none !important; }
+
+@media (max-width: 640px) {
+  /* উপরের অংশ ছোট: বড় "নতুন অর্ডার" বোতামের বদলে খোঁজার পাশে ছোট বোতাম, খোঁজার বোতামে শুধু আইকন */
+  body.admin .orders-top .orders-new { display: none; }
+  body.admin .orders-tools .search { flex-wrap: nowrap; }
+  body.admin .orders-tools .search input[type="search"] { min-width: 0; flex: 1 1 auto; }
+  body.admin .orders-tools .search .btn { flex: none; min-height: 42px; }
+  body.admin .orders-tools .os-lbl { display: none; }
+  .orders-new-m { display: inline-flex !important; align-items: center; gap: 4px; padding: 0 12px; }
+  body.admin .orders-tools { gap: 8px; margin-bottom: 10px; }
+  body.admin .range-pills a { padding: 5px 10px; }
+
+  /* কার্ড: উপরে অর্ডার নং + স্ট্যাটাস | টাকা → ছবি আর পণ্য → ক্রেতা → নিচে সময় | কুরিয়ার রেকর্ড */
+  body.admin .table-wrap .orders-table tr { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr) auto; grid-template-areas: "no no total" "cust cust cust" "time cr cr" "status status status"; }
+  body.admin .table-wrap .orders-table.has-chk tr { grid-template-columns: 26px minmax(0, .85fr) minmax(0, 1.15fr) auto; grid-template-areas: "chk no no total" "cust cust cust cust" "time time cr cr" "status status status status"; }
+  body.admin .table-wrap .orders-table tr:not(:has(td.ot-cr)) .ot-time, body.admin .table-wrap .orders-table tr:has(td.ot-cr:empty) .ot-time { grid-column: 1 / -1; }
+  body.admin .table-wrap .orders-table td.ot-cr:empty { display: none; }
+  body.admin .table-wrap .orders-table .ot-prod { margin-top: 10px; }
+  body.admin .table-wrap .orders-table .ot-img { width: 52px; height: 52px; }
+  body.admin .table-wrap .orders-table .ot-prod .ot-items { max-width: none; font-size: .92rem; }
+  body.admin .table-wrap .orders-table .ot-amt { font-size: 1.05rem; padding: 4px 10px; }
+  body.admin .table-wrap .orders-table tr td.ot-time, body.admin .table-wrap .orders-table tr td.ot-cr,
+  body.admin .orders-wrap .orders-table tr td.ot-cr:last-child { margin-top: 10px; padding-top: 10px; border-top: 1px dashed #e5eaf0; text-align: left; align-self: stretch; }
+  body.admin .table-wrap .orders-table tr td.ot-time { grid-area: time; display: flex; flex-direction: column; justify-content: center; }
+  body.admin .table-wrap .orders-table tr td.ot-cr { grid-area: cr; }
+  body.admin .table-wrap .orders-table .ot-ago { font-size: .92rem; white-space: normal; }
+  body.admin .table-wrap .orders-table .ot-time small { font-size: .72rem; white-space: normal; }
+  body.admin .orders-table .ot-cr .cr-card { max-width: none; padding: 8px; gap: 8px; }
+  body.admin .orders-table .ot-cr .cr-card .cr-pct { min-width: 44px; font-size: 1rem; }
+  body.admin .orders-table .ot-cr .cr-card .cr-head { font-size: .72rem; flex-wrap: wrap; white-space: normal; }
+  body.admin .orders-wrap .orders-table td.ot-cr, body.admin .orders-wrap .orders-table td.ot-no { width: auto; min-width: 0; }
+  body.admin .orders-table .ot-cr .cr-card .cr-text { font-size: .72rem; }
+  body.admin .orders-table .ot-cr .cr-card .cr-go { display: none; }
+}
+
+/* ছোট কুরিয়ার রিপোর্ট (অসম্পূর্ণ অর্ডার) */
+.cr-chip { --t: #64748b; --t-bg: #f1f5f9; display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; padding: 4px 10px; border-radius: 999px; border: 1px solid transparent; background: var(--t-bg); color: var(--t); font: inherit; font-size: .78rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.cr-chip svg { width: 13px; height: 13px; }
+.cr-chip b { font-weight: 800; font-variant-numeric: tabular-nums; }
+.cr-chip-bar { display: inline-block; width: 42px; height: 5px; border-radius: 99px; background: #f87171; overflow: hidden; }
+.cr-chip-bar i { display: block; height: 100%; background: #10b981; }
+.cr-chip-flag { font-style: normal; color: #b91c1c; }
+.cr-chip:hover { border-color: var(--t); }
+.cr-chip.cr-t-new { background: #fff; border-color: #cbd5e1; color: #0f766e; }
+.cr-chip.cr-t-bad, .cr-chip.cr-t-warn { background: var(--t-bg); }
