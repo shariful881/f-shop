@@ -511,6 +511,7 @@ export const OrderDetailPage = (p: { notes?: OrderNote[]; presets?: { key: strin
       <div class="detail-head">
         <h1>{o.order_no} {o.spam ? <span class="status status-spam">স্প্যাম</span> : <StatusBadge s={o.status} />}</h1>
         <span class="muted">{dhakaTime(o.created_at)}</span>
+        {priceEditable(o) && <a href={`/admin/orders/${o.id}/edit`} class="btn btn-primary od-edit-btn"><Icon name="pencil" size="sm" /> অর্ডার এডিট</a>}
       </div>
       {o.spam ? (
         <div class="spam-box">
@@ -538,6 +539,7 @@ export const OrderDetailPage = (p: { notes?: OrderNote[]; presets?: { key: strin
           </form>
         ))}
         {TRANSITIONS[o.status].length === 0 && <span class="muted">এই অর্ডারের স্ট্যাটাস আর বদলানো যাবে না।</span>}
+        {priceEditable(o) && <a href={`/admin/orders/${o.id}/edit`} class="btn btn-outline od-edit-sheet"><Icon name="pencil" size="sm" /> অর্ডার এডিট</a>}
         <a href={`/admin/orders/${o.id}/invoice`} target="_blank" class="btn btn-outline"><Icon name="printer" size="sm" /> ইনভয়েস</a>
         <a href={`/admin/orders/${o.id}/invoice?size=sticker`} target="_blank" class="btn btn-outline"><Icon name="tag" size="sm" /> স্টিকার</a>
       </div>
@@ -581,7 +583,8 @@ export const OrderDetailPage = (p: { notes?: OrderNote[]; presets?: { key: strin
         <NotesPanel orderId={o.id} notes={p.notes ?? []} presets={p.presets ?? []} />
 
         <section class="panel">
-          <h2>পণ্য</h2>
+          <div class="panel-head-row"><h2>পণ্য</h2>
+            {priceEditable(o) && <a href={`/admin/orders/${o.id}/edit`} class="btn btn-outline btn-sm"><Icon name="pencil" size="sm" /> পণ্য যোগ/বাদ</a>}</div>
           <table class="table compact">
             <tbody>
               {p.items.map((i) => <tr><td>{i.product_name}{i.variant_label ? <strong> ({i.variant_label})</strong> : ""} × {bn(i.qty || 1)}{(i.qty || 1) > 1 ? <small class="muted"> (প্রতিটা {taka(i.price)})</small> : ""}</td><td class="right">{taka(i.price * (i.qty || 1))}</td></tr>)}

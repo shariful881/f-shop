@@ -49,6 +49,7 @@ export type Order = {
   pay_trx?: string | null;
   pay_sender?: string | null;
   pay_status?: "pending" | "verified" | "rejected" | null;
+  stock_applied?: number;
   pay_checked_at?: string | null;
   outcome_at?: string | null;
   created_at: string;

@@ -363,6 +363,12 @@ document.addEventListener("click", function (e) {
   var calc = function () {
     var sub = 0;
     rows.forEach(function (r) {
+      if (r.hasAttribute("data-oe-line")) { // অর্ডার এডিট: আগের পণ্য (সরানো হলে বাদ)
+        var rm = r.querySelector("input[name=remove]");
+        r.classList.toggle("is-removed", !!(rm && rm.checked));
+        if (!rm || !rm.checked) sub += (parseFloat(r.dataset.price) || 0) * Math.max(1, num(r.querySelector("input[name=keep_qty]")));
+        return;
+      }
       var o = r.querySelector("select").selectedOptions[0];
       if (o && o.value) sub += (parseFloat(o.dataset.price) || 0) * Math.max(1, num(r.querySelector("input")));
     });
@@ -378,7 +384,14 @@ document.addEventListener("click", function (e) {
     box.querySelector("[data-mo-grand]").textContent = fmt(sub + del - dis);
   };
   f.addEventListener("input", calc);
-  f.addEventListener("change", calc);
+  f.addEventListener("change", function (e) {
+    // এডিটে এলাকা বদলালে ডেলিভারি চার্জ নতুন এলাকার হারে (হাতে বদলানো যায়)
+    if (f.dataset.edit === "1" && e.target.name === "area") {
+      var d = f.querySelector("input[name=delivery]");
+      if (d) d.value = parseInt(f.dataset[e.target.value], 10) || 0;
+    }
+    calc();
+  });
   calc();
 })();
 

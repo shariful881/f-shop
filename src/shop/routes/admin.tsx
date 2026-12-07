@@ -63,10 +63,11 @@ import { draftItems, INCOMPLETE_TABS, incompleteCounts, listIncomplete, markConv
 import { cartLines } from "../lib/products";
 import { createOrder, orderPrefix } from "../lib/orders";
 import { deliveryCharge, freeDeliveryMin } from "../lib/settings";
+import { editValuesFrom, EDIT_ADD_ROWS, OrderEditPage, type OrderEditValues } from "../views/order-edit";
 import { emptyManual, MANUAL_ROWS, MANUAL_SOURCES, ManualOrderPage, type ManualOption, type ManualSource, type ManualValues } from "../views/manual-order";
 import { maxQty } from "../lib/cart";
 import { validateOrderInput } from "../lib/order-guard";
-import { applyOrderStock, checkOrderStock, inventoryRows, inventorySummary, recentMoves, recomputeProductStock, restoreOrderStock, setStock, type InvFilter } from "../lib/stock";
+import { applyOrderStock, checkOrderStock, editStockShortage, resyncOrderStock, inventoryRows, inventorySummary, recentMoves, recomputeProductStock, restoreOrderStock, setStock, type InvFilter } from "../lib/stock";
 import { InventoryPage } from "../views/inventory";
 import { AdsPage, CatalogPage } from "../views/ads";
 import { codAmount } from "../lib/payment";
@@ -927,6 +928,135 @@ admin.post("/orders/:id{[0-9]+}/price", async (c) => {
   ]);
   flash(c, "ok", `সেভ হয়েছে — ছাড় ${taka(discount)}, ডেলিভারি ${taka(delivery)}, নতুন মোট ${taka(total)}।`);
   return c.redirect(`/admin/orders/${id}`, 303);
+});
+
+/* ---------- পুরো অর্ডার এডিট: পণ্য যোগ/বাদ/পরিমাণ + ক্রেতা + টাকা ---------- */
+async function orderEditView(c: Ctx, o: Order, values?: OrderEditValues, extra: { error?: string; errors?: Record<string, string> } = {}, status: 200 | 422 = 200) {
+  const db = c.env.DB;
+  const { results: items } = await db.prepare(
+    "SELECT i.*, p.image FROM order_items i LEFT JOIN products p ON p.id = i.product_id WHERE i.order_id = ? ORDER BY i.id",
+  ).bind(o.id).all<OrderItem & { image: string | null }>();
+  const st = c.var.settings;
+  return render(c, `এডিট — ${o.order_no}`, "orders",
+    <OrderEditPage order={o} items={items} options={await manualOptions(db)} values={values ?? editValuesFrom(o, items)}
+      rates={{ inside: deliveryCharge(st, "inside"), outside: deliveryCharge(st, "outside"), freeMin: freeDeliveryMin(st) }} {...extra} />, status);
+}
+
+admin.get("/orders/:id{[0-9]+}/edit", async (c) => {
+  const id = toInt(c.req.param("id"));
+  const o = await c.env.DB.prepare("SELECT * FROM orders WHERE id = ?").bind(id).first<Order>();
+  if (!o) return c.redirect("/admin/orders", 303);
+  if (!priceEditable(o)) {
+    flash(c, "error", o.consignment_id ? "কুরিয়ারে পাঠানো হয়ে গেছে — এখন অর্ডার এডিট করা যায় না (কুরিয়ারের COD মিলবে না)।" : "শিপড, বাতিল বা ফেক অর্ডার এডিট করা যায় না।");
+    return c.redirect(`/admin/orders/${id}`, 303);
+  }
+  return orderEditView(c, o);
+});
+
+admin.post("/orders/:id{[0-9]+}/edit", async (c) => {
+  const id = toInt(c.req.param("id"));
+  const db = c.env.DB;
+  const back = `/admin/orders/${id}`;
+  const o = await db.prepare("SELECT * FROM orders WHERE id = ?").bind(id).first<Order>();
+  if (!o) return c.redirect("/admin/orders", 303);
+  if (!priceEditable(o)) {
+    flash(c, "error", o.consignment_id ? "কুরিয়ারে পাঠানো হয়ে গেছে — এখন অর্ডার এডিট করা যায় না।" : "শিপড, বাতিল বা ফেক অর্ডার এডিট করা যায় না।");
+    return c.redirect(back, 303);
+  }
+  const b = await c.req.parseBody({ all: true });
+  const arr = (x: unknown) => (Array.isArray(x) ? x : x == null ? [] : [x]).map((y) => String(y));
+  const keepIds = arr(b.keep_id).map((x) => toInt(x));
+  const keepQty = arr(b.keep_qty);
+  const remove = arr(b.remove).map((x) => toInt(x));
+  const addItems = arr(b.item), addQty = arr(b.qty);
+  const values: OrderEditValues = {
+    name: str(b.name, 100), phone: str(b.phone, 20), address: str(b.address, 300), area: String(b.area ?? o.area), note: str(b.note, 300),
+    delivery: str(b.delivery, 10), discount: str(b.discount, 10),
+    qty: Object.fromEntries(keepIds.map((k, i) => [k, keepQty[i] ?? "1"])), remove,
+    add: addItems.slice(0, EDIT_ADD_ROWS).map((item, i) => ({ item, qty: addQty[i] ?? "1" })),
+  };
+  const fail = (error: string, errors?: Record<string, string>) => orderEditView(c, o, values, { error, errors }, 422);
+
+  // ১. পণ্যের লাইন
+  const { results: items } = await db.prepare("SELECT * FROM order_items WHERE order_id = ? ORDER BY id").bind(id).all<OrderItem>();
+  const clampQty = (x: string | undefined) => Math.min(999, Math.max(1, toInt(x ?? "1", 1)));
+  type Line = { itemId: number | null; productId: number | null; variantId: number | null; name: string; label: string | null; price: number; qty: number };
+  const lines: Line[] = items.filter((i) => !remove.includes(i.id)).map((i) => ({
+    itemId: i.id, productId: i.product_id, variantId: i.variant_id ?? null, name: i.product_name, label: i.variant_label ?? null, price: i.price,
+    qty: clampQty(values.qty[i.id] ?? String(i.qty || 1)),
+  }));
+  const merged = new Map<string, number>();
+  for (const r of values.add) if (r.item) merged.set(r.item, (merged.get(r.item) ?? 0) + clampQty(r.qty));
+  const entries = [...merged].map(([k, qty]) => {
+    const [pid, vid] = k.split(":").map((n) => toInt(n));
+    return { productId: pid!, variantId: vid || null, qty };
+  }).filter((x) => x.productId > 0);
+  const added = await cartLines(db, entries);
+  if (added.length < entries.length) return fail("নতুন বাছাই করা কোনো পণ্য আর চালু নেই বা স্টক শেষ — আবার বাছুন।", { items: "আবার বাছুন" });
+  for (const a of added) {
+    // একই পণ্য আগে থেকেই থাকলে পরিমাণ যোগ হয় (দাম আগের মতো)
+    const same = lines.find((l) => l.productId === a.id && (l.variantId ?? null) === (a.variant_id ?? null));
+    if (same) same.qty = Math.min(999, same.qty + (a.qty ?? 1));
+    else lines.push({ itemId: null, productId: a.id, variantId: a.variant_id ?? null, name: a.name, label: a.variant_label ?? null, price: a.price, qty: a.qty ?? 1 });
+  }
+  if (!lines.length) return fail("অর্ডারে অন্তত একটা পণ্য রাখতে হবে। পুরো অর্ডার বাদ দিতে চাইলে অর্ডারটা বাতিল করুন।");
+
+  // ২. ক্রেতা
+  const phone = normalizePhone(values.phone);
+  const area: Order["area"] = values.area === "outside" ? "outside" : "inside";
+  const errors: Record<string, string> = {};
+  if (!values.name) errors.name = "নাম লিখুন।";
+  if (!phone) errors.phone = "মোবাইল নম্বর ঠিক নয় — ১১ অঙ্কের বাংলাদেশি নম্বর দিন।";
+  if (values.address.length < 5) errors.address = "পুরো ঠিকানা লিখুন।";
+  if (Object.keys(errors).length) return fail("নিচের ভুলগুলো ঠিক করুন।", errors);
+
+  // ৩. টাকা
+  const subtotal = lines.reduce((t, l) => t + l.price * l.qty, 0);
+  const delivery = values.delivery.trim() === "" ? deliveryCharge(c.var.settings, area, subtotal) : Math.min(100000, Math.max(0, toInt(values.delivery, 0)));
+  const discount = Math.min(subtotal + delivery, Math.max(0, toInt(values.discount || "0", 0)));
+  const total = subtotal + delivery - discount;
+  if (o.pay_status === "verified" && (o.advance_amount ?? 0) > total) return fail(`অগ্রিম ${taka(o.advance_amount!)} পাওয়া গেছে — নতুন মোট (${taka(total)}) এর চেয়ে কম হতে পারে না।`);
+
+  // ৪. স্টক
+  const label = (l: { name: string; label: string | null }) => l.name + (l.label ? ` (${l.label})` : "");
+  const short = await editStockShortage(db, id, !!o.stock_applied, lines.map((l) => ({ productId: l.productId, variantId: l.variantId, qty: l.qty, label: label(l) })));
+  if (short) return fail(short);
+
+  // ৫. কী বদলাল — ইতিহাসে
+  const ch: ChangeRow[] = [];
+  for (const i of items) {
+    const now = lines.find((l) => l.itemId === i.id);
+    if (!now) ch.push(["পণ্য সরানো", `${label({ name: i.product_name, label: i.variant_label ?? null })} ×${i.qty || 1}`, "—"]);
+    else if (now.qty !== (i.qty || 1)) ch.push([`পরিমাণ: ${label(now)}`, String(i.qty || 1), String(now.qty)]);
+  }
+  for (const l of lines) if (l.itemId == null) ch.push(["পণ্য যোগ", "—", `${label(l)} ×${l.qty} (${taka(l.price)})`]);
+  if (values.name !== o.name) ch.push(["নাম", o.name, values.name]);
+  if (phone !== o.phone) ch.push(["মোবাইল", o.phone, phone!]);
+  if (values.address !== o.address) ch.push(["ঠিকানা", o.address, values.address]);
+  if (area !== o.area) ch.push(["এলাকা", AREA_LABEL[o.area], AREA_LABEL[area]]);
+  if ((values.note || null) !== (o.note || null)) ch.push(["ক্রেতার নোট", o.note || "—", values.note || "—"]);
+  if (subtotal !== o.subtotal) ch.push(["পণ্যের দাম", taka(o.subtotal), taka(subtotal)]);
+  if (delivery !== o.delivery_charge) ch.push(["ডেলিভারি চার্জ", taka(o.delivery_charge), taka(delivery)]);
+  if (discount !== o.discount) ch.push(["ছাড়", taka(o.discount), taka(discount)]);
+  if (total !== o.total) ch.push(["মোট", taka(o.total), taka(total)]);
+  if (!ch.length) { flash(c, "ok", "কিছু বদলায়নি।"); return c.redirect(back, 303); }
+
+  await db.batch([
+    ...items.filter((i) => !lines.some((l) => l.itemId === i.id)).map((i) => db.prepare("DELETE FROM order_items WHERE id = ? AND order_id = ?").bind(i.id, id)),
+    ...lines.filter((l) => l.itemId != null).map((l) => db.prepare("UPDATE order_items SET qty = ? WHERE id = ? AND order_id = ?").bind(l.qty, l.itemId, id)),
+    ...lines.filter((l) => l.itemId == null).map((l) => db.prepare(
+      "INSERT INTO order_items (order_id, product_id, product_name, price, qty, variant_id, variant_label) VALUES (?, ?, ?, ?, ?, ?, ?)",
+    ).bind(id, l.productId, l.name, l.price, l.qty, l.variantId, l.label)),
+    db.prepare(`UPDATE orders SET name = ?, phone = ?, address = ?, area = ?, note = ?, subtotal = ?, delivery_charge = ?, discount = ?, total = ?,
+                coupon_code = CASE WHEN ? > 0 THEN coupon_code ELSE NULL END,
+                courier_report = CASE WHEN phone = ? THEN courier_report ELSE NULL END WHERE id = ?`)
+      .bind(values.name, phone, values.address, area, values.note || null, subtotal, delivery, discount, total, discount, phone, id),
+    logChangeStatement(db, id, ch, c.var.admin),
+  ]);
+  if (o.stock_applied) await resyncOrderStock(db, id);
+  if (o.status === "confirmed") await snapshotCost(db, id);
+  flash(c, "ok", `অর্ডার সেভ হয়েছে — নতুন মোট ${taka(total)}।`);
+  return c.redirect(back, 303);
 });
 
 /** ক্রেতার নাম, ফোন, ঠিকানা আর এলাকা বদল (কল করে ঠিক করা) — এলাকা বদলালে ডেলিভারি চার্জ নিজে */
