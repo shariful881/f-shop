@@ -808,3 +808,14 @@ body.admin .orders-table .ot-cr .cr-text { white-space: normal; }
   body.admin .orders-table .ot-cr .cr-card .cr-text { font-size: .72rem; }
   body.admin .orders-table .ot-cr .cr-card .cr-go { display: none; }
 }
+
+/* ছোট কুরিয়ার রিপোর্ট (অসম্পূর্ণ অর্ডার) */
+.cr-chip { --t: #64748b; --t-bg: #f1f5f9; display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; padding: 4px 10px; border-radius: 999px; border: 1px solid transparent; background: var(--t-bg); color: var(--t); font: inherit; font-size: .78rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.cr-chip svg { width: 13px; height: 13px; }
+.cr-chip b { font-weight: 800; font-variant-numeric: tabular-nums; }
+.cr-chip-bar { display: inline-block; width: 42px; height: 5px; border-radius: 99px; background: #f87171; overflow: hidden; }
+.cr-chip-bar i { display: block; height: 100%; background: #10b981; }
+.cr-chip-flag { font-style: normal; color: #b91c1c; }
+.cr-chip:hover { border-color: var(--t); }
+.cr-chip.cr-t-new { background: #fff; border-color: #cbd5e1; color: #0f766e; }
+.cr-chip.cr-t-bad, .cr-chip.cr-t-warn { background: var(--t-bg); }

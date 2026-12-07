@@ -3957,5 +3957,15 @@
  "পণ্য যোগ": "Item added",
  "পরিমাণ: {x}": "Quantity: {x}",
  "অর্ডার সেভ হয়েছে — নতুন মোট ৳{n}।": "Order saved — new total ৳{n}.",
- "স্টকে নেই: {x}। পরিমাণ কমান বা ইনভেন্টরিতে স্টক বাড়ান।": "Out of stock: {x}. Lower the quantity or add stock in Inventory."
+ "স্টকে নেই: {x}। পরিমাণ কমান বা ইনভেন্টরিতে স্টক বাড়ান।": "Out of stock: {x}. Lower the quantity or add stock in Inventory.",
+ "কুরিয়ার রিপোর্ট দেখুন": "See courier report",
+ "কুরিয়ার রিপোর্ট খুঁজছি…": "Checking courier report…",
+ "কুরিয়ার রিপোর্ট খুঁজুন": "Check courier report",
+ "পুরো কুরিয়ার রিপোর্ট": "Full courier report",
+ "কুরিয়ারে পার্সেল নেই": "No courier parcels",
+ "অর্ডার বানান — {x}": "Create order — {x}",
+ "ক্রেতার বাছা পণ্য": "Items the buyer chose",
+ "ক্রেতার সাথে কথা বলে পণ্য, পরিমাণ আর ঠিকানা ঠিক করে নিন। অর্ডারটা \"নতুন\" তালিকায় যাবে।": "Talk to the buyer and fix the items, quantities and address. The order goes to the \"New\" list.",
+ "অন্তত একটা পণ্য রাখুন বা যোগ করুন।": "Keep or add at least one item.",
+ "ক্রেতা যে পণ্য বেছেছিল সেটা আর চালু নেই — নিচ থেকে পণ্য বাছুন।": "The item the buyer chose is no longer active — pick items below."
 }

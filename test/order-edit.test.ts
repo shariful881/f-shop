@@ -73,3 +73,36 @@ describe("পুরো অর্ডার এডিট", () => {
     expect((await items())[0]!.qty).toBe(1);
   });
 });
+
+describe("অসম্পূর্ণ অর্ডার", () => {
+  async function draftRow() {
+    await DB.batch([
+      DB.prepare("INSERT INTO products (id, name, slug, price, is_active) VALUES (71, 'দোলনা', 'i-dolna', 1500, 1)"),
+      DB.prepare("INSERT INTO products (id, name, slug, price, is_active) VALUES (72, 'বালিশ', 'i-balish', 300, 1)"),
+      DB.prepare(`INSERT INTO incomplete_orders (id, phone, name, address, area, source, items, subtotal, status)
+        VALUES (9, '01712345678', 'রহিম', 'মিরপুর ১০, ঢাকা', 'inside', 'landing', '[{"productId":71,"qty":1},{"productId":72,"qty":1}]', 1800, 'open')`),
+      DB.prepare(`INSERT INTO courier_checks (phone, data, checked_at) VALUES ('01712345678', '{"total":30,"success":26,"cancelled":4,"ratio":87,"source":"steadfast"}', datetime('now'))`),
+    ]);
+  }
+  it("তালিকায় ছোট কুরিয়ার রিপোর্ট", async () => {
+    await draftRow();
+    const html = await (await (await adminBrowser()).fetch("/admin/incomplete")).text();
+    expect(html).toContain("cr-chip");
+    expect(html).toContain("২৬/৩০");
+    expect(html).toContain('id="fr-dlg"');
+  });
+  it("অর্ডার বানানো এডিট পাতার মতো: পণ্য সরানো, পরিমাণ, নতুন যোগ, ছাড়", async () => {
+    await draftRow();
+    const a = await adminBrowser();
+    expect(await (await a.fetch("/admin/incomplete/9")).text()).toContain("নতুন পণ্য যোগ করুন");
+    const r = await a.fetch("/admin/incomplete/9/convert", { method: "POST", body: new URLSearchParams([
+      ["keep_id", "0"], ["keep_qty", "2"], ["keep_id", "1"], ["keep_qty", "1"], ["remove", "1"], ["item", "72:0"], ["qty", "3"],
+      ["name", "রহিম"], ["address", "মিরপুর ১০, ঢাকা"], ["area", "inside"], ["delivery", "60"], ["discount", "100"], ["note", ""],
+    ]) });
+    expect(r.status).toBe(303);
+    const o = (await DB.prepare("SELECT * FROM orders ORDER BY id DESC LIMIT 1").first<Record<string, any>>())!;
+    expect([o.subtotal, o.delivery_charge, o.discount, o.total]).toEqual([3900, 60, 100, 3860]);
+    const it2 = (await DB.prepare("SELECT product_id, qty FROM order_items WHERE order_id = ? ORDER BY id").bind(o.id).all()).results;
+    expect(it2).toEqual([{ product_id: 71, qty: 2 }, { product_id: 72, qty: 3 }]);
+  });
+});
