@@ -90,3 +90,31 @@ describe("একই নম্বরের অর্ডার — ব্যাজ
     expect((await a.get("/admin/orders/phone-history?phone=abc")).status).toBe(400);
   });
 });
+
+describe("অর্ডার তালিকা v2", () => {
+  it("পণ্যের ছবি, কতক্ষণ আগে, নেট লোকেশন আর অনেকক্ষণ ফেলে রাখা নতুন অর্ডার", async () => {
+    await DB.prepare("INSERT INTO products (id, name, slug, price, image, is_active) VALUES (77, 'বেবি দোলনা', 'dolna', 1500, 'demo/6-in-1-baby-carrier.jpg', 1)").run();
+    const fresh = await addOrder("V1", "01711111111", "new");
+    const old = await addOrder("V2", "01722222222", "new", "2020-01-01 00:00:00");
+    await DB.prepare("INSERT INTO order_items (order_id, product_id, product_name, price, qty) VALUES (?, 77, 'বেবি দোলনা', 1500, 1)").bind(fresh).run();
+    await DB.prepare("UPDATE orders SET geo_city = 'Narsingdi', created_at = datetime('now', '-95 minutes') WHERE id = ?").bind(fresh).run();
+    const html = await (await (await adminBrowser()).fetch("/admin/orders?status=new")).text();
+    expect(html).toContain('class="ot-img"><img src="/demo-img/');
+    expect(html).toContain("১ ঘণ্টা ৩৫ মিনিট আগে");
+    expect(html).toContain("নেট লোকেশন: <b>Narsingdi</b>");
+    expect(html).toMatch(/ot-ago late[^>]*>[\s\S]*?দিন আগে/);
+    expect(html.match(/ot-ago late/g)?.length).toBe(1);
+    void old;
+  });
+
+  it("agoBn", async () => {
+    const { agoBn } = await import("../src/shop/lib/format");
+    const now = Date.parse("2026-12-07T10:00:00Z");
+    expect(agoBn("2026-12-07 09:59:40", now)).toBe("এইমাত্র");
+    expect(agoBn("2026-12-07 09:15:00", now)).toBe("৪৫ মিনিট আগে");
+    expect(agoBn("2026-12-07 08:00:00", now)).toBe("২ ঘণ্টা আগে");
+    expect(agoBn("2026-12-07 01:00:00", now)).toBe("৯ ঘণ্টা আগে");
+    expect(agoBn("2026-12-06 08:00:00", now)).toBe("গতকাল");
+    expect(agoBn("2026-12-01 08:00:00", now)).toBe("৬ দিন আগে");
+  });
+});

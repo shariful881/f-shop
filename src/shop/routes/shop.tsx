@@ -600,6 +600,7 @@ shop.post("/order", async (c) => {
       deliveryCharge: delivery,
       deviceId,
       ip: clientIp(c),
+      city: (() => { try { return decodeURIComponent(c.req.header("x-fshop-city") || "") || null; } catch { return null; } })(),
       userAgent: (c.req.header("user-agent") || "").slice(0, 500),
       fbp: c.var.fbp ?? null,
       fbc: c.var.fbc ?? null,

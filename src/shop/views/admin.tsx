@@ -8,7 +8,7 @@ import { AREA_LABEL, orderExtras, STATUS_LABEL } from "../lib/orders";
 import { GALLERY_MAX, categoryLabel, categoryTree, parseGallery, parseOptions, type Category, type Product, type Variant } from "../lib/products";
 import { THEMES, type Settings } from "../lib/settings";
 import { TRANSITIONS } from "../lib/order-status";
-import { dhakaTime, imageUrl, taka } from "../lib/format";
+import { agoBn, dhakaTime, imageUrl, taka } from "../lib/format";
 import { ASSET_VERSION } from "./layout";
 import { SECTION_GROUPS } from "../lib/landing";
 import { Icon } from "./icons";
@@ -144,7 +144,7 @@ export const RiskBadge = ({ r }: { r?: Risk & { shared?: number; courier?: numbe
   return <span class={`badge badge-${RISK_TONE[r.level]}`} title={`ডেলিভারি সফল ${bn(r.ratio ?? 0)}% (${bn(r.records)}টা রেকর্ড)${parts ? " — " + parts : ""}`}>{r.label} {r.ratio != null && `${bn(r.ratio)}%`}</span>;
 };
 
-export const OrdersPage = (p: { itemsText?: Record<number, string>; notes?: Record<number, ListNoteInfo>; follow?: boolean; followCount?: number;
+export const OrdersPage = (p: { itemsText?: Record<number, string>; itemImg?: Record<number, string>; notes?: Record<number, ListNoteInfo>; follow?: boolean; followCount?: number;
   orders: (Order & { item_count: number })[];
   counts: Record<string, number>;
   status: OrderStatus;
@@ -169,6 +169,8 @@ export const OrdersPage = (p: { itemsText?: Record<number, string>; notes?: Reco
   const tabKey = p.spamTab ? "spam" : p.status;
   const courierBulk = !p.q && !p.payPending && p.status === "confirmed" && (p.couriers ?? []).some((k) => k !== "redx") && p.orders.length > 0;
   const bulk = p.orders.length > 0;
+  // কুরিয়ার রেকর্ডের আলাদা কলাম — খোঁজা যায় বা অন্তত একটা অর্ডারে রেকর্ড থাকলে
+  const crCol = !!p.crReady || p.orders.some((o) => p.courier?.[o.id]);
   const qs = (extra: Record<string, string | number>) => {
     const u = new URLSearchParams(p.follow ? { follow: "1" } : { status: tabKey, range, ...(p.q ? { q: p.q } : {}) });
     for (const [k, v] of Object.entries(extra)) u.set(k, String(v));
@@ -215,8 +217,9 @@ export const OrdersPage = (p: { itemsText?: Record<number, string>; notes?: Reco
       <form method="get" action="/admin/orders" class="search">
         <input type="hidden" name="range" value={range} />
         <input type="search" name="q" value={p.q} placeholder="নম্বর / নাম / অর্ডার নং দিয়ে খুঁজুন" />
-        <button class="btn btn-outline"><Icon name="search" size="sm" /> খুঁজুন</button>
+        <button class="btn btn-outline" aria-label="খুঁজুন"><Icon name="search" size="sm" /> <span class="os-lbl">খুঁজুন</span></button>
         {p.q && <a href={`/admin/orders?range=${range}`} class="btn-link">মুছুন</a>}
+        <a href="/admin/orders/new" class="btn btn-primary orders-new-m" aria-label="নতুন অর্ডার"><Icon name="plus" size="sm" /> নতুন</a>
       </form>
       <nav class="range-pills" aria-label="তারিখ">
         {(["all", "today", "7", "30"] as const).map((r) => (
@@ -253,33 +256,37 @@ export const OrdersPage = (p: { itemsText?: Record<number, string>; notes?: Reco
       )}
       <div class="table-wrap orders-wrap">
         <table class={`table orders-table${bulk ? " has-chk" : ""}`}>
-          <thead><tr>{bulk && <th></th>}<th>অর্ডার</th><th>কাস্টমার</th><th>মোট</th><th>স্ট্যাটাস</th><th>সময়</th></tr></thead>
+          <thead><tr>{bulk && <th></th>}<th>অর্ডার</th><th>কাস্টমার</th><th>মোট</th><th>স্ট্যাটাস</th><th>সময়</th>{crCol && <th>কুরিয়ার রেকর্ড</th>}</tr></thead>
           <tbody>
             {p.orders.map((o) => (
               <tr>
                 {bulk && <td class="ot-chk"><input type="checkbox" name="ids" value={String(o.id)} aria-label={o.order_no} /></td>}
-                <td class="ot-no"><a href={`/admin/orders/${o.id}`}><strong>{o.order_no}</strong></a> <span class="ot-st-m">{o.spam ? <span class="status status-spam">{o.spam === 2 ? "যাচাই চলছে" : "স্প্যাম"}</span> : <StatusBadge s={o.status} />}</span><br />
-                  {p.itemsText?.[o.id] ? <small class="ot-items" title={p.itemsText[o.id]}>{p.itemsText[o.id]}</small> : <small class="muted">{bn(o.item_count)}টা পণ্য</small>}</td>
+                <td class="ot-no"><div class="ot-head"><a href={`/admin/orders/${o.id}`}><strong>{o.order_no}</strong></a> <span class="ot-st-m">{o.spam ? <span class="status status-spam">{o.spam === 2 ? "যাচাই চলছে" : "স্প্যাম"}</span> : <StatusBadge s={o.status} />}</span></div>
+                  <a href={`/admin/orders/${o.id}`} class="ot-prod">
+                    <span class="ot-img">{p.itemImg?.[o.id] ? <img src={imageUrl(p.itemImg[o.id])} alt="" width="56" height="56" loading="lazy" /> : <Icon name="package" size="sm" />}</span>
+                    {p.itemsText?.[o.id] ? <span class="ot-items" title={p.itemsText[o.id]}>{p.itemsText[o.id]}</span> : <span class="ot-items muted">{bn(o.item_count)}টা পণ্য</span>}
+                  </a></td>
                 <td class="oc-cell"><div class="oc">
                   <div class="oc-who">
                     <span class="oc-av" aria-hidden="true">{/^[\d\s+০-৯-]*$/.test(o.name || "") ? <Icon name="user" size="sm" /> : (o.name || "?").trim().charAt(0).toUpperCase()}</span>
                     <span class="oc-id">{/^[\d\s+০-৯-]*$/.test(o.name || "") ? <b class="oc-name muted">নাম দেয়নি</b> : <b class="oc-name">{o.name}</b>}
                       {o.address && <span class="oc-addr" title={o.address}><Icon name="map-pin" size="sm" /> <span>{o.address}</span> <em class={`oc-area ${o.area}`}>{AREA_LABEL[o.area]}</em></span>}
                       <span class="oc-ph"><a href={`tel:${o.phone}`}>{o.phone}</a><CallButton phone={o.phone} compact /><a href={waLink(o.phone, "")} target="_blank" rel="noopener" class="oc-wa" title="WhatsApp" aria-label="WhatsApp"><Icon name="message-circle" size="sm" /></a></span>
+                      {o.geo_city && <span class="oc-geo" title="ক্রেতার ইন্টারনেটের আনুমানিক শহর। মোবাইল ডেটায় প্রায়ই ঢাকা দেখায় — ঠিকানার সাথে না মিললেই ভুয়া ভাববেন না।"><Icon name="globe" size="sm" /> নেট লোকেশন: <b>{o.geo_city}</b></span>}
                       {(p.history?.[o.phone]?.n ?? 0) > 1 && <span class="ph-row"><PhoneHistoryBadge phone={o.phone} orderId={o.id} st={p.history?.[o.phone]} />
                         {o.status === "new" && (p.history?.[o.phone]?.fresh ?? 0) >= 2 && Date.now() - Date.parse(o.created_at.replace(" ", "T") + "Z") < 864e5 && <span class="ph-dup" title="একই নম্বর থেকে ২৪ ঘণ্টায় একাধিক নতুন অর্ডার — ভুলে দুবার দিয়েছে কি না দেখুন">ডুপ্লিকেট?</span>}</span>}</span>
                   </div>
                   <ListNote orderId={o.id} info={p.notes?.[o.id]} follow={p.follow} />
-                  {(p.crReady || p.courier?.[o.id]) && <CourierCard phone={o.phone} orderId={o.id} sum={p.courier?.[o.id]} ready={!!p.crReady} />}
                 </div></td>
-                <td class="ot-total">{taka(o.total)}</td>
+                <td class="ot-total"><span class="ot-amt">{taka(o.total)}</span></td>
                 <td class="ot-status">{o.spam ? <span class="status status-spam">{o.spam === 2 ? "যাচাই চলছে" : "স্প্যাম"}</span> : <StatusBadge s={o.status} />} <PurchaseBadge o={o} />
                   <SpamTags o={o} />
                   {o.consignment_id && <><br /><small class="muted">{COURIER_NAME[o.courier as CourierKey] ?? o.courier}: {o.tracking_code || o.consignment_id}{o.courier_status ? ` · ${o.courier_status}` : ""}</small></>}
                   {o.outcome && <><br /><span class={`pill ${o.outcome === "delivered" ? "pill-ok" : "pill-bad"}`}>{o.outcome === "delivered" ? "ডেলিভারি হয়েছে" : "ফেরত এসেছে"}</span></>}
                   {o.pay_trx && <><br /><span class={`pill ${o.pay_status === "verified" ? "pill-ok" : o.pay_status === "rejected" ? "pill-bad" : "pill-warn"}`}>অগ্রিম {taka(o.advance_amount ?? 0)} · {PAY_STATUS[o.pay_status ?? "pending"]}</span></>}
                 </td>
-                <td class="ot-time"><small>{dhakaTime(o.created_at)}</small></td>
+                <td class="ot-time"><span class={`ot-ago${o.status === "new" && !o.spam && Date.now() - Date.parse(o.created_at.replace(" ", "T") + "Z") > 3 * 36e5 ? " late" : ""}`}><Icon name="clock" size="sm" /> {agoBn(o.created_at)}</span><small>{dhakaTime(o.created_at)}</small></td>
+                {crCol && <td class="ot-cr">{p.courier?.[o.id] || p.crReady ? <CourierCard phone={o.phone} orderId={o.id} sum={p.courier?.[o.id]} ready={!!p.crReady} /> : null}</td>}
               </tr>
             ))}
           </tbody>

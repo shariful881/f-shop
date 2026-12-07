@@ -63,6 +63,7 @@ export type Order = {
   spam_released?: number;
   fp?: string | null;
   fill_ms?: number | null;
+  geo_city?: string | null;
 };
 
 /** চেকআউটের নিজের ঘরগুলো (লেবেল → মান) */
@@ -103,6 +104,8 @@ export type NewOrder = {
   deliveryCharge: number;
   deviceId: string | null;
   ip: string;
+  /** IP থেকে আনুমানিক শহর (Cloudflare) */
+  city?: string | null;
   userAgent: string;
   fbp: string | null;
   fbc: string | null;
@@ -136,12 +139,12 @@ export async function createOrder(db: D1Database, o: NewOrder, products: Product
     db
       .prepare(
         `INSERT INTO orders (order_no, name, phone, address, area, note, subtotal, delivery_charge, total, status,
-           device_id, ip, user_agent, fbp, fbc, source_url, coupon_code, discount, email, extra_json)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'new', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+           device_id, ip, user_agent, fbp, fbc, source_url, coupon_code, discount, email, extra_json, geo_city)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'new', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       )
       .bind(tmp, o.name, o.phone, o.address, o.area, o.note || null, subtotal, o.deliveryCharge, total,
         o.deviceId, o.ip, o.userAgent, o.fbp, o.fbc, o.sourceUrl, discount ? o.couponCode ?? null : null, discount,
-        o.email || null, o.extras?.length ? JSON.stringify(o.extras) : null),
+        o.email || null, o.extras?.length ? JSON.stringify(o.extras) : null, o.city ? String(o.city).slice(0, 60) : null),
     ...products.map((p) =>
       db
         .prepare(

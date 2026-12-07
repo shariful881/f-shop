@@ -3922,5 +3922,9 @@
  "ক্যাটাগরির ছবি (উপরের ব্যানার)": "Category image (top banner)",
  "ক্যাটাগরিতে ছবি দেওয়া থাকলে পেজের উপরে দেখায়": "Shows at the top of the page if the category has an image",
  "ক্যাটাগরির নাম আর পণ্যের সংখ্যা": "Category name and product count",
- "বন্ধ করলেও Google-এর জন্য নামটা লুকিয়ে থাকে": "When off, the name stays hidden for Google"
+ "বন্ধ করলেও Google-এর জন্য নামটা লুকিয়ে থাকে": "When off, the name stays hidden for Google",
+ "{n} ঘণ্টা {n} মিনিট আগে": "{n} h {n} min ago",
+ "নেট লোকেশন:": "Net location:",
+ "কুরিয়ার রেকর্ড": "Courier record",
+ "ক্রেতার ইন্টারনেটের আনুমানিক শহর। মোবাইল ডেটায় প্রায়ই ঢাকা দেখায় — ঠিকানার সাথে না মিললেই ভুয়া ভাববেন না।": "Approximate city of the buyer's internet connection. Mobile data often shows Dhaka — don't treat a mismatch with the address as fake by itself."
 }
