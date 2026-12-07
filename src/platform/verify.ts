@@ -143,7 +143,8 @@ export const loadShop = (env: WorkerEnv, id: string) =>
 
 /** একই ধরনের কোড শেষ এক ঘণ্টায় কতবার পাঠানো হয়েছে */
 async function sentRecently(env: WorkerEnv, shopId: string, kind: "email" | "phone", minutes: number) {
-  const r = await env.PLATFORM_DB.prepare(`SELECT COUNT(*) n FROM verify_codes WHERE shop_id = ? AND kind = ? AND created_at > datetime('now', '-${minutes} minutes')`).bind(shopId, kind).first<{ n: number }>();
+  // ইমেইলে প্রতি পাঠানোয় দুটো সারি (লিংক + কোড) — গোনা হয় শুধু লিংকের সারি
+  const r = await env.PLATFORM_DB.prepare(`SELECT COUNT(*) n FROM verify_codes WHERE shop_id = ? AND kind = ? AND target NOT LIKE 'code:%' AND created_at > datetime('now', '-${minutes} minutes')`).bind(shopId, kind).first<{ n: number }>();
   return r?.n ?? 0;
 }
 
@@ -151,22 +152,26 @@ export type SendResult = { ok: boolean; message: string };
 
 /** যাচাইয়ের লিংক ইমেইলে — base = দোকানের ঠিকানা (https://slug.sellxbd.com) */
 /** যাচাইয়ের ইমেইলের বিষয়, লেখা আর HTML (টেস্ট আর প্রিভিউয়েও ব্যবহার হয়) */
-export function verifyMail(lang: "bn" | "en", name: string, url: string, supportPhone: string | undefined, siteUrl: string) {
+export function verifyMail(lang: "bn" | "en", name: string, url: string, supportPhone: string | undefined, siteUrl: string, code?: string) {
   const bn = lang === "bn";
   const parts: EmailParts = bn
     ? {
         lang, preheader: `${name} চালু করতে একটা ক্লিক বাকি — ইমেইল যাচাই করুন।`, badge: "ইমেইল যাচাই",
         title: "আপনার দোকান চালু করতে ইমেইল যাচাই করুন", greeting: "আসসালামু আলাইকুম,",
-        intro: "SellxBD-তে দোকান খোলার জন্য ধন্যবাদ! নিচের বাটনে চাপলেই আপনার ইমেইল যাচাই হয়ে যাবে আর দোকান চালু হবে।",
+        intro: code ? "SellxBD-তে দোকান খোলার জন্য ধন্যবাদ! যাচাইয়ের পাতায় নিচের ৬ অঙ্কের কোডটা লিখুন — অথবা বাটনে চাপুন। দুটোর যেকোনো একটাই যথেষ্ট।" : "SellxBD-তে দোকান খোলার জন্য ধন্যবাদ! নিচের বাটনে চাপলেই আপনার ইমেইল যাচাই হয়ে যাবে আর দোকান চালু হবে।",
         facts: [["দোকান", name]], button: { label: "ইমেইল যাচাই করুন", url }, expiry: "লিংকটা ২ দিন কাজ করবে",
+        code: code ? { label: "আপনার যাচাই কোড", value: code, note: "কোডটা ২৪ ঘণ্টা কাজ করবে — কাউকে বলবেন না" } : undefined,
+        orText: code ? "অথবা এক ক্লিকে যাচাই করুন" : undefined,
         safety: "আপনি SellxBD-তে দোকান না খুলে থাকলে এই ইমেইল উপেক্ষা করুন — কিছুই চালু হবে না।",
         supportPhone, siteUrl,
       }
     : {
         lang, preheader: `One click left to activate ${name} — verify your email.`, badge: "Email verification",
         title: "Verify your email to activate your shop", greeting: "Hello,",
-        intro: "Thanks for opening a shop on SellxBD! Press the button below to verify your email and activate your shop.",
+        intro: code ? "Thanks for opening a shop on SellxBD! Enter the 6-digit code below on the verification page — or press the button. Either one is enough." : "Thanks for opening a shop on SellxBD! Press the button below to verify your email and activate your shop.",
         facts: [["Shop", name]], button: { label: "Verify email", url }, expiry: "This link works for 2 days",
+        code: code ? { label: "Your verification code", value: code, note: "The code works for 24 hours — don't share it" } : undefined,
+        orText: code ? "Or verify in one click" : undefined,
         safety: "If you didn't open a shop on SellxBD, ignore this email — nothing will be activated.",
         supportPhone, siteUrl,
       };
@@ -183,19 +188,26 @@ export async function sendEmailLink(env: WorkerEnv, shopId: string, base: string
   if (!shop?.owner_email) return { ok: false, message: "দোকানে ইমেইল নেই" };
   if (shop.email_verified) return { ok: true, message: "ইমেইল আগেই যাচাই হয়েছে" };
   if (!env.EMAIL) return { ok: false, message: "ইমেইল পাঠানোর ব্যবস্থা এখনো চালু হয়নি — SellxBD সাপোর্টে জানান" };
+  if ((await sentRecently(env, shopId, "email", 1)) >= 1) return { ok: false, message: "১ মিনিট পরে আবার পাঠাতে পারবেন" };
   if ((await sentRecently(env, shopId, "email", 60)) >= 5) return { ok: false, message: "এক ঘণ্টায় অনেকবার পাঠানো হয়েছে — পরে চেষ্টা করুন" };
   const token = linkToken();
-  await env.PLATFORM_DB.prepare("INSERT INTO verify_codes (shop_id, kind, code_hash, target, expires_at) VALUES (?, 'email', ?, ?, datetime('now', '+2 days'))")
-    .bind(shopId, await sha(token), shop.owner_email).run();
+  const code = otp();
+  // একই ইমেইলে দুটো: লিংক (২ দিন) আর ৬ অঙ্কের কোড (২৪ ঘণ্টা, target "code:" দিয়ে আলাদা)
+  await env.PLATFORM_DB.batch([
+    env.PLATFORM_DB.prepare("INSERT INTO verify_codes (shop_id, kind, code_hash, target, expires_at) VALUES (?, 'email', ?, ?, datetime('now', '+2 days'))")
+      .bind(shopId, await sha(token), shop.owner_email),
+    env.PLATFORM_DB.prepare("INSERT INTO verify_codes (shop_id, kind, code_hash, target, expires_at) VALUES (?, 'email', ?, ?, datetime('now', '+1 day'))")
+      .bind(shopId, await sha(`${shopId}:email:${code}`), `code:${shop.owner_email}`),
+  ]);
   const url = `${base.replace(/\/+$/, "")}/verify/email?t=${token}`;
   const name = emailSafeName(shop.name);
   try {
     await env.EMAIL.send({
       to: shop.owner_email,
       from: { email: emailFrom(env, s), name: "SellxBD" },
-      ...verifyMail(getLang() === "en" ? "en" : "bn", name, url, s.support_phone || undefined, `https://${env.PLATFORM_DOMAIN}`),
+      ...verifyMail(getLang() === "en" ? "en" : "bn", name, url, s.support_phone || undefined, `https://${env.PLATFORM_DOMAIN}`, code),
     });
-    return { ok: true, message: `যাচাইয়ের লিংক ${shop.owner_email}-এ পাঠানো হয়েছে। ইনবক্স (না পেলে স্প্যাম) দেখুন।` };
+    return { ok: true, message: `যাচাইয়ের কোড আর লিংক ${shop.owner_email}-এ পাঠানো হয়েছে। ইনবক্স (না পেলে স্প্যাম) দেখুন।` };
   } catch (e) {
     console.error("verify email send", e);
     return { ok: false, message: "ইমেইল পাঠানো যায়নি — কিছুক্ষণ পরে আবার চেষ্টা করুন" };
@@ -213,6 +225,28 @@ export async function confirmEmailLink(env: WorkerEnv, shopId: string, token: st
     env.PLATFORM_DB.prepare("UPDATE shops SET email_verified = 1 WHERE id = ?").bind(shopId),
   ]);
   return true;
+}
+
+/** ইমেইলে আসা ৬ অঙ্কের কোড দিয়ে যাচাই — শেষ পাঠানো কোডে ৫ বার পর্যন্ত চেষ্টা */
+export async function confirmEmailCode(env: WorkerEnv, shopId: string, code: string): Promise<SendResult> {
+  const clean = code.replace(/[০-৯]/g, (d) => String("০১২৩৪৫৬৭৮৯".indexOf(d))).replace(/\D/g, "");
+  const shop = await loadShop(env, shopId);
+  if (shop?.email_verified) return { ok: true, message: "ইমেইল আগেই যাচাই হয়েছে" };
+  const row = await env.PLATFORM_DB.prepare(
+    "SELECT id, code_hash, attempts FROM verify_codes WHERE shop_id = ? AND kind = 'email' AND target LIKE 'code:%' AND used_at IS NULL AND expires_at > datetime('now') ORDER BY id DESC LIMIT 1",
+  ).bind(shopId).first<{ id: number; code_hash: string; attempts: number }>();
+  if (!row) return { ok: false, message: "কোডের মেয়াদ শেষ — নতুন কোড পাঠান" };
+  if (row.attempts >= 5) return { ok: false, message: "অনেকবার ভুল হয়েছে — নতুন কোড পাঠান" };
+  if (clean.length !== 6 || (await sha(`${shopId}:email:${clean}`)) !== row.code_hash) {
+    await env.PLATFORM_DB.prepare("UPDATE verify_codes SET attempts = attempts + 1 WHERE id = ?").bind(row.id).run();
+    const left = 4 - row.attempts;
+    return { ok: false, message: left > 0 ? `কোড মেলেনি — আবার দেখে লিখুন (আর ${left} বার চেষ্টা করা যাবে)` : "অনেকবার ভুল হয়েছে — নতুন কোড পাঠান" };
+  }
+  await env.PLATFORM_DB.batch([
+    env.PLATFORM_DB.prepare("UPDATE verify_codes SET used_at = datetime('now') WHERE shop_id = ? AND kind = 'email' AND used_at IS NULL").bind(shopId),
+    env.PLATFORM_DB.prepare("UPDATE shops SET email_verified = 1 WHERE id = ?").bind(shopId),
+  ]);
+  return { ok: true, message: "ইমেইল যাচাই হয়েছে ✓" };
 }
 
 /** ফোনে ৬ অঙ্কের কোড (১০ মিনিট) */

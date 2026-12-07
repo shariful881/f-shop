@@ -404,7 +404,7 @@ platformApp.post("/signup", async (c) => {
   clearShopCache();
   // ইমেইল যাচাইয়ের লিংক সাথে সাথে (ফোনের কোড দোকানদার নিজে চাইলে — SMS-এর খরচ বাঁচে)
   if (needs.email) c.executionCtx.waitUntil(sendEmailLink(c.env, id, shopUrl(c.env, values.slug!, "")).catch((e) => console.error("signup email", e)));
-  const to = shopUrl(c.env, values.slug!, `/admin/auto-login?t=${token}`);
+  const to = shopUrl(c.env, values.slug!, `/admin/auto-login?t=${token}${needs.email ? "&verify=1" : ""}`);
   // SellxBD-এর নিজের অ্যাড: StartTrial (সার্ভার + ব্রাউজার, একই event_id)
   if (pxId(ps)) {
     const ck = c.req.header("cookie");

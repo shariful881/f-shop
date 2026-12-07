@@ -18,8 +18,9 @@ export const VerifyPage = (p: { state: ShopState; email: string; phone: string; 
           <p class="muted">{p.email}</p>
           {!v.email && (p.emailReady ? (
             <form method="post" action="/admin/verify/email">
-              <p class="small">ইমেইলে একটা লিংক পাঠানো হয়েছে — সেটায় চাপলেই যাচাই। না পেলে স্প্যাম ফোল্ডার দেখুন বা আবার পাঠান।</p>
-              <button class="btn btn-outline"><Icon name="send" size="sm" /> লিংক আবার পাঠান</button>
+              <p class="small">ইমেইলে একটা ৬ অঙ্কের কোড আর লিংক পাঠানো হয়েছে — কোড লিখুন বা লিংকে চাপুন। না পেলে স্প্যাম ফোল্ডার দেখুন বা আবার পাঠান।</p>
+              <a href="/admin/verify-email" class="btn btn-primary"><Icon name="check" size="sm" /> কোড দিয়ে যাচাই করুন</a>{" "}
+              <button class="btn btn-outline"><Icon name="send" size="sm" /> আবার পাঠান</button>
             </form>
           ) : <p class="small muted">ইমেইল পাঠানোর ব্যবস্থা এখনো চালু হয়নি — SellxBD সাপোর্টে জানান।</p>)}
         </section>

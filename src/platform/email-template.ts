@@ -18,6 +18,10 @@ export type EmailParts = {
   /** দোকানের নাম বা অন্য তথ্যের সারি — [লেবেল, মান] */
   facts?: [string, string][];
   button: { label: string; url: string };
+  /** বড় করে দেখানো কোড (যেমন ৬ অঙ্কের যাচাই কোড) — বোতামের আগে */
+  code?: { label: string; value: string; note?: string };
+  /** বোতামের উপরে ছোট লেখা (যেমন "অথবা নিচের বোতামে চাপুন") */
+  orText?: string;
   /** বোতামের নিচে সময়সীমা (যেমন "২ দিন কাজ করবে") */
   expiry?: string;
   /** নিচের ধূসর নিরাপত্তা বার্তা */
@@ -84,6 +88,13 @@ export function emailHtml(p: EmailParts): string {
         <p style="margin:0 0 22px;font-size:16px;line-height:1.7;color:#334155;">${p.intro}</p>
         ${facts ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;border-collapse:separate;margin:0 0 26px;">${facts}</table>` : ""}
 
+        ${p.code ? `<!-- কোড -->
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 22px;"><tr><td align="center" style="background:#f0fdfa;border:2px dashed #5eead4;border-radius:14px;padding:18px 12px;">
+          <div style="font-size:13px;font-weight:700;color:${TEAL_DARK};margin-bottom:8px;">${esc(p.code.label)}</div>
+          <div style="font-family:'Courier New',Consolas,monospace;font-size:36px;line-height:1.1;font-weight:800;letter-spacing:10px;color:#0f172a;">${esc(p.code.value)}</div>
+          ${p.code.note ? `<div style="font-size:12px;color:#64748b;margin-top:8px;">${esc(p.code.note)}</div>` : ""}
+        </td></tr></table>` : ""}
+        ${p.orText ? `<p style="margin:0 0 14px;text-align:center;font-size:14px;color:#64748b;">${esc(p.orText)}</p>` : ""}
         <!-- বোতাম -->
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" class="sx-btn">
           <a href="${url}" target="_blank" style="display:inline-block;background:${TEAL};color:#ffffff;font-family:${FONT};font-size:17px;font-weight:700;line-height:1;text-decoration:none;padding:17px 38px;border-radius:12px;box-shadow:0 4px 12px rgba(15,118,110,.3);">${esc(p.button.label)} &rarr;</a>
@@ -121,6 +132,7 @@ export function emailText(p: EmailParts, plainIntro: string): string {
   const lines = [p.greeting, "", plainIntro, ""];
   for (const [k, v] of p.facts ?? []) lines.push(`${k}: ${v}`);
   if (p.facts?.length) lines.push("");
+  if (p.code) lines.push(`${p.code.label}: ${p.code.value}`, "");
   lines.push(`${p.button.label}: ${p.button.url}`);
   if (p.expiry) lines.push(p.expiry);
   lines.push("", p.safety, "");

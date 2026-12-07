@@ -1,0 +1,100 @@
+/* সাইনআপের পরের ইমেইল যাচাই + অভিনন্দনের অ্যানিমেশন (পুরো-স্ক্রিন, সাইডবার ছাড়া) */
+.ve-body .ic { width: 18px; height: 18px; flex: none; display: inline-block; vertical-align: -3px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ve-body { margin: 0; min-height: 100vh; font-family: "Hind Siliguri", system-ui, sans-serif; color: #0f172a;
+  background: radial-gradient(1200px 600px at 10% -10%, #ccfbf1 0%, transparent 60%), radial-gradient(900px 500px at 110% 110%, #ffedd5 0%, transparent 55%), #f8fafc; }
+.ve-wrap { min-height: 100vh; display: grid; place-items: center; padding: 24px 14px; box-sizing: border-box; }
+.ve-card { position: relative; width: 100%; max-width: 460px; box-sizing: border-box; background: #fff; border-radius: 22px; padding: 30px 26px 24px;
+  box-shadow: 0 20px 60px -20px rgba(15, 118, 110, .35), 0 2px 6px rgba(15, 23, 42, .05); text-align: center; overflow: hidden; animation: ve-in .5s ease-out both; }
+.ve-card::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 5px; background: linear-gradient(90deg, #0f766e, #14b8a6, #ea580c); }
+@keyframes ve-in { from { opacity: 0; transform: translateY(14px) scale(.98); } }
+.ve-brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; font-size: 1.05rem; color: #0b3b37; }
+.ve-brand b { color: #ea580c; }
+.ve-mark { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: #0f766e; color: #fff; font-weight: 800; }
+.ve-card h1 { margin: 14px 0 8px; font-size: 1.55rem; line-height: 1.3; }
+.ve-lead { margin: 0 0 18px; color: #475569; line-height: 1.65; }
+.ve-mail { color: #0f766e; }
+
+/* খামের আইকন */
+.ve-env { position: relative; width: 84px; height: 84px; margin: 18px auto 0; }
+.ve-env-ico { width: 84px; height: 84px; border-radius: 26px; display: grid; place-items: center; background: linear-gradient(135deg, #ccfbf1, #99f6e4); color: #0f766e; animation: ve-float 2.6s ease-in-out infinite; }
+.ve-env-ico svg { width: 40px; height: 40px; }
+.ve-env-dot { position: absolute; top: -4px; right: -4px; width: 22px; height: 22px; border-radius: 50%; background: #ea580c; border: 3px solid #fff; animation: ve-ping 1.8s ease-out infinite; }
+@keyframes ve-float { 50% { transform: translateY(-6px) rotate(-3deg); } }
+@keyframes ve-ping { 0% { box-shadow: 0 0 0 0 rgba(234, 88, 12, .55); } 100% { box-shadow: 0 0 0 14px rgba(234, 88, 12, 0); } }
+
+/* কোডের ঘর — আসল একটা input, উপরে ৬টা দেখানো বাক্স (পেস্ট আর ফোনের অটো-ফিল চলে) */
+.ve-form { margin: 0 0 10px; }
+.ve-label { display: block; font-weight: 700; margin-bottom: 10px; }
+.ve-otp { position: relative; max-width: 340px; margin: 0 auto 16px; }
+.ve-otp-input { width: 100%; box-sizing: border-box; font: inherit; font-size: 1.6rem; letter-spacing: .5em; text-align: center; padding: 12px; border: 2px solid #cbd5e1; border-radius: 14px; }
+.ve-boxes { display: none; }
+.ve-js .ve-otp-input { position: absolute; inset: 0; opacity: 0; z-index: 2; caret-color: transparent; font-size: 16px; letter-spacing: 0; cursor: text; }
+.ve-js .ve-boxes { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+.ve-box { height: 58px; border: 2px solid #e2e8f0; border-radius: 14px; background: #f8fafc; display: grid; place-items: center; font-size: 1.6rem; font-weight: 800; color: #0f172a; font-variant-numeric: tabular-nums; transition: border-color .15s, background .15s, transform .15s; }
+.ve-box.filled { border-color: #5eead4; background: #f0fdfa; animation: ve-pop .18s ease-out; }
+.ve-box.cur { border-color: #0f766e; box-shadow: 0 0 0 4px rgba(15, 118, 110, .14); background: #fff; }
+.ve-box.cur:empty::after { content: ""; width: 2px; height: 26px; background: #0f766e; animation: ve-blink 1s steps(1) infinite; }
+.ve-otp.bad .ve-box { border-color: #f87171; background: #fef2f2; }
+.ve-otp.bad { animation: ve-shake .35s; }
+@keyframes ve-pop { 50% { transform: scale(1.08); } }
+@keyframes ve-blink { 50% { opacity: 0; } }
+@keyframes ve-shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+
+.ve-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 100%; max-width: 340px; min-height: 52px; border: 0; border-radius: 14px; background: #0f766e; color: #fff; font: inherit; font-size: 1.05rem; font-weight: 700; cursor: pointer; text-decoration: none; box-shadow: 0 8px 20px -8px rgba(15, 118, 110, .7); transition: transform .12s, background .12s; }
+.ve-btn:hover { background: #0b5f59; } .ve-btn:active { transform: scale(.98); }
+.ve-btn[disabled] { opacity: .7; cursor: wait; }
+.ve-btn svg, .ve-link svg { width: 18px; height: 18px; }
+.ve-alert { margin: 0 0 14px; padding: 10px 12px; border-radius: 12px; font-size: .95rem; text-align: left; }
+.ve-alert-err { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+.ve-alert-ok { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }
+.ve-help { margin: 8px 0 0; font-size: .88rem; color: #64748b; line-height: 1.6; }
+.ve-help a { color: #0f766e; font-weight: 700; }
+.ve-foot { margin-top: 18px; padding-top: 16px; border-top: 1px dashed #e2e8f0; }
+.ve-resend { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 8px; font-size: .9rem; color: #475569; }
+.ve-link { display: inline-flex; align-items: center; gap: 4px; border: 0; background: none; color: #0f766e; font: inherit; font-weight: 700; cursor: pointer; padding: 4px; }
+.ve-link[disabled] { color: #94a3b8; cursor: default; }
+.ve-skip { display: inline-block; margin-top: 14px; font-size: .85rem; color: #94a3b8; text-decoration: none; }
+.ve-skip:hover { color: #475569; text-decoration: underline; }
+
+/* ---------- অভিনন্দন: ৩ ধাপ ---------- */
+.ve-burst { width: 96px; height: 96px; margin: 16px auto 0; }
+.ve-check { width: 96px; height: 96px; }
+.ve-check circle { fill: #10b981; stroke: #10b981; stroke-width: 2; transform-origin: center; animation: ve-grow .45s cubic-bezier(.2, 1.4, .4, 1) both; }
+.ve-check path { fill: none; stroke: #fff; stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 40; stroke-dashoffset: 40; animation: ve-draw .4s .35s ease-out forwards; }
+@keyframes ve-grow { from { transform: scale(0); } }
+@keyframes ve-draw { to { stroke-dashoffset: 0; } }
+.ve-steps { list-style: none; margin: 4px 0 18px; padding: 0; text-align: left; display: grid; gap: 10px; }
+.ve-steps li { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: #f8fafc; border: 1px solid #e2e8f0; opacity: .35; transform: translateX(-8px); animation: ve-step .45s ease-out forwards; }
+.ve-steps li small { display: block; color: #64748b; font-size: .82rem; }
+.ve-steps .s1 { animation-delay: .7s; } .ve-steps .s2 { animation-delay: 1.6s; } .ve-steps .s3 { animation-delay: 2.5s; }
+.ve-dot { position: relative; flex: none; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: #e2e8f0; color: #64748b; }
+.ve-dot svg { width: 18px; height: 18px; }
+.ve-steps li .ve-dot { animation: ve-dot .4s ease-out forwards; animation-delay: inherit; }
+.ve-steps li .ve-dot::after { content: "✓"; position: absolute; right: -3px; bottom: -3px; width: 17px; height: 17px; border-radius: 50%; background: #10b981; color: #fff; font-size: 11px; font-weight: 800; display: grid; place-items: center; border: 2px solid #fff; transform: scale(0); animation: ve-tick .3s .3s ease-out forwards; animation-delay: inherit; }
+@keyframes ve-step { to { opacity: 1; transform: none; background: #f0fdfa; border-color: #99f6e4; } }
+@keyframes ve-dot { to { background: #0f766e; color: #fff; } }
+@keyframes ve-tick { to { transform: scale(1); } }
+.ve-bar { height: 8px; border-radius: 99px; background: #e2e8f0; overflow: hidden; margin: 0 0 18px; }
+.ve-bar i { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, #0f766e, #14b8a6, #ea580c); animation: ve-fill 3.2s .4s cubic-bezier(.4, 0, .2, 1) forwards; }
+@keyframes ve-fill { to { width: 100%; } }
+.ve-go { opacity: 0; animation: ve-show .3s 3.2s forwards; }
+@keyframes ve-show { to { opacity: 1; } }
+.ve-confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.ve-confetti i { position: absolute; top: var(--y); left: var(--x); width: 8px; height: 14px; border-radius: 2px; opacity: 0; animation: ve-fall var(--d) var(--w) ease-in forwards; }
+.ve-confetti .c0 { background: #0f766e; } .ve-confetti .c1 { background: #ea580c; } .ve-confetti .c2 { background: #facc15; }
+.ve-confetti .c3 { background: #14b8a6; } .ve-confetti .c4 { background: #f472b6; } .ve-confetti .c5 { background: #60a5fa; }
+@keyframes ve-fall { 0% { opacity: 1; transform: translate(0, 0) rotate(0); } 100% { opacity: 0; transform: translate(var(--dx), 560px) rotate(var(--r)); } }
+
+@media (max-width: 420px) {
+  .ve-card { padding: 26px 18px 20px; border-radius: 18px; }
+  .ve-card h1 { font-size: 1.35rem; }
+  .ve-box { height: 50px; font-size: 1.35rem; border-radius: 12px; }
+  .ve-js .ve-boxes { gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ve-card, .ve-env-ico, .ve-env-dot, .ve-confetti i { animation: none !important; }
+  .ve-steps li, .ve-steps li .ve-dot, .ve-steps li .ve-dot::after, .ve-bar i, .ve-go, .ve-check circle, .ve-check path { animation-duration: .01s !important; animation-delay: 0s !important; }
+}
+.ve-body .ve-env-ico .ic { width: 40px; height: 40px; }
+.ve-body .ve-steps .ve-dot .ic { width: 18px; height: 18px; }
+.ve-mail { display: inline-block; overflow-wrap: anywhere; word-break: normal; }

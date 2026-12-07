@@ -17,7 +17,8 @@ import { setCookie } from "hono/cookie";
 import { sessionUser } from "./lib/auth";
 import { adminToken } from "./middleware/admin-auth";
 import { themeOf } from "./lib/settings";
-import { confirmEmailLink } from "../platform/verify";
+import { confirmEmailLink, loadShop } from "../platform/verify";
+import { VerifiedScreen } from "./views/email-verify";
 
 /** একটা দোকানের পুরো অ্যাপ — প্রতিটা দোকানের Durable Object-এর ভিতরে চলে */
 export const shopApp = new Hono<AppEnv>();
@@ -40,7 +41,13 @@ shopApp.use("*", async (c, next) => {
 /** ইমেইলের যাচাই লিংক (লগইন লাগে না — লিংকের টোকেনই প্রমাণ) */
 shopApp.get("/verify/email", async (c) => {
   const ok = await confirmEmailLink(c.env, c.env.SHOP_ID, c.req.query("t") || "");
-  if (ok) c.header("x-fshop-clear-cache", "1");
+  if (ok) {
+    c.header("x-fshop-clear-cache", "1");
+    c.header("Cache-Control", "no-store");
+    const shop = await loadShop(c.env, c.env.SHOP_ID);
+    // অভিনন্দনের ৩ ধাপ, তারপর ড্যাশবোর্ড (লগইন না থাকলে লগইনের পাতা)
+    return c.html("<!DOCTYPE html>" + String(<VerifiedScreen shopName={shop?.name ?? ""} next="/admin" />));
+  }
   setCookie(c, "flash", encodeURIComponent(JSON.stringify(ok
     ? { type: "ok", text: "ইমেইল যাচাই হয়েছে ✓" }
     : { type: "error", text: "লিংকটা কাজ করছে না (মেয়াদ শেষ বা আগেই ব্যবহার হয়েছে) — নতুন লিংক পাঠান" })), { path: "/admin", httpOnly: true, sameSite: "Lax", secure: new URL(c.req.url).protocol === "https:", maxAge: 60 });

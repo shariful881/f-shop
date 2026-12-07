@@ -81,8 +81,9 @@ import { allowedEndpoint, pushToShop, vapidKeys } from "../lib/push";
 import { adReport, usdRate } from "../lib/ads";
 import { feedItems } from "../lib/feed";
 
-import { confirmPhoneOtp, loadShop as loadVerifyShop, phoneMode, platformSms, sendEmailLink, sendPhoneOtp } from "../../platform/verify";
+import { confirmEmailCode, confirmPhoneOtp, loadShop as loadVerifyShop, phoneMode, platformSms, sendEmailLink, sendPhoneOtp } from "../../platform/verify";
 import { VerifyPage } from "../views/verify";
+import { EmailCodeScreen, VerifiedScreen } from "../views/email-verify";
 
 export const admin = new Hono<AppEnv>();
 
@@ -180,6 +181,8 @@ admin.get("/auto-login", async (c) => {
     flash(c, "ok", "সুপার অ্যাডমিন থেকে এই দোকানের প্যানেলে ঢুকেছেন।");
   } else {
     await markShopLogin(c);
+    // নতুন সাইনআপে ইমেইল যাচাই বাকি থাকলে আগে যাচাইয়ের পাতা (কোড/লিংক) — যাচাইয়ের পর অভিনন্দন হয়ে ড্যাশবোর্ড
+    if (c.req.query("verify") === "1" && !(await loadVerifyShop(c.env, c.env.SHOP_ID))?.email_verified) return c.redirect("/admin/verify-email", 303);
     flash(c, "ok", "স্বাগতম! আপনার দোকান তৈরি হয়ে গেছে। নিচের ধাপগুলো শেষ করে দোকান সাজিয়ে নিন।");
   }
   return c.redirect("/admin", 303);
@@ -2265,6 +2268,40 @@ async function renderVerify(c: Ctx, otpSent = false) {
     <VerifyPage state={state} email={shop?.owner_email ?? ""} phone={shop?.owner_phone ?? ""} emailReady={!!c.env.EMAIL} smsReady={!!platformSms(ps)} phoneMode={phoneMode(ps)} support={ps.support_phone || undefined} otpSent={otpSent} />);
 }
 admin.get("/verify", (c) => renderVerify(c, c.req.query("sent") === "1"));
+/* ---------- সাইনআপের পরে ইমেইল যাচাই: ৬ অঙ্কের কোড বা লিংক → অভিনন্দনের ৩ ধাপ → ড্যাশবোর্ড ---------- */
+async function emailCodeView(c: Ctx, extra: { error?: string; notice?: string } = {}, status: 200 | 422 = 200) {
+  const [ps, shop] = await Promise.all([platformSettings(c.env.PLATFORM_DB), loadVerifyShop(c.env, c.env.SHOP_ID)]);
+  if (!shop || shop.email_verified) return c.redirect("/admin", 303);
+  c.header("Cache-Control", "no-store");
+  const f = takeFlash(c);
+  return c.html("<!DOCTYPE html>" + String(<EmailCodeScreen email={shop.owner_email ?? ""} shopName={shop.name} emailReady={!!c.env.EMAIL} support={ps.support_phone || undefined}
+    error={extra.error ?? (f?.type === "error" ? f.text : undefined)} notice={extra.notice ?? (f?.type === "ok" ? f.text : undefined)} />), status);
+}
+admin.get("/verify-email", (c) => emailCodeView(c));
+admin.post("/verify-email", async (c) => {
+  const code = String((await c.req.parseBody()).code ?? "");
+  const r = await confirmEmailCode(c.env, c.env.SHOP_ID, code);
+  if (!r.ok) return emailCodeView(c, { error: r.message }, 422);
+  c.header("x-fshop-clear-cache", "1");
+  return c.redirect("/admin/verify-email/done", 303);
+});
+admin.post("/verify-email/resend", async (c) => {
+  const r = await sendEmailLink(c.env, c.env.SHOP_ID, new URL(c.req.url).origin);
+  flash(c, r.ok ? "ok" : "error", r.message);
+  return c.redirect("/admin/verify-email", 303);
+});
+admin.get("/verify-email/status", async (c) => {
+  const shop = await loadVerifyShop(c.env, c.env.SHOP_ID);
+  c.header("Cache-Control", "no-store");
+  return c.json({ verified: !!shop?.email_verified });
+});
+admin.get("/verify-email/done", async (c) => {
+  const shop = await loadVerifyShop(c.env, c.env.SHOP_ID);
+  if (!shop?.email_verified) return c.redirect("/admin/verify-email", 303);
+  c.header("Cache-Control", "no-store");
+  return c.html("<!DOCTYPE html>" + String(<VerifiedScreen shopName={shop.name} next="/admin" />));
+});
+
 admin.post("/verify/email", async (c) => {
   const r = await sendEmailLink(c.env, c.env.SHOP_ID, new URL(c.req.url).origin);
   flash(c, r.ok ? "ok" : "error", r.message);
