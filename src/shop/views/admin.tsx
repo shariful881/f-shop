@@ -285,7 +285,7 @@ export const OrdersPage = (p: { itemsText?: Record<number, string>; itemImg?: Re
                 <td class="ot-total"><span class="ot-amt">{taka(o.total)}</span></td>
                 <td class="ot-status">{o.spam ? <span class="status status-spam">{o.spam === 2 ? "যাচাই চলছে" : "স্প্যাম"}</span> : <StatusBadge s={o.status} />} <PurchaseBadge o={o} />
                   <SpamTags o={o} />
-                  {o.consignment_id && <><br /><small class="muted">{COURIER_NAME[o.courier as CourierKey] ?? o.courier}: {o.tracking_code || o.consignment_id}{o.courier_status ? ` · ${o.courier_status}` : ""}</small></>}
+                  {o.consignment_id && <span class="ot-cid">{COURIER_NAME[o.courier as CourierKey] ?? o.courier}: <b>{o.consignment_id}</b></span>}
                   {o.outcome && <><br /><span class={`pill ${o.outcome === "delivered" ? "pill-ok" : "pill-bad"}`}>{o.outcome === "delivered" ? "ডেলিভারি হয়েছে" : "ফেরত এসেছে"}</span></>}
                   {o.pay_trx && <><br /><span class={`pill ${o.pay_status === "verified" ? "pill-ok" : o.pay_status === "rejected" ? "pill-bad" : "pill-warn"}`}>অগ্রিম {taka(o.advance_amount ?? 0)} · {PAY_STATUS[o.pay_status ?? "pending"]}</span></>}
                 </td>

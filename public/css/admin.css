@@ -712,7 +712,7 @@ body.admin .btn.btn-call:hover, .btn.btn-call:hover { background: #15803d !impor
   body.admin .table-wrap .orders-table .ot-st-m { display: inline-block; margin-left: 4px; vertical-align: 1px; }
   body.admin .table-wrap .orders-table .ot-st-m .status { font-size: .72rem; padding: 1px 8px; }
   body.admin .table-wrap .orders-table .ot-status > .status:first-child { display: none; }
-  body.admin .table-wrap .orders-table .ot-status:not(:has(.pill, small, .badge, .purchase)) { display: none; }
+  body.admin .table-wrap .orders-table .ot-status:not(:has(.pill, small, .badge, .purchase, .ot-cid)) { display: none; }
   body.admin .table-wrap .orders-table .ot-no strong { font-size: 1.02rem; }
   body.admin .table-wrap .orders-table .ot-items { max-width: none; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; margin-top: 3px; font-size: .84rem; color: #334155; }
   body.admin .table-wrap .orders-table .ot-total { font-size: 1.12rem; font-weight: 800; color: #0f172a; }
@@ -819,3 +819,5 @@ body.admin .orders-table .ot-cr .cr-text { white-space: normal; }
 .cr-chip:hover { border-color: var(--t); }
 .cr-chip.cr-t-new { background: #fff; border-color: #cbd5e1; color: #0f766e; }
 .cr-chip.cr-t-bad, .cr-chip.cr-t-warn { background: var(--t-bg); }
+body.admin .orders-table .ot-cid { display: block; margin-top: 8px; font-size: .82rem; color: #475569; white-space: nowrap; }
+body.admin .orders-table .ot-cid b { color: #0f172a; font-weight: 700; font-variant-numeric: tabular-nums; }
