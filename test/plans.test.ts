@@ -110,3 +110,16 @@ describe("সেটআপ: বছরে ফ্রি, মাসিকে এক�
     expect(home).toContain("আমাদের দিয়ে ৳৯৯৯ (একবার)");
   });
 });
+
+describe("বিজ্ঞাপনের ল্যান্ডিং পেজ /start", () => {
+  it("মেনু ছাড়া, সমস্যা→সমাধান, প্রশ্নোত্তর, দাম সেটিং থেকে, noindex", async () => {
+    const r = await new Browser().fetch("/start", { base: "https://ourdomain.com" } as RequestInit);
+    expect(r.status).toBe(200);
+    const html = await r.text();
+    expect(html).toContain('content="noindex');
+    expect(html).not.toContain('class="p-links"');
+    expect((html.match(/class="st-pain"/g) ?? []).length).toBe(12);
+    for (const t of ["এই সমস্যাগুলো কি আপনারও হয়?", "ফ্রি ট্রায়াল আছে?", "৳৪,৫৮০", "সেটআপ ফি ৳৯৯৯", 'href="/signup"', 'data-px-pricing=""']) expect(html).toContain(t);
+    expect(html).not.toContain("৩০ দিনের");
+  });
+});

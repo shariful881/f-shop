@@ -1,0 +1,172 @@
+/* sellxbd.com/start — Facebook বিজ্ঞাপনের ল্যান্ডিং পেজ (মোবাইল আগে) */
+.st { --st-ink: #0f172a; --st-teal: #0f766e; --st-teal-2: #14b8a6; --st-deep: #0b3b37; --st-orange: #ea580c; --st-mute: #475569; --st-line: #e2e8f0; color: var(--st-ink); }
+.st .ic { width: 18px; height: 18px; flex: none; display: inline-block; vertical-align: -3px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.st .ic-sm { width: 15px; height: 15px; vertical-align: -2px; }
+.st-wrap { max-width: 1120px; margin: 0 auto; padding: 0 18px; }
+
+/* হেডার: মেনু নেই */
+.st-nav { display: flex; align-items: center; gap: 10px; }
+.st-nav-call { display: inline-flex; align-items: center; gap: 6px; color: var(--st-teal, #0f766e); font-weight: 700; text-decoration: none; font-size: .95rem; }
+.p-header .admin-nav a.st-nav-cta { flex: none; white-space: nowrap; line-height: 1.2; padding: 9px 16px; color: #fff; }
+.st-nav-cta { display: inline-flex; align-items: center; padding: 9px 16px; border-radius: 999px; background: #ea580c; color: #fff !important; font-weight: 800; text-decoration: none; box-shadow: 0 6px 16px -6px rgba(234, 88, 12, .7); }
+@media (max-width: 480px) { .st-nav-call span { display: none; } .st-nav-call { width: 38px; height: 38px; border-radius: 50%; border: 1px solid #e2e8f0; justify-content: center; } }
+
+/* বোতাম */
+.st-cta { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0 0; }
+.st-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 0 22px; border-radius: 14px; font-weight: 800; font-size: 1.02rem; text-decoration: none; transition: transform .12s, box-shadow .12s; }
+.st-btn:active { transform: scale(.98); }
+.st-btn-main { background: linear-gradient(135deg, #f97316, #ea580c); color: #fff; box-shadow: 0 12px 26px -10px rgba(234, 88, 12, .8); }
+.st-btn-main:hover { box-shadow: 0 16px 30px -10px rgba(234, 88, 12, .9); }
+.st-btn-wa { background: #fff; color: #15803d; border: 2px solid #bbf7d0; }
+.st-btn-line { background: #fff; color: #0f766e; border: 2px solid #0f766e; }
+.st-cta-big { justify-content: center; }
+
+/* হিরো */
+.st-hero { background: radial-gradient(900px 500px at 90% 10%, rgba(20, 184, 166, .35), transparent 60%), linear-gradient(160deg, #0b3b37 0%, #0f766e 70%, #115e59 100%); color: #fff; padding: 46px 0 56px; overflow: hidden; }
+.st-hero-in { display: grid; grid-template-columns: 1.15fr .85fr; gap: 40px; align-items: center; }
+.st-eyebrow { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 12px; padding: 5px 12px; border-radius: 999px; background: rgba(255, 255, 255, .12); color: #ccfbf1; font-weight: 700; font-size: .88rem; }
+.st-hero h1 { margin: 0; font-size: clamp(1.7rem, 4.2vw, 2.9rem); line-height: 1.25; font-weight: 800; }
+.st-hero h1 span { color: #fdba74; }
+.st-lead { margin: 16px 0 0; font-size: 1.08rem; line-height: 1.75; color: #d1fae5; max-width: 600px; }
+.st-chips { list-style: none; padding: 0; margin: 20px 0 0; display: flex; flex-wrap: wrap; gap: 8px 14px; }
+.st-chips li { display: inline-flex; align-items: center; gap: 6px; font-size: .92rem; color: #ecfdf5; font-weight: 600; }
+.st-chips .ic { color: #5eead4; stroke-width: 3; }
+.st-hero .st-btn-wa { background: rgba(255, 255, 255, .08); color: #fff; border-color: rgba(255, 255, 255, .35); }
+
+/* হিরোর ছবি (CSS দিয়ে বানানো অর্ডার কার্ড) */
+.st-mock { position: relative; padding: 20px 0; }
+.st-mock-card { background: #fff; color: var(--st-ink); border-radius: 18px; padding: 14px; box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .5); }
+.st-mock-top { display: flex; align-items: center; gap: 8px; font-size: .95rem; }
+.st-mock-amt { margin-left: auto; font-weight: 800; background: #f1f5f9; padding: 3px 10px; border-radius: 999px; }
+.st-pill { font-size: .72rem; font-weight: 700; padding: 2px 9px; border-radius: 999px; }
+.st-pill-new { background: #dbeafe; color: #1d4ed8; } .st-pill-spam { background: #fee2e2; color: #b91c1c; }
+.st-mock-row { display: flex; gap: 10px; align-items: center; margin: 12px 0; }
+.st-mock-row small, .st-mock-cr small { display: block; color: #64748b; font-size: .78rem; }
+.st-mock-img { width: 48px; height: 48px; border-radius: 12px; background: linear-gradient(135deg, #fde68a, #f59e0b); flex: none; }
+.st-mock-cr { display: flex; gap: 10px; align-items: center; padding: 10px; border-radius: 12px; background: #f0fdf4; border: 1px solid #bbf7d0; }
+.st-mock-cr > span:last-child { flex: 1; }
+.st-mock-cr i { display: block; height: 6px; border-radius: 99px; background: #f87171; margin-top: 6px; overflow: hidden; }
+.st-mock-cr em { display: block; height: 100%; background: #10b981; }
+.st-mock-pct { font-size: 1.4rem; font-weight: 800; color: #15803d; }
+.st-mock-btns { display: flex; gap: 8px; margin-top: 12px; font-size: .82rem; font-weight: 700; }
+.st-mock-btns span { flex: 1; text-align: center; padding: 8px; border-radius: 10px; background: #f1f5f9; }
+.st-mock-btns .ok { background: #0f766e; color: #fff; }
+.st-mock-spam { margin: 12px 0 14px 34px; padding: 12px 14px; transform: rotate(-1.5deg); }
+.st-mock-spam small { display: block; margin-top: 6px; color: #64748b; font-size: .8rem; }
+.st-float { position: absolute; display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 12px; background: #fff; color: var(--st-ink); font-size: .8rem; font-weight: 700; box-shadow: 0 14px 30px -10px rgba(0, 0, 0, .45); animation: st-bob 5s ease-in-out infinite; white-space: nowrap; }
+.st-float .ic { color: #0f766e; }
+.st-float-1 { top: -4px; right: -10px; } .st-float-2 { bottom: -18px; left: -18px; animation-delay: -2.5s; }
+@keyframes st-bob { 50% { transform: translateY(-8px); } }
+
+/* সেকশন */
+.st-sec { padding: 56px 0; }
+.st-soft { background: #f0fdfa; }
+.st-kicker { margin: 0 0 6px; text-align: center; color: #ea580c; font-weight: 800; font-size: .92rem; }
+.st-h2 { margin: 0; text-align: center; font-size: clamp(1.45rem, 3vw, 2.1rem); line-height: 1.3; font-weight: 800; }
+.st-sub { max-width: 720px; margin: 10px auto 0; text-align: center; color: var(--st-mute); line-height: 1.7; }
+
+/* সমস্যা → সমাধান */
+.st-pains { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 28px 0 6px; }
+.st-pain { position: relative; display: flex; flex-direction: column; gap: 10px; padding: 18px; border-radius: 18px; background: #fff; border: 1px solid var(--st-line); box-shadow: 0 8px 24px -18px rgba(15, 23, 42, .3); }
+.st-pain-tag { align-self: flex-start; padding: 3px 10px; border-radius: 999px; background: #ecfdf5; color: #047857; font-size: .78rem; font-weight: 800; }
+.st-pain-q { margin: 0; color: #9f1239; line-height: 1.6; font-size: .95rem; }
+.st-pain-q .ic { color: #e11d48; stroke-width: 3; }
+.st-pain-a { margin: 0; display: flex; gap: 10px; align-items: flex-start; padding-top: 10px; border-top: 1px dashed var(--st-line); line-height: 1.6; font-size: .95rem; color: #1e293b; }
+.st-ic { flex: none; width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; background: #ccfbf1; color: #0f766e; }
+.st-sec .st-cta { justify-content: center; margin-top: 26px; }
+
+/* কার জন্য */
+.st-groups { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 28px; }
+.st-group { padding: 22px; border-radius: 18px; background: #fff; border: 1px solid #ccfbf1; }
+.st-group-ic { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; background: #0f766e; color: #fff; }
+.st-group-ic .ic { width: 22px; height: 22px; }
+.st-group h3 { margin: 14px 0 6px; font-size: 1.12rem; }
+.st-group-pain { margin: 0 0 12px; color: var(--st-mute); line-height: 1.6; font-size: .95rem; }
+.st-group ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.st-group li { display: flex; gap: 8px; align-items: flex-start; font-size: .95rem; line-height: 1.5; }
+.st-group li .ic, .st-plan li .ic { color: #16a34a; stroke-width: 3; margin-top: 3px; }
+
+/* ফেক অর্ডার */
+.st-fake { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 28px; }
+.st-fake-i { display: flex; gap: 14px; padding: 18px; border-radius: 16px; background: #fff; border: 1px solid var(--st-line); }
+.st-fake-i h3 { margin: 0 0 4px; font-size: 1.05rem; }
+.st-fake-i p { margin: 0; color: var(--st-mute); line-height: 1.6; font-size: .95rem; }
+
+/* ৩ ধাপ */
+.st-steps { list-style: none; counter-reset: st; padding: 0; margin: 28px 0 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.st-steps li { counter-increment: st; position: relative; padding: 22px 18px 18px; border-radius: 18px; background: #fff; border: 1px solid #ccfbf1; }
+.st-steps li::before { content: counter(st, bengali); position: absolute; top: -16px; left: 18px; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: #ea580c; color: #fff; font-weight: 800; box-shadow: 0 6px 14px -6px rgba(234, 88, 12, .8); }
+.st-steps b { display: block; font-size: 1.08rem; margin-bottom: 6px; }
+.st-steps span { color: var(--st-mute); line-height: 1.6; font-size: .95rem; }
+
+/* তুলনা */
+.st-cmp-wrap { margin-top: 26px; overflow-x: auto; border-radius: 16px; border: 1px solid var(--st-line); background: #fff; }
+.st-cmp { width: 100%; min-width: 640px; border-collapse: collapse; font-size: .93rem; }
+.st-cmp th, .st-cmp td { padding: 12px 14px; border-bottom: 1px solid #f1f5f9; text-align: center; }
+.st-cmp thead th { background: #f8fafc; font-weight: 800; font-size: .9rem; }
+.st-cmp tbody th { text-align: left; font-weight: 600; color: #334155; }
+.st-cmp td { color: #64748b; }
+.st-cmp .st-us { background: #f0fdfa; color: #0f766e; font-weight: 800; }
+.st-cmp thead .st-us { background: #0f766e; color: #fff; }
+
+/* দাম */
+.st-plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 28px; align-items: stretch; }
+.st-plan { position: relative; display: flex; flex-direction: column; padding: 22px; border-radius: 18px; background: #fff; border: 1px solid var(--st-line); }
+.st-plan-hot { border: 2px solid #0f766e; box-shadow: 0 20px 40px -24px rgba(15, 118, 110, .6); }
+.st-plan-badge { position: absolute; top: -13px; left: 50%; transform: translateX(-50%); padding: 3px 12px; border-radius: 999px; background: #ea580c; color: #fff; font-size: .78rem; font-weight: 800; white-space: nowrap; }
+.st-plan h3 { margin: 0; font-size: 1.15rem; }
+.st-plan-for { margin: 2px 0 12px; color: #64748b; font-size: .88rem; }
+.st-plan-price { font-size: 1.9rem; font-weight: 800; }
+.st-plan-price small { font-size: .9rem; color: #64748b; font-weight: 600; }
+.st-plan-m { margin: 2px 0 10px; color: #0f766e; font-size: .85rem; font-weight: 600; }
+.st-plan-free { align-self: flex-start; display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; background: #fff7ed; color: #c2410c; font-size: .8rem; font-weight: 800; }
+.st-plan ul { list-style: none; padding: 0; margin: 14px 0 18px; display: grid; gap: 8px; font-size: .95rem; flex: 1; }
+.st-plan li { display: flex; gap: 8px; }
+.st-plan .st-btn { width: 100%; box-sizing: border-box; }
+.st-note { margin: 18px 0 0; text-align: center; color: var(--st-mute); font-size: .93rem; }
+.st-note a { color: #0f766e; font-weight: 700; }
+
+/* প্রশ্নোত্তর */
+.st-faq { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px 22px; margin-top: 28px; align-items: start; }
+.st-faq-g h3 { margin: 0 0 10px; font-size: 1rem; color: #0f766e; }
+.st-faq details { background: #fff; border: 1px solid var(--st-line); border-radius: 14px; margin-bottom: 8px; }
+.st-faq summary { display: flex; align-items: center; gap: 10px; padding: 13px 16px; cursor: pointer; font-weight: 700; list-style: none; line-height: 1.45; }
+.st-faq summary::-webkit-details-marker { display: none; }
+.st-chev { margin-left: auto; color: #94a3b8; transition: transform .2s; }
+.st-faq details[open] .st-chev { transform: rotate(180deg); }
+.st-faq details[open] { border-color: #99f6e4; box-shadow: 0 8px 20px -16px rgba(15, 118, 110, .5); }
+.st-faq details p { margin: 0; padding: 0 16px 14px; color: var(--st-mute); line-height: 1.75; font-size: .95rem; }
+
+/* শেষ ডাক */
+.st-final { padding: 56px 0 64px; text-align: center; color: #fff; background: linear-gradient(160deg, #0b3b37, #0f766e); }
+.st-final h2 { margin: 0; font-size: clamp(1.5rem, 3.4vw, 2.2rem); }
+.st-final p { margin: 10px auto 0; max-width: 640px; color: #d1fae5; line-height: 1.7; }
+.st-final .st-btn-wa { background: rgba(255, 255, 255, .08); color: #fff; border-color: rgba(255, 255, 255, .35); }
+.st-final-call a { color: #fff; font-weight: 800; }
+
+/* মোবাইলে নিচে আটকানো বার */
+.st-sticky { display: none; }
+
+@media (max-width: 900px) {
+  .st-hero-in { grid-template-columns: 1fr; gap: 26px; }
+  .st-mock { max-width: 420px; margin: 0 auto; width: 100%; }
+  .st-pains, .st-groups, .st-plans, .st-steps { grid-template-columns: 1fr 1fr; }
+  .st-faq { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .st-hero { padding: 30px 0 40px; }
+  .st-lead { font-size: 1rem; }
+  .st-cta .st-btn { flex: 1 1 100%; }
+  .st-sec { padding: 42px 0; }
+  .st-pains, .st-groups, .st-plans, .st-steps, .st-fake { grid-template-columns: 1fr; }
+  .st-steps { gap: 24px; }
+  .st-float-1 { right: 0; } .st-float-2 { left: 0; }
+  .st-sticky { display: flex; gap: 8px; position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: rgba(255, 255, 255, .97); border-top: 1px solid #e2e8f0; box-shadow: 0 -8px 20px -12px rgba(15, 23, 42, .25); }
+  .st-sticky .st-btn { min-height: 48px; }
+  .st-sticky .st-btn-main { flex: 1; }
+  .st-sticky .st-btn-wa { width: 52px; padding: 0; }
+  body.platform:has(.st-sticky) { padding-bottom: 74px; }
+  body.platform:has(.st-sticky) .vx-fab { bottom: 84px; }
+  body.platform:has(.st-sticky) .vx-greet { bottom: 152px; }
+}
+@media (prefers-reduced-motion: reduce) { .st-float { animation: none; } }
