@@ -8,6 +8,7 @@ import {
 import { badShopName, checkTurnstile, riskFlags, sendEmailLink, turnstileKeys, verifyNeeds } from "./verify";
 import { registerVisitorChat } from "./visitor-chat";
 import { StartNav, StartPage } from "./start";
+import { bn } from "../shop/lib/format";
 import { HomePage, PLATFORM_NAME, PLayout, SignupPage, SuperLoginPage, SuperSetupPage, type PSeo } from "./views";
 import { num, platformSettings } from "./billing";
 import { AboutPage, ContactPage, PlatformNotFoundPage, HelpArticlePage, HelpIndexPage, BlogIndexPage, BlogPostPage, PricingPage, PrivacyPage, PublicNav, RefundPage, SiteFooter, TermsPage, type Fees } from "./pages";
@@ -269,8 +270,8 @@ platformApp.get("/", async (c) => {
 /* ---------- Facebook বিজ্ঞাপনের ল্যান্ডিং পেজ (মেনু ছাড়া, একটাই কাজ: দোকান খোলা) ---------- */
 platformApp.get("/start", async (c) => {
   const f = await loadFees(c);
-  return html(c, <PLayout title={`নিজের ই-কমার্স ওয়েবসাইট ২ মিনিটে — ফেক অর্ডার আটকানো সহ | ${PLATFORM_NAME}`} nav={<StartNav support={f.support} />}
-    description={`ফেসবুক সেলারদের নিজের অনলাইন দোকান — কোড ছাড়া, ২ মিনিটে। ফেক অর্ডার আটকানো, কুরিয়ার এক ক্লিকে, Pixel + CAPI। মাসে ${tk(f.plans.small.price)} থেকে, বছরে নিলে সেটআপ ফ্রি।`}
+  return html(c, <PLayout title={`নিজের ই-কমার্স সাইট, মাত্র ${bn(f.plans.small.price)} টাকা থেকে`} nav={<StartNav support={f.support} />}
+    description={`ফেক অর্ডার এক চাপে ব্লক, নিজের ই-কমার্স সাইট, মাসে ${bn(f.plans.small.price)} টাকা থেকে`}
     seo={{ canonical: canon(c, "/start"), noindex: true, site: await siteTags(c) }}
     head={<link rel="stylesheet" href={`/css/start.css?v=${ASSET_VERSION}`} />}><StartPage f={f} /><SiteFooter support={f.support} /></PLayout>, 200, true);
 });

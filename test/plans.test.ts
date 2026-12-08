@@ -117,6 +117,8 @@ describe("বিজ্ঞাপনের ল্যান্ডিং পেজ /
     expect(r.status).toBe(200);
     const html = await r.text();
     expect(html).toContain('content="noindex');
+    expect(html).toContain("<title>নিজের ই-কমার্স সাইট, মাত্র ৪৪৯ টাকা থেকে</title>");
+    expect(html).toContain("ফেক অর্ডার এক চাপে ব্লক, নিজের ই-কমার্স সাইট, মাসে ৪৪৯ টাকা থেকে");
     expect(html).not.toContain('class="p-links"');
     expect((html.match(/class="st-pain"/g) ?? []).length).toBe(12);
     for (const t of ["এই সমস্যাগুলো কি আপনারও হয়?", "ফ্রি ট্রায়াল আছে?", "৳৪,৫৮০", "সেটআপ ফি ৳৯৯৯", 'href="/signup"', 'data-px-pricing=""']) expect(html).toContain(t);
