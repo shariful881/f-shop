@@ -84,3 +84,17 @@ describe("হোমপেজে মাসিক/বাৎসরিক ট্য�
     expect(html).toContain("/বছর");
   });
 });
+
+describe("দামের পাতায় সব ফিচারের তুলনা", () => {
+  it("সীমা প্ল্যানের সেটিং থেকে, সব ফিচারে তিন প্ল্যানেই ✓", async () => {
+    const { FEATURE_GROUPS } = await import("../src/platform/pages");
+    const html = await (await new Browser().fetch("/pricing", { base: "https://ourdomain.com" } as RequestInit)).text();
+    expect(html).toContain('id="compare"');
+    expect(html).toContain("কোন প্ল্যানে কী আছে");
+    const total = FEATURE_GROUPS.reduce((t, g) => t + g.items.length, 0);
+    expect((html.match(/class="ft-yes"/g) ?? []).length).toBe(total * 3 + 3);
+    for (const t of ["৳৪৪৯", "৳৯৯৯", "৳১,৯৯৯", "১৫০টা", "৪০০টা", "আমাদের প্রতিশ্রুতি"]) expect(html).toContain(t);
+    const home = await (await new Browser().fetch("/", { base: "https://ourdomain.com" } as RequestInit)).text();
+    expect(home).toContain('href="/pricing#compare"');
+  });
+});

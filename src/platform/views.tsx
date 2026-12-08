@@ -482,7 +482,7 @@ export const HomePage = ({ devMode, fees: f, demos = [], posts = [] }: { devMode
             <li><Icon name="rotate-ccw" /> কোনো চুক্তি নেই — যে মাসে চান, সে মাসে প্যাকেজ নিন</li>
             <li><Icon name="wallet" /> bKash / Nagad দিয়ে রিচার্জ; বছরে নিলে ১৫% ছাড়</li>
             <li><Icon name="info" /> একটা ফেক পার্সেলের খরচেই অনেক সময় এক মাসের প্ল্যান চলে যায়</li>
-            <li><a href="/pricing" class="hp-link">সব প্ল্যানের বিস্তারিত <Icon name="arrow-right" size="sm" /></a></li>
+            <li><a href="/pricing#compare" class="hp-link">সব ফিচারের তুলনা দেখুন <Icon name="arrow-right" size="sm" /></a></li>
           </ul>
         </div>
       </div>

@@ -99,6 +99,101 @@ const PageHero = (p: { kicker?: string; title: string; sub?: Child }) => (
 const PLAN_ORDER: PlanKey[] = ["small", "grow", "big"];
 const perOrder = (n: number) => (Number.isInteger(n) ? bn(n) : n.toLocaleString("bn-BD"));
 
+/** দামের পাতার পুরো ফিচার তালিকা — শুধু যা সত্যিই আছে; সব প্ল্যানে সব (তাই প্রতিটা সারিতে তিন ঘরেই ✓) */
+export const FEATURE_GROUPS: { title: string; icon: IconName; items: string[] }[] = [
+  { title: "দোকান ও ডিজাইন", icon: "store", items: [
+    "রেডি দোকান — ২ মিনিটে চালু", "৪টা থিম, থিম লাইভ এডিটর (রং, ফন্ট, সেকশন)", "যত খুশি পণ্য, সাইজ/রং ভ্যারিয়েন্ট, একাধিক ছবি",
+    "ক্যাটাগরি আর সাব-ক্যাটাগরি", "ল্যান্ডিং পেজ বিল্ডার আর রেডি টেমপ্লেট", "AI দিয়ে ল্যান্ডিং পেজ লেখা", "নিজের পেজ আর ব্লগ",
+    "দোকান বাংলা আর ইংরেজি — দুই ভাষায়", "মোবাইলে দ্রুত, Cloudflare-এ হোস্টিং আর SSL", "SEO — sitemap, পণ্যের Google তথ্য",
+  ] },
+  { title: "অর্ডার সামলানো", icon: "shopping-cart", items: [
+    "নতুন অর্ডারের শব্দ আর ফোনে নোটিফিকেশন", "অর্ডার এডিট — পণ্য যোগ/বাদ, ঠিকানা, ছাড়", "নিজে অর্ডার লেখা (ফোন/মেসেঞ্জারের অর্ডার)",
+    "অসম্পূর্ণ অর্ডার — ফর্ম পূরণ করে ছেড়ে যাওয়া ক্রেতা", "অর্ডারে নোট, ফলো-আপ আর মনে করানো", "একসাথে অনেক অর্ডার কনফার্ম/শিপড",
+    "ইনভয়েস আর স্টিকার প্রিন্ট", "অর্ডারে কল আর WhatsApp এক চাপে", "মোবাইলে অ্যাপের মতো প্যানেল",
+  ] },
+  { title: "ফেক অর্ডার আটকানো", icon: "shield-check", items: [
+    "কুরিয়ার রিপোর্ট — ক্রেতা আগে কয়টা নিয়েছে, কয়টা ফেরত", "স্প্যাম ফিল্টার — একই ফোন/নেট থেকে বারবার অর্ডার আটকানো",
+    "SellxBD-এর সব দোকানের মিলিত ফেক রেকর্ড", "ফেক অর্ডার ব্লক তালিকা (নম্বর)", "অগ্রিম পেমেন্ট চাওয়া (ঝুঁকির অর্ডারে)", "ফ্রড রিপোর্ট",
+  ] },
+  { title: "মার্কেটিং ও বিজ্ঞাপন", icon: "megaphone", items: [
+    "Facebook Pixel + Conversions API", "Purchase গার্ড — শুধু কনফার্ম অর্ডারে Purchase", "Google Analytics (GA4), Tag Manager, TikTok Pixel",
+    "Facebook/Google ক্যাটালগ ফিড", "কুপন আর ছাড়", "ক্রেতার রিভিউ (ছবিসহ)", "ভাসমান WhatsApp বাটন", "অ্যাড খরচ আর আসল লাভের হিসাব",
+  ] },
+  { title: "কুরিয়ার ও পেমেন্ট", icon: "truck", items: [
+    "Steadfast, Pathao, RedX — এক ক্লিকে বুকিং", "কুরিয়ারের স্ট্যাটাস দেখা আর আপডেট", "ঢাকার ভিতরে/বাইরে আলাদা ডেলিভারি চার্জ, ফ্রি ডেলিভারির সীমা",
+    "ক্যাশ অন ডেলিভারি", "bKash, Nagad, Rocket-এ অগ্রিম পেমেন্ট", "SMS — অর্ডার কনফার্মের মেসেজ",
+  ] },
+  { title: "স্টক, হিসাব ও রিপোর্ট", icon: "chart-column", items: [
+    "স্টক গোনা — কনফার্মে কমে, বাতিলে ফেরে", "স্টক কম হলে সতর্কতা", "বিক্রি, অর্ডার আর পণ্যের রিপোর্ট", "আসল লাভ — খরচ, কুরিয়ার, অ্যাড বাদে",
+    "ক্রেতার তালিকা আর আগের অর্ডার", "পুরো দোকানের ব্যাকআপ ডাউনলোড",
+  ] },
+  { title: "টিম, ডোমেইন ও সাপোর্ট", icon: "users", items: [
+    "স্টাফের রোল — ম্যানেজার, অর্ডার স্টাফ", "অর্ডারে কে কী বদলেছে তার ইতিহাস", "নিজের ডোমেইন যুক্ত করা বা আমাদের থেকে কেনা",
+    "দোকানের পুরো সেটআপ আমরা করে দিই — ফ্রি", "লাইভ চ্যাট আর টিকেট সাপোর্ট, বাংলায়", "হেল্প সেন্টার আর ধাপে ধাপে গাইড",
+  ] },
+];
+
+const Tick = () => <span class="ft-yes" aria-label="আছে"><Icon name="check" size="sm" /></span>;
+
+/** সব ফিচারের তুলনা — উপরে সীমা (আসল পার্থক্য), নিচে ভাগে ভাগে ফিচার (সব প্ল্যানে ✓) */
+const FeatureCompare = ({ f }: { f: Fees }) => {
+  const P = PLAN_ORDER.map((k) => f.plans[k]);
+  const limits: [string, (p: Plan) => Child][] = [
+    ["মাসিক দাম", (p) => <b>{taka(p.price)}</b>],
+    ["বছরে নিলে (১৫% ছাড়)", (p) => <>{taka(cyclePrice(p.price, 12))}<small>মাসে {taka(Math.round(cyclePrice(p.price, 12) / 12))}</small></>],
+    ["মাসে কনফার্ম অর্ডার", (p) => <b>{bn(p.orders)}টা</b>],
+    ["সীমার বেশি হলে প্রতি অর্ডার", (p) => <>৳{perOrder(p.extra)}</>],
+    ["স্টাফ (মালিক ছাড়া)", (p) => <>{p.staff ? `${bn(p.staff)} জন` : "—"}</>],
+    ["ছবির জায়গা", (p) => <>{storageLabel(p.storage)}</>],
+    ["নিজের ডোমেইন", (p) => (p.domain ? <Tick /> : <>—</>)],
+  ];
+  const total = FEATURE_GROUPS.reduce((t, g) => t + g.items.length, 0);
+  const Cols = () => <colgroup><col class="ft-c-name" /><col /><col /><col /></colgroup>;
+  return (
+    <section class="p-section p-soft" id="compare">
+      <div class="wrap">
+        <p class="p-kicker-c">তুলনা করুন</p>
+        <h2 class="p-h2">কোন প্ল্যানে কী আছে — পরিষ্কার</h2>
+        <p class="ft-lead"><Icon name="sparkles" size="sm" /> <b>সব প্ল্যানে সব {bn(total)}টা ফিচার।</b> ফেক অর্ডার আটকানো, কুরিয়ার রিপোর্ট, স্প্যাম ফিল্টার — ছোট দোকানেও পুরোটা, "বেসিক" করে আটকে রাখা নেই। পার্থক্য শুধু উপরের সীমায়।</p>
+        <div class="ft">
+          <div class="ft-head" aria-hidden="true">
+            <span>ফিচার</span>
+            {PLAN_ORDER.map((k) => <span class={k === "grow" ? "ft-pop" : ""}>{f.plans[k].name}{k === "grow" && <em>জনপ্রিয়</em>}</span>)}
+          </div>
+          <div class="ft-group ft-limits">
+            <div class="ft-gtitle"><Icon name="sliders-horizontal" size="sm" /> প্ল্যানের সীমা</div>
+            <table class="ft-table">
+              <Cols />
+              <thead class="sr-only"><tr><th>সীমা</th>{P.map((p) => <th>{p.name}</th>)}</tr></thead>
+              <tbody>{limits.map(([label, cell]) => <tr><th scope="row">{label}</th>{P.map((p, i) => <td class={i === 1 ? "ft-pop" : ""}>{cell(p)}</td>)}</tr>)}</tbody>
+            </table>
+          </div>
+          {FEATURE_GROUPS.map((g, gi) => (
+            <details class="ft-group" open={gi < 2}>
+              <summary class="ft-gtitle"><Icon name={g.icon} size="sm" /> {g.title} <small>{bn(g.items.length)}টা</small><Icon name="chevron-down" size="sm" class="ft-chev" /></summary>
+              <table class="ft-table">
+                <Cols />
+                <thead class="sr-only"><tr><th>ফিচার</th>{P.map((p) => <th>{p.name}</th>)}</tr></thead>
+                <tbody>{g.items.map((it) => <tr><th scope="row">{it}</th>{P.map((_, i) => <td class={i === 1 ? "ft-pop" : ""}><Tick /></td>)}</tr>)}</tbody>
+              </table>
+            </details>
+          ))}
+          <div class="ft-cta">
+            {PLAN_ORDER.map((k) => <a href="/signup" class={`btn ${k === "grow" ? "btn-accent" : "btn-outline"}`}>{f.plans[k].name} নিন</a>)}
+          </div>
+        </div>
+        <div class="ft-promise">
+          <span class="ft-promise-ico"><Icon name="shield-check" /></span>
+          <div>
+            <h3>আমাদের প্রতিশ্রুতি</h3>
+            <p>দোকানের পুরো সেটআপ ফ্রি · কোনো চুক্তি নেই, যে মাসে চান সে মাসে প্যাকেজ · ফেক বা বাতিল অর্ডার গোনা হয় না · সমস্যা হলে প্যানেল থেকেই বাংলায় লাইভ সাপোর্ট · আপনার দোকানের সব তথ্য যখন খুশি ডাউনলোড করতে পারবেন।</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};
+
 export const PricingPage = ({ f }: { f: Fees }) => (
   <>
     <PageHero kicker="দাম ও হিসাব" title="সব প্ল্যানে সব ফিচার — শুধু অর্ডারের সংখ্যায় পার্থক্য"
@@ -132,14 +227,13 @@ export const PricingPage = ({ f }: { f: Fees }) => (
           <div class="p-price-card">
             <h3>সব প্ল্যানে যা আছে</h3>
             <ul class="p-ticks">
-              <li>রেডি দোকান, ৪টা থিম, থিম লাইভ এডিটর</li>
-              <li>যত খুশি পণ্য আর ল্যান্ডিং পেজ, ২০টা রেডি টেমপ্লেট</li>
-              <li>ফেক অর্ডার আটকানো, কাস্টমারের আগের রেকর্ড</li>
-              <li>Facebook Pixel + Conversions API, GA4, TikTok</li>
+              <li>রেডি দোকান, ৪টা থিম, ল্যান্ডিং পেজ বিল্ডার</li>
+              <li>ফেক অর্ডার আটকানো, কুরিয়ার রিপোর্ট, স্প্যাম ফিল্টার</li>
+              <li>Facebook Pixel + Conversions API</li>
               <li>Steadfast, Pathao, RedX — এক ক্লিকে বুকিং</li>
-              <li>ইনভয়েস, স্টিকার, রিপোর্ট, কুপন, SMS</li>
               <li>২৪ ঘণ্টা লাইভ চ্যাট সাপোর্ট</li>
             </ul>
+            <a href="#compare" class="p-link-more">সব ফিচারের তুলনা দেখুন <Icon name="chevron-down" size="sm" /></a>
           </div>
           <div class="p-price-card">
             <h3>কীভাবে কাটে</h3>
@@ -161,7 +255,8 @@ export const PricingPage = ({ f }: { f: Fees }) => (
         </div>
       </div>
     </section>
-    <section class="p-section p-soft">
+    <FeatureCompare f={f} />
+    <section class="p-section">
       <div class="wrap p-narrow p-prose">
         <h2>ই-কমার্স ওয়েবসাইট বানাতে কী কী খরচ হয়?</h2>
         <p>নিজে বা ডেভেলপার দিয়ে ই-কমার্স ওয়েবসাইট বানালে খরচ শুধু একবারের নয় — প্রতি বছর ডোমেইন আর হোস্টিং নবায়ন, প্লাগইন/থিমের লাইসেন্স, নিরাপত্তা আপডেট, সাইট ধীর বা হ্যাক হলে ঠিক করা, কুরিয়ার আর Pixel জোড়া লাগানোর কাজ — সবকিছুর জন্য আলাদা টাকা আর সময় লাগে।</p>

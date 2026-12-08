@@ -742,3 +742,53 @@ body.platform .brand-name { font-size: 1.32rem; }
   .sv-sticky .btn { padding: 10px 18px; }
   .sv-page { padding-bottom: 70px; }
 }
+
+/* ---- দামের পাতা: সব ফিচারের তুলনা ---- */
+.p-kicker-c { text-align: center; margin: 0 0 4px; color: #ea580c; font-weight: 700; font-size: .9rem; }
+.ft-lead { max-width: 760px; margin: -6px auto 22px; text-align: center; color: #475569; line-height: 1.7; }
+.ft-lead b { color: #0f766e; }
+.ft-lead .ic { color: #ea580c; }
+.ft { max-width: 1040px; margin: 0 auto; background: #fff; border: 1px solid #e2e8f0; border-radius: 18px; box-shadow: 0 10px 30px -18px rgba(15, 23, 42, .25); }
+.ft-head { position: sticky; top: 64px; z-index: 5; display: grid; grid-template-columns: 46% 1fr 1fr 1fr; align-items: center; padding: 14px 16px; background: rgba(255, 255, 255, .96); backdrop-filter: blur(8px); border-bottom: 1px solid #e2e8f0; border-radius: 18px 18px 0 0; font-weight: 800; font-size: .95rem; }
+.ft-head span { text-align: center; } .ft-head span:first-child { text-align: left; color: #64748b; font-weight: 600; }
+.ft-head .ft-pop { color: #0f766e; }
+.ft-head em { display: block; width: fit-content; margin: 3px auto 0; padding: 1px 8px; border-radius: 99px; background: #ea580c; color: #fff; font-style: normal; font-size: .68rem; }
+.ft-group { border-bottom: 1px solid #e2e8f0; }
+.ft-group:last-of-type { border-bottom: 0; }
+.ft-gtitle { display: flex; align-items: center; gap: 8px; padding: 12px 16px; background: #f8fafc; font-weight: 800; color: #0f172a; cursor: pointer; list-style: none; }
+.ft-gtitle::-webkit-details-marker { display: none; }
+.ft-gtitle .ic { color: #0f766e; }
+.ft-gtitle small { color: #94a3b8; font-weight: 600; }
+.ft-chev { margin-left: auto; transition: transform .2s; color: #64748b !important; }
+details[open] > .ft-gtitle .ft-chev { transform: rotate(180deg); }
+.ft-limits .ft-gtitle { cursor: default; background: #f0fdfa; }
+.ft-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.ft-c-name { width: 46%; }
+.ft-table th, .ft-table td { padding: 11px 16px; border-top: 1px solid #f1f5f9; font-size: .93rem; }
+.ft-table th { text-align: left; font-weight: 500; color: #334155; line-height: 1.45; }
+.ft-table td { text-align: center; color: #0f172a; }
+.ft-table td small { display: block; color: #64748b; font-size: .76rem; }
+.ft-table td.ft-pop { background: #f0fdfa; }
+.ft-table tr:hover th, .ft-table tr:hover td { background: #f8fafc; }
+.ft-table tr:hover td.ft-pop { background: #e6fbf6; }
+.ft-yes { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #dcfce7; color: #15803d; }
+.ft-yes .ic { width: 14px; height: 14px; stroke-width: 3; }
+.ft-cta { display: grid; grid-template-columns: 46% 1fr 1fr 1fr; gap: 8px; padding: 14px 16px; border-top: 1px solid #e2e8f0; }
+.ft-cta::before { content: ""; }
+.ft-cta .btn { justify-content: center; font-size: .88rem; padding-left: 6px; padding-right: 6px; }
+.ft-promise { display: flex; gap: 14px; align-items: flex-start; max-width: 1040px; margin: 22px auto 0; padding: 18px 20px; border-radius: 16px; background: linear-gradient(135deg, #f0fdfa, #fff7ed); border: 1px solid #ccfbf1; }
+.ft-promise-ico { flex: none; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: #0f766e; color: #fff; }
+.ft-promise h3 { margin: 0 0 4px; font-size: 1.05rem; }
+.ft-promise p { margin: 0; color: #475569; line-height: 1.7; font-size: .93rem; }
+.p-link-more { display: inline-flex; align-items: center; gap: 4px; margin-top: 10px; color: #0f766e; font-weight: 700; text-decoration: none; }
+@media (max-width: 640px) {
+  .ft { border-radius: 14px; }
+  .ft-head { top: 56px; grid-template-columns: 40% 1fr 1fr 1fr; padding: 10px; font-size: .78rem; border-radius: 14px 14px 0 0; }
+  .ft-head em { font-size: .6rem; padding: 1px 5px; }
+  .ft-c-name { width: 40%; }
+  .ft-table th, .ft-table td { padding: 9px 8px; font-size: .82rem; }
+  .ft-gtitle { padding: 11px 10px; font-size: .92rem; }
+  .ft-cta { grid-template-columns: 1fr; padding: 12px 10px; }
+  .ft-cta::before { display: none; }
+  .ft-yes { width: 22px; height: 22px; }
+}
