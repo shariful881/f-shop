@@ -72,10 +72,10 @@ describe("প্ল্যান অনুযায়ী সুবিধা", ()
 });
 
 describe("হোমপেজে মাসিক/বাৎসরিক ট্যাব", () => {
-  it("মাসিক আগে খোলা (প্রথম ট্যাব), দুই দামই পেজে", async () => {
+  it("বাৎসরিক (১৫% ছাড়) আগে খোলা, মাসিক প্রথম ট্যাব, দুই দামই পেজে", async () => {
     const html = await (await new Browser().fetch("/", { base: "https://ourdomain.com" } as RequestInit)).text();
-    expect(html).toContain('data-mode="month"');
-    expect(html).toMatch(/class="on" aria-selected="true" data-bill="month">মাসিক/);
+    expect(html).toContain('data-mode="year"');
+    expect(html).toMatch(/class="on" aria-selected="true" data-bill="year">বাৎসরিক/);
     expect(html.indexOf('data-bill="month"')).toBeLessThan(html.indexOf('data-bill="year"'));
     // প্রতিটা প্যাকেজ বক্সে সাইনআপের বাটন
     expect(html.match(/href="\/signup" class="btn [a-z-]+ hp-plan-cta">শুরু করুন/g)?.length).toBe(3);
