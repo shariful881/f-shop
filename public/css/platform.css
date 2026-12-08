@@ -792,3 +792,5 @@ details[open] > .ft-gtitle .ft-chev { transform: rotate(180deg); }
   .ft-cta::before { display: none; }
   .ft-yes { width: 22px; height: 22px; }
 }
+.p-setup-free { display: inline-block; margin-left: 4px; padding: 1px 8px; border-radius: 999px; background: #fff7ed; color: #c2410c; font-size: .78rem; font-weight: 700; }
+.ft-table td b.ft-free { color: #c2410c; }

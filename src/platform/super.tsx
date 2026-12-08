@@ -1128,7 +1128,7 @@ superApp.post("/account/logout-all", async (c) => {
 });
 
 /* ---------- প্ল্যাটফর্ম সেটিংস ---------- */
-const NUM_KEYS = ["staff_fee", "min_topup", "trial_days", "trial_orders", "grace_days",
+const NUM_KEYS = ["staff_fee", "setup_fee", "min_topup", "trial_days", "trial_orders", "grace_days",
   ...PLAN_KEYS.flatMap((k) => [`plan_${k}_price`, `plan_${k}_orders`, `plan_${k}_staff`, `plan_${k}_storage`])];
 const DEC_KEYS = PLAN_KEYS.map((k) => `plan_${k}_extra`);
 const TEXT_KEYS = ["bkash_number", "nagad_number", "support_phone", "dbbl_account_no"];

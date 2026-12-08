@@ -366,3 +366,6 @@
 .hp-plan-cta::after { content: ""; position: absolute; inset: 0; border-radius: 18px; }
 .hp-plan { cursor: pointer; transition: transform .15s, box-shadow .15s, border-color .15s; }
 .hp-plan:hover { transform: translateY(-3px); box-shadow: 0 12px 30px rgba(15, 118, 110, .12); border-color: #5eead4; }
+.hp-setup-free { display: inline-flex; align-items: center; gap: 5px; margin-top: 8px; padding: 3px 10px; border-radius: 999px; background: #fff7ed; color: #c2410c; font-size: .8rem; font-weight: 700; }
+.hp-setup-free .ic { width: 14px; height: 14px; }
+.hp-setup-paid { display: block; margin-top: 6px; font-size: .78rem; color: #64748b; }

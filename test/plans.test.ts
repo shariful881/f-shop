@@ -98,3 +98,15 @@ describe("দামের পাতায় সব ফিচারের তু
     expect(home).toContain('href="/pricing#compare"');
   });
 });
+
+describe("সেটআপ: বছরে ফ্রি, মাসিকে একবারের ফি", () => {
+  it("দামের পাতা আর হোমে সেটআপের নিয়ম, ফি সেটিং থেকে", async () => {
+    const pr = await (await new Browser().fetch("/pricing", { base: "https://ourdomain.com" } as RequestInit)).text();
+    expect(pr).toContain("বছরে নিলে ফ্রি");
+    expect(pr).toContain("মাসিকে ৳৯৯৯ (একবার)");
+    expect(pr).toContain("৫টা পণ্য");
+    const home = await (await new Browser().fetch("/", { base: "https://ourdomain.com" } as RequestInit)).text();
+    expect(home).toContain("দোকানের সেটআপ ফ্রি");
+    expect(home).toContain("আমাদের দিয়ে ৳৯৯৯ (একবার)");
+  });
+});

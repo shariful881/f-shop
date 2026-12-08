@@ -79,11 +79,11 @@ const publicNav = <PublicNav />;
 async function loadFees(c: PCtx): Promise<Fees> {
   const s = await platformSettings(c.env.PLATFORM_DB);
   const support = /^01[3-9]\d{8}$/.test(s.support_phone || "") ? s.support_phone! : "";
-  return { plans: plans(s), staff: num(s, "staff_fee", 49), trialDays: num(s, "trial_days", 30), trialOrders: num(s, "trial_orders", 400), support };
+  return { plans: plans(s), staff: num(s, "staff_fee", 49), trialDays: num(s, "trial_days", 30), trialOrders: num(s, "trial_orders", 400), support, setup: num(s, "setup_fee", 999) };
 }
 
 /** হোমের description — ট্রায়ালের দিন সেটিংস থেকে (আগে "১৪ দিন" লেখা ছিল, আসলে ৩০) */
-const homeDesc = (f: Fees) => `কোড ছাড়া নিজের ই-কমার্স ওয়েবসাইট — রেডি দোকান, ল্যান্ডিং পেজ, ফেক অর্ডার আটকানো, Steadfast/Pathao/RedX, Pixel + CAPI। মাসে ${tk(f.plans.small.price)} থেকে, পুরো সেটআপ আমরা করে দিই।`;
+const homeDesc = (f: Fees) => `কোড ছাড়া নিজের ই-কমার্স ওয়েবসাইট — রেডি দোকান, ল্যান্ডিং পেজ, ফেক অর্ডার আটকানো, Steadfast/Pathao/RedX, Pixel + CAPI। মাসে ${tk(f.plans.small.price)} থেকে, বছরের প্যাকেজে পুরো সেটআপ আমরা করে দিই — ফ্রি।`;
 
 /** Search Console/Bing যাচাই আর GA4 — সুপার অ্যাডমিন → সেটিংস → Google */
 async function siteTags(c: PCtx): Promise<PSeo["site"]> {
@@ -111,7 +111,7 @@ const publicPage = async (c: PCtx, title: string, body: (f: Fees) => Child, stat
 const tk = (n: number) => "৳" + n.toLocaleString("bn-BD");
 platformApp.get("/pricing", (c) => publicPage(c, "দাম ও হিসাব", (f) => <PricingPage f={f} />, 200, {
   fullTitle: `ই-কমার্স ওয়েবসাইটের খরচ ও প্ল্যান — মাসে ৳৪৪৯ থেকে | ${PLATFORM_NAME}`,
-  description: (f) => `ই-কমার্স ওয়েবসাইট বানাতে কত খরচ? SellxBD-তে প্যাকেজ মাসে ${tk(f.plans.small.price)} থেকে — ডোমেইন, হোস্টিং, সব ফিচার আর দোকানের পুরো সেটআপ একসাথে, লুকানো খরচ নেই। ক্যালকুলেটরে হিসাব করে দেখুন।`,
+  description: (f) => `ই-কমার্স ওয়েবসাইট বানাতে কত খরচ? SellxBD-তে প্যাকেজ মাসে ${tk(f.plans.small.price)} থেকে — হোস্টিং আর সব ফিচার একসাথে, বছরে নিলে ১৫% ছাড় আর সেটআপ ফ্রি, লুকানো খরচ নেই। ক্যালকুলেটরে হিসাব করে দেখুন।`,
   crumbs: [["দাম ও হিসাব", "/pricing"]],
 }));
 platformApp.get("/about", (c) => publicPage(c, "আমাদের সম্পর্কে", (f) => <AboutPage f={f} />, 200, {
@@ -204,7 +204,7 @@ platformApp.get("/llms.txt", async (c) => {
   const posts = await publishedPosts(c.env.PLATFORM_DB, 30);
   const lines = [
     `# ${PLATFORM_NAME}`, "",
-    `> বাংলাদেশের ফেসবুক ও অনলাইন সেলারদের জন্য ই-কমার্স ওয়েবসাইট প্ল্যাটফর্ম (SaaS): কোড ছাড়া নিজের অনলাইন দোকান, ল্যান্ডিং পেজ, ফেক অর্ডার আটকানো, Steadfast/Pathao/RedX কুরিয়ার, Facebook Pixel + Conversions API। প্যাকেজ মাসে ৳${f.plans.small.price} থেকে, দোকানের সেটআপ ফ্রি।`, "",
+    `> বাংলাদেশের ফেসবুক ও অনলাইন সেলারদের জন্য ই-কমার্স ওয়েবসাইট প্ল্যাটফর্ম (SaaS): কোড ছাড়া নিজের অনলাইন দোকান, ল্যান্ডিং পেজ, ফেক অর্ডার আটকানো, Steadfast/Pathao/RedX কুরিয়ার, Facebook Pixel + Conversions API। প্যাকেজ মাসে ৳${f.plans.small.price} থেকে; বছরের প্যাকেজে ১৫% ছাড় আর দোকানের সেটআপ ফ্রি (মাসিকে সেটআপ ফি ৳${f.setup}, একবার)।`, "",
     "## মূল পেজ",
     `- [দাম ও প্ল্যান](${base}/pricing)`, `- [দোকান খুলুন](${base}/signup)`, `- [হেল্প সেন্টার](${base}/help)`, `- [আমাদের সম্পর্কে](${base}/about)`, `- [যোগাযোগ](${base}/contact)`, "",
     "## গাইড", ...HELP.map((h) => `- [${h.title}](${base}/help/${h.slug}): ${h.summary}`), "",
@@ -268,7 +268,7 @@ platformApp.get("/", async (c) => {
 /* ---------- সাইনআপ ---------- */
 platformApp.get("/signup", async (c) => {
   const niche = nicheByKey(c.req.query("niche"))?.key ?? "";
-  return html(c, <PLayout title={`দোকান খুলুন — সেটআপ ফ্রি | ${PLATFORM_NAME}`} nav={publicNav}
+  return html(c, <PLayout title={`দোকান খুলুন — ২ মিনিটে রেডি দোকান | ${PLATFORM_NAME}`} nav={publicNav}
     description="২ মিনিটে নিজের অনলাইন দোকান খুলুন — কোনো কোড লাগবে না। রেডি দোকান, ফেক অর্ডার আটকানো, কুরিয়ার আর Pixel সব সাথেই। পুরো সেটআপ SellxBD টিম করে দেয়।"
     seo={{ canonical: canon(c, "/signup"), jsonLd: [crumbs(c, [["দোকান খুলুন", "/signup"]])], site: await siteTags(c) }}>
     <SignupPage domain={c.env.PLATFORM_DOMAIN} values={niche ? { niche } : undefined} {...await signupGuardProps(c)} /></PLayout>);

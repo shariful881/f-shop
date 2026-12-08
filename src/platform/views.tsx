@@ -13,7 +13,7 @@ import { raw } from "hono/html";
 
 export type PFlash = { type: "ok" | "error"; text: string } | null;
 
-export const DEFAULT_DESC = "ফেসবুক সেলারদের নিজের অনলাইন দোকান — ফেক অর্ডার আটকানো, রেডি দোকান, ল্যান্ডিং পেজ, Pixel + CAPI, Steadfast/Pathao/RedX এক ক্লিকে, ইনভয়েস, SMS আর ২৪ ঘণ্টা সাপোর্ট। পুরো সেটআপ আমরা করে দিই।";
+export const DEFAULT_DESC = "ফেসবুক সেলারদের নিজের অনলাইন দোকান — ফেক অর্ডার আটকানো, রেডি দোকান, ল্যান্ডিং পেজ, Pixel + CAPI, Steadfast/Pathao/RedX এক ক্লিকে, ইনভয়েস, SMS আর ২৪ ঘণ্টা সাপোর্ট। বছরের প্যাকেজে পুরো সেটআপ ফ্রি।";
 
 /** JSON-LD নিরাপদে বসানো (</script> ভাঙতে না পারে) */
 const ld = (o: unknown) => raw(`<script type="application/ld+json">${JSON.stringify(o).replace(/</g, "\\u003c")}</script>`);
@@ -104,7 +104,7 @@ export const PLayout = (p: { title: string; children?: Child; nav?: Child; flash
 };
 
 /* ---------- হোম (মার্কেটিং) — বাংলাদেশের ফেসবুক সেলারদের জন্য ---------- */
-type HomeFees = { plans: Record<PlanKey, Plan>; staff: number; trialDays: number; trialOrders: number; support: string };
+type HomeFees = { plans: Record<PlanKey, Plan>; staff: number; trialDays: number; trialOrders: number; support: string; setup: number };
 type DemoLink = { key?: string; niche: string; name: string; url: string };
 
 const Check = () => <span class="h-check" aria-hidden="true">✓</span>;
@@ -204,7 +204,7 @@ export const HomePage = ({ devMode, fees: f, demos = [], posts = [] }: { devMode
             <a href="#ready" class="btn hp-ghost btn-lg">রেডি দোকান দেখুন</a>
           </div>
           <ul class="hp-trust">
-            <li><Icon name="check" size="sm" /> পুরো সেটআপ আমরা করে দিই — ফ্রি</li>
+            <li><Icon name="check" size="sm" /> বছরে নিলে সেটআপ ফ্রি</li>
             <li><Icon name="check" size="sm" /> মাসে {taka(f.plans.small.price)} থেকে</li>
             <li><Icon name="check" size="sm" /> অর্ডারে কোনো কমিশন নেই</li>
             <li><Icon name="check" size="sm" /> ২৪ ঘণ্টা বাংলায় সাপোর্ট</li>
@@ -438,7 +438,7 @@ export const HomePage = ({ devMode, fees: f, demos = [], posts = [] }: { devMode
       <div class="wrap">
         <p class="hp-eyebrow">ন্যায্য দাম</p>
         <h2 class="hp-title">মাসে {taka(f.plans.small.price)} থেকে — যত বড় হবেন, তত প্ল্যান</h2>
-        <p class="hp-sub">সব প্ল্যানে সব ফিচার, আর দোকানের পুরো সেটআপ আমরা করে দিই — ফ্রি। পার্থক্য শুধু মাসে কয়টা কনফার্ম অর্ডার। ফেক বা বাতিল অর্ডার গোনা হয় না।</p>
+        <p class="hp-sub">সব প্ল্যানে সব ফিচার। বছরে নিলে ১৫% ছাড়, আর দোকানের পুরো সেটআপ আমরা করে দিই — ফ্রি। পার্থক্য শুধু মাসে কয়টা কনফার্ম অর্ডার। ফেক বা বাতিল অর্ডার গোনা হয় না।</p>
         <div class="hp-bill-tabs" role="tablist" aria-label="মাসিক বা বাৎসরিক">
           <button type="button" role="tab" aria-selected="false" data-bill="month">মাসিক</button>
           <button type="button" role="tab" class="on" aria-selected="true" data-bill="year">বাৎসরিক <span>১৫% ছাড়</span></button>
@@ -452,10 +452,12 @@ export const HomePage = ({ devMode, fees: f, demos = [], posts = [] }: { devMode
               <div class="hp-py">
                 <div class="hp-plan-price">{P[k].price ? taka(cyclePrice(P[k].price, 12)) : "৳০"}<small>/বছর</small></div>
                 <small class="hp-plan-year">{P[k].price ? <>মাসে {taka(Math.round(cyclePrice(P[k].price, 12) / 12))} পড়ে · <s>{taka(P[k].price * 12)}</s></> : "চিরকাল ফ্রি"}</small>
+                <span class="hp-setup-free"><Icon name="gift" size="sm" /> দোকানের সেটআপ ফ্রি</span>
               </div>
               <div class="hp-pm">
                 <div class="hp-plan-price">{P[k].price ? taka(P[k].price) : "৳০"}<small>/মাস</small></div>
-                <small class="hp-plan-year">{P[k].price ? "বছরে নিলে ১৫% ছাড়" : "চিরকাল ফ্রি"}</small>
+                <small class="hp-plan-year">{P[k].price ? "বছরে নিলে ১৫% ছাড় + সেটআপ ফ্রি" : "চিরকাল ফ্রি"}</small>
+                <span class="hp-setup-paid">সেটআপ নিজে, বা আমাদের দিয়ে {taka(f.setup)} (একবার)</span>
               </div>
               <ul>
                 <li><Icon name="check" size="sm" /> মাসে {bn(P[k].orders)}টা কনফার্ম অর্ডার</li>
@@ -478,7 +480,7 @@ export const HomePage = ({ devMode, fees: f, demos = [], posts = [] }: { devMode
             <div class="h-calc-total"><span>মাসে মোট</span><b data-out="total">৳{bn(P.small.price)}</b></div>
           </div>
           <ul class="hp-price-notes">
-            <li><Icon name="gift" /> দোকানের পুরো সেটআপ — পণ্য, ল্যান্ডিং পেজ, Pixel, কুরিয়ার — আমরা করে দিই, কোনো চার্জ নেই</li>
+            <li><Icon name="gift" /> বছরের প্যাকেজে দোকানের সেটআপ — ৫টা পণ্য, লোগো, ব্যানার আর একটা ল্যান্ডিং পেজ — আমরা করে দিই ফ্রি। মাসিকে নিজে সাজাবেন, অথবা একবারের সেটআপ ফি {taka(f.setup)}</li>
             <li><Icon name="rotate-ccw" /> কোনো চুক্তি নেই — যে মাসে চান, সে মাসে প্যাকেজ নিন</li>
             <li><Icon name="wallet" /> bKash / Nagad দিয়ে রিচার্জ; বছরে নিলে ১৫% ছাড়</li>
             <li><Icon name="info" /> একটা ফেক পার্সেলের খরচেই অনেক সময় এক মাসের প্ল্যান চলে যায়</li>
@@ -496,7 +498,7 @@ export const HomePage = ({ devMode, fees: f, demos = [], posts = [] }: { devMode
           <table class="h-compare">
             <thead><tr><th></th><th>শুধু ফেসবুক পেজ</th><th>ডেভেলপার দিয়ে সাইট</th><th class="h-us">SellxBD</th></tr></thead>
             <tbody>
-              <tr><td>শুরুর খরচ</td><td>৳০</td><td>হাজার হাজার টাকা</td><td class="h-us">মাসে {taka(P.small.price)}, সেটআপ ফ্রি</td></tr>
+              <tr><td>শুরুর খরচ</td><td>৳০</td><td>হাজার হাজার টাকা</td><td class="h-us">মাসে {taka(P.small.price)}, বছরে নিলে সেটআপ ফ্রি</td></tr>
               <tr><td>চালু হতে সময়</td><td>সাথে সাথে</td><td>কয়েক সপ্তাহ</td><td class="h-us">২ মিনিট, রেডি দোকান</td></tr>
               <tr><td>ফেক অর্ডার আর ক্রেতার রেকর্ড</td><td><Cross /></td><td>আলাদা খরচে</td><td class="h-us"><Check /></td></tr>
               <tr><td>Pixel + CAPI ঠিকমতো</td><td><Cross /></td><td>নির্ভর করে</td><td class="h-us"><Check /></td></tr>
@@ -517,7 +519,7 @@ export const HomePage = ({ devMode, fees: f, demos = [], posts = [] }: { devMode
         <div class="h-faq">
           {[
             ["কম্পিউটার বা কোডিং জানতে হবে?", "না। ফেসবুকে পোস্ট দিতে পারলেই চালাতে পারবেন। মোবাইল দিয়েই পুরো দোকান চালানো যায় — প্যানেল অ্যাপের মতো ফোনে বসিয়ে নিলে নতুন অর্ডারের নোটিফিকেশনও পাবেন।"],
-            ["ফ্রি প্ল্যান আছে?", `না। প্যাকেজ শুরু মাসে ৳${bn(P.small.price)} থেকে — সাথে দোকানের পুরো সেটআপ আমরা ফ্রিতে করে দিই। কেনার আগে রেডি দোকানগুলো ঘুরে দেখুন, আর দোকান খুলে প্যানেল সাজিয়ে দেখতে পারেন — প্যাকেজ চালু করলেই অর্ডার নেওয়া শুরু হবে।`],
+            ["ফ্রি প্ল্যান আছে?", `না। প্যাকেজ শুরু মাসে ৳${bn(P.small.price)} থেকে — বছরের প্যাকেজে ১৫% ছাড় আর দোকানের পুরো সেটআপ আমরা ফ্রিতে করে দিই (মাসিকে সেটআপ ফি ৳${bn(f.setup)}, একবার)। কেনার আগে রেডি দোকানগুলো ঘুরে দেখুন, আর দোকান খুলে প্যানেল সাজিয়ে দেখতে পারেন — প্যাকেজ চালু করলেই অর্ডার নেওয়া শুরু হবে।`],
             ["কোন ধরনের পণ্যের জন্য?", "যেকোনো পণ্য — পোশাক, স্কিনকেয়ার, খাবার, গ্যাজেট, কিচেন, শিশু পণ্য, হাতে বানানো জিনিস। ৬টা ধরনের রেডি দোকান আছে, বাকিগুলো নিজের মতো সাজিয়ে নিন।"],
             ["ফেক অর্ডার কীভাবে কমবে?", "ভুল নম্বর আর বারবার অর্ডার নিজে থেকে আটকায়। প্রতিটা অর্ডারে ক্রেতার আগের রেকর্ড দেখায় — কতবার নিয়েছে আর ফেরত দিয়েছে। ঝুঁকি থাকলে অগ্রিম ডেলিভারি চার্জ নিতে পারেন।"],
             ["অনলাইন পেমেন্ট নেওয়া যায়?", "ক্যাশ অন ডেলিভারি মূল। চাইলে ডেলিভারি চার্জ বা পুরো টাকা bKash/Nagad/Rocket-এ অগ্রিম নিতে পারেন — কাস্টমার Transaction ID দেয়, আপনি মিলিয়ে নেন। কার্ড পেমেন্ট এখনো নেই।"],
@@ -559,7 +561,7 @@ export const HomePage = ({ devMode, fees: f, demos = [], posts = [] }: { devMode
       <div class="wrap hp-final-in">
         <div>
           <h2>আজই নিজের অনলাইন দোকান খুলুন</h2>
-          <p>মাসে {taka(f.plans.small.price)} থেকে, পুরো সেটআপ আমরা করে দিই — ফ্রি। অর্ডারে কোনো কমিশন নেই।</p>
+          <p>মাসে {taka(f.plans.small.price)} থেকে, বছরে নিলে ১৫% ছাড় আর পুরো সেটআপ ফ্রি। অর্ডারে কোনো কমিশন নেই।</p>
         </div>
         <div class="hp-final-cta">
           <a href="/signup" class="btn btn-accent btn-lg">দোকান খুলুন <Icon name="arrow-right" /></a>
@@ -570,7 +572,7 @@ export const HomePage = ({ devMode, fees: f, demos = [], posts = [] }: { devMode
 
     <SiteFooter support={f.support} />
     <div class="hp-sticky" data-hp-sticky>
-      <div><b>মাসে {taka(f.plans.small.price)} থেকে</b><small>সেটআপ ফ্রি</small></div>
+      <div><b>মাসে {taka(f.plans.small.price)} থেকে</b><small>বছরে নিলে সেটআপ ফ্রি</small></div>
       <a href="/signup" class="btn btn-accent">দোকান খুলুন <Icon name="arrow-right" size="sm" /></a>
     </div>
     <script src={`/js/home.js?v=${ASSET_VERSION}`} defer></script>
@@ -587,7 +589,7 @@ export const SignupPage = (p: { values?: Record<string, string>; errors?: Record
     <div class="wrap narrow">
       <div class="login-box wide">
         <h1>দোকান খুলুন</h1>
-        <p class="muted">দোকান খুলে প্যানেল সাজিয়ে নিন। প্যাকেজ চালু করলেই অর্ডার নেওয়া শুরু — পুরো সেটআপ SellxBD টিম ফ্রিতে করে দেবে।</p>
+        <p class="muted">দোকান খুলে প্যানেল সাজিয়ে নিন। প্যাকেজ চালু করলেই অর্ডার নেওয়া শুরু — বছরের প্যাকেজ নিলে পুরো সেটআপ SellxBD টিম ফ্রিতে করে দেবে।</p>
         {p.alert && <div class="alert alert-error">{p.alert}</div>}
         {p.existing && (
           <div class="signup-exists">

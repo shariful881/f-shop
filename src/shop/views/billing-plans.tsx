@@ -5,6 +5,7 @@ import type { BillingShop } from "../../platform/billing";
 import { storageLabel, CYCLES, cyclePrice, FIRST_PLAN, PAID_KEYS, PLAN_KEYS, type Plan, type PlanKey } from "../../platform/plans";
 import { bn, dhakaTime, taka } from "../lib/format";
 import { Icon } from "./icons";
+import { toInt } from "../lib/http";
 
 const CYCLE_LABEL: Record<number, string> = { 1: "মাসিক", 6: "৬ মাস (১০% ছাড়)", 12: "১ বছর (১৫% ছাড়)" };
 const extraLabel = (p: Plan) => `${bn(p.extra)} টাকা/অর্ডার`;
@@ -24,7 +25,7 @@ export const PlanPanel = (p: { plans: Record<PlanKey, Plan>; oldPrices?: boolean
             <>
               <small class="muted">এখনকার প্যাকেজ</small>
               <h2>কোনো প্যাকেজ চালু নেই</h2>
-              <p class="plan-note"><Icon name="info" size="sm" /> দোকানে অর্ডার নিতে একটা প্যাকেজ লাগবে। নিচে বিকাশ/নগদে {taka(Math.max(0, need - p.shop.balance))} রিচার্জ করুন{p.shop.balance > 0 ? ` (ব্যালেন্সে আছে ${taka(p.shop.balance)})` : ""} — টাকা যাচাই হলেই "{p.plans[pick].name}" প্যাকেজ নিজে থেকে চালু হবে। দোকান সাজাতে চাইলে SellxBD টিম পুরো সেটআপ করে দেবে।</p>
+              <p class="plan-note"><Icon name="info" size="sm" /> দোকানে অর্ডার নিতে একটা প্যাকেজ লাগবে। নিচে বিকাশ/নগদে {taka(Math.max(0, need - p.shop.balance))} রিচার্জ করুন{p.shop.balance > 0 ? ` (ব্যালেন্সে আছে ${taka(p.shop.balance)})` : ""} — টাকা যাচাই হলেই "{p.plans[pick].name}" প্যাকেজ নিজে থেকে চালু হবে। বছরের প্যাকেজ নিলে SellxBD টিম দোকানের সেটআপ (৫টা পণ্য, লোগো, ব্যানার, একটা ল্যান্ডিং পেজ) ফ্রিতে করে দেবে; মাসিকে আমাদের দিয়ে করাতে চাইলে একবারের সেটআপ ফি {taka(toInt(p.settings.setup_fee ?? "999", 999))}।</p>
             </>
           ) : (
             <>

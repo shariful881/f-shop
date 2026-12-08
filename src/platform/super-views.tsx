@@ -1016,6 +1016,7 @@ export const SettingsPage = ({ s }: { s: Record<string, string> }) => (
           );
         })}
         <label>প্ল্যানের বাইরে প্রতি স্টাফ, মাসিক (৳)</label><input type="number" min="0" name="staff_fee" value={s.staff_fee} required />
+        <label>মাসিক প্যাকেজে সেটআপ ফি, একবার (৳) — বছরের প্যাকেজে ফ্রি</label><input type="number" min="0" name="setup_fee" value={s.setup_fee ?? "999"} required />
         <label>সর্বনিম্ন রিচার্জ (৳)</label><input type="number" min="0" name="min_topup" value={s.min_topup} required />
         <small class="sa-muted">দাম বদলালে নতুন বিল থেকে কার্যকর; প্রাইসিং পেজ নিজে থেকে বদলায়।</small>
       </div>
