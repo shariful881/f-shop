@@ -48,6 +48,11 @@ export const VoicePage = (p: { s: Record<string, string>; canEdit: boolean; pend
               <label>পালস (সেকেন্ড)</label>
               <select name="vc_pulse">{[1, 6, 10, 15, 30, 60].map((n) => <option value={n} selected={v.pulse === n}>{bn(n)} সেকেন্ড</option>)}</select>
               <small class="sa-muted">যেমন রেট {taka(v.rate)}/মিনিট, পালস {bn(v.pulse)} সে. হলে ২০ সেকেন্ডের কল = {taka(callCharge(v, 20))}, ৪৫ সেকেন্ড = {taka(callCharge(v, 45))}। না ধরলে খরচ নেই। টাকা উপরে গোল হয়।</small>
+              <label>প্যানেল থেকে সরাসরি কলের দাম (টাকা/মিনিট)</label>
+              <input type="number" name="vc_bridge_rate" step="0.01" min="0" max="100" value={String(v.bridgeRate)} />
+              <small class="sa-muted">দোকানদার অর্ডারের পাতা থেকে ক্রেতাকে কল দিলে — দুই দিকে লাইন লাগে, তাই সাধারণত অটো কলের দ্বিগুণ।</small>
+              <label>সরাসরি কলের সর্বোচ্চ সময় (সেকেন্ড)</label>
+              <input type="number" name="vc_bridge_max_seconds" min="60" max="3600" value={String(v.bridgeMaxSeconds)} />
               <label>দোকানের ন্যূনতম ব্যালেন্স (এর কমে কল যাবে না)</label>
               <input type="number" name="vc_min_balance" min="0" max="10000" value={String(v.minBalance)} />
               <label>নিজস্ব নম্বরের এককালীন সেটআপ ফি (টাকা)</label>
@@ -112,7 +117,7 @@ export const VoicePage = (p: { s: Record<string, string>; canEdit: boolean; pend
           <div class="sa-table-wrap"><table class="sa-table">
             <thead><tr><th>সময়</th><th>দোকান</th><th>অর্ডার / নম্বর</th><th>ফলাফল</th><th>সময়কাল</th><th>চার্জ</th></tr></thead>
             <tbody>{p.calls.map((r) => (
-              <tr><td><small>{dhakaTime(r.created_at)}</small></td><td>{r.shop_name ?? r.shop_id}</td><td>{r.order_no ?? "টেস্ট"}<br /><small>{r.phone}</small></td>
+              <tr><td><small>{dhakaTime(r.created_at)}</small></td><td>{r.shop_name ?? r.shop_id}</td><td>{r.order_no ?? "টেস্ট"}{r.result === "talked" || r.result === "agent_no_answer" ? <small class="sa-muted"> · সরাসরি</small> : null}<br /><small>{r.phone}</small></td>
                 <td>{RESULT_LABEL[r.result] ?? r.result}</td><td>{bn(r.duration_sec)} সে.</td><td>{taka(r.charge)}</td></tr>
             ))}</tbody>
           </table></div>
@@ -155,6 +160,8 @@ export function registerSuperVoice(app: Hono<PEnv>, h: Helpers) {
       ["vc_min_balance", numStr("vc_min_balance", 10, 0, 10000)],
       ["vc_number_fee", numStr("vc_number_fee", 500, 0, 100000)],
       ["vc_max_seconds", numStr("vc_max_seconds", 90, 30, 300)],
+      ["vc_bridge_rate", numStr("vc_bridge_rate", 2, 0, 100, 2)],
+      ["vc_bridge_max_seconds", numStr("vc_bridge_max_seconds", 900, 60, 3600)],
       ["vc_gateway_url", url],
       ["vc_caller_id", str(b.vc_caller_id, 20).replace(/[^\d+]/g, "")],
     ];

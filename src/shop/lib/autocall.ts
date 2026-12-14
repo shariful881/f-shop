@@ -92,6 +92,10 @@ export type VoicePlatform = {
   /** নিজস্ব নম্বরের এককালীন সেটআপ ফি */
   setupFee: number;
   maxSeconds: number;
+  /** প্যানেল থেকে সরাসরি কলের দাম (প্রতি মিনিট) — দুই দিকে লাইন লাগে, তাই আলাদা */
+  bridgeRate: number;
+  /** সরাসরি কলের সর্বোচ্চ সময় (সেকেন্ড) */
+  bridgeMaxSeconds: number;
 };
 
 export function voicePlatform(ps: Record<string, string>): VoicePlatform {
@@ -107,15 +111,17 @@ export function voicePlatform(ps: Record<string, string>): VoicePlatform {
     minBalance: Math.max(0, num("vc_min_balance", 10)),
     setupFee: Math.max(0, Math.round(num("vc_number_fee", 500))),
     maxSeconds: Math.min(300, Math.max(30, Math.round(num("vc_max_seconds", 90)))),
+    bridgeRate: Math.max(0, num("vc_bridge_rate", Math.max(0, num("vc_rate", 1)) * 2)),
+    bridgeMaxSeconds: Math.min(3600, Math.max(60, Math.round(num("vc_bridge_max_seconds", 900)))),
   };
 }
 export const voiceReady = (v: VoicePlatform) => v.on && (v.mode === "test" || (!!v.url && !!v.key));
 
 /** কলের খরচ: পালস ধরে উপরে গোল, তারপর পুরো টাকায় উপরে গোল (ধরা কলে কমপক্ষে ১ পালস) */
-export function callCharge(v: VoicePlatform, durationSec: number): number {
-  if (!durationSec || durationSec <= 0 || v.rate <= 0) return 0;
+export function callCharge(v: VoicePlatform, durationSec: number, rate = v.rate): number {
+  if (!durationSec || durationSec <= 0 || rate <= 0) return 0;
   const units = Math.ceil(durationSec / v.pulse);
-  return Math.ceil((units * v.pulse * v.rate) / 60);
+  return Math.ceil((units * v.pulse * rate) / 60);
 }
 
 /* ---------------- সময় (ঢাকা = UTC+6) ---------------- */
@@ -140,7 +146,7 @@ export function fitWindow(ms: number, start: string, end: string): number {
 
 /* ---------------- কাজ (job) ---------------- */
 export type CallJob = {
-  id: number; order_id: number | null; phone: string; attempt: number; kind: "order" | "test"; status: string; due_at: string;
+  id: number; order_id: number | null; phone: string; attempt: number; kind: "order" | "test" | "bridge"; agent?: string | null; agent_name?: string | null; status: string; due_at: string;
   provider_ref: string | null; result: string | null; digit: string | null; duration_sec: number | null; charge: number; error: string | null; created_at: string; updated_at: string;
 };
 
@@ -157,6 +163,8 @@ export const RESULT_LABEL: Record<string, string> = {
   skipped: "কল লাগেনি (ভালো কাস্টমার)",
   low_balance: "ব্যালেন্স কম — কল যায়নি",
   off: "অটো কল বন্ধ",
+  talked: "কথা হয়েছে",
+  agent_no_answer: "আপনার ফোন ধরা হয়নি",
 };
 export const CALL_STATUS_LABEL: Record<string, string> = {
   queued: "কল অপেক্ষায়", calling: "কল চলছে", ...RESULT_LABEL,
@@ -223,6 +231,51 @@ export async function placeCall(v: VoicePlatform, p: PlaceInput, fetcher: typeof
   } catch (e) {
     return { ok: false, error: (e as Error).message };
   }
+}
+
+/**
+ * প্যানেল থেকে সরাসরি কল: গেটওয়ে আগে দোকানদারের (agent) মোবাইলে কল দেয়, ধরলে ক্রেতাকে যুক্ত করে।
+ * ক্রেতা দেখেন দোকানের নিজস্ব নম্বর (থাকলে)। POST {url}/bridge — ফলাফল একই callback-এ:
+ * { status: "answered" | "no_answer" | "busy" | "failed" | "agent_no_answer", duration }
+ */
+export async function placeBridge(v: VoicePlatform, p: { callId: string; agent: string; to: string; from: string; callbackUrl: string }, fetcher: typeof fetch = fetch): Promise<{ ok: boolean; ref?: string; error?: string }> {
+  if (v.mode === "test") return { ok: true, ref: `test-${p.callId}` };
+  try {
+    const res = await fetcher(`${v.url}/bridge`, {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: `Bearer ${v.key}` },
+      body: JSON.stringify({ call_id: p.callId, agent: to880(p.agent), to: to880(p.to), from: p.from || undefined, callback_url: p.callbackUrl, max_seconds: v.bridgeMaxSeconds }),
+      signal: AbortSignal.timeout(15_000),
+    });
+    const text = (await res.text()).slice(0, 500);
+    if (!res.ok) return { ok: false, error: `HTTP ${res.status}: ${text}` };
+    let ref = "";
+    try { ref = String(JSON.parse(text).id ?? ""); } catch {}
+    return { ok: true, ref: ref || p.callId };
+  } catch (e) {
+    return { ok: false, error: (e as Error).message };
+  }
+}
+
+/** সরাসরি কল শুরু (অর্ডারের পাতা থেকে) — কাজ "calling" হিসেবে তৈরি, সাথে সাথে গেটওয়েতে */
+export async function startBridge(env: CallEnv, ps: Record<string, string>, o: { id: number; phone: string }, agent: { phone: string; name: string }): Promise<{ ok: boolean; jobId?: number; message: string }> {
+  const v = voicePlatform(ps);
+  if (!voiceReady(v)) return { ok: false, message: "প্যানেল থেকে কল এখনো চালু হয়নি" };
+  const shop = await env.PLATFORM_DB.prepare("SELECT slug, balance FROM shops WHERE id = ?").bind(env.SHOP_ID).first<{ slug: string; balance: number }>();
+  if (!shop || shop.balance < v.minBalance) return { ok: false, message: `ব্যালেন্স কম — কমপক্ষে ৳${v.minBalance} লাগবে` };
+  const busy = await env.DB.prepare("SELECT 1 FROM call_jobs WHERE kind = 'bridge' AND agent = ? AND status = 'calling' AND updated_at > datetime('now', '-15 minutes') LIMIT 1").bind(agent.phone).first();
+  if (busy) return { ok: false, message: "আপনার আগের কলটা এখনো চলছে" };
+  const num = await env.PLATFORM_DB.prepare("SELECT number FROM voice_numbers WHERE shop_id = ? AND status = 'active' LIMIT 1").bind(env.SHOP_ID).first<{ number: string }>().catch(() => null);
+  const job = await env.DB.prepare(
+    "INSERT INTO call_jobs (order_id, phone, attempt, kind, agent, agent_name, status, due_at) VALUES (?, ?, 1, 'bridge', ?, ?, 'calling', datetime('now')) RETURNING id",
+  ).bind(o.id, o.phone, agent.phone, agent.name).first<{ id: number }>();
+  const r = await placeBridge(v, { callId: `${env.SHOP_ID}:${job!.id}`, agent: agent.phone, to: o.phone, from: num?.number || v.callerId, callbackUrl: `https://${shop.slug}.${env.PLATFORM_DOMAIN}/voice/callback/${job!.id}` }, env.fetcher);
+  if (!r.ok) {
+    await env.DB.prepare("UPDATE call_jobs SET status = 'done', result = 'failed', error = ?, updated_at = datetime('now') WHERE id = ?").bind(r.error ?? null, job!.id).run();
+    return { ok: false, jobId: job!.id, message: `কল যায়নি: ${(r.error ?? "").slice(0, 120)}` };
+  }
+  await env.DB.prepare("UPDATE call_jobs SET provider_ref = ? WHERE id = ?").bind(r.ref ?? null, job!.id).run();
+  return { ok: true, jobId: job!.id, message: v.mode === "test" ? "টেস্ট মোড: আসল কল যায়নি — নিচে ফলাফল বেছে দেখুন" : `আপনার মোবাইলে (${agent.phone}) কল আসছে — ধরলেই ক্রেতার সাথে যুক্ত হবেন` };
 }
 
 export async function hmacHex(key: string, body: string): Promise<string> {
@@ -327,7 +380,8 @@ export async function finishJob(
   const v = voicePlatform(ps);
   const cfg = callCfg(s);
   const dur = Math.max(0, Math.round(r.duration ?? 0));
-  const charge = callCharge(v, dur);
+  const bridge = j.kind === "bridge";
+  const charge = callCharge(v, dur, bridge ? v.bridgeRate : v.rate);
   // একবারই: calling/queued থেকে done
   const upd = await db.prepare(
     `UPDATE call_jobs SET status = 'done', result = ?, digit = ?, duration_sec = ?, charge = ?, error = ?, updated_at = datetime('now')
@@ -339,13 +393,13 @@ export async function finishJob(
   if (j.order_id) orderNo = (await db.prepare("SELECT order_no FROM orders WHERE id = ?").bind(j.order_id).first<{ order_no: string }>())?.order_no ?? null;
   // খরচ আর সব দোকানের হিসাব (প্ল্যাটফর্ম)
   if (charge > 0) {
-    await applyLedger(env.PLATFORM_DB, env.SHOP_ID, "call_charge", -charge, `call:${j.id}`, `অটো কল${orderNo ? ` ${orderNo}` : " (টেস্ট)"} · ${dur} সেকেন্ড`);
+    await applyLedger(env.PLATFORM_DB, env.SHOP_ID, "call_charge", -charge, `call:${j.id}`, `${bridge ? "সরাসরি কল" : "অটো কল"}${orderNo ? ` ${orderNo}` : " (টেস্ট)"} · ${dur} সেকেন্ড`);
   }
   if (r.result !== "off" && r.result !== "skipped") {
     await env.PLATFORM_DB.prepare("INSERT OR IGNORE INTO voice_calls (shop_id, job_id, order_no, phone, result, duration_sec, charge) VALUES (?, ?, ?, ?, ?, ?, ?)")
       .bind(env.SHOP_ID, j.id, orderNo, j.phone, r.result, dur, charge).run().catch(() => {});
   }
-  if (!j.order_id) return { claimed: true, retried: false, charge };
+  if (!j.order_id || bridge) return { claimed: true, retried: false, charge };
 
   // আবার চেষ্টা
   const order = await db.prepare("SELECT status FROM orders WHERE id = ?").bind(j.order_id).first<{ status: string }>();

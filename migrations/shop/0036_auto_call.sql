@@ -4,7 +4,9 @@ CREATE TABLE call_jobs (
   order_id INTEGER REFERENCES orders(id) ON DELETE CASCADE,  -- টেস্ট কলে খালি
   phone TEXT NOT NULL,
   attempt INTEGER NOT NULL DEFAULT 1,
-  kind TEXT NOT NULL DEFAULT 'order' CHECK (kind IN ('order', 'test')),
+  kind TEXT NOT NULL DEFAULT 'order' CHECK (kind IN ('order', 'test', 'bridge')),
+  agent TEXT,          -- সরাসরি কলে: আগে যার মোবাইলে বাজে (দোকানদার/স্টাফ)
+  agent_name TEXT,
   status TEXT NOT NULL DEFAULT 'queued' CHECK (status IN ('queued', 'calling', 'done', 'cancelled')),
   due_at TEXT NOT NULL,
   provider_ref TEXT,

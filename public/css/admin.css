@@ -868,3 +868,8 @@ body.admin .orders-table .ot-cid b { color: #0f172a; font-weight: 700; font-vari
 body.admin .pill-info { background: #eff6ff; color: #1e40af; }
 .call-pill { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; }
 .call-log td { vertical-align: top; }
+.oc-calls .oc-direct-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.oc-calls .oc-direct-row input { flex: 1 1 180px; min-width: 0; }
+.oc-call-list { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 8px; }
+.oc-call-list li { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; border-top: 1px solid var(--c-line, #e5e7eb); padding-top: 8px; }
+.oc-call-list li > small:first-child { width: 100%; }

@@ -81,8 +81,8 @@ describe("অর্ডার এলে অটো কল (টেস্ট মো�
 
     const a = await adminBrowser();
     const list = await (await a.get("/admin/call?tab=log")).text();
-    expect(list).toContain(`/admin/call/simulate/${job!.id}`);
-    await a.post(`/admin/call/simulate/${job!.id}`, { r: "1" });
+    expect(list).toContain(`/admin/orders/call-sim/${job!.id}`);
+    await a.post(`/admin/orders/call-sim/${job!.id}`, { r: "1" });
     const after = await DB.prepare("SELECT status, call_status FROM orders WHERE id = ?").bind(o!.id).first<{ status: string; call_status: string }>();
     expect(after).toEqual({ status: "confirmed", call_status: "confirmed" });
     expect(await balance()).toBeLessThan(100);
@@ -93,7 +93,7 @@ describe("অর্ডার এলে অটো কল (টেস্ট মো�
     // তালিকায় ব্যাজ
     expect(await (await a.get("/admin/orders?status=confirmed&range=all")).text()).toContain("call-pill");
     // একই ফলাফল আবার এলে কিছু হয় না
-    await a.post(`/admin/call/simulate/${job!.id}`, { r: "1" });
+    await a.post(`/admin/orders/call-sim/${job!.id}`, { r: "1" });
     expect((await env.PLATFORM_DB.prepare("SELECT COUNT(*) n FROM ledger WHERE type = 'call_charge'").first<{ n: number }>())!.n).toBe(1);
   });
 
@@ -108,11 +108,11 @@ describe("অর্ডার এলে অটো কল (টেস্ট মো�
     const id = await addOrder();
     const j1 = await addJob(id, "calling");
     const a = await adminBrowser();
-    await a.post(`/admin/call/simulate/${j1}`, { r: "no_answer" });
+    await a.post(`/admin/orders/call-sim/${j1}`, { r: "no_answer" });
     const j2 = await DB.prepare("SELECT id, attempt, status FROM call_jobs WHERE order_id = ? AND id != ?").bind(id, j1).first<{ id: number; attempt: number; status: string }>();
     expect(j2).toMatchObject({ attempt: 2, status: "queued" });
     await DB.prepare("UPDATE call_jobs SET status = 'calling' WHERE id = ?").bind(j2!.id).run();
-    await a.post(`/admin/call/simulate/${j2!.id}`, { r: "no_answer" });
+    await a.post(`/admin/orders/call-sim/${j2!.id}`, { r: "no_answer" });
     expect((await DB.prepare("SELECT COUNT(*) n FROM call_jobs WHERE order_id = ?").bind(id).first<{ n: number }>())!.n).toBe(2);
     expect((await DB.prepare("SELECT call_status FROM orders WHERE id = ?").bind(id).first<{ call_status: string }>())!.call_status).toBe("no_answer");
     expect(await balance()).toBe(100);
@@ -199,4 +199,41 @@ describe("প্যানেল আর নিজস্ব নম্বর", () =
     expect(Object.fromEntries(ps.results.map((r) => [r.key, r.value]))).toEqual({ vc_rate: "0.8", vc_pulse: "30", vc_number_fee: "300" });
   });
 
+});
+
+describe("প্যানেল থেকে সরাসরি কল", () => {
+  it("অর্ডারের পাতা থেকে কল: আগে দোকানদারের ফোন, কথা হলে সরাসরি কলের রেটে চার্জ; নম্বর মনে থাকে", async () => {
+    await setVoice({ vc_bridge_rate: "2" });
+    const id = await addOrder();
+    const a = await adminBrowser();
+    const page = await (await a.get(`/admin/orders/${id}`)).text();
+    expect(page).toContain(`/admin/orders/${id}/call-direct`);
+    const r = await a.post(`/admin/orders/${id}/call-direct`, { agent: "01711111111" });
+    expect(r.headers.get("location")).toBe(`/admin/orders/${id}#calls`);
+    const job = await DB.prepare("SELECT id, kind, agent, status FROM call_jobs WHERE order_id = ?").bind(id).first<{ id: number; kind: string; agent: string; status: string }>();
+    expect(job).toMatchObject({ kind: "bridge", agent: "01711111111", status: "calling" });
+    // আগের কল চলতে থাকলে আরেকটা নয়
+    await a.post(`/admin/orders/${id}/call-direct`, { agent: "01711111111" });
+    expect((await DB.prepare("SELECT COUNT(*) n FROM call_jobs").first<{ n: number }>())!.n).toBe(1);
+    // কথা হলো (৬০–৮৪ সে. → ২ মিনিট × ২ = ৪)
+    await a.fetch(`/admin/orders/call-sim/${job!.id}`, { method: "POST", body: new URLSearchParams({ r: "talk" }), headers: { referer: `https://shop.test/admin/orders/${id}` } });
+    expect((await DB.prepare("SELECT result FROM call_jobs WHERE id = ?").bind(job!.id).first<{ result: string }>())!.result).toBe("talked");
+    expect(await balance()).toBe(96);
+    // অর্ডারের স্ট্যাটাস বদলায় না
+    expect((await DB.prepare("SELECT status, call_status FROM orders WHERE id = ?").bind(id).first())).toEqual({ status: "new", call_status: null });
+    const again = await (await a.get(`/admin/orders/${id}`)).text();
+    expect(again).toContain('value="01711111111"');
+    expect(again).toContain("কথা হয়েছে");
+  });
+
+  it("ব্যালেন্স কম বা বন্ধ থাকলে কল যায় না", async () => {
+    const id = await addOrder();
+    const a = await adminBrowser();
+    await setBalance(5);
+    await a.post(`/admin/orders/${id}/call-direct`, { agent: "01711111111" });
+    await setVoice({ vc_on: "0" });
+    await setBalance(100);
+    await a.post(`/admin/orders/${id}/call-direct`, { agent: "01711111111" });
+    expect((await DB.prepare("SELECT COUNT(*) n FROM call_jobs").first<{ n: number }>())!.n).toBe(0);
+  });
 });

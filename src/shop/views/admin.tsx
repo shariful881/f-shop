@@ -30,7 +30,7 @@ import { PENDING_DAYS } from "../../platform/domains";
 import { arrangeOffers, type Offer, type RegRow } from "../../platform/domain-sale";
 import { ShopShell } from "./admin-pro";
 import { CALL_STATUS_LABEL } from "../lib/autocall";
-import { callPillClass } from "./autocall";
+import { callPillClass, OrderCallPanel, type OrderCalls } from "./autocall";
 import { parseReasons, SPAM_LEVELS, type SpamLevel } from "../lib/spam";
 
 export type Flash = { type: "ok" | "error"; text: string } | null;
@@ -510,7 +510,7 @@ const OrderChangeLog = ({ changes }: { changes: OrderChange[] }) => (
   </details>
 );
 
-export const OrderDetailPage = (p: { notes?: OrderNote[]; presets?: { key: string; label: string }[]; changes?: OrderChange[]; editCustomer?: boolean; rates?: { inside: number; outside: number; freeMin: number }; order: Order; items: OrderItem[]; history: Order[]; blocked: { phone: boolean; device: boolean }; couriers?: CourierKey[]; sms?: SmsLogRow[]; record?: BuyerRecord; wa?: WaMsg[] }) => {
+export const OrderDetailPage = (p: { calls?: OrderCalls; notes?: OrderNote[]; presets?: { key: string; label: string }[]; changes?: OrderChange[]; editCustomer?: boolean; rates?: { inside: number; outside: number; freeMin: number }; order: Order; items: OrderItem[]; history: Order[]; blocked: { phone: boolean; device: boolean }; couriers?: CourierKey[]; sms?: SmsLogRow[]; record?: BuyerRecord; wa?: WaMsg[] }) => {
   const o = p.order;
   return (
     <>
@@ -587,6 +587,7 @@ export const OrderDetailPage = (p: { notes?: OrderNote[]; presets?: { key: strin
           {(p.changes ?? []).length > 0 && <OrderChangeLog changes={p.changes!} />}
         </section>
 
+        {p.calls && <OrderCallPanel orderId={o.id} phone={o.phone} c={p.calls} />}
         <NotesPanel orderId={o.id} notes={p.notes ?? []} presets={p.presets ?? []} />
 
         <section class="panel">
