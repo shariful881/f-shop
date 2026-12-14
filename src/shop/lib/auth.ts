@@ -131,6 +131,7 @@ export const SECTION_ROLES: Record<string, Role[]> = {
   support: ["owner", "manager", "orders"],
   courier: ["owner"],
   call: ["owner"],
+  phone: ["owner", "manager", "orders"],
   sms: ["owner"],
   billing: ["owner"],
   staff: ["owner"],

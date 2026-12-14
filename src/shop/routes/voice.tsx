@@ -19,13 +19,10 @@ export async function handleCallResult(c: Ctx, jobId: number, rep: CallReport): 
   const s = c.var.settings;
   const ps = await platformSettings(c.env.PLATFORM_DB);
   const cfg = callCfg(s);
-  const result = job.kind === "bridge"
-    ? (rep.status === "answered" ? "talked" : rep.status === "agent_no_answer" ? "agent_no_answer" : rep.status === "busy" ? "busy" : rep.status === "no_answer" ? "no_answer" : "failed")
-    : resultOf(rep.status, rep.digit, cfg);
+  const result = resultOf(rep.status, rep.digit, cfg);
   const env = { DB: c.env.DB, PLATFORM_DB: c.env.PLATFORM_DB, SHOP_ID: c.env.SHOP_ID, PLATFORM_DOMAIN: c.env.PLATFORM_DOMAIN };
   const fin = await finishJob(env, s, ps, job, { result, digit: rep.digit ?? null, duration: rep.duration, error: rep.error ?? null });
   if (!fin.claimed) return { ok: false, message: "আগেই শেষ হয়েছে" };
-  if (job.kind === "bridge") return { ok: true, result };
   if (job.order_id && (result === "confirmed" || result === "cancelled")) {
     const o = await c.env.DB.prepare("SELECT status FROM orders WHERE id = ?").bind(job.order_id).first<{ status: string }>();
     if (o?.status === "new") {

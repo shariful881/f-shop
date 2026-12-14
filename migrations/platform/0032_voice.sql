@@ -29,6 +29,8 @@ CREATE TABLE voice_numbers (
   setup_fee INTEGER NOT NULL DEFAULT 0,
   forward_to TEXT,
   note TEXT,
+  sip_user TEXT,        -- ব্রাউজারের ফোনের SIP অ্যাকাউন্ট (এই নম্বরে আসা কল ব্রাউজারে বাজে)
+  sip_pass TEXT,
   requested_at TEXT NOT NULL DEFAULT (datetime('now')),
   activated_at TEXT,
   updated_at TEXT NOT NULL DEFAULT (datetime('now'))

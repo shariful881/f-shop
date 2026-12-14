@@ -40,12 +40,12 @@ beforeEach(async () => {
 
 describe("হিসাব", () => {
   it("পালস ধরে চার্জ, পুরো টাকায় উপরে গোল; না ধরলে ০", () => {
-    const v = voicePlatform({ vc_rate: "1.5", vc_pulse: "60" });
+    const v = voicePlatform({ vc_rate: "1.5", vc_pulse: "60", vc_mode: "gateway" });
     expect(callCharge(v, 0)).toBe(0);
     expect(callCharge(v, 1)).toBe(2);
     expect(callCharge(v, 60)).toBe(2);
     expect(callCharge(v, 61)).toBe(3);
-    const v6 = voicePlatform({ vc_rate: "1", vc_pulse: "6" });
+    const v6 = voicePlatform({ vc_rate: "1", vc_pulse: "6", vc_mode: "gateway" });
     expect(callCharge(v6, 20)).toBe(1); // ২৪ সে. = ০.৪ → ১
   });
   it("কলের সময়ের বাইরে হলে পরের সকাল", () => {
@@ -85,16 +85,14 @@ describe("অর্ডার এলে অটো কল (টেস্ট মো�
     await a.post(`/admin/orders/call-sim/${job!.id}`, { r: "1" });
     const after = await DB.prepare("SELECT status, call_status FROM orders WHERE id = ?").bind(o!.id).first<{ status: string; call_status: string }>();
     expect(after).toEqual({ status: "confirmed", call_status: "confirmed" });
-    expect(await balance()).toBeLessThan(100);
-    const led = await env.PLATFORM_DB.prepare("SELECT amount FROM ledger WHERE type = 'call_charge' AND shop_id = ?").bind(DEMO_SHOP_ID).first<{ amount: number }>();
-    expect(led!.amount).toBe(-2); // ২০–৪৪ সেকেন্ড = ১ মিনিট × ১.৫ = ২
+    expect(await balance()).toBe(100); // টেস্ট মোডে টাকা কাটে না
     const vc = await env.PLATFORM_DB.prepare("SELECT result FROM voice_calls WHERE shop_id = ?").bind(DEMO_SHOP_ID).first<{ result: string }>();
     expect(vc!.result).toBe("confirmed");
     // তালিকায় ব্যাজ
     expect(await (await a.get("/admin/orders?status=confirmed&range=all")).text()).toContain("call-pill");
     // একই ফলাফল আবার এলে কিছু হয় না
     await a.post(`/admin/orders/call-sim/${job!.id}`, { r: "1" });
-    expect((await env.PLATFORM_DB.prepare("SELECT COUNT(*) n FROM ledger WHERE type = 'call_charge'").first<{ n: number }>())!.n).toBe(1);
+    expect((await env.PLATFORM_DB.prepare("SELECT COUNT(*) n FROM voice_calls WHERE shop_id = ?").bind(DEMO_SHOP_ID).first<{ n: number }>())!.n).toBe(1);
   });
 
   it("বন্ধ থাকলে কল সাজায় না", async () => {
@@ -201,39 +199,77 @@ describe("প্যানেল আর নিজস্ব নম্বর", () =
 
 });
 
-describe("প্যানেল থেকে সরাসরি কল", () => {
-  it("অর্ডারের পাতা থেকে কল: আগে দোকানদারের ফোন, কথা হলে সরাসরি কলের রেটে চার্জ; নম্বর মনে থাকে", async () => {
-    await setVoice({ vc_bridge_rate: "2" });
-    const id = await addOrder();
+
+describe("প্যানেলের ফোন (ব্রাউজারে কল)", () => {
+  const J = (a: Browser, path: string, data: Record<string, unknown> = {}) =>
+    a.fetch(path, { method: "POST", body: JSON.stringify(data), headers: { "content-type": "application/json" } });
+
+  it("বন্ধ থাকলে কনফিগ off; টেস্ট মোডে চালু, পাসওয়ার্ড নেই", async () => {
     const a = await adminBrowser();
-    const page = await (await a.get(`/admin/orders/${id}`)).text();
-    expect(page).toContain(`/admin/orders/${id}/call-direct`);
-    const r = await a.post(`/admin/orders/${id}/call-direct`, { agent: "01711111111" });
-    expect(r.headers.get("location")).toBe(`/admin/orders/${id}#calls`);
-    const job = await DB.prepare("SELECT id, kind, agent, status FROM call_jobs WHERE order_id = ?").bind(id).first<{ id: number; kind: string; agent: string; status: string }>();
-    expect(job).toMatchObject({ kind: "bridge", agent: "01711111111", status: "calling" });
-    // আগের কল চলতে থাকলে আরেকটা নয়
-    await a.post(`/admin/orders/${id}/call-direct`, { agent: "01711111111" });
-    expect((await DB.prepare("SELECT COUNT(*) n FROM call_jobs").first<{ n: number }>())!.n).toBe(1);
-    // কথা হলো (৬০–৮৪ সে. → ২ মিনিট × ২ = ৪)
-    await a.fetch(`/admin/orders/call-sim/${job!.id}`, { method: "POST", body: new URLSearchParams({ r: "talk" }), headers: { referer: `https://shop.test/admin/orders/${id}` } });
-    expect((await DB.prepare("SELECT result FROM call_jobs WHERE id = ?").bind(job!.id).first<{ result: string }>())!.result).toBe("talked");
-    expect(await balance()).toBe(96);
-    // অর্ডারের স্ট্যাটাস বদলায় না
-    expect((await DB.prepare("SELECT status, call_status FROM orders WHERE id = ?").bind(id).first())).toEqual({ status: "new", call_status: null });
-    const again = await (await a.get(`/admin/orders/${id}`)).text();
-    expect(again).toContain('value="01711111111"');
-    expect(again).toContain("কথা হয়েছে");
+    await setVoice({ vc_on: "0" });
+    expect(await (await a.get("/admin/phone/config")).json()).toMatchObject({ on: false });
+    await setVoice();
+    const c = await (await a.get("/admin/phone/config")).json() as any;
+    expect(c).toMatchObject({ on: true, test: true, incoming: false, pass: "" });
   });
 
-  it("ব্যালেন্স কম বা বন্ধ থাকলে কল যায় না", async () => {
+  it("আসল মোড: নিজস্ব নম্বর থাকলে তার SIP দিয়ে কল আসে, না থাকলে সাধারণ অ্যাকাউন্ট (শুধু কল যায়)", async () => {
+    await setVoice({ vc_mode: "gateway", vc_gateway_url: "https://voice.example.com", vc_gateway_key: "k", vc_sip_wss: "wss://sip.example.com", vc_sip_domain: "sip.example.com", vc_sip_user: "shared", vc_sip_pass: "sp", vc_caller_id: "09600000000" });
+    const a = await adminBrowser();
+    expect(await (await a.get("/admin/phone/config")).json()).toMatchObject({ on: true, test: false, user: "shared", incoming: false, number: "09600000000" });
+    await env.PLATFORM_DB.prepare("INSERT INTO voice_numbers (shop_id, number, status, sip_user, sip_pass) VALUES (?, '09612345678', 'active', 'shop1', 'p1')").bind(DEMO_SHOP_ID).run();
+    expect(await (await a.get("/admin/phone/config")).json()).toMatchObject({ user: "shop1", pass: "p1", incoming: true, number: "09612345678" });
+  });
+
+  it("বাইরে কল: অর্ডার চিনে নেয়, সার্ভারের ঘড়িতে সময়, রেট ধরে চার্জ একবার", async () => {
+    await setVoice({ vc_mode: "gateway", vc_gateway_url: "https://voice.example.com", vc_gateway_key: "k", vc_web_rate: "1", vc_sip_wss: "wss://sip.example.com", vc_sip_domain: "sip.example.com", vc_sip_user: "u", vc_sip_pass: "p" });
     const id = await addOrder();
     const a = await adminBrowser();
+    const r = await (await J(a, "/admin/phone/calls", { direction: "out", number: "+8801812345678" })).json() as any;
+    expect(r).toMatchObject({ ok: true, orderId: id, number: "01812345678", name: "সুমাইয়া" });
+    await J(a, `/admin/phone/calls/${r.id}/answer`);
+    // ৯০ সেকেন্ড আগে ধরা হয়েছিল ধরে নিই
+    await DB.prepare("UPDATE phone_calls SET answered_at = datetime('now', '-90 seconds'), last_ping = datetime('now', '-10 seconds') WHERE id = ?").bind(r.id).run();
+    const e = await (await J(a, `/admin/phone/calls/${r.id}/end`)).json() as any;
+    expect(e.result).toBe("talked");
+    expect(e.duration).toBeGreaterThanOrEqual(89);
+    expect(e.charge).toBe(2); // ২ মিনিট × ১
+    expect(await balance()).toBe(98);
+    await J(a, `/admin/phone/calls/${r.id}/end`);
+    expect(await balance()).toBe(98);
+  });
+
+  it("ব্রাউজার চুপ হয়ে গেলে শেষ জানানোর ৪৫ সেকেন্ড পর্যন্তই গোনা", async () => {
+    await setVoice({ vc_mode: "gateway", vc_gateway_url: "https://voice.example.com", vc_gateway_key: "k", vc_web_rate: "1", vc_pulse: "1", vc_sip_wss: "wss://sip.example.com", vc_sip_domain: "sip.example.com", vc_sip_user: "u", vc_sip_pass: "p" });
+    const a = await adminBrowser();
+    const r = await (await J(a, "/admin/phone/calls", { direction: "out", number: "01812345678" })).json() as any;
+    await J(a, `/admin/phone/calls/${r.id}/answer`);
+    await DB.prepare("UPDATE phone_calls SET answered_at = datetime('now', '-600 seconds'), last_ping = datetime('now', '-500 seconds') WHERE id = ?").bind(r.id).run();
+    const e = await (await J(a, `/admin/phone/calls/${r.id}/end`)).json() as any;
+    expect(e.duration).toBe(145);
+  });
+
+  it("আসা কল না ধরলে মিস কল, খরচ নেই; ব্যালেন্স কম হলে বাইরে কল নয়", async () => {
+    await setVoice({ vc_mode: "gateway", vc_gateway_url: "https://voice.example.com", vc_gateway_key: "k", vc_sip_wss: "wss://sip.example.com", vc_sip_domain: "sip.example.com", vc_sip_user: "u", vc_sip_pass: "p" });
+    const a = await adminBrowser();
+    const r = await (await J(a, "/admin/phone/calls", { direction: "in", number: "8801912345678" })).json() as any;
+    expect((await (await J(a, `/admin/phone/calls/${r.id}/end`, { reason: "" })).json() as any).result).toBe("missed");
     await setBalance(5);
-    await a.post(`/admin/orders/${id}/call-direct`, { agent: "01711111111" });
-    await setVoice({ vc_on: "0" });
-    await setBalance(100);
-    await a.post(`/admin/orders/${id}/call-direct`, { agent: "01711111111" });
-    expect((await DB.prepare("SELECT COUNT(*) n FROM call_jobs").first<{ n: number }>())!.n).toBe(0);
+    const no = await J(a, "/admin/phone/calls", { direction: "out", number: "01812345678" });
+    expect(no.status).toBe(402);
+  });
+
+  it("বিস্তারিত: নম্বরের অর্ডার, কল আর SMS", async () => {
+    const id = await addOrder();
+    await DB.prepare("INSERT INTO sms_logs (order_id, event, phone, message, status) VALUES (?, 'confirmed', '01812345678', 'আপনার অর্ডার কনফার্ম', 'sent')").bind(id).run();
+    await DB.prepare("INSERT INTO phone_calls (direction, number, status, result, duration_sec, user_name) VALUES ('out', '01812345678', 'ended', 'talked', 75, 'মালিক')").run();
+    const a = await adminBrowser();
+    const h = await (await a.get("/admin/phone/lookup?number=01812345678")).text();
+    expect(h).toContain("সুমাইয়া");
+    expect(h).toContain("A1");
+    expect(h).toContain("আপনার অর্ডার কনফার্ম");
+    expect(h).toContain("কথা হয়েছে");
+    // অর্ডারের তালিকায় কলের বোতামে অর্ডার নম্বর
+    expect(await (await a.get("/admin/orders")).text()).toContain(`data-order="${id}"`);
   });
 });

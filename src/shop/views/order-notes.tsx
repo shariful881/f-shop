@@ -14,8 +14,8 @@ export const QUICK_NOTES: { text: string; remind?: string }[] = [
 ];
 
 /** মোবাইল থেকে এক চাপে কল */
-export const CallButton = ({ phone, compact }: { phone: string; compact?: boolean }) => (
-  <a href={`tel:${phone}`} class={compact ? "call-dot" : "btn btn-sm btn-call"} title={`কল করুন ${phone}`} aria-label={`কল করুন ${phone}`}>
+export const CallButton = ({ phone, compact, orderId }: { phone: string; compact?: boolean; orderId?: number }) => (
+  <a href={`tel:${phone}`} data-order={orderId ? String(orderId) : undefined} class={compact ? "call-dot" : "btn btn-sm btn-call"} title={`কল করুন ${phone}`} aria-label={`কল করুন ${phone}`}>
     <Icon name="phone" size="sm" />{!compact && " কল"}
   </a>
 );

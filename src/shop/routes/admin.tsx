@@ -17,8 +17,9 @@ import { closeFollowupsStatement, endOfTodayUtc, notesForList, orderNotes, remin
 import { InvoicePage, type InvoiceData } from "../views/invoice";
 import { GALLERY_MAX, slugChangeStatements, categoryTree, parseFeatures, parseGallery, productVariants, withChildren, syncVariants, type Category, type Product } from "../lib/products";
 import { CallPage, type CallLogRow, type CallStats, type CallTab, type VoiceNumber } from "../views/autocall";
-import { RESULT_LABEL as CALL_RESULT_TEXT, enqueueTestCall, startBridge, voicePlatform, voiceReady } from "../lib/autocall";
+import { RESULT_LABEL as CALL_RESULT_TEXT, enqueueTestCall, voicePlatform, voiceReady } from "../lib/autocall";
 import { handleCallResult } from "./voice";
+import { registerPhone } from "./softphone";
 import { normalizePhone } from "../lib/phone";
 import { GA4_RE, GTM_RE, safeColor, loadSettings, saveSettings, themeOf, THEMES, TIKTOK_RE, type ThemeKey } from "../lib/settings";
 import { cfgDiff, cfgFromForm, GROUPS, themeConfig, type Cfg } from "../lib/theme-config";
@@ -854,15 +855,10 @@ admin.get("/orders/:id{[0-9]+}", async (c) => {
     cachedCourierRecords(db, [o.phone]),
   ]);
   const record = { own: own[o.phone], shared: shared[o.phone], courier: parseOrderReport(o.courier_report) ?? cached[o.phone] ?? null, sharing: c.var.settings.fraud_share !== "0", canCheck: courierRecordReady(c.var.settings, await platformCourier(c)) };
-  const [changes, notes, callJobs] = await Promise.all([orderChanges(db, o.id), orderNotes(db, o.id),
-    db.prepare("SELECT j.*, NULL order_no FROM call_jobs j WHERE order_id = ? ORDER BY id DESC LIMIT 20").bind(o.id).all<CallLogRow>().then((r) => r.results).catch(() => [] as CallLogRow[])]);
+  const [changes, notes] = await Promise.all([orderChanges(db, o.id), orderNotes(db, o.id)]);
   const st = c.var.settings;
-  const vp = voicePlatform(await platformSettings(c.env.PLATFORM_DB));
-  const me = c.var.admin!;
-  const calls = { jobs: callJobs, ready: voiceReady(vp), test: vp.mode === "test", rate: vp.bridgeRate, isOwner: me.role === "owner",
-    agent: st[`agent_phone_${me.id}`] || (me.role === "owner" ? st.call_transfer_to || st.contact_phone || "" : "") };
   return render(c, o.order_no, "orders",
-    <OrderDetailPage calls={calls} changes={changes} notes={notes} presets={remindPresets()} editCustomer={c.req.query("edit") === "customer"}
+    <OrderDetailPage changes={changes} notes={notes} presets={remindPresets()} editCustomer={c.req.query("edit") === "customer"}
       rates={{ inside: deliveryCharge(st, "inside"), outside: deliveryCharge(st, "outside"), freeMin: freeDeliveryMin(st) }} order={o} items={data.items} history={hist!.results as Order[]} blocked={{ phone: types.includes("phone"), device: types.includes("device") }} couriers={configuredCouriers(c.var.settings)} sms={sms}
       record={{ ...record, risk: riskOf(record.own, record.shared, record.courier) }} wa={waMessages(o, data.items, c.var.settings, await storeOrigin(c))} />);
 });
@@ -1445,10 +1441,9 @@ admin.get("/call", async (c) => {
   const tabQ = c.req.query("tab");
   const tab: CallTab = tabQ === "number" || tabQ === "log" ? tabQ : "settings";
   const v = voicePlatform(await platformSettings(c.env.PLATFORM_DB));
-  const filter = ["confirmed", "cancelled", "no_answer", "queued", "test", "bridge"].includes(c.req.query("f") ?? "") ? c.req.query("f")! : "";
+  const filter = ["confirmed", "cancelled", "no_answer", "queued", "test"].includes(c.req.query("f") ?? "") ? c.req.query("f")! : "";
   const where = filter === "queued" ? "j.status IN ('queued','calling')"
     : filter === "test" ? "j.kind = 'test'"
-    : filter === "bridge" ? "j.kind = 'bridge'"
     : filter === "no_answer" ? "j.result IN ('no_answer','busy','failed')"
     : filter === "confirmed" ? "j.result IN ('confirmed','key1')"
     : filter === "cancelled" ? "j.result IN ('cancelled','key2')" : "1";
@@ -1458,7 +1453,7 @@ admin.get("/call", async (c) => {
       `SELECT COUNT(*) calls, SUM(result IN ('confirmed','cancelled','key1','key2','transfer','no_key')) answered,
          SUM(result IN ('confirmed','key1')) confirmed, SUM(result IN ('cancelled','key2')) cancelled,
          SUM(result IN ('no_answer','busy')) no_answer, SUM(duration_sec) secs, SUM(charge) cost
-       FROM call_jobs WHERE status = 'done' AND kind != 'bridge' AND result NOT IN ('skipped','off','low_balance') AND created_at >= datetime('now','-30 days')`,
+       FROM call_jobs WHERE status = 'done' AND result NOT IN ('skipped','off','low_balance') AND created_at >= datetime('now','-30 days')`,
     ).first<{ calls: number; answered: number | null; confirmed: number | null; cancelled: number | null; no_answer: number | null; secs: number | null; cost: number | null }>(),
     c.env.PLATFORM_DB.prepare("SELECT * FROM voice_numbers WHERE shop_id = ? ORDER BY id DESC LIMIT 20").bind(c.env.SHOP_ID).all<VoiceNumber>().then((r) => r.results),
     shopBalance(c),
@@ -1519,32 +1514,14 @@ admin.post("/orders/call-sim/:id{[0-9]+}", async (c) => {
   const v = voicePlatform(await platformSettings(c.env.PLATFORM_DB));
   if (v.mode !== "test") return c.text("শুধু টেস্ট মোডে", 403);
   const id = toInt(c.req.param("id"));
-  const job = await c.env.DB.prepare("SELECT order_id, kind FROM call_jobs WHERE id = ?").bind(id).first<{ order_id: number | null; kind: string }>();
+  const job = await c.env.DB.prepare("SELECT order_id FROM call_jobs WHERE id = ?").bind(id).first<{ order_id: number | null }>();
   const r = str((await c.req.parseBody()).r, 20);
   const dur = 20 + Math.floor(Math.random() * 25);
-  const rep = r === "no_answer" || r === "agent_no_answer" ? { status: r } : r === "talk" ? { status: "answered", duration: 60 + dur } : { status: "answered", digit: r === "none" ? null : r, duration: dur };
+  const rep = r === "no_answer" ? { status: r } : { status: "answered", digit: r === "none" ? null : r, duration: dur };
   const out = await handleCallResult(c, id, rep);
   flash(c, out.ok ? "ok" : "error", out.ok ? `ফলাফল: ${CALL_RESULT_TEXT[out.result ?? ""] ?? out.result}${out.message ? ` — ${out.message}` : ""}` : out.message ?? "হয়নি");
   const back = c.req.header("referer") || "";
   return c.redirect(job?.order_id && back.includes(`/admin/orders/${job.order_id}`) ? `/admin/orders/${job.order_id}#calls` : "/admin/call?tab=log", 303);
-});
-
-/** প্যানেল থেকে সরাসরি কল: আগে দোকানদার/স্টাফের মোবাইলে, ধরলে ক্রেতার সাথে যুক্ত */
-admin.post("/orders/:id{[0-9]+}/call-direct", async (c) => {
-  const id = toInt(c.req.param("id"));
-  const o = await c.env.DB.prepare("SELECT id, phone FROM orders WHERE id = ?").bind(id).first<{ id: number; phone: string }>();
-  if (!o) return c.redirect("/admin/orders", 303);
-  const agent = normalizePhone(str((await c.req.parseBody()).agent, 20));
-  if (!agent) { flash(c, "error", "আপনার মোবাইল নম্বর ঠিক নয় (01XXXXXXXXX)"); return c.redirect(`/admin/orders/${id}#calls`, 303); }
-  const me = c.var.admin!;
-  if (!(await hitRateLimit(c.env.DB, `calldirect:${me.id}`, 20, 600))) { flash(c, "error", "খুব দ্রুত অনেক কল — একটু পরে চেষ্টা করুন"); return c.redirect(`/admin/orders/${id}#calls`, 303); }
-  // প্রত্যেকের নিজের নম্বর মনে রাখা
-  if (c.var.settings[`agent_phone_${me.id}`] !== agent) await saveSettings(c.env.DB, { [`agent_phone_${me.id}`]: agent });
-  const r = await startBridge({ DB: c.env.DB, PLATFORM_DB: c.env.PLATFORM_DB, SHOP_ID: c.env.SHOP_ID, PLATFORM_DOMAIN: c.env.PLATFORM_DOMAIN },
-    await platformSettings(c.env.PLATFORM_DB), o, { phone: agent, name: me.name || me.email });
-  if (r.ok) await c.env.REMINDERS?.schedule();
-  flash(c, r.ok ? "ok" : "error", r.message);
-  return c.redirect(`/admin/orders/${id}#calls`, 303);
 });
 
 admin.post("/call/number", async (c) => {
@@ -3384,3 +3361,5 @@ admin.get("/reports", async (c) => {
 
 /* ---------- সাপোর্ট (টিকেট + লাইভ চ্যাট) ---------- */
 registerSupport(admin, render, flash);
+
+registerPhone(admin);

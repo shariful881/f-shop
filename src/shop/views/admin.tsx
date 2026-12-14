@@ -30,7 +30,7 @@ import { PENDING_DAYS } from "../../platform/domains";
 import { arrangeOffers, type Offer, type RegRow } from "../../platform/domain-sale";
 import { ShopShell } from "./admin-pro";
 import { CALL_STATUS_LABEL } from "../lib/autocall";
-import { callPillClass, OrderCallPanel, type OrderCalls } from "./autocall";
+import { callPillClass } from "./autocall";
 import { parseReasons, SPAM_LEVELS, type SpamLevel } from "../lib/spam";
 
 export type Flash = { type: "ok" | "error"; text: string } | null;
@@ -277,7 +277,7 @@ export const OrdersPage = (p: { itemsText?: Record<number, string>; itemImg?: Re
                     <span class="oc-av" aria-hidden="true">{/^[\d\s+০-৯-]*$/.test(o.name || "") ? <Icon name="user" size="sm" /> : (o.name || "?").trim().charAt(0).toUpperCase()}</span>
                     <span class="oc-id">{/^[\d\s+০-৯-]*$/.test(o.name || "") ? <b class="oc-name muted">নাম দেয়নি</b> : <b class="oc-name">{o.name}</b>}
                       {o.address && <span class="oc-addr" title={o.address}><Icon name="map-pin" size="sm" /> <span>{o.address}</span> <em class={`oc-area ${o.area}`}>{AREA_LABEL[o.area]}</em></span>}
-                      <span class="oc-ph"><a href={`tel:${o.phone}`}>{o.phone}</a><CallButton phone={o.phone} compact /><a href={waLink(o.phone, "")} target="_blank" rel="noopener" class="oc-wa" title="WhatsApp" aria-label="WhatsApp"><Icon name="message-circle" size="sm" /></a></span>
+                      <span class="oc-ph"><a href={`tel:${o.phone}`} data-order={String(o.id)}>{o.phone}</a><CallButton phone={o.phone} orderId={o.id} compact /><a href={waLink(o.phone, "")} target="_blank" rel="noopener" class="oc-wa" title="WhatsApp" aria-label="WhatsApp"><Icon name="message-circle" size="sm" /></a></span>
                       {o.geo_city && <span class="oc-geo" title="ক্রেতার ইন্টারনেটের আনুমানিক শহর। মোবাইল ডেটায় প্রায়ই ঢাকা দেখায় — ঠিকানার সাথে না মিললেই ভুয়া ভাববেন না।"><Icon name="globe" size="sm" /> নেট লোকেশন: <b>{o.geo_city}</b></span>}
                       {(p.history?.[o.phone]?.n ?? 0) > 1 && <span class="ph-row"><PhoneHistoryBadge phone={o.phone} orderId={o.id} st={p.history?.[o.phone]} />
                         {o.status === "new" && (p.history?.[o.phone]?.fresh ?? 0) >= 2 && Date.now() - Date.parse(o.created_at.replace(" ", "T") + "Z") < 864e5 && <span class="ph-dup" title="একই নম্বর থেকে ২৪ ঘণ্টায় একাধিক নতুন অর্ডার — ভুলে দুবার দিয়েছে কি না দেখুন">ডুপ্লিকেট?</span>}</span>}</span>
@@ -510,7 +510,7 @@ const OrderChangeLog = ({ changes }: { changes: OrderChange[] }) => (
   </details>
 );
 
-export const OrderDetailPage = (p: { calls?: OrderCalls; notes?: OrderNote[]; presets?: { key: string; label: string }[]; changes?: OrderChange[]; editCustomer?: boolean; rates?: { inside: number; outside: number; freeMin: number }; order: Order; items: OrderItem[]; history: Order[]; blocked: { phone: boolean; device: boolean }; couriers?: CourierKey[]; sms?: SmsLogRow[]; record?: BuyerRecord; wa?: WaMsg[] }) => {
+export const OrderDetailPage = (p: { notes?: OrderNote[]; presets?: { key: string; label: string }[]; changes?: OrderChange[]; editCustomer?: boolean; rates?: { inside: number; outside: number; freeMin: number }; order: Order; items: OrderItem[]; history: Order[]; blocked: { phone: boolean; device: boolean }; couriers?: CourierKey[]; sms?: SmsLogRow[]; record?: BuyerRecord; wa?: WaMsg[] }) => {
   const o = p.order;
   return (
     <>
@@ -575,7 +575,7 @@ export const OrderDetailPage = (p: { calls?: OrderCalls; notes?: OrderNote[]; pr
           {priceEditable(o) && p.rates && <CustomerEditForm o={o} rates={p.rates} open={!!p.editCustomer} />}
           <dl class="kv">
             <dt>নাম</dt><dd translate="no">{o.name}</dd>
-            <dt>মোবাইল</dt><dd class="od-phone"><a href={`tel:${o.phone}`}>{o.phone}</a> <CallButton phone={o.phone} /> {p.blocked.phone && <span class="pill pill-bad">ব্লক</span>}</dd>
+            <dt>মোবাইল</dt><dd class="od-phone"><a href={`tel:${o.phone}`} data-order={String(o.id)}>{o.phone}</a> <CallButton phone={o.phone} orderId={o.id} /> {p.blocked.phone && <span class="pill pill-bad">ব্লক</span>}</dd>
             {(p.wa ?? []).length > 0 && <><dt>WhatsApp</dt><dd class="wa-btns">{p.wa!.map((m, i) => <a href={waLink(o.phone, m.text)} target="_blank" rel="noopener" class={`btn btn-sm ${i === 0 ? "btn-wa" : "btn-outline"}`}><Icon name="message-circle" size="sm" /> {m.label}</a>)}</dd></>}
             <dt>ঠিকানা</dt><dd translate="no">{o.address}</dd>
             <dt>এলাকা</dt><dd>{AREA_LABEL[o.area]}</dd>
@@ -587,7 +587,6 @@ export const OrderDetailPage = (p: { calls?: OrderCalls; notes?: OrderNote[]; pr
           {(p.changes ?? []).length > 0 && <OrderChangeLog changes={p.changes!} />}
         </section>
 
-        {p.calls && <OrderCallPanel orderId={o.id} phone={o.phone} c={p.calls} />}
         <NotesPanel orderId={o.id} notes={p.notes ?? []} presets={p.presets ?? []} />
 
         <section class="panel">

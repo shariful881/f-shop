@@ -29,7 +29,7 @@ const Price = ({ v }: { v: VoicePlatform }) => (
     <div><small>প্রতি মিনিট</small><strong>{rateTk(v.rate)}</strong></div>
     <div><small>হিসাব হয়</small><strong>{bn(v.pulse)} সেকেন্ডের পালসে</strong></div>
     <div><small>৩০ সেকেন্ডের একটা কল</small><strong>≈ {taka(callCharge(v, 30))}</strong></div>
-    <div><small>প্যানেল থেকে সরাসরি কল</small><strong>{rateTk(v.bridgeRate)}/মিনিট</strong></div>
+    <div><small>প্যানেলের ফোনে কল</small><strong>{rateTk(v.webRate)}/মিনিট</strong></div>
     <div><small>না ধরলে</small><strong>খরচ নেই</strong></div>
   </div>
 );
@@ -131,6 +131,8 @@ const NumberTab = (p: { v: VoicePlatform; numbers: VoiceNumber[]; balance: numbe
       <h2>আপনার দোকানের নিজস্ব নম্বর</h2>
       <p class="muted">নিজস্ব নম্বর নিলে ক্রেতা অটো কলে <strong>আপনার দোকানের নম্বর</strong> দেখবেন। সেই নম্বরে ক্রেতা ফিরতি কল দিলে কল চলে যাবে আপনার মোবাইলে।
         নম্বর না নিলে SellxBD-র সাধারণ নম্বর থেকে কল যায়।</p>
+      <p class="muted">প্যানেলের ফোন: অর্ডারের তালিকায় নম্বরে বা কলের বোতামে চাপলে <strong>ব্রাউজার থেকেই</strong> কল যায় (মাইক্রোফোন লাগবে), নিচে ডানে ডায়াল প্যাড থেকে যেকোনো নম্বরে।
+        নিজস্ব নম্বর থাকলে সেই নম্বরে কেউ কল দিলে প্যানেল খোলা থাকা ব্রাউজারে বাজবে — ধরে কথা বলবেন, "বিস্তারিত" চাপলে ক্রেতার সব অর্ডার, কল আর SMS দেখবেন।</p>
       {live ? (
         <div class="call-number">
           <small>আপনার নম্বর</small><strong>{live.number}</strong>
@@ -170,7 +172,7 @@ const NumberTab = (p: { v: VoicePlatform; numbers: VoiceNumber[]; balance: numbe
   );
 };
 
-const FILTERS: [string, string][] = [["", "সব"], ["confirmed", "কনফার্ম"], ["cancelled", "বাতিল"], ["no_answer", "ধরেননি"], ["queued", "অপেক্ষায়"], ["bridge", "সরাসরি কল"], ["test", "টেস্ট"]];
+const FILTERS: [string, string][] = [["", "সব"], ["confirmed", "কনফার্ম"], ["cancelled", "বাতিল"], ["no_answer", "ধরেননি"], ["queued", "অপেক্ষায়"], ["test", "টেস্ট"]];
 
 const LogTab = (p: { v: VoicePlatform; stats: CallStats; logs: CallLogRow[]; filter: string }) => {
   const st = p.stats;
@@ -196,12 +198,12 @@ const LogTab = (p: { v: VoicePlatform; stats: CallStats; logs: CallLogRow[]; fil
                 const key = j.status === "done" || j.status === "cancelled" ? j.result ?? j.status : j.status;
                 return (
                   <tr>
-                    <td><small>{dhakaTime(j.status === "queued" ? j.due_at : j.updated_at)}</small><br /><small class="muted">{j.kind === "test" ? "টেস্ট" : j.kind === "bridge" ? `সরাসরি কল${j.agent_name ? ` · ${j.agent_name}` : ""}` : `${bn(j.attempt)} নম্বর চেষ্টা`}</small></td>
+                    <td><small>{dhakaTime(j.status === "queued" ? j.due_at : j.updated_at)}</small><br /><small class="muted">{j.kind === "test" ? "টেস্ট" : `${bn(j.attempt)} নম্বর চেষ্টা`}</small></td>
                     <td>{j.order_id ? <a href={`/admin/orders/${j.order_id}`}>{j.order_no ?? `#${j.order_id}`}</a> : "—"}<br /><small>{j.phone}</small></td>
                     <td>
                       <span class={`pill ${callPillClass(key)}`}>{j.status === "cancelled" ? "দরকার হয়নি (আগেই কনফার্ম/বাতিল)" : CALL_STATUS_LABEL[key] ?? key}</span>
                       {j.error && <details><summary>কারণ</summary><pre class="pre">{j.error}</pre></details>}
-                      {j.status === "calling" && p.v.mode === "test" && <SimButtons id={j.id} bridge={j.kind === "bridge"} />}
+                      {j.status === "calling" && p.v.mode === "test" && <SimButtons id={j.id} />}
                     </td>
                     <td>{j.duration_sec ? `${bn(j.duration_sec)} সে.` : "—"}{j.charge ? <> · {taka(j.charge)}</> : null}</td>
                   </tr>
@@ -217,50 +219,10 @@ const LogTab = (p: { v: VoicePlatform; stats: CallStats; logs: CallLogRow[]; fil
 
 export { RESULT_LABEL };
 
-/** অর্ডারের পাতা: প্যানেল থেকে সরাসরি কল + এই অর্ডারের সব কল (অটো আর সরাসরি) */
-export type OrderCalls = { jobs: CallLogRow[]; ready: boolean; test: boolean; agent: string; rate: number; isOwner: boolean };
-export const OrderCallPanel = ({ orderId, phone, c }: { orderId: number; phone: string; c: OrderCalls }) => (
-  <section class="panel oc-calls" id="calls">
-    <h2>কল</h2>
-    {c.ready ? (
-      <form method="post" action={`/admin/orders/${orderId}/call-direct`} class="oc-direct admin-form">
-        <p class="muted small">বোতাম চাপলে আগে <strong>আপনার মোবাইলে</strong> কল আসবে — ধরলেই {phone} নম্বরে ক্রেতার সাথে যুক্ত হবেন। ক্রেতা দেখবেন দোকানের নম্বর, আপনার ব্যক্তিগত নম্বর নয়।
-          খরচ {rateTk(c.rate)}/মিনিট, ব্যালেন্স থেকে।</p>
-        <div class="oc-direct-row">
-          <input type="tel" name="agent" value={c.agent} placeholder="আপনার মোবাইল 01XXXXXXXXX" required aria-label="আপনার মোবাইল" />
-          <button class="btn btn-primary"><Icon name="phone" size="sm" /> প্যানেল থেকে কল দিন</button>
-        </div>
-      </form>
-    ) : <p class="muted small">প্যানেল থেকে কল এখনো চালু হয়নি{c.isOwner ? <> — <a href="/admin/call">অটো কল</a> দেখুন</> : null}।</p>}
-    {c.jobs.length > 0 && (
-      <ul class="oc-call-list">
-        {c.jobs.map((j) => {
-          const key = j.status === "done" ? j.result ?? "" : j.status === "cancelled" ? "cancelled_job" : j.status;
-          return (
-            <li>
-              <small class="muted">{dhakaTime(j.updated_at)} · {j.kind === "bridge" ? `সরাসরি কল${j.agent_name ? ` (${j.agent_name})` : ""}` : `অটো কল · ${bn(j.attempt)} নম্বর চেষ্টা`}</small>
-              <span class={`pill ${callPillClass(key)}`}>{key === "cancelled_job" ? "দরকার হয়নি" : CALL_STATUS_LABEL[key] ?? key}</span>
-              {j.duration_sec ? <small>{bn(j.duration_sec)} সে.{j.charge ? ` · ${taka(j.charge)}` : ""}</small> : null}
-              {j.status === "calling" && c.test && <SimButtons id={j.id} bridge={j.kind === "bridge"} />}
-            </li>
-          );
-        })}
-      </ul>
-    )}
-  </section>
-);
-
 /** টেস্ট মোড: ক্রেতা (বা দোকানদার) কী করলেন তা নিজে বেছে দেখা */
-export const SimButtons = ({ id, bridge }: { id: number; bridge?: boolean }) => (
+export const SimButtons = ({ id }: { id: number }) => (
   <form method="post" action={`/admin/orders/call-sim/${id}`} class="call-sim">
-    <small class="muted">টেস্ট: {bridge ? "কলটা কেমন হলো?" : "ক্রেতা কী করলেন?"}</small>
-    {bridge ? (
-      <>
-        <button name="r" value="talk" class="btn btn-sm btn-outline">কথা হলো</button>
-        <button name="r" value="agent_no_answer" class="btn btn-sm btn-outline">আমি ধরিনি</button>
-        <button name="r" value="no_answer" class="btn btn-sm btn-outline">ক্রেতা ধরেননি</button>
-      </>
-    ) : (
+    <small class="muted">টেস্ট: ক্রেতা কী করলেন?</small>
       <>
         <button name="r" value="1" class="btn btn-sm btn-outline">১ চাপলেন</button>
         <button name="r" value="2" class="btn btn-sm btn-outline">২ চাপলেন</button>
@@ -268,6 +230,5 @@ export const SimButtons = ({ id, bridge }: { id: number; bridge?: boolean }) => 
         <button name="r" value="none" class="btn btn-sm btn-outline">ধরলেন, চাপলেন না</button>
         <button name="r" value="no_answer" class="btn btn-sm btn-outline">ধরলেন না</button>
       </>
-    )}
   </form>
 );

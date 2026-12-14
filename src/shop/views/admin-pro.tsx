@@ -165,6 +165,7 @@ export const ShopShell = (p: {
         {s.live_on !== "0" && <script src={`/js/live.js?v=${ASSET_VERSION}`} defer></script>}
         <script src={`/js/media.js?v=${ASSET_VERSION}`} defer></script>
         <script src={`/js/support.js?v=${ASSET_VERSION}`} defer></script>
+        <script src={`/js/phone.js?v=${ASSET_VERSION}`} defer></script>
       </body>
     </html>
   );
