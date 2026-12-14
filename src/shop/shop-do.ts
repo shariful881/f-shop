@@ -42,9 +42,13 @@ import m0032 from "../../migrations/shop/0032_order_changes.sql";
 import m0033 from "../../migrations/shop/0033_order_notes.sql";
 import m0034 from "../../migrations/shop/0034_spam.sql";
 import m0035 from "../../migrations/shop/0035_order_geo.sql";
+import m0036 from "../../migrations/shop/0036_auto_call.sql";
 import { MirrorImageStore, QuotaImageStore, r2Key, R2_CACHE, SqlImageStore, type ImageStore } from "./lib/images";
 import { pushToShop } from "./lib/push";
 import { nextReminder } from "./lib/order-notes";
+import { nextCallDue, runDueCalls } from "./lib/autocall";
+import { loadSettings } from "./lib/settings";
+import { platformSettings } from "../platform/billing";
 import { mediaUsage } from "./lib/media";
 import seedDemoSql from "../../scripts/seed-demo.sql";
 import { demoRefreshStatements, generalStatements, nicheBannerImage, nicheByKey, nicheCategoryImages, nicheImage, nicheStatements } from "./lib/niches";
@@ -86,6 +90,7 @@ export const SHOP_MIGRATIONS: [string, string][] = [
   ["0033_order_notes", m0033],
   ["0034_spam", m0034],
   ["0035_order_geo", m0035],
+  ["0036_auto_call", m0036],
 ];
 
 export type SetupInput = {
@@ -510,7 +515,9 @@ export class ShopDO extends DurableObject<WorkerEnv> {
 
   /** সবচেয়ে কাছের ফলো-আপের সময়ে alarm (নেই তো বন্ধ) — নির্দিষ্ট সময়ে পুশ, cron লাগে না */
   async scheduleReminders(): Promise<void> {
-    const at = await nextReminder(this.db.asD1());
+    const db = this.db.asD1();
+    const [rem, call] = await Promise.all([nextReminder(db), nextCallDue(db)]);
+    const at = rem === null ? call : call === null ? rem : Math.min(rem, call);
     if (at === null) { await this.ctx.storage.deleteAlarm(); return; }
     await this.ctx.storage.setAlarm(Math.max(at, Date.now() + 1000));
   }
@@ -524,6 +531,11 @@ export class ShopDO extends DurableObject<WorkerEnv> {
       `SELECT n.id, n.body, n.remind_at, o.id order_id, o.order_no, o.name, o.phone FROM order_notes n JOIN orders o ON o.id = n.order_id
        WHERE n.remind_at IS NOT NULL AND n.done_at IS NULL AND n.pushed_at IS NULL AND n.remind_at <= datetime('now', '+30 seconds') ORDER BY n.remind_at LIMIT 20`,
     ).all<{ id: number; body: string; remind_at: string; order_id: number; order_no: string; name: string; phone: string }>();
+    // অটো কল: সময় হওয়া কল পাঠানো (ভুল হলেও ফলো-আপের পুশ থামে না)
+    try {
+      if (await db.prepare("SELECT 1 FROM call_jobs WHERE status IN ('queued', 'calling') LIMIT 1").first()) await runDueCalls({ DB: db, PLATFORM_DB: this.env.PLATFORM_DB, SHOP_ID: this.shopId, PLATFORM_DOMAIN: this.env.PLATFORM_DOMAIN },
+        await loadSettings(db), await platformSettings(this.env.PLATFORM_DB));
+    } catch (e) { console.error("auto call", e); }
     if (results.length) {
       await db.batch(results.map((r) => db.prepare("UPDATE order_notes SET pushed_at = datetime('now') WHERE id = ?").bind(r.id)));
       const one = results[0]!;

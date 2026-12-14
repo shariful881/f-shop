@@ -12,6 +12,9 @@ export const STATUS_LABEL: Record<OrderStatus, string> = {
 
 export type Order = {
   id: number;
+  /** অটো কল: queued | calling | confirmed | cancelled | no_answer … */
+  call_status?: string | null;
+  call_attempts?: number;
   order_no: string;
   name: string;
   phone: string;

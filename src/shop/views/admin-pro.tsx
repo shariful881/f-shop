@@ -37,6 +37,7 @@ const NAV: { key: string; href: string; icon: IconName; label: string; group?: s
   { key: "ads", href: "/admin/ads", icon: "megaphone", label: "অ্যাড ও ক্যাটালগ" },
   { key: "tracking", href: "/admin/settings/tracking", icon: "trending-up", label: "পিক্সেল ও ট্র্যাকিং", perm: "settings" },
   { key: "sms", href: "/admin/sms", icon: "message-square", label: "SMS" },
+  { key: "call", href: "/admin/call", icon: "phone", label: "অটো কল" },
   { key: "courier", href: "/admin/courier", icon: "truck", label: "কুরিয়ার", group: "ডেলিভারি" },
   { key: "delivery", href: "/admin/settings/delivery", icon: "package", label: "ডেলিভারি চার্জ", perm: "settings" },
   { key: "payment", href: "/admin/settings/payment", icon: "wallet", label: "অগ্রিম পেমেন্ট", perm: "settings" },

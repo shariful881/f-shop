@@ -1,4 +1,5 @@
 import { liveOrder } from "../lib/live";
+import { enqueueOrderCall } from "../lib/autocall";
 import { Hono } from "hono";
 import { dateBn } from "../../platform/blog";
 import { platformSettings } from "../../platform/billing";
@@ -632,6 +633,11 @@ shop.post("/order", async (c) => {
         tag: order.order_no,
       }).catch(() => 0));
       jobs.push(liveOrder(c.env, order.id, "order_new"));
+      // অটো কল (চালু থাকলে): কাজ সাজিয়ে দোকানের alarm ঠিক করা
+      jobs.push((async () => {
+        if (st.call_on !== "1") return;
+        if (await enqueueOrderCall(c.env.DB, st, await platformSettings(c.env.PLATFORM_DB), order.id, v.phone)) await c.env.REMINDERS?.schedule();
+      })().catch((e) => { console.error("auto call enqueue", e); }));
       await Promise.all(jobs);
     };
     // কুরিয়ারে ক্রেতার রেকর্ড — অর্ডারে একবার খুঁজে সেভ (রেসপন্সের পরে, ক্রেতাকে অপেক্ষা করাতে হয় না)

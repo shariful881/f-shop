@@ -20,6 +20,7 @@ import { clearShopCache } from "./resolve";
 import { registerSuperSupport } from "./support-routes";
 import { registerSuperVisitors } from "./visitor-chat";
 import { registerSuperDomainSale } from "./domain-sale-super";
+import { registerSuperVoice } from "./voice-super";
 import { registerSuperBackup } from "./backup-super";
 import { platformUsage } from "./usage";
 import { PHONE_PENDING_SQL, SUSPICIOUS_SQL } from "./verify";
@@ -1246,4 +1247,5 @@ superApp.post("/settings", async (c) => {
 registerSuperSupport(superApp, { page, flash, allowed, forbidden, audit });
 registerSuperVisitors(superApp, { page, allowed, forbidden, audit });
 registerSuperDomainSale(superApp, { page, allowed, forbidden, flash, audit });
+registerSuperVoice(superApp, { page, allowed, forbidden, flash, audit });
 registerSuperBackup(superApp, { page, allowed, forbidden, flash, audit });

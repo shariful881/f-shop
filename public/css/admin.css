@@ -848,3 +848,23 @@ body.admin .orders-table .ot-cid b { color: #0f172a; font-weight: 700; font-vari
   .od-sheet-head::before { content: ""; position: absolute; top: 6px; left: 50%; width: 40px; height: 4px; margin-left: -20px; border-radius: 4px; background: #cbd5e1; }
   .od-x { width: 32px; height: 32px; }
 }
+
+/* ---------- অটো কল ---------- */
+.call-price { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 12px 0 16px; }
+.call-price > div { background: var(--c-surface, #fff); border: 1px solid var(--c-line, #e5e7eb); border-radius: 12px; padding: 10px 14px; }
+.call-price small { display: block; color: var(--c-muted, #6b7280); font-size: .8rem; }
+.call-price strong { font-size: 1.1rem; }
+.call-switch { font-size: 1.05rem; padding: 10px 14px; border: 1px solid var(--c-line, #e5e7eb); border-radius: 12px; background: var(--c-surface, #fff); }
+.call-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-bottom: 12px; }
+.call-choice { display: flex; gap: 10px; align-items: flex-start; border: 1.5px solid var(--c-line, #e5e7eb); border-radius: 12px; padding: 12px; cursor: pointer; background: var(--c-surface, #fff); }
+.call-choice:has(input:checked) { border-color: var(--c-primary, #2563eb); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-primary, #2563eb) 15%, transparent); }
+.call-choice input { margin-top: 3px; }
+.call-choice small { display: block; color: var(--c-muted, #6b7280); }
+.call-number { border: 1px solid var(--c-line, #e5e7eb); border-radius: 14px; padding: 16px; background: var(--c-surface, #fff); margin: 10px 0; }
+.call-number > small { display: block; color: var(--c-muted, #6b7280); }
+.call-number > strong { font-size: 1.6rem; letter-spacing: .02em; margin-right: 8px; }
+.call-sim { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 6px; }
+.call-sim small { width: 100%; }
+body.admin .pill-info { background: #eff6ff; color: #1e40af; }
+.call-pill { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; }
+.call-log td { vertical-align: top; }

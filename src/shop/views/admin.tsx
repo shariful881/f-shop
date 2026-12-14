@@ -29,6 +29,8 @@ import { bn } from "../lib/format";
 import { PENDING_DAYS } from "../../platform/domains";
 import { arrangeOffers, type Offer, type RegRow } from "../../platform/domain-sale";
 import { ShopShell } from "./admin-pro";
+import { CALL_STATUS_LABEL } from "../lib/autocall";
+import { callPillClass } from "./autocall";
 import { parseReasons, SPAM_LEVELS, type SpamLevel } from "../lib/spam";
 
 export type Flash = { type: "ok" | "error"; text: string } | null;
@@ -285,6 +287,7 @@ export const OrdersPage = (p: { itemsText?: Record<number, string>; itemImg?: Re
                 <td class="ot-total"><span class="ot-amt">{taka(o.total)}</span></td>
                 <td class="ot-status">{o.spam ? <span class="status status-spam">{o.spam === 2 ? "যাচাই চলছে" : "স্প্যাম"}</span> : <StatusBadge s={o.status} />} <PurchaseBadge o={o} />
                   <SpamTags o={o} />
+                  {o.call_status && <><br /><span class={`pill call-pill ${callPillClass(o.call_status)}`} title="অটো কল"><Icon name="phone" size="sm" /> {CALL_STATUS_LABEL[o.call_status] ?? o.call_status}{(o.call_attempts ?? 0) > 1 ? ` (${bn(o.call_attempts!)} বার)` : ""}</span></>}
                   {o.consignment_id && <span class="ot-cid">{COURIER_NAME[o.courier as CourierKey] ?? o.courier}: <b>{o.consignment_id}</b></span>}
                   {o.outcome && <><br /><span class={`pill ${o.outcome === "delivered" ? "pill-ok" : "pill-bad"}`}>{o.outcome === "delivered" ? "ডেলিভারি হয়েছে" : "ফেরত এসেছে"}</span></>}
                   {o.pay_trx && <><br /><span class={`pill ${o.pay_status === "verified" ? "pill-ok" : o.pay_status === "rejected" ? "pill-bad" : "pill-warn"}`}>অগ্রিম {taka(o.advance_amount ?? 0)} · {PAY_STATUS[o.pay_status ?? "pending"]}</span></>}
@@ -1033,7 +1036,7 @@ export const BlacklistPage = ({ rows, q }: { rows: BlacklistRow[]; q: string }) 
 /* ---------- বিলিং ---------- */
 export type LedgerRow = { id: number; type: string; amount: number; balance_after: number | null; ref: string; note: string | null; created_at: string };
 export type TopupRow = { id: number; amount: number; method: string; sender: string; trx_id: string; status: string; created_at: string };
-const LEDGER_LABEL: Record<string, string> = { topup: "রিচার্জ", order_fee: "অর্ডার চার্জ", monthly: "প্ল্যানের বিল", trial_order: "ট্রায়াল অর্ডার", adjust: "সমন্বয়", overage: "সীমার বেশি অর্ডার", plan_change: "প্ল্যান বদল", plan_order: "অর্ডার" , domain_buy: "ডোমেইন কেনা", domain_renew: "ডোমেইন রিনিউ", domain_refund: "ডোমেইনের টাকা ফেরত" };
+const LEDGER_LABEL: Record<string, string> = { topup: "রিচার্জ", order_fee: "অর্ডার চার্জ", monthly: "প্ল্যানের বিল", trial_order: "ট্রায়াল অর্ডার", adjust: "সমন্বয়", overage: "সীমার বেশি অর্ডার", plan_change: "প্ল্যান বদল", plan_order: "অর্ডার" , domain_buy: "ডোমেইন কেনা", domain_renew: "ডোমেইন রিনিউ", domain_refund: "ডোমেইনের টাকা ফেরত", call_charge: "অটো কল", number_setup: "নিজস্ব নম্বরের সেটআপ ফি", number_refund: "নম্বরের টাকা ফেরত" };
 const TOPUP_STATUS: Record<string, string> = { pending: "অপেক্ষায়", approved: "যোগ হয়েছে", rejected: "বাতিল" };
 
 /** রিচার্জের নম্বর/অ্যাকাউন্ট — এক চাপে কপি */

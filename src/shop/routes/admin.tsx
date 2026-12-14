@@ -16,6 +16,9 @@ import { logChangeStatement, orderChanges, type ChangeRow } from "../lib/order-c
 import { closeFollowupsStatement, endOfTodayUtc, notesForList, orderNotes, remindAt, remindLabel, remindPresets } from "../lib/order-notes";
 import { InvoicePage, type InvoiceData } from "../views/invoice";
 import { GALLERY_MAX, slugChangeStatements, categoryTree, parseFeatures, parseGallery, productVariants, withChildren, syncVariants, type Category, type Product } from "../lib/products";
+import { CallPage, type CallLogRow, type CallStats, type CallTab, type VoiceNumber } from "../views/autocall";
+import { RESULT_LABEL as CALL_RESULT_TEXT, enqueueTestCall, voicePlatform, voiceReady } from "../lib/autocall";
+import { handleCallResult } from "./voice";
 import { normalizePhone } from "../lib/phone";
 import { GA4_RE, GTM_RE, safeColor, loadSettings, saveSettings, themeOf, THEMES, TIKTOK_RE, type ThemeKey } from "../lib/settings";
 import { cfgDiff, cfgFromForm, GROUPS, themeConfig, type Cfg } from "../lib/theme-config";
@@ -860,7 +863,7 @@ admin.get("/orders/:id{[0-9]+}", async (c) => {
 });
 
 /** স্ট্যাটাস বদল + তার পরের কাজ (বিলিং, Purchase, SMS) — একটা আর একসাথে অনেক অর্ডার দুটোতেই */
-async function applyStatus(c: Ctx, id: number, to: OrderStatus): Promise<{ ok: boolean; message: string; purchaseFail?: string }> {
+export async function applyStatus(c: Ctx, id: number, to: OrderStatus): Promise<{ ok: boolean; message: string; purchaseFail?: string }> {
   const before = await c.env.DB.prepare("SELECT status, stock_applied FROM orders WHERE id = ?").bind(id).first<{ status: OrderStatus; stock_applied: number }>();
   const live = to === "confirmed" || to === "shipped"; // কনফার্ম বা শিপড = বিক্রি হয়েছে ধরা
   // স্টক: এখনো কাটা না হলে যথেষ্ট আছে কিনা
@@ -1426,6 +1429,110 @@ admin.post("/courier", async (c) => {
   await saveSettings(c.env.DB, values);
   flash(c, "ok", "কুরিয়ার সেটিংস সেভ হয়েছে।");
   return c.redirect("/admin/courier", 303);
+});
+
+
+/* ---------- অটো কল (শুধু মালিক) ---------- */
+const shopBalance = async (c: Ctx) =>
+  (await c.env.PLATFORM_DB.prepare("SELECT balance FROM shops WHERE id = ?").bind(c.env.SHOP_ID).first<{ balance: number }>())?.balance ?? 0;
+
+admin.get("/call", async (c) => {
+  const tabQ = c.req.query("tab");
+  const tab: CallTab = tabQ === "number" || tabQ === "log" ? tabQ : "settings";
+  const v = voicePlatform(await platformSettings(c.env.PLATFORM_DB));
+  const filter = ["confirmed", "cancelled", "no_answer", "queued", "test"].includes(c.req.query("f") ?? "") ? c.req.query("f")! : "";
+  const where = filter === "queued" ? "j.status IN ('queued','calling')"
+    : filter === "test" ? "j.kind = 'test'"
+    : filter === "no_answer" ? "j.result IN ('no_answer','busy','failed')"
+    : filter === "confirmed" ? "j.result IN ('confirmed','key1')"
+    : filter === "cancelled" ? "j.result IN ('cancelled','key2')" : "1";
+  const [logs, st, numbers, balance] = await Promise.all([
+    tab === "log" ? c.env.DB.prepare(`SELECT j.*, o.order_no FROM call_jobs j LEFT JOIN orders o ON o.id = j.order_id WHERE ${where} ORDER BY j.id DESC LIMIT 200`).all<CallLogRow>().then((r) => r.results) : Promise.resolve([]),
+    c.env.DB.prepare(
+      `SELECT COUNT(*) calls, SUM(result IN ('confirmed','cancelled','key1','key2','transfer','no_key')) answered,
+         SUM(result IN ('confirmed','key1')) confirmed, SUM(result IN ('cancelled','key2')) cancelled,
+         SUM(result IN ('no_answer','busy')) no_answer, SUM(duration_sec) secs, SUM(charge) cost
+       FROM call_jobs WHERE status = 'done' AND result NOT IN ('skipped','off','low_balance') AND created_at >= datetime('now','-30 days')`,
+    ).first<{ calls: number; answered: number | null; confirmed: number | null; cancelled: number | null; no_answer: number | null; secs: number | null; cost: number | null }>(),
+    c.env.PLATFORM_DB.prepare("SELECT * FROM voice_numbers WHERE shop_id = ? ORDER BY id DESC LIMIT 20").bind(c.env.SHOP_ID).all<VoiceNumber>().then((r) => r.results),
+    shopBalance(c),
+  ]);
+  const stats: CallStats = {
+    calls: st?.calls ?? 0, answered: st?.answered ?? 0, confirmed: st?.confirmed ?? 0, cancelled: st?.cancelled ?? 0,
+    noAnswer: st?.no_answer ?? 0, minutes: Math.ceil((st?.secs ?? 0) / 60), cost: st?.cost ?? 0,
+  };
+  const phone = c.var.settings.call_transfer_to || c.var.settings.contact_phone || "";
+  return render(c, "অটো কল", "call", <CallPage tab={tab} s={c.var.settings} v={v} ready={voiceReady(v)} balance={balance} phone={phone} numbers={numbers} stats={stats} logs={logs} filter={filter} />);
+});
+
+const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
+admin.post("/call", async (c) => {
+  const b = await c.req.parseBody();
+  const n = (k: string, d: number, lo: number, hi: number) => { const x = Number.parseInt(str(b[k], 10), 10); return String(Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : d); };
+  const transferTo = str(b.call_transfer_to, 20) ? normalizePhone(str(b.call_transfer_to, 20)) : "";
+  if (str(b.call_transfer_to, 20) && !transferTo) { flash(c, "error", "০ চাপলে যে নম্বরে কল যাবে সেটা ঠিক নয় (01XXXXXXXXX)"); return c.redirect("/admin/call", 303); }
+  if (b.call_transfer && !transferTo) { flash(c, "error", "০ চালু করতে নম্বর দিন"); return c.redirect("/admin/call", 303); }
+  const values: Record<string, string> = {
+    call_on: b.call_on ? "1" : "0",
+    call_who: b.call_who === "cod" || b.call_who === "risky" ? b.call_who : "all",
+    call_risk_ratio: n("call_risk_ratio", 80, 1, 100),
+    call_delay_min: n("call_delay_min", 2, 0, 120),
+    call_start: HHMM.test(str(b.call_start, 5)) ? str(b.call_start, 5) : "09:00",
+    call_end: HHMM.test(str(b.call_end, 5)) ? str(b.call_end, 5) : "21:00",
+    call_attempts: n("call_attempts", 2, 1, 3),
+    call_gap_min: n("call_gap_min", 15, 5, 120),
+    call_key1: b.call_key1 === "note" ? "note" : "confirm",
+    call_key2: b.call_key2 === "note" ? "note" : "cancel",
+    call_transfer: b.call_transfer ? "1" : "0",
+    call_transfer_to: transferTo || "",
+    call_script: str(b.call_script, 400),
+    call_sms_fallback: b.call_sms_fallback ? "1" : "0",
+    call_sms_text: str(b.call_sms_text, 300),
+  };
+  await saveSettings(c.env.DB, values);
+  flash(c, "ok", values.call_on === "1" ? "অটো কল চালু — নতুন অর্ডারে কল যাবে।" : "সেটিংস সেভ হয়েছে (অটো কল বন্ধ)।");
+  return c.redirect("/admin/call", 303);
+});
+
+admin.post("/call/test", async (c) => {
+  const phone = normalizePhone(str((await c.req.parseBody()).phone, 20));
+  const v = voicePlatform(await platformSettings(c.env.PLATFORM_DB));
+  if (!phone) flash(c, "error", "সঠিক মোবাইল নম্বর দিন");
+  else if (!voiceReady(v)) flash(c, "error", "অটো কল এখনো চালু হয়নি");
+  else if (!(await hitRateLimit(c.env.DB, `calltest:${c.var.admin!.id}`, 5, 600))) flash(c, "error", "অনেকবার টেস্ট করেছেন, ১০ মিনিট পর চেষ্টা করুন");
+  else {
+    await enqueueTestCall(c.env.DB, phone);
+    await c.env.REMINDERS?.schedule();
+    flash(c, "ok", `টেস্ট কল ${phone} নম্বরে যাচ্ছে — কয়েক সেকেন্ডের মধ্যে।${v.mode === "test" ? " (টেস্ট মোড: আসল কল যাবে না, তালিকায় দেখুন)" : ""}`);
+  }
+  return c.redirect(`/admin/call?tab=log`, 303);
+});
+
+/** টেস্ট মোডে ক্রেতার উত্তর নিজে বেছে দেখা */
+admin.post("/call/simulate/:id{[0-9]+}", async (c) => {
+  const v = voicePlatform(await platformSettings(c.env.PLATFORM_DB));
+  if (v.mode !== "test") return c.text("শুধু টেস্ট মোডে", 403);
+  const r = str((await c.req.parseBody()).r, 10);
+  const rep = r === "no_answer" ? { status: "no_answer" } : { status: "answered", digit: r === "none" ? null : r, duration: 20 + Math.floor(Math.random() * 25) };
+  const out = await handleCallResult(c, toInt(c.req.param("id")), rep);
+  flash(c, out.ok ? "ok" : "error", out.ok ? `ফলাফল: ${CALL_RESULT_TEXT[out.result ?? ""] ?? out.result}${out.message ? ` — ${out.message}` : ""}` : out.message ?? "হয়নি");
+  return c.redirect("/admin/call?tab=log", 303);
+});
+
+admin.post("/call/number", async (c) => {
+  const b = await c.req.parseBody();
+  const v = voicePlatform(await platformSettings(c.env.PLATFORM_DB));
+  const forward = normalizePhone(str(b.forward_to, 20));
+  if (!forward) { flash(c, "error", "ফিরতি কলের নম্বর ঠিক নয় (01XXXXXXXXX)"); return c.redirect("/admin/call?tab=number", 303); }
+  if (!b.agree) { flash(c, "error", "সেটআপ ফি-র ঘরে টিক দিন"); return c.redirect("/admin/call?tab=number", 303); }
+  const open = await c.env.PLATFORM_DB.prepare("SELECT 1 FROM voice_numbers WHERE shop_id = ? AND status IN ('requested','active') LIMIT 1").bind(c.env.SHOP_ID).first();
+  if (open) { flash(c, "error", "আগের আবেদন/নম্বর আছে"); return c.redirect("/admin/call?tab=number", 303); }
+  if ((await shopBalance(c)) < v.setupFee) { flash(c, "error", "ব্যালেন্স কম — আগে রিচার্জ করুন"); return c.redirect("/admin/call?tab=number", 303); }
+  const row = await c.env.PLATFORM_DB.prepare("INSERT INTO voice_numbers (shop_id, status, setup_fee, forward_to, note) VALUES (?, 'requested', ?, ?, ?) RETURNING id")
+    .bind(c.env.SHOP_ID, v.setupFee, forward, str(b.note, 200) || null).first<{ id: number }>();
+  if (v.setupFee > 0) await applyLedger(c.env.PLATFORM_DB, c.env.SHOP_ID, "number_setup", -v.setupFee, `num:${row!.id}`, "নিজস্ব নম্বরের সেটআপ ফি");
+  flash(c, "ok", "আবেদন হয়েছে — নম্বর চালু হলে এখানেই দেখাবে।");
+  return c.redirect("/admin/call?tab=number", 303);
 });
 
 /* ---------- SMS ---------- */

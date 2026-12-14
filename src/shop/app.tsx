@@ -12,6 +12,7 @@ import { withSettings, sameOriginPost, securityHeaders } from "./middleware/base
 import { shop, notFound } from "./routes/shop";
 import { device } from "./middleware/device";
 import { admin } from "./routes/admin";
+import { voice } from "./routes/voice";
 import { fbCookies } from "./middleware/fb-cookies";
 import { setCookie } from "hono/cookie";
 import { sessionUser } from "./lib/auth";
@@ -111,6 +112,7 @@ shopApp.use("*", async (c, next) => {
 });
 
 shopApp.route("/admin", admin);
+shopApp.route("/voice", voice);
 shopApp.route("/", shop);
 
 shopApp.notFound((c) => notFound(c));
