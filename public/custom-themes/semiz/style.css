@@ -283,3 +283,8 @@ body.ct-semiz {
   .ct-semiz .sz-imgfirst .sz-wrap { padding: 0; }
   .ct-semiz .sz-imgfirst .sz-track { border-radius: 0; }
 }
+
+/* ক্লায়েন্টের নিজের বানানো ছবি (লেখাসহ) যেন কখনো কাটা না যায় — পুরো ছবি দেখায় */
+.ct-semiz .sz-pcard-img img { object-fit: contain; }
+.ct-semiz .sz-order-prod img, .ct-semiz .sz-choice img { object-fit: contain; background: #fff; }
+.ct-semiz .sz-home-hero .sz-track img { object-fit: contain; }
