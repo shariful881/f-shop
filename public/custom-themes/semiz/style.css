@@ -243,3 +243,25 @@ body.ct-semiz {
   .ct-semiz .sz-offer { flex-wrap: wrap; }
   .ct-semiz .sz-offer .sz-btn { width: 100%; margin-left: 0; }
 }
+
+/* ছোট, অ্যাপের মতো তথ্য (মোবাইলে ঘন সাজানো) */
+@media (max-width: 600px) {
+  .ct-semiz .sz-dsec { padding: 18px 0 24px; }
+  .ct-semiz .sz-dcards { gap: 10px; }
+  .ct-semiz .sz-dcard { padding: 12px; border-radius: 16px; }
+  .ct-semiz .sz-dcard-h { font-size: 1rem; margin-bottom: 10px; gap: 8px; }
+  .ct-semiz .sz-dcard-ic { width: 32px; height: 32px; border-radius: 10px; }
+  .ct-semiz .sz-dcard-ic .sz-ic { width: 18px; height: 18px; }
+  .ct-semiz .sz-ticks { gap: 6px; }
+  .ct-semiz .sz-ticks li { padding: 8px 10px; font-size: .9rem; line-height: 1.45; }
+  .ct-semiz .sz-ticks .sz-ic { margin-top: 2px; }
+  .ct-semiz .sz-tiles { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .ct-semiz .sz-tile { padding: 10px; border-radius: 12px; }
+  .ct-semiz .sz-tile b { font-size: .88rem; }
+  .ct-semiz .sz-tile span { font-size: .8rem; line-height: 1.45; }
+  .ct-semiz .sz-spec div { padding: 8px 12px; }
+  .ct-semiz .sz-spec dt, .ct-semiz .sz-spec dd { font-size: .86rem; }
+  .ct-semiz .sz-offer { padding: 12px 14px; gap: 10px; border-radius: 16px; }
+  .ct-semiz .sz-offer-ic { width: 38px; height: 38px; border-radius: 12px; }
+  .ct-semiz .sz-offer .sz-btn { padding: 10px; }
+}
