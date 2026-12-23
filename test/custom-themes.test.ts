@@ -38,7 +38,9 @@ describe.each(Object.keys(CUSTOM_META))("কাস্টম থিম %s", (key)
     if (CUSTOM_META[key]!.css) expect(html).toContain(`/custom-themes/${key}/style.css`);
     expect(html).not.toContain("ct-preview-bar");
     const prod = (await DB.prepare("SELECT slug, category_id FROM products WHERE is_active = 1 LIMIT 1").first<{ slug: string; category_id: number }>())!;
-    for (const path of [`/c/${prod.category_id}`, `/product/${prod.slug}`, `/p/${prod.slug}`, "/search?q=a", "/cart", "/track"]) {
+    // catalog থিমে পণ্যের পেজ সরাসরি /slug (/p আর /product সেখানে ৩০১)
+    const prodPaths = CUSTOM_META[key]!.catalog ? [`/${prod.slug}`] : [`/product/${prod.slug}`, `/p/${prod.slug}`];
+    for (const path of [`/c/${prod.category_id}`, ...prodPaths, "/search?q=a", "/cart", "/track"]) {
       const r = await b.get(path);
       expect(r.status, path).toBe(200);
       expect(await r.text(), path).toContain(`ct-${key}`);
@@ -150,11 +152,17 @@ describe("এক পণ্যের সাইট (semiz)", () => {
     const slug = (await DB.prepare("SELECT slug FROM products WHERE id = 1").first<{ slug: string }>())!.slug;
     const home = await (await new Browser().get("/")).text();
     expect(home).toContain('id="products"');
-    expect(home).toContain(`href="/p/${slug}"`);
+    expect(home).toContain(`href="/${slug}"`);
     expect(home).not.toContain('id="order-form"');
-    // /product/slug-ও একই অর্ডার পেজ
-    expect(await (await new Browser().get(`/product/${slug}`)).text()).toContain('id="order-form"');
-    const html = await (await new Browser().get(`/p/${slug}`)).text();
+    // পারমালিংক সরাসরি /slug; /p/slug আর /product/slug সেখানে ৩০১
+    for (const old of [`/p/${slug}?utm=fb`, `/product/${slug}?utm=fb`]) {
+      const r = await new Browser().get(old);
+      expect(r.status).toBe(301);
+      expect(r.headers.get("location")).toBe(`/${slug}?utm=fb`);
+    }
+    // ঠিকানা মেলে না এমন এক শব্দের পথ → ৪০৪
+    expect((await new Browser().get("/no-such-thing")).status).toBe(404);
+    const html = await (await new Browser().get(`/${slug}`)).text();
     expect(html).toContain('class="theme-pro ct-semiz"');
     expect(html).toContain('id="order-form"');
     expect(html).toContain('name="product_id" value="1"');
@@ -256,14 +264,15 @@ describe("semiz: দুই রকম কম্বো আর শুধু সা�
     const home = await (await b.get("/")).text();
     expect((home.match(/class="sz-pcard"/g) || []).length).toBe(2);
     const p1 = (await DB.prepare("SELECT slug FROM products WHERE id = 1").first<{ slug: string }>())!.slug;
-    const html = await (await b.get(`/p/${p1}`)).text();
-    expect(html).toContain("আপনার পছন্দের প্যাকেজ বাছুন");
-    expect((html.match(/class="sz-choice on"/g) || []).length).toBe(2); // উপরে আর অর্ডার ফর্মে
+    const html = await (await b.get(`/${p1}`)).text();
+    // এক পেজে একটাই পণ্য — অন্য প্যাকেজের কার্ড নেই
+    expect(html).not.toContain("sz-choice");
+    expect((html.match(/name="product_id"/g) || []).length).toBe(1);
     expect(html).toContain('data-dims="1"');
     expect(html).toContain("sz-size-ic");
     expect(html).not.toContain('data-k="color"');
     const p2 = (await DB.prepare("SELECT slug FROM products WHERE id = 2").first<{ slug: string }>())!.slug;
-    const other = await (await b.get(`/p/${p2}`)).text();
+    const other = await (await b.get(`/${p2}`)).text();
     expect(other).toContain('name="product_id" value="2"');
     const v = (await DB.prepare("SELECT id FROM product_variants WHERE product_id = 1 AND label = 'XL'").first<{ id: number }>())!.id;
     const ok = await b.order({ variant_id: v });

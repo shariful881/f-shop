@@ -165,6 +165,8 @@ async function slugMoved(c: Ctx, prefix: "/p/" | "/product/") {
 }
 
 shop.get("/p/:slug", async (c) => {
+  // কয়েকটা পণ্যের কাস্টম সাইটে পণ্যের লিংক সরাসরি /slug (যেমন /semiz-4-piece-combo-offer)
+  if (customMetaOf(c.var.settings)?.catalog) return toPermalink(c);
   const p = await activeProductBySlug(c.env.DB, c.req.param("slug"));
   if (!p) return slugMoved(c, "/p/");
   return renderLanding(c, p);
@@ -198,8 +200,8 @@ async function renderProduct(c: Ctx, p: Product, error?: string) {
 
 shop.get("/product/:slug", async (c) => {
   const p = await activeProductBySlug(c.env.DB, c.req.param("slug"));
+  if (customMetaOf(c.var.settings)?.catalog) return toPermalink(c);
   if (!p) return slugMoved(c, "/product/");
-  if (customMetaOf(c.var.settings)?.catalog) return renderLanding(c, p);
   return renderProduct(c, p, c.req.query("need") === "variant" ? "সাইজ/রং বাছাই করুন" : undefined);
 });
 
@@ -980,3 +982,23 @@ function uniqueStrings(list: (string | null | undefined)[]): string[] {
   for (const v of list) if (isUuid(v) && !out.includes(v.toLowerCase())) out.push(v.toLowerCase());
   return out;
 }
+
+/** কাস্টম "catalog" সাইটে /p/slug আর /product/slug → /slug (৩০১, query সহ) */
+function toPermalink(c: Ctx) {
+  const u = new URL(c.req.url);
+  return c.redirect(`/${encodeURIComponent(c.req.param("slug") ?? "")}${u.search}`, 301);
+}
+
+/**
+ * কাস্টম "catalog" সাইটে পণ্যের পেজ সরাসরি সাইটের নামের পরে: sitename.com/semiz-4-piece-combo-offer।
+ * সবার শেষে রাখা — আগের কোনো রুটে না মিললে তবেই; অন্য দোকানে বা পণ্য না পেলে পরের ধাপে (৪০৪) যায়।
+ */
+shop.get("/:slug{[a-z0-9][a-z0-9-]{0,99}}", async (c, next) => {
+  if (!customMetaOf(c.var.settings)?.catalog) return next();
+  const slug = c.req.param("slug");
+  const p = await activeProductBySlug(c.env.DB, slug);
+  if (p) return renderLanding(c, p);
+  const to = await redirectedSlug(c.env.DB, slug);
+  if (to) return c.redirect(`/${encodeURIComponent(to)}${new URL(c.req.url).search}`, 301);
+  return next();
+});

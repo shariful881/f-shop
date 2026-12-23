@@ -162,23 +162,6 @@ const SizeIcon = () => raw('<svg class="sz-size-ic" viewBox="0 0 32 32" aria-hid
 /** সাইজ চার্ট থেকে ছোট ইঙ্গিত (যেমন ৩২–৩৪) */
 const sizeHint = (x: string) => T.sizes.find(([k]) => k.toUpperCase() === x.toUpperCase())?.[1] ?? "";
 
-/** একাধিক পণ্য (যেমন ৪ পিস আর ৫ পিসের কম্বো) — বাছার কার্ড */
-const Chooser = ({ list, current, compact = false }: { list: Product[]; current: number; compact?: boolean }) => (
-  <div class={`sz-choose${compact ? " sz-choose-sm" : ""}`}>
-    {list.map((x) => (
-      <a href={`/p/${x.slug}#order`} class={`sz-choice${x.id === current ? " on" : ""}`} aria-current={x.id === current ? "true" : undefined}>
-        <img src={imageUrl(x.image)} alt="" width="88" height="110" loading="lazy" />
-        <span class="sz-choice-t">
-          <b>{x.name}</b>
-          {!compact && x.short_desc && <small>{x.short_desc}</small>}
-          <em>{taka(x.price)}</em>
-        </span>
-        <span class="sz-choice-tick">{x.id === current ? "✓ বাছাই করা" : "এটা নিন"}</span>
-      </a>
-    ))}
-  </div>
-);
-
 
 /* ---------- দুই পেজেই যে অংশগুলো ---------- */
 const Features = () => (
@@ -257,7 +240,7 @@ const Home = ({ s, all = [] }: HomeProps) => {
               {all.map((x) => {
                 const off = discountPercent(x.price, x.compare_price);
                 return (
-                  <a href={`/p/${x.slug}`} class="sz-pcard">
+                  <a href={`/${x.slug}`} class="sz-pcard">
                     <span class="sz-pcard-img">
                       <img src={imageUrl(x.image)} alt={x.name} width="600" height="750" loading="lazy" />
                       {off > 0 && <em class="sz-off">{bn(off)}% ছাড়</em>}
@@ -289,8 +272,7 @@ const Home = ({ s, all = [] }: HomeProps) => {
 };
 
 /* ---------- ল্যান্ডিং (প্রতিটা পণ্যের নিজের অর্ডার পেজ) ---------- */
-const Landing = ({ p, variants = [], settings: s, form, closed, cfg, reviews, siblings = [] }: LandingProps) => {
-  const many = siblings.length > 1;
+const Landing = ({ p, variants = [], settings: s, form, closed, cfg, reviews }: LandingProps) => {
   const imgs = [p.image, ...parseGallery(p.gallery_json)].filter((k, i, a): k is string => !!k && a.indexOf(k) === i).slice(0, 8);
   const off = discountPercent(p.price, p.compare_price);
   const split = splitVariants(variants.map((v) => v.label));
@@ -338,15 +320,6 @@ const Landing = ({ p, variants = [], settings: s, form, closed, cfg, reviews, si
         </div>
       </section>
 
-      {many && (
-        <section class="sz-sec sz-soft sz-choose-sec">
-          <div class="sz-wrap">
-            <h2 class="sz-h2">আপনার পছন্দের প্যাকেজ বাছুন</h2>
-            <Chooser list={siblings} current={p.id} />
-          </div>
-        </section>
-      )}
-
       <Features />
 
       {/* রং — গ্যালারির ছবি থেকে */}
@@ -377,12 +350,11 @@ const Landing = ({ p, variants = [], settings: s, form, closed, cfg, reviews, si
         <div class="sz-wrap sz-order-in">
           <div class="sz-order-card">
             <h2 class="sz-h2">{T.orderTitle}</h2>
-            {many ? <Chooser list={siblings} current={p.id} compact /> : (
-              <div class="sz-order-prod">
-                <img src={imageUrl(p.image)} alt="" width="72" height="90" loading="lazy" />
-                <div><b>{p.name}</b><Price /></div>
-              </div>
-            )}
+            {/* এক পেজে একটাই পণ্য — অন্য প্যাকেজ এখানে নয় (প্রতিটার নিজের পেজ আর চেকআউট) */}
+            <div class="sz-order-prod">
+              <img src={imageUrl(p.image)} alt="" width="72" height="90" loading="lazy" />
+              <div><b>{p.name}</b><Price /></div>
+            </div>
             {closed ? <div class="alert alert-error">{closed}</div> : (
               <>
                 {split && (
