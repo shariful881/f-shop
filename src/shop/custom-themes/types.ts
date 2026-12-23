@@ -4,7 +4,8 @@
  * যা বদলানো হয়নি তা মূল থিম (`base`) থেকে আসে — তাই আমাদের নতুন পেজ/ফিচার কাস্টম সাইটেও নিজে আসে।
  */
 import type { FC } from "hono/jsx";
-import type { Product, HomeSection } from "../lib/products";
+import type { Product, HomeSection, Variant } from "../lib/products";
+import type { FormState } from "../views/shop";
 import type { Settings } from "../lib/settings";
 import type { Cfg } from "../lib/theme-config";
 import type { NavCat, NavPage } from "../views/pro";
@@ -23,11 +24,18 @@ export type CustomThemeMeta = {
   cfg?: Partial<Cfg>;
   /** public/custom-themes/<key>/style.css লোড হবে */
   css?: boolean;
+  /**
+   * এক পণ্যের সাইট: হোম পেজেই দোকানের প্রথম চালু পণ্যের ল্যান্ডিং (অর্ডার ফর্মসহ) দেখায়।
+   * বিজ্ঞাপনের লিংক সরাসরি sitename.com — আলাদা /p/... লাগে না।
+   */
+  single?: boolean;
 };
 
 export type HeaderProps = { s: Settings; cfg: Cfg; cartCount: number; nav: NavCat[]; q?: string; pages?: NavPage[] };
 export type FooterProps = { s: Settings; cfg: Cfg; nav: NavCat[]; pages?: NavPage[] };
 export type HomeProps = { s: Settings; cfg: Cfg; sections: HomeSection[]; picked: Map<number, Product>; latest: Product[] };
+/** ল্যান্ডিং পেজ (/p/slug, আর single থিমে হোম পেজ) — অর্ডার ফর্ম ভুল হলে এটাই আবার আসে */
+export type LandingProps = { p: Product; variants?: Variant[]; settings: Settings; form?: FormState; closed?: string; cfg?: Cfg; reviews?: unknown };
 export type CardProps = { p: Product; cfg?: Cfg };
 
 /** ভিউ — যেটা দেওয়া নেই সেটা মূল থিমের */
@@ -36,4 +44,5 @@ export type CustomThemeViews = {
   Footer?: FC<FooterProps>;
   Home?: FC<HomeProps>;
   Card?: FC<CardProps>;
+  Landing?: FC<LandingProps>;
 };

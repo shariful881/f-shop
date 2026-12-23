@@ -132,3 +132,50 @@ describe("কাস্টম ডিজাইন", () => {
     expect(await (await new Browser().get("/")).text()).not.toContain("ct-namuna");
   });
 });
+
+describe("এক পণ্যের সাইট (semiz)", () => {
+  async function semizProduct() {
+    // প্রথম পণ্যটায় সাইজ × রং ভ্যারিয়েন্ট — বাকি পণ্য বন্ধ
+    await DB.prepare("UPDATE products SET is_active = 0 WHERE id != 1").run();
+    await DB.prepare("DELETE FROM product_variants WHERE product_id = 1").run();
+    let i = 0;
+    for (const sz of ["M", "L", "XL"]) for (const col of ["কালো", "স্কিন"]) {
+      await DB.prepare("INSERT INTO product_variants (product_id, label, price, active, sort_order) VALUES (1, ?, NULL, ?, ?)").bind(`${sz} / ${col}`, sz === "XL" && col === "স্কিন" ? 0 : 1, i++).run();
+    }
+  }
+
+  it("হোম পেজেই পণ্য, সাইজ চার্ট আর অর্ডার ফর্ম; সাইজ-রং আলাদা সারিতে", async () => {
+    await semizProduct();
+    await project("semiz", "live");
+    const html = await (await new Browser().get("/")).text();
+    expect(html).toContain('class="theme-pro ct-semiz"');
+    expect(html).toContain('id="order-form"');
+    expect(html).toContain('name="product_id" value="1"');
+    expect(html).toContain("sz-size");
+    expect(html).toContain('data-k="size" data-v="XL"');
+    expect(html).toContain('data-k="color" data-v="স্কিন"');
+    expect(html).not.toContain("sz-hero-img"); // পুরো দোকানের হোম নয়
+  });
+
+  it("হোম থেকে অর্ডার হয়; ভুল হলে একই ডিজাইনে ফর্ম আবার আসে", async () => {
+    await semizProduct();
+    await project("semiz", "live");
+    const b = new Browser();
+    const bad = await b.order({ phone: "123" });
+    expect(bad.status).toBe(422);
+    expect(await bad.text()).toContain("ct-semiz");
+    const v = (await DB.prepare("SELECT id FROM product_variants WHERE product_id = 1 AND label = 'L / কালো'").first<{ id: number }>())!;
+    const ok = await b.order({ variant_id: v.id });
+    expect(ok.status).toBeLessThan(400);
+    const item = await DB.prepare("SELECT variant_label FROM order_items ORDER BY id DESC LIMIT 1").first<{ variant_label: string }>();
+    expect(item?.variant_label).toBe("L / কালো");
+  });
+
+  it("চালু পণ্য না থাকলে সাধারণ হোম; থিম বন্ধ হলে আগের মতো", async () => {
+    await DB.prepare("UPDATE products SET is_active = 0").run();
+    await project("semiz", "live");
+    const r = await new Browser().get("/");
+    expect(r.status).toBe(200);
+    expect(await r.text()).not.toContain('id="order-form"');
+  });
+});

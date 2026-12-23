@@ -9,6 +9,7 @@ import type { AppEnv, Ctx } from "../env";
 import { Layout } from "../views/layout";
 import { CartPage, CheckoutPage, HomePage, LandingPage, NotFoundPage, ThanksPage, type FormState } from "../views/shop";
 import { customThemeOf } from "../custom-themes";
+import { customMetaOf } from "../custom-themes/meta";
 import { ComingSoonPage, ListingPage, SORTS, StoreHome, TrackPage } from "../views/pro";
 import { normalizePhone } from "../lib/phone";
 import { InvoicePage } from "../views/invoice";
@@ -103,8 +104,13 @@ function productData(products: Product[]): CustomData {
 
 /* ---------- হোম ---------- */
 shop.get("/", async (c) => {
-  const sections = await homeSections(c.env.DB);
   const s = c.var.settings;
+  // এক পণ্যের কাস্টম সাইট: হোম পেজেই সেই পণ্যের ল্যান্ডিং + অর্ডার ফর্ম
+  if (customMetaOf(s)?.single) {
+    const one = await c.env.DB.prepare("SELECT * FROM products WHERE is_active = 1 ORDER BY sort_order, id LIMIT 1").first<Product>();
+    if (one) return renderLanding(c, one, undefined, 200, true);
+  }
+  const sections = await homeSections(c.env.DB);
   const cfg = themeConfig(s);
   const on = (k: string) => cfg[`sec_${k}`] === "1";
   // নিজে বাছাই করা অফারের পণ্য আর নতুন পণ্য
@@ -125,15 +131,16 @@ shop.get("/", async (c) => {
 });
 
 /* ---------- ল্যান্ডিং পেজ ---------- */
-async function renderLanding(c: Ctx, p: Product, form?: FormState, status: 200 | 422 | 429 | 403 = 200) {
+async function renderLanding(c: Ctx, p: Product, form?: FormState, status: 200 | 422 | 429 | 403 = 200, home = false) {
   const s = c.var.settings;
+  const Landing = customThemeOf(s)?.Landing ?? LandingPage;
   const variants = variantsForSale(p, await productVariants(c.env.DB, p.id));
   const cfg = themeConfig(s);
   const head = pixel(c, [{ name: "ViewContent", id: newEventId("vc"), params: { ...productData([p]), content_name: p.name } }]);
   return page(c,
-    <Layout title={p.meta_title || p.headline || p.name} settings={s} cartCount={readCart(c).length} head={head} nav={c.var.navCats} pages={c.var.navPages} bare {...landingChrome(p.landing_json)}
+    <Layout title={home ? s.seo_title || p.meta_title || p.headline || p.name : p.meta_title || p.headline || p.name} settings={s} cartCount={readCart(c).length} head={head} nav={c.var.navCats} pages={c.var.navPages} bare {...landingChrome(p.landing_json)}
       description={p.meta_description || p.short_desc || undefined} ogImage={new URL(imageUrl(p.image), publicUrl(c)).toString()}>
-      <LandingPage p={p} variants={variants} settings={s} form={form} cfg={cfg}
+      <Landing p={p} variants={variants} settings={s} form={form} cfg={cfg}
         reviews={reviewsOn(c) && cfg.rv_landing === "1" && (p.rating_count ?? 0) > 0 ? <ReviewsBlock reviews={await productReviews(c.env.DB, p.id, reviewLimit(cfg))} avg={p.rating_avg ?? 0} count={p.rating_count ?? 0} slug={p.slug} cfg={cfg} /> : undefined} closed={!c.var.shopState.accepting ? ordersClosedMessage(s.contact_phone || "") : soldOut(p) ? SOLD_OUT_MSG : undefined} />
     </Layout>,
     status,

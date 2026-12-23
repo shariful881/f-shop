@@ -4,8 +4,9 @@
  */
 import type { CustomThemeMeta } from "./types";
 import namuna from "./namuna/meta";
+import semiz from "./semiz/meta";
 
-export const CUSTOM_META: Record<string, CustomThemeMeta> = Object.fromEntries([namuna].map((m) => [m.key, m]));
+export const CUSTOM_META: Record<string, CustomThemeMeta> = Object.fromEntries([namuna, semiz].map((m) => [m.key, m]));
 
 /** দোকানের সেটিংসে Worker যে কাস্টম থিম বসিয়েছে (`_custom_theme`) — কোডে না থাকলে null */
 export const customMetaOf = (s: Record<string, string>): CustomThemeMeta | null => {

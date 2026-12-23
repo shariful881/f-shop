@@ -1,0 +1,320 @@
+/**
+ * সেমিজ কালেকশন — এক পণ্যের সাইট।
+ * হোম পেজ (আর /p/slug) = এই ল্যান্ডিং: ছবি → সুবিধা → রং → সাইজ চার্ট → কীভাবে অর্ডার → অর্ডার ফর্ম → প্রশ্নোত্তর।
+ * দাম, ছবি, সাইজ/রং, ডেলিভারি চার্জ — সব দোকানের অ্যাডমিন থেকে (পণ্য আর সেটিংস)। লেখাগুলো নিচের T-তে।
+ * রিভিউ শুধু আসল (দোকানের রিভিউ সিস্টেম থেকে) — বানানো রিভিউ এখানে নেই।
+ */
+import { raw } from "hono/html";
+import { bn, discountPercent, imageUrl, taka } from "../../lib/format";
+import { parseGallery } from "../../lib/products";
+import { deliveryCharge } from "../../lib/settings";
+import { sanitizeHtml } from "../../lib/sanitize";
+import { MadeBy } from "../../views/pro";
+import { OrderForm } from "../../views/shop";
+import type { CustomThemeViews, FooterProps, HeaderProps, LandingProps } from "../types";
+
+/* ---------- লেখা (ক্লায়েন্ট বদলাতে চাইলে এখানেই) ---------- */
+const T = {
+  bar: "সারা বাংলাদেশে ক্যাশ অন ডেলিভারি · গোপন প্যাকেটে পাঠানো হয়",
+  kicker: "তার নেই · হুক নেই · সারাদিন আরাম",
+  headline: "গরমেও আরাম, সারাদিন নিশ্চিন্ত — জালি বুননের সিমলেস সেমিজ ব্রা",
+  sub: "মাথা গলিয়ে পরুন, ভুলে যান যে পরে আছেন। ঘরে, অফিসে, বাইরে — কামিজ বা টপসের নিচে বোঝা যায় না।",
+  chips: ["তার (wire) নেই", "হুক নেই", "জালি বুনন — বাতাস চলে", "সিমলেস"],
+  featTitle: "কেন এই সেমিজ এত আরামের?",
+  features: [
+    ["air", "জালি বুনন, বাতাস চলাচল", "সামনে আর পিঠে জালির নকশা — গরমে ঘাম জমে না, ত্বক শুকনো থাকে।"],
+    ["wave", "সেলাইয়ের দাগ নেই", "এক টুকরো সিমলেস বুনন — পাতলা কামিজ বা টি-শার্টের নিচেও দাগ বোঝা যায় না।"],
+    ["nowire", "তার নেই, চাপ নেই", "বুকে লোহার তার নেই — সারাদিন পরে থাকলেও ব্যথা বা দাগ পড়ে না।"],
+    ["shirt", "হুক ছাড়া, সহজে পরা", "মাথা গলিয়ে পরুন — পিঠে হুক লাগানোর ঝামেলা নেই।"],
+    ["strap", "চওড়া ফিতা আর নিচের বেল্ট", "কাঁধে কেটে বসে না, নিচের চওড়া বেল্ট ঠিক জায়গায় ধরে রাখে।"],
+    ["home", "ঘর, অফিস, ঘুম — সবখানে", "প্রতিদিনের ব্যবহার, নামাজ-রান্না-ঘরের কাজ, এমনকি ঘুমের সময়েও আরামদায়ক।"],
+  ] as [string, string, string][],
+  colorTitle: "পছন্দের রংটা বেছে নিন",
+  sizeTitle: "আপনার সাইজ কোনটা?",
+  sizeNote: "দুই সাইজের মাঝামাঝি হলে বড়টা নিন — কাপড়টা টানলে বাড়ে। দ্বিধা থাকলে অর্ডারের নোটে আপনার সাধারণ ব্রা সাইজ লিখে দিন, আমরা কল করে মিলিয়ে নেব।",
+  /** [সাইজ, সাধারণত যে ব্রা সাইজ পরেন, বুকের নিচের মাপ] — সাপ্লায়ারের চার্ট অনুযায়ী বদলান */
+  sizes: [
+    ["M", "৩২ – ৩৪", "২৮ – ৩১ ইঞ্চি"],
+    ["L", "৩৪ – ৩৬", "৩১ – ৩৪ ইঞ্চি"],
+    ["XL", "৩৬ – ৩৮", "৩৪ – ৩৭ ইঞ্চি"],
+  ] as [string, string, string][],
+  stepsTitle: "অর্ডার করা খুব সহজ",
+  steps: [
+    ["সাইজ আর রং বাছুন", "নিচের ফর্মে আপনার সাইজ আর রং চাপুন"],
+    ["নাম, নম্বর, ঠিকানা দিন", "কোনো অগ্রিম টাকা লাগবে না"],
+    ["আমরা কল করে নিশ্চিত করব", "তারপর গোপন প্যাকেটে আপনার ঠিকানায় পাঠাব"],
+  ] as [string, string][],
+  orderTitle: "এখনই অর্ডার করুন",
+  privacyTitle: "আপনার গোপনীয়তা আমাদের দায়িত্ব",
+  privacy: ["সাদামাটা প্যাকেটে পাঠানো হয় — বাইরে থেকে বোঝা যায় না ভেতরে কী আছে", "আপনার নাম-নম্বর কারও সাথে শেয়ার করা হয় না", "পণ্য হাতে পেয়ে টাকা দিন"],
+  faqTitle: "আপনার প্রশ্ন, আমাদের উত্তর",
+  faqs: [
+    ["আগে কি টাকা দিতে হবে?", "না। পণ্য হাতে পেয়ে ডেলিভারিম্যানকে টাকা দেবেন (ক্যাশ অন ডেলিভারি)।"],
+    ["প্যাকেট দেখে কি বোঝা যাবে ভেতরে কী আছে?", "না। সাধারণ সাদামাটা প্যাকেটে পাঠানো হয়, বাইরে পণ্যের নাম বা ছবি থাকে না।"],
+    ["আমার সাইজ কোনটা বুঝব কীভাবে?", "উপরের সাইজ চার্ট দেখুন। সাধারণত ৩২–৩৪ পরলে M, ৩৪–৩৬ হলে L, ৩৬–৩৮ হলে XL। দ্বিধা থাকলে নোটে লিখুন বা কল করুন।"],
+    ["এটা কি গরমে পরা যায়?", "হ্যাঁ, সেজন্যই জালি বুনন — বাতাস চলাচল করে, ঘাম কম জমে।"],
+    ["ধুলে কি নষ্ট হয়?", "হাতে ঠান্ডা পানিতে ধুয়ে ছায়ায় শুকালে অনেকদিন ভালো থাকে। নিংড়াবেন না, ইস্ত্রি করবেন না।"],
+  ] as [string, string][],
+};
+
+/* ---------- ছোট আইকন (লাইন) ---------- */
+const ICON: Record<string, string> = {
+  air: '<path d="M3 8h10a3 3 0 1 0-3-3"/><path d="M3 12h15a3 3 0 1 1-3 3"/><path d="M3 16h7"/>',
+  wave: '<path d="M2 12c2.5-4 5-4 7.5 0s5 4 7.5 0 3.5-3 5-2"/>',
+  nowire: '<circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/>',
+  shirt: '<path d="M8 3 4 6l2 4 2-1v12h8V9l2 1 2-4-4-3c-.5 1.5-2 2.5-4 2.5S8.5 4.5 8 3z"/>',
+  strap: '<path d="M7 3v8a5 5 0 0 0 10 0V3"/><path d="M4 21h16"/><path d="M4 17h16"/>',
+  home: '<path d="m3 11 9-7 9 7"/><path d="M5 10v10h14V10"/>',
+  lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  truck: '<path d="M3 6h11v10H3z"/><path d="M14 9h4l3 3v4h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',
+  cash: '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>',
+  phone: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>',
+};
+const Ico = ({ n }: { n: string }) => raw(`<svg class="sz-ic" viewBox="0 0 24 24" aria-hidden="true">${ICON[n] ?? ""}</svg>`);
+
+/* ---------- হেডার: লোগো + কল + অর্ডার বাটন (এক পণ্যের সাইট — মেনু/কার্ট লাগে না) ---------- */
+const Header = ({ s }: HeaderProps) => {
+  const phone = (s.contact_phone || "").replace(/[^\d+]/g, "");
+  return (
+    <>
+      <div class="sz-bar">{T.bar}</div>
+      <header class="sz-head">
+        <div class="sz-wrap sz-head-in">
+          <a href="/" class="sz-logo">
+            {s.logo ? <img src={imageUrl(s.logo)} alt={s.site_name || ""} height="40" /> : <span>{s.site_name || "সেমিজ কালেকশন"}</span>}
+          </a>
+          <div class="sz-head-btns">
+            {phone && <a href={`tel:${phone}`} class="sz-call" aria-label="কল করুন"><Ico n="phone" /><span>{s.contact_phone}</span></a>}
+            <a href="/#order" class="sz-btn sz-btn-sm">অর্ডার করুন</a>
+          </div>
+        </div>
+      </header>
+    </>
+  );
+};
+
+/* ---------- ফুটার: ছোট, দরকারি তথ্য ---------- */
+const Footer = ({ s, pages = [] }: FooterProps) => {
+  const phone = (s.contact_phone || "").replace(/[^\d+]/g, "");
+  return (
+    <footer class="sz-foot">
+      <div class="sz-wrap sz-foot-in">
+        <div>
+          <b class="sz-foot-name">{s.site_name || "সেমিজ কালেকশন"}</b>
+          <p>ক্যাশ অন ডেলিভারি · সারা বাংলাদেশে হোম ডেলিভারি · গোপন প্যাকেট</p>
+        </div>
+        <div class="sz-foot-links">
+          {phone && <a href={`tel:${phone}`}>📞 {s.contact_phone}</a>}
+          {s.facebook_page && <a href={s.facebook_page} target="_blank" rel="noopener">ফেসবুক পেজ</a>}
+          <a href="/track">অর্ডার ট্র্যাক করুন</a>
+          {pages.map((x) => <a href={x.href ?? `/page/${x.slug}`}>{x.title}</a>)}
+        </div>
+      </div>
+      <div class="sz-copy">© {new Date().getFullYear()} {s.site_name || ""}</div>
+      <MadeBy />
+    </footer>
+  );
+};
+
+/* ---------- রং আর সাইজ — দুই সারিতে বাছাই (জাভাস্ক্রিপ্ট না চললে মূল টাইলগুলোই দেখায়) ---------- */
+function splitVariants(labels: string[]): { sizes: string[]; colors: string[] } | null {
+  const parts = labels.map((l) => l.split(" / ").map((x) => x.trim()));
+  if (!parts.length || parts.some((p) => p.length !== 2)) return null;
+  const uniq = (i: number) => [...new Set(parts.map((p) => p[i]!))];
+  const a = uniq(0), b = uniq(1);
+  // সাইজের সারি = যেটায় M/L/XL ধরনের মান
+  const isSize = (xs: string[]) => xs.every((x) => /^(X{0,3}S|M|X{0,3}L|\d{2})$/i.test(x));
+  if (isSize(a)) return { sizes: a, colors: b };
+  if (isSize(b)) return { sizes: b, colors: a };
+  return { sizes: a, colors: b };
+}
+
+const PICKER_JS = `(function(){var f=document.getElementById("order-form");var w=document.querySelector("[data-sz-pick]");if(!f||!w)return;
+var box=f.querySelector("[data-vt]");if(!box)return;box.classList.add("sz-hide-vt");w.hidden=false;
+var sel={size:"",color:""};var order=w.getAttribute("data-order");
+function apply(){w.querySelectorAll("[data-k]").forEach(function(b){b.classList.toggle("on",sel[b.dataset.k]===b.dataset.v)});
+if(!sel.size||!sel.color)return;var want=order==="cs"?sel.color+" / "+sel.size:sel.size+" / "+sel.color;
+var hit=null;f.querySelectorAll("input[name=variant_id]").forEach(function(r){if(r.dataset.label===want)hit=r});
+var msg=w.querySelector("[data-sz-msg]");
+if(hit&&!hit.disabled){hit.checked=true;hit.dispatchEvent(new Event("change",{bubbles:true}));msg.textContent="✓ বাছাই: "+want;msg.className="sz-pick-msg ok"}
+else{f.querySelectorAll("input[name=variant_id]").forEach(function(r){r.checked=false});msg.textContent="এই সাইজ-রং এখন স্টকে নেই — অন্যটা বাছুন";msg.className="sz-pick-msg bad"}}
+w.addEventListener("click",function(e){var b=e.target.closest("[data-k]");if(!b)return;e.preventDefault();sel[b.dataset.k]=b.dataset.v;apply()});
+document.querySelectorAll("[data-sz-color]").forEach(function(a){a.addEventListener("click",function(){sel.color=a.getAttribute("data-sz-color");apply()})});
+var c=f.querySelector("input[name=variant_id]:checked");if(c){var p=c.dataset.label.split(" / ");if(order==="cs"){sel.color=p[0];sel.size=p[1]}else{sel.size=p[0];sel.color=p[1]}apply()}
+f.addEventListener("submit",function(e){if(f.querySelector("input[name=variant_id]")&&!f.querySelector("input[name=variant_id]:checked")){e.preventDefault();e.stopImmediatePropagation();w.classList.add("sz-pick-err");w.scrollIntoView({behavior:"smooth",block:"center"});setTimeout(function(){w.classList.remove("sz-pick-err")},1600)}},true);
+})();
+(function(){var t=document.querySelector("[data-sz-track]");if(!t)return;var dots=document.querySelectorAll("[data-sz-dot]");
+t.addEventListener("scroll",function(){var i=Math.round(t.scrollLeft/t.clientWidth);dots.forEach(function(d,j){d.classList.toggle("on",j===i)})},{passive:true});
+dots.forEach(function(d,j){d.addEventListener("click",function(){t.scrollTo({left:j*t.clientWidth,behavior:"smooth"})})});
+document.querySelectorAll("[data-sz-thumb]").forEach(function(b,j){b.addEventListener("click",function(){t.scrollTo({left:j*t.clientWidth,behavior:"smooth"})})});})();
+(function(){var b=document.querySelector(".sz-sticky"),o=document.getElementById("order");if(!b||!o||!window.IntersectionObserver)return;
+new IntersectionObserver(function(e){b.style.display=e[0].isIntersecting?"none":""}).observe(o)})();`;
+
+/* ---------- ল্যান্ডিং (হোম পেজ) ---------- */
+const Landing = ({ p, variants = [], settings: s, form, closed, cfg, reviews }: LandingProps) => {
+  const imgs = [p.image, ...parseGallery(p.gallery_json)].filter((k, i, a): k is string => !!k && a.indexOf(k) === i).slice(0, 8);
+  const off = discountPercent(p.price, p.compare_price);
+  const split = splitVariants(variants.map((v) => v.label));
+  const order = split && variants[0] && split.colors.includes(variants[0].label.split(" / ")[0]!.trim()) ? "cs" : "sc";
+  const inside = deliveryCharge(s, "inside");
+  const outside = deliveryCharge(s, "outside");
+  const Price = () => (
+    <div class="sz-price">
+      <b>{taka(p.price)}</b>
+      {p.compare_price && p.compare_price > p.price && <del>{taka(p.compare_price)}</del>}
+      {off > 0 && <span class="sz-off">{bn(off)}% ছাড়</span>}
+    </div>
+  );
+  return (
+    <div class="sz">
+      {/* হিরো */}
+      <section class="sz-hero">
+        <div class="sz-wrap sz-hero-in">
+          <div class="sz-gal">
+            <div class="sz-track" data-sz-track>
+              {(imgs.length ? imgs : [""]).map((k, i) => (
+                <img src={imageUrl(k)} alt={p.name} width="800" height="1000" loading={i ? "lazy" : "eager"} fetchpriority={i ? undefined : "high"} />
+              ))}
+            </div>
+            {imgs.length > 1 && (
+              <>
+                <div class="sz-dots">{imgs.map((_, i) => <button type="button" class={i ? "" : "on"} data-sz-dot aria-label={`ছবি ${bn(i + 1)}`}></button>)}</div>
+                <div class="sz-thumbs">{imgs.map((k, i) => <button type="button" data-sz-thumb aria-label={`ছবি ${bn(i + 1)}`}><img src={imageUrl(k)} alt="" width="80" height="100" loading="lazy" /></button>)}</div>
+              </>
+            )}
+          </div>
+          <div class="sz-hero-text">
+            <small class="sz-kicker">{T.kicker}</small>
+            <h1>{p.headline || T.headline}</h1>
+            <p class="sz-lead">{p.short_desc || T.sub}</p>
+            <Price />
+            <ul class="sz-chips">{T.chips.map((x) => <li><Ico n="check" />{x}</li>)}</ul>
+            <a href="#order" class="sz-btn sz-btn-lg">এখনই অর্ডার করুন</a>
+            <div class="sz-mini-trust">
+              <span><Ico n="cash" />হাতে পেয়ে টাকা</span>
+              <span><Ico n="lock" />গোপন প্যাকেট</span>
+              <span><Ico n="truck" />সারা দেশে ডেলিভারি</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* সুবিধা */}
+      <section class="sz-sec">
+        <div class="sz-wrap">
+          <h2 class="sz-h2">{T.featTitle}</h2>
+          <div class="sz-feats">
+            {T.features.map(([ic, t, d]) => (
+              <div class="sz-feat"><span class="sz-feat-ic"><Ico n={ic} /></span><div><h3>{t}</h3><p>{d}</p></div></div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* রং — গ্যালারির ছবি থেকে */}
+      {split && split.colors.length > 1 && (
+        <section class="sz-sec sz-soft">
+          <div class="sz-wrap">
+            <h2 class="sz-h2">{T.colorTitle}</h2>
+            <div class="sz-colors">
+              {split.colors.map((col) => <a href="#order" class="sz-color" data-sz-color={col}><i style={`background:${swatch(col)}`}></i>{col}</a>)}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* সাইজ চার্ট */}
+      <section class="sz-sec">
+        <div class="sz-wrap sz-narrow">
+          <h2 class="sz-h2">{T.sizeTitle}</h2>
+          <table class="sz-size">
+            <thead><tr><th>সাইজ</th><th>সাধারণত যে ব্রা পরেন</th><th>বুকের নিচের মাপ</th></tr></thead>
+            <tbody>{T.sizes.map(([a, b, c]) => <tr><td><b>{a}</b></td><td>{b}</td><td>{c}</td></tr>)}</tbody>
+          </table>
+          <p class="sz-note">{T.sizeNote}</p>
+        </div>
+      </section>
+
+      {/* বিস্তারিত (পণ্যের অ্যাডমিন থেকে, থাকলে) */}
+      {p.details_html && (
+        <section class="sz-sec sz-soft">
+          <div class="sz-wrap sz-narrow"><div class="details sz-details" dangerouslySetInnerHTML={{ __html: sanitizeHtml(p.details_html) }} /></div>
+        </section>
+      )}
+
+      {/* কীভাবে অর্ডার */}
+      <section class="sz-sec">
+        <div class="sz-wrap">
+          <h2 class="sz-h2">{T.stepsTitle}</h2>
+          <ol class="sz-steps">{T.steps.map(([t, d], i) => <li><span>{bn(i + 1)}</span><div><b>{t}</b><small>{d}</small></div></li>)}</ol>
+        </div>
+      </section>
+
+      {/* অর্ডার ফর্ম */}
+      <section id="order" class="sz-order">
+        <div class="sz-wrap sz-order-in">
+          <div class="sz-order-card">
+            <h2 class="sz-h2">{T.orderTitle}</h2>
+            <div class="sz-order-prod">
+              <img src={imageUrl(p.image)} alt="" width="72" height="90" loading="lazy" />
+              <div><b>{p.name}</b><Price /></div>
+            </div>
+            {closed ? <div class="alert alert-error">{closed}</div> : (
+              <>
+                {split && (
+                  <div class="sz-pick" data-sz-pick data-order={order} hidden>
+                    <div class="sz-pick-row">
+                      <span class="sz-pick-label">১. সাইজ বাছুন *</span>
+                      <div class="sz-pick-btns">{split.sizes.map((x) => <button type="button" class="sz-opt sz-opt-size" data-k="size" data-v={x}>{x}</button>)}</div>
+                    </div>
+                    <div class="sz-pick-row">
+                      <span class="sz-pick-label">২. রং বাছুন *</span>
+                      <div class="sz-pick-btns">{split.colors.map((x) => <button type="button" class="sz-opt" data-k="color" data-v={x}><i style={`background:${swatch(x)}`}></i>{x}</button>)}</div>
+                    </div>
+                    <p class="sz-pick-msg" data-sz-msg aria-live="polite"></p>
+                  </div>
+                )}
+                <OrderForm settings={s} subtotal={p.price} basePrice={p.price} productId={p.id} source="landing" form={form} variants={variants} variantStyle={cfg?.pd_variant_style} />
+              </>
+            )}
+          </div>
+          <aside class="sz-privacy">
+            <h3><Ico n="lock" />{T.privacyTitle}</h3>
+            <ul>{T.privacy.map((x) => <li><Ico n="check" />{x}</li>)}</ul>
+            <div class="sz-deliv">
+              <div><span>ঢাকার ভিতরে</span><b>{taka(inside)}</b></div>
+              <div><span>ঢাকার বাইরে</span><b>{taka(outside)}</b></div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      {reviews ? <section class="sz-sec"><div class="sz-wrap sz-narrow">{reviews}</div></section> : null}
+
+      {/* প্রশ্নোত্তর */}
+      <section class="sz-sec sz-soft">
+        <div class="sz-wrap sz-narrow">
+          <h2 class="sz-h2">{T.faqTitle}</h2>
+          {[...T.faqs, ["কতদিনে পাব?", `ঢাকার ভিতরে ${s.delivery_time_inside || "সাধারণত ১–২ দিন"}, ঢাকার বাইরে ${s.delivery_time_outside || "সাধারণত ২–৪ দিন"}।`]].map(([q, a]) => <details class="sz-faq"><summary>{q}</summary><p>{a}</p></details>)}
+        </div>
+      </section>
+
+      <a href="#order" class="sz-sticky">অর্ডার করুন — {taka(p.price)}</a>
+      <script dangerouslySetInnerHTML={{ __html: PICKER_JS }} />
+    </div>
+  );
+};
+
+/** রঙের নাম থেকে ছোট গোল দাগের রং */
+function swatch(name: string): string {
+  const n = name.toLowerCase();
+  const map: [RegExp, string][] = [
+    [/কালো|black/, "#111"], [/সাদা|white/, "#fff"], [/গোলাপি|পিংক|pink/, "#f1b5bf"], [/স্কিন|নুড|বেইজ|beige|skin|nude/, "#e8c9a3"],
+    [/লাল|red/, "#c62828"], [/নীল|blue/, "#1e5bb8"], [/সবুজ|green/, "#2e7d32"], [/বেগুনি|purple/, "#7b3fa0"], [/ধূসর|গ্রে|grey|gray/, "#9e9e9e"], [/মেরুন|maroon/, "#7b1e2b"],
+  ];
+  return map.find(([r]) => r.test(n))?.[1] ?? "linear-gradient(135deg,#f9a8d4,#9d174d)";
+}
+
+const views: CustomThemeViews = { Header, Footer, Landing };
+export default views;
