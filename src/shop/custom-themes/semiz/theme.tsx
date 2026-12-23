@@ -34,12 +34,12 @@ const T = {
   colorTitle: "পছন্দের রংটা বেছে নিন",
   sizeTitle: "আপনার সাইজ কোনটা?",
   sizeNote: "দুই সাইজের মাঝামাঝি হলে বড়টা নিন — কাপড়টা টানলে বাড়ে। দ্বিধা থাকলে অর্ডারের নোটে আপনার সাধারণ ব্রা সাইজ লিখে দিন, আমরা কল করে মিলিয়ে নেব।",
-  /** [সাইজ, সাধারণত যে ব্রা সাইজ পরেন, বুকের নিচের মাপ] — সাপ্লায়ারের চার্ট অনুযায়ী বদলান */
+  /** [সাইজ, মাপ (ইঞ্চি)] — ক্লায়েন্টের দেওয়া (২৩ ডিসেম্বর) */
   sizes: [
-    ["M", "৩২ – ৩৪", "২৮ – ৩১ ইঞ্চি"],
-    ["L", "৩৪ – ৩৬", "৩১ – ৩৪ ইঞ্চি"],
-    ["XL", "৩৬ – ৩৮", "৩৪ – ৩৭ ইঞ্চি"],
-  ] as [string, string, string][],
+    ["M", "৩০ – ৩৪"],
+    ["L", "৩৬ – ৪০"],
+    ["XL", "৪২ – ৪৪"],
+  ] as [string, string][],
   orderTitle: "এখনই অর্ডার করুন",
   privacyTitle: "আপনার গোপনীয়তা আমাদের দায়িত্ব",
   privacy: ["সাদামাটা প্যাকেটে পাঠানো হয় — বাইরে থেকে বোঝা যায় না ভেতরে কী আছে", "আপনার নাম-নম্বর কারও সাথে শেয়ার করা হয় না", "পণ্য হাতে পেয়ে টাকা দিন"],
@@ -47,7 +47,7 @@ const T = {
   faqs: [
     ["আগে কি টাকা দিতে হবে?", "না। পণ্য হাতে পেয়ে ডেলিভারিম্যানকে টাকা দেবেন (ক্যাশ অন ডেলিভারি)।"],
     ["প্যাকেট দেখে কি বোঝা যাবে ভেতরে কী আছে?", "না। সাধারণ সাদামাটা প্যাকেটে পাঠানো হয়, বাইরে পণ্যের নাম বা ছবি থাকে না।"],
-    ["আমার সাইজ কোনটা বুঝব কীভাবে?", "উপরের সাইজ চার্ট দেখুন। সাধারণত ৩২–৩৪ পরলে M, ৩৪–৩৬ হলে L, ৩৬–৩৮ হলে XL। দ্বিধা থাকলে নোটে লিখুন বা কল করুন।"],
+    ["আমার সাইজ কোনটা বুঝব কীভাবে?", "উপরের সাইজ চার্ট দেখুন — ৩০–৩৪ হলে M, ৩৬–৪০ হলে L, ৪২–৪৪ হলে XL। দ্বিধা থাকলে নোটে লিখুন বা কল করুন।"],
     ["এটা কি গরমে পরা যায়?", "হ্যাঁ, সেজন্যই জালি বুনন — বাতাস চলাচল করে, ঘাম কম জমে।"],
     ["ধুলে কি নষ্ট হয়?", "হাতে ঠান্ডা পানিতে ধুয়ে ছায়ায় শুকালে অনেকদিন ভালো থাকে। নিংড়াবেন না, ইস্ত্রি করবেন না।"],
   ] as [string, string][],
@@ -175,8 +175,8 @@ const SizeChart = () => (
     <div class="sz-wrap sz-narrow">
       <h2 class="sz-h2">{T.sizeTitle}</h2>
       <table class="sz-size">
-        <thead><tr><th>সাইজ</th><th>সাধারণত যে ব্রা পরেন</th><th>বুকের নিচের মাপ</th></tr></thead>
-        <tbody>{T.sizes.map(([a, b, c]) => <tr><td><b>{a}</b></td><td>{b}</td><td>{c}</td></tr>)}</tbody>
+        <thead><tr><th>সাইজ</th><th>মাপ (ইঞ্চি)</th></tr></thead>
+        <tbody>{T.sizes.map(([a, b]) => <tr><td><b>{a}</b></td><td>{b}</td></tr>)}</tbody>
       </table>
       <p class="sz-note">{T.sizeNote}</p>
     </div>
@@ -333,7 +333,6 @@ const Home = ({ s, all = [] }: HomeProps) => {
 
 /* ---------- ল্যান্ডিং (প্রতিটা পণ্যের নিজের অর্ডার পেজ) ---------- */
 const Landing = ({ p, variants = [], settings: s, form, closed, cfg, reviews }: LandingProps) => {
-  const feats = (p.features || "").split("\n").map((x) => x.trim()).filter(Boolean).slice(0, 6);
   const imgs = [p.image, ...parseGallery(p.gallery_json)].filter((k, i, a): k is string => !!k && a.indexOf(k) === i).slice(0, 8);
   const off = discountPercent(p.price, p.compare_price);
   const split = splitVariants(variants.map((v) => v.label));
@@ -368,9 +367,7 @@ const Landing = ({ p, variants = [], settings: s, form, closed, cfg, reviews }: 
           <div class="sz-hero-text">
             <small class="sz-kicker">{T.kicker}</small>
             <h1>{p.headline || T.headline}</h1>
-            <p class="sz-lead">{p.short_desc || T.sub}</p>
             <Price />
-            <ul class="sz-chips">{(feats.length ? feats : T.chips).map((x) => <li><Ico n="check" />{x}</li>)}</ul>
             <a href="#order" class="sz-btn sz-btn-lg">এখনই অর্ডার করুন</a>
             <div class="sz-mini-trust">
               <span><Ico n="cash" />হাতে পেয়ে টাকা</span>

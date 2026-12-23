@@ -265,3 +265,8 @@ body.ct-semiz {
   .ct-semiz .sz-offer-ic { width: 38px; height: 38px; border-radius: 12px; }
   .ct-semiz .sz-offer .sz-btn { padding: 10px; }
 }
+
+/* মোবাইলে উপরের হেডার (লোগো, কল, অর্ডার বাটন) লুকানো — ক্লায়েন্টের চাওয়া; নিচের অর্ডার বাটন থাকে */
+@media (max-width: 860px) {
+  .ct-semiz .sz-head { display: none; }
+}

@@ -320,7 +320,9 @@ describe("semiz: পণ্যের বিবরণ কার্ডে", () => {
     expect(page).toContain("sz-offer");
     expect(page).toContain("মাত্র ৯৯৯ টাকা");
     expect(page).not.toContain("sz-feats"); // সাধারণ সুবিধাগুলো নয়
-    expect(page).toContain("নরম গেঞ্জি কাপড়"); // পণ্যের নিজের বৈশিষ্ট্য উপরে
+    // ছবির পাশে শুধু শিরোনাম আর দাম — ছোট বর্ণনা আর ✓ লাইন নয়
+    expect(page).not.toContain('class="sz-chips"');
+    expect(page).not.toContain('class="sz-lead"');
   });
 });
 
@@ -333,5 +335,13 @@ describe("semiz: 'অর্ডার করা খুব সহজ' অংশ �
       expect(html, path).not.toContain("অর্ডার করা খুব সহজ");
       expect(html, path).not.toContain("sz-steps");
     }
+  });
+});
+
+describe("semiz: নতুন সাইজ চার্ট", () => {
+  it("M ৩০–৩৪, L ৩৬–৪০, XL ৪২–৪৪", async () => {
+    await project("semiz", "live");
+    const html = await (await new Browser().get("/")).text();
+    for (const x of ["৩০ – ৩৪", "৩৬ – ৪০", "৪২ – ৪৪"]) expect(html).toContain(x);
   });
 });
