@@ -191,6 +191,81 @@ const Faq = ({ s }: { s: Settings }) => (
   </section>
 );
 
+/* ---------- পণ্যের বিবরণ → অ্যাপের মতো কার্ড ----------
+ * এডিটরের HTML (আগে থেকেই sanitize করা) <h2>/<h3> ধরে ভাগ; প্রতিটা ভাগ একটা কার্ড, শিরোনামের কথা দেখে আইকন।
+ * "নাম: মান" ধরনের লিস্ট → তথ্যের সারি; "<b>শিরোনাম:</b> কথা" অনুচ্ছেদ → ছোট সুবিধার টাইল;
+ * "অফার" দিয়ে শুরু অনুচ্ছেদ → নিচে রঙিন অফার ব্যানার + অর্ডার বাটন। বাকি HTML যেমন আছে।
+ */
+function iconFor(title: string): string {
+  if (/যাদের|কার জন্য|কাদের/.test(title)) return "users";
+  if (/তথ্য|বিবরণ|স্পেসিফিক|মাপ/.test(title)) return "info";
+  if (/কেন|পার্থক্য|সুবিধা|বিশেষ/.test(title)) return "spark";
+  if (/ধোয়া|যত্ন/.test(title)) return "wave";
+  return "check";
+}
+const MORE_ICON: Record<string, string> = {
+  users: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 5.5a3 3 0 0 1 0 5.6"/><path d="M18 14.3c1.8.8 3 2.7 3 4.9"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7.5v.5"/>',
+  spark: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4"/><path d="m6 6 2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/>',
+  gift: '<rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18"/><path d="M12 8C10 4 6.5 4.5 7 7c.3 1.3 2.5 1 5 1 2.5 0 4.7.3 5-1 .5-2.5-3-3-5 1z"/>',
+};
+const CIco = ({ n }: { n: string }) => raw(`<svg class="sz-ic" viewBox="0 0 24 24" aria-hidden="true">${MORE_ICON[n] ?? ICON[n] ?? ICON.check}</svg>`);
+
+const stripTags = (h: string) => h.replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").trim();
+
+function cardBody(body: string): string {
+  // "নাম: মান" লিস্ট → তথ্যের সারি
+  body = body.replace(/<ul>([\s\S]*?)<\/ul>/g, (all, inner: string) => {
+    const items = [...inner.matchAll(/<li>([\s\S]*?)<\/li>/g)].map((m) => m[1]!);
+    if (items.length && items.every((x) => /^[^<:]{1,30}:\s*\S/.test(stripTags(x)))) {
+      return `<dl class="sz-spec">${items.map((x) => {
+        const t = stripTags(x); const i = t.indexOf(":");
+        return `<div><dt>${t.slice(0, i).trim()}</dt><dd>${t.slice(i + 1).trim()}</dd></div>`;
+      }).join("")}</dl>`;
+    }
+    return `<ul class="sz-ticks">${items.map((x) => `<li>${ICON_CHECK}<span>${x}</span></li>`).join("")}</ul>`;
+  });
+  // "<b>শিরোনাম:</b> কথা" অনুচ্ছেদগুলো → টাইল
+  body = body.replace(/(?:<p><b>[^<]{1,40}:?<\/b>:?\s*[\s\S]*?<\/p>\s*)+/g, (block) => {
+    const tiles = [...block.matchAll(/<p><b>([^<]{1,40}?):?<\/b>:?\s*([\s\S]*?)<\/p>/g)].map((m) => `<div class="sz-tile"><b>${m[1]}</b><span>${m[2]}</span></div>`);
+    return `<div class="sz-tiles">${tiles.join("")}</div>`;
+  });
+  return body;
+}
+const ICON_CHECK = `<svg class="sz-ic" viewBox="0 0 24 24" aria-hidden="true">${ICON.check}</svg>`;
+
+const DetailCards = ({ html }: { html: string }) => {
+  // অফারের অনুচ্ছেদ আলাদা করে নিচে ব্যানারে
+  let offer = "";
+  html = html.replace(/<p>(?:<b>)?\s*অফার[\s\S]*?<\/p>/, (m) => { offer = m.replace(/^<p>|<\/p>$/g, "").replace(/<b>\s*অফার:?\s*<\/b>:?\s*/, ""); return ""; });
+  const parts = html.split(/<h[23]>/).map((x) => x.trim()).filter(Boolean);
+  const cards = parts.map((part) => {
+    const m = /^([\s\S]*?)<\/h[23]>([\s\S]*)$/.exec(part);
+    return m ? { title: stripTags(m[1]!), body: m[2]!.trim() } : { title: "", body: part };
+  }).filter((c) => c.title || stripTags(c.body));
+  return (
+    <section class="sz-sec sz-soft sz-dsec">
+      <div class="sz-wrap sz-narrow">
+        <div class="sz-dcards">
+          {cards.map((c, i) => (
+            <article class="sz-dcard">
+              {c.title && <h2 class="sz-dcard-h"><span class="sz-dcard-ic"><CIco n={iconFor(c.title)} /></span>{c.title}<small>{bn(i + 1)}/{bn(cards.length)}</small></h2>}
+              <div class="sz-dcard-b" dangerouslySetInnerHTML={{ __html: cardBody(c.body) }} />
+            </article>
+          ))}
+        </div>
+        {offer && (
+          <div class="sz-offer">
+            <span class="sz-offer-ic"><CIco n="gift" /></span>
+            <div><b>বিশেষ অফার</b><p dangerouslySetInnerHTML={{ __html: offer }} /></div>
+            <a href="#order" class="sz-btn">অর্ডার করুন</a>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+};
+
 /* ---------- হোম পেজ: সব কম্বো/পণ্য, প্রতিটা নিজের অর্ডার পেজে যায় ---------- */
 const Home = ({ s, all = [] }: HomeProps) => {
   const hero = all[0];
@@ -293,6 +368,9 @@ const Landing = ({ p, variants = [], settings: s, form, closed, cfg, reviews }: 
           </div>
         </div>
       </section>
+
+      {/* পণ্যের নিজের তথ্য (অ্যাডমিনের বিবরণ থেকে) — ছবির নিচে অ্যাপের মতো কার্ডে */}
+      {p.details_html && <DetailCards html={sanitizeHtml(p.details_html)} />}
 
       {/* রং — গ্যালারির ছবি থেকে */}
       {split && split.colors.length > 1 && (

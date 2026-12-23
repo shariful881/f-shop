@@ -316,8 +316,11 @@ describe("semiz: পণ্যের পেজে প্রথমে ছবি, �
     expect(page).toContain("sz-imgfirst");
     expect(page).toContain('<h1 class="sr-only">');
     expect(page).toContain('id="order-form"');
-    for (const x of ["sz-dcard", "sz-size", "sz-hero-text", "sz-feats", "sz-steps"]) expect(page, x).not.toContain(x);
-    expect(page.indexOf("sz-imgfirst")).toBeLessThan(page.indexOf('id="order"'));
+    for (const x of ["sz-size", "sz-hero-text", "sz-feats", "sz-steps"]) expect(page, x).not.toContain(x);
+    // ছবি → বিবরণের কার্ড → অর্ডার ফর্ম
+    expect(page).toContain('<dl class="sz-spec"><div><dt>প্যাকে</dt><dd>৩ পিস</dd></div>');
+    expect(page.indexOf("sz-imgfirst")).toBeLessThan(page.indexOf("sz-dcard"));
+    expect(page.indexOf("sz-dcard")).toBeLessThan(page.indexOf('id="order"'));
   });
 });
 
