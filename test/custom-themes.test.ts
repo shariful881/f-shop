@@ -343,3 +343,25 @@ describe("semiz: নতুন সাইজ চার্ট", () => {
     for (const x of ["৩০ – ৩৪", "৩৬ – ৪০", "৪২ – ৪৪"]) expect(html).toContain(x);
   });
 });
+
+describe("semiz: তথ্যসহ হোম পেজ", () => {
+  it("রং-দিক দেখা, কাছ থেকে ছবি, কাদের জন্য, ডেলিভারি চার্জ, শেষ ডাক; জালির কথা নেই", async () => {
+    await project("semiz", "live");
+    const html = await (await new Browser().get("/")).text();
+    expect(html).toContain("data-sz-view");
+    for (const c of ["red", "black", "pink", "nude", "mustard"]) expect(html).toContain(`data-c="${c}"`);
+    for (const d of ["f", "s", "b"]) expect(html).toContain(`data-d="${d}"`);
+    expect(html).toContain("/custom-themes/semiz/img/red-f.webp");
+    expect((html.match(/class="sz-close-card"/g) || []).length).toBe(5);
+    expect(html).toContain("পেছনে কোনো হুক নেই");
+    expect(html).toContain("কাদের জন্য সেমিজ");
+    expect(html).toContain("ডেলিভারি ও পেমেন্ট");
+    expect(html).toContain("sz-endcta");
+    expect(html).not.toContain("জালি");
+    // ক্রম: প্যাকেজ → রং → কাছ থেকে → … → প্রশ্নোত্তর → শেষ ডাক
+    const at = (k: string) => html.indexOf(k);
+    expect(at('id="products"')).toBeLessThan(at("data-sz-view"));
+    expect(at("data-sz-view")).toBeLessThan(at("sz-close-card"));
+    expect(at("sz-faq")).toBeLessThan(at("sz-endcta"));
+  });
+});

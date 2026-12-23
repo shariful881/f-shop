@@ -20,11 +20,11 @@ const T = {
   bar: "সারা বাংলাদেশে ক্যাশ অন ডেলিভারি · গোপন প্যাকেটে পাঠানো হয়",
   kicker: "তার নেই · হুক নেই · সারাদিন আরাম",
   headline: "জয় সেমিজ — গরমেও আরাম, সারাদিন নিশ্চিন্ত",
-  sub: "জালি বুননের সিমলেস সেমিজ ব্রা — মাথা গলিয়ে পরুন, ভুলে যান যে পরে আছেন। ঘরে, অফিসে, বাইরে — কামিজ বা টপসের নিচে বোঝা যায় না।",
-  chips: ["তার (wire) নেই", "হুক নেই", "জালি বুনন — বাতাস চলে", "সিমলেস"],
-  featTitle: "কেন জয় সেমিজ এত আরামের?",
+  sub: "নরম গেঞ্জি কাপড়ের সিমলেস সেমিজ — মাথা গলিয়ে পরুন, ভুলে যান যে পরে আছেন। ঘরে, অফিসে, বাইরে — কামিজ বা টপসের নিচে বোঝা যায় না।",
+  chips: ["তার (wire) নেই", "হুক নেই", "নরম গেঞ্জি কাপড়", "সিমলেস"],
+  featTitle: "কেন এই সেমিজ এত আরামের?",
   features: [
-    ["air", "জালি বুনন, বাতাস চলাচল", "সামনে আর পিঠে জালির নকশা — গরমে ঘাম জমে না, ত্বক শুকনো থাকে।"],
+    ["air", "নরম গেঞ্জি (রিব) কাপড়", "টানলে বাড়ে, গায়ে নরম লাগে — গরমেও আরাম, ত্বকে ঘষা লাগে না।"],
     ["wave", "সেলাইয়ের দাগ নেই", "এক টুকরো সিমলেস বুনন — পাতলা কামিজ বা টি-শার্টের নিচেও দাগ বোঝা যায় না।"],
     ["nowire", "তার নেই, চাপ নেই", "বুকে লোহার তার নেই — সারাদিন পরে থাকলেও ব্যথা বা দাগ পড়ে না।"],
     ["shirt", "হুক ছাড়া, সহজে পরা", "মাথা গলিয়ে পরুন — পিঠে হুক লাগানোর ঝামেলা নেই।"],
@@ -32,6 +32,26 @@ const T = {
     ["home", "ঘর, অফিস, ঘুম — সবখানে", "প্রতিদিনের ব্যবহার, নামাজ-রান্না-ঘরের কাজ, এমনকি ঘুমের সময়েও আরামদায়ক।"],
   ] as [string, string, string][],
   colorTitle: "পছন্দের রংটা বেছে নিন",
+  /** হোমের রং দেখার অংশ — ছবি public/custom-themes/semiz/img/<key>-<f|s|b>.webp */
+  viewTitle: "যেসব রঙে পাওয়া যায় — সামনে, পাশে, পেছনে দেখুন",
+  viewColors: [["red", "লাল", "#c8102e"], ["black", "কালো", "#111111"], ["pink", "গোলাপি", "#e8336f"], ["nude", "স্কিন", "#e8bc96"], ["mustard", "মাস্টার্ড", "#d9a21b"]] as [string, string, string][],
+  viewSides: [["f", "সামনে"], ["s", "পাশে"], ["b", "পেছনে"]] as [string, string][],
+  closeTitle: "কাছ থেকে দেখুন",
+  close: [
+    ["d-panel", "সামনে কুঁচি দেওয়া নকশা", "বুকে সুন্দর গোল শেপ দেয়, মাঝের বুনন ধরে রাখে।"],
+    ["d-fabric", "নরম গেঞ্জি (রিব) কাপড়", "টানলে বাড়ে, গায়ে নরম — সারাদিন পরেও আরাম।"],
+    ["d-band", "নিচে মোটা বেল্ট", "ঠিক জায়গায় ধরে রাখে, ওপরে উঠে যায় না।"],
+    ["d-strap", "চওড়া ফিতা", "কাঁধে কেটে বসে না, দাগ পড়ে না।"],
+    ["d-back", "পেছনে কোনো হুক নেই", "মাথা গলিয়ে পরুন — খোলা-লাগানোর ঝামেলা নেই।"],
+  ] as [string, string, string][],
+  forTitle: "কাদের জন্য সেমিজ",
+  forList: [
+    "যাঁরা সারাদিন সাধারণ ব্রা পরে অস্বস্তি বা ব্যথা পান",
+    "ঘরের কাজ, অফিস, নামাজ বা ঘুমের সময় আরাম চান যাঁরা",
+    "তার আর হুকের চাপ ছাড়া হালকা কিছু খুঁজছেন যাঁরা",
+    "কামিজ, টপস বা টি-শার্টের নিচে দাগ ছাড়া পরতে চান যাঁরা",
+  ],
+  shipTitle: "ডেলিভারি ও পেমেন্ট",
   sizeTitle: "আপনার সাইজ কোনটা?",
   sizeNote: "দুই সাইজের মাঝামাঝি হলে বড়টা নিন — কাপড়টা টানলে বাড়ে। দ্বিধা থাকলে অর্ডারের নোটে আপনার সাধারণ ব্রা সাইজ লিখে দিন, আমরা কল করে মিলিয়ে নেব।",
   /** [সাইজ, মাপ (ইঞ্চি)] — ক্লায়েন্টের দেওয়া (২৩ ডিসেম্বর) */
@@ -48,7 +68,7 @@ const T = {
     ["আগে কি টাকা দিতে হবে?", "না। পণ্য হাতে পেয়ে ডেলিভারিম্যানকে টাকা দেবেন (ক্যাশ অন ডেলিভারি)।"],
     ["প্যাকেট দেখে কি বোঝা যাবে ভেতরে কী আছে?", "না। সাধারণ সাদামাটা প্যাকেটে পাঠানো হয়, বাইরে পণ্যের নাম বা ছবি থাকে না।"],
     ["আমার সাইজ কোনটা বুঝব কীভাবে?", "উপরের সাইজ চার্ট দেখুন — ৩০–৩৪ হলে M, ৩৬–৪০ হলে L, ৪২–৪৪ হলে XL। দ্বিধা থাকলে নোটে লিখুন বা কল করুন।"],
-    ["এটা কি গরমে পরা যায়?", "হ্যাঁ, সেজন্যই জালি বুনন — বাতাস চলাচল করে, ঘাম কম জমে।"],
+    ["এটা কি গরমে পরা যায়?", "হ্যাঁ। নরম গেঞ্জি কাপড়, তার বা প্যাড নেই — তাই গরমেও আরামে পরা যায়।"],
     ["ধুলে কি নষ্ট হয়?", "হাতে ঠান্ডা পানিতে ধুয়ে ছায়ায় শুকালে অনেকদিন ভালো থাকে। নিংড়াবেন না, ইস্ত্রি করবেন না।"],
   ] as [string, string][],
 };
@@ -150,6 +170,11 @@ dots.forEach(function(d,j){d.addEventListener("click",function(){t.scrollTo({lef
 document.querySelectorAll("[data-sz-thumb]").forEach(function(b,j){b.addEventListener("click",function(){t.scrollTo({left:j*t.clientWidth,behavior:"smooth"})})});})();
 (function(){var b=document.querySelector(".sz-sticky"),o=document.getElementById("order");if(!b||!o||!window.IntersectionObserver)return;
 new IntersectionObserver(function(e){b.style.display=e[0].isIntersecting?"none":""}).observe(o)})();`;
+
+const VIEW_JS = `(function(){var v=document.querySelector("[data-sz-view]");if(!v)return;var img=v.querySelector("[data-sz-view-img]"),cap=v.querySelector("[data-sz-view-cap]"),c=v.dataset.c,d="f";
+function go(){img.src="/custom-themes/semiz/img/"+c+"-"+d+".webp";v.querySelectorAll("[data-c]").forEach(function(b){if(b!==v)b.classList.toggle("on",b.dataset.c===c)});v.querySelectorAll("[data-d]").forEach(function(b){b.classList.toggle("on",b.dataset.d===d)});var a=v.querySelector('[data-c="'+c+'"]:not([data-sz-view])'),e=v.querySelector('[data-d="'+d+'"]');if(cap&&a&&e)cap.textContent=a.dataset.n+" · "+e.textContent;img.alt=cap?cap.textContent:""}
+v.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;if(b.dataset.c)c=b.dataset.c;if(b.dataset.d)d=b.dataset.d;go()});
+v.querySelectorAll("[data-c]").forEach(function(b){if(b.dataset.c&&b!==v){var i=new Image();i.src="/custom-themes/semiz/img/"+b.dataset.c+"-f.webp"}})})();`;
 
 /** সাইজ বোতামের ছোট ভেক্টর আইকন — সেমিজের আকার */
 const SizeIcon = () => raw('<svg class="sz-size-ic" viewBox="0 0 32 32" aria-hidden="true"><path d="M10 4v7c0 1.2-1.6 2-2.6 3.2C6.4 15.5 6 17.4 6 19.5V25c0 .8.6 1.4 1.4 1.4h17.2c.8 0 1.4-.6 1.4-1.4v-5.5c0-2.1-.4-4-1.4-5.3C23.6 13 22 12.2 22 11V4"/><path d="M10 11c2.2 3.6 9.8 3.6 12 0"/><path d="M6.2 21.5h19.6"/></svg>');
@@ -266,6 +291,96 @@ const DetailCards = ({ html }: { html: string }) => {
   );
 };
 
+/* ---------- শুধু হোমের তথ্য অংশ ---------- */
+const IMG = (n: string) => `/custom-themes/semiz/img/${n}.webp`;
+const ColorViewer = () => {
+  const [c0, n0] = T.viewColors[0];
+  return (
+    <section class="sz-sec" id="colors">
+      <div class="sz-wrap">
+        <h2 class="sz-h2">{T.viewTitle}</h2>
+        <div class="sz-view" data-sz-view data-c={c0}>
+          <figure class="sz-view-main">
+            <img data-sz-view-img src={IMG(`${c0}-f`)} alt={`${n0} · সামনে`} width="600" height="1064" loading="lazy" />
+            <figcaption data-sz-view-cap>{n0} · সামনে</figcaption>
+          </figure>
+          <div class="sz-view-ctl">
+            <b>রং</b>
+            <div class="sz-view-colors">
+              {T.viewColors.map(([k, n, hex], i) => (
+                <button type="button" data-c={k} data-n={n} class={i === 0 ? "on" : ""} aria-label={n}>
+                  <i style={`background:${hex}`} /><span>{n}</span>
+                </button>
+              ))}
+            </div>
+            <b>দিক</b>
+            <div class="sz-view-sides">
+              {T.viewSides.map(([k, n], i) => <button type="button" data-d={k} class={i === 0 ? "on" : ""}>{n}</button>)}
+            </div>
+            <p class="sz-note">ছবিতে রং পর্দাভেদে একটু আলাদা লাগতে পারে।</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};
+const CloseUp = () => (
+  <section class="sz-sec sz-soft">
+    <div class="sz-wrap">
+      <h2 class="sz-h2">{T.closeTitle}</h2>
+      <div class="sz-close">
+        {T.close.map(([img, t, d]) => (
+          <figure class="sz-close-card">
+            <img src={IMG(img)} alt={t} width="480" height="480" loading="lazy" />
+            <figcaption><b>{t}</b><span>{d}</span></figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+  </section>
+);
+const ForWho = () => (
+  <section class="sz-sec">
+    <div class="sz-wrap sz-narrow">
+      <h2 class="sz-h2">{T.forTitle}</h2>
+      <ul class="sz-for">{T.forList.map((x) => <li><Ico n="check" />{x}</li>)}</ul>
+    </div>
+  </section>
+);
+const Shipping = ({ s }: { s: Settings }) => {
+  const inside = deliveryCharge(s, "inside");
+  const outside = deliveryCharge(s, "outside");
+  return (
+    <section class="sz-sec sz-soft">
+      <div class="sz-wrap sz-narrow">
+        <h2 class="sz-h2">{T.shipTitle}</h2>
+        <div class="sz-ship">
+          <div><Ico n="truck" /><b>ঢাকার ভিতরে</b><strong>{taka(inside)}</strong><small>{s.delivery_time_inside || "সাধারণত ১–২ দিন"}</small></div>
+          <div><Ico n="truck" /><b>ঢাকার বাইরে</b><strong>{taka(outside)}</strong><small>{s.delivery_time_outside || "সাধারণত ২–৪ দিন"}</small></div>
+        </div>
+        <ul class="sz-for sz-ship-list">
+          <li><Ico n="cash" />আগে কোনো টাকা লাগবে না — পণ্য হাতে পেয়ে টাকা দিন</li>
+          <li><Ico n="lock" />সাদামাটা গোপন প্যাকেটে পাঠানো হয়, বাইরে থেকে বোঝা যায় না</li>
+          <li><Ico n="phone" />অর্ডারের পর আমরা কল করে নিশ্চিত করি</li>
+        </ul>
+      </div>
+    </section>
+  );
+};
+const EndCta = ({ s }: { s: Settings }) => {
+  const phone = (s.contact_phone || "").replace(/[^\d+]/g, "");
+  return (
+    <section class="sz-sec sz-endcta">
+      <div class="sz-wrap sz-narrow">
+        <h2>আজই আরামের সঙ্গী বেছে নিন</h2>
+        <p>পছন্দের প্যাকেজ বাছুন, সাইজ দিন — বাকিটা আমরা দেখছি।</p>
+        <a href="#products" class="sz-btn sz-btn-lg">প্যাকেজ দেখুন</a>
+        {phone && <a href={`tel:${phone}`} class="sz-endcall"><Ico n="phone" />প্রশ্ন থাকলে কল করুন: {s.contact_phone}</a>}
+      </div>
+    </section>
+  );
+};
+
 /* ---------- হোম পেজ: সব কম্বো/পণ্য, প্রতিটা নিজের অর্ডার পেজে যায় ---------- */
 const Home = ({ s, all = [] }: HomeProps) => {
   const hero = all[0];
@@ -323,10 +438,16 @@ const Home = ({ s, all = [] }: HomeProps) => {
         </div>
       </section>
 
+      <ColorViewer />
+      <CloseUp />
       <Features />
+      <ForWho />
       <SizeChart />
+      <Shipping s={s} />
       <Faq s={s} />
+      <EndCta s={s} />
       {all.length > 0 && <a href="#products" class="sz-sticky">পছন্দের প্যাকেজ বাছুন</a>}
+      <script dangerouslySetInnerHTML={{ __html: VIEW_JS }} />
     </div>
   );
 };
