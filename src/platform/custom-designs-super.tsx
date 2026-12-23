@@ -9,7 +9,9 @@ import { bn, taka } from "../shop/lib/format";
 import { str, toInt } from "../shop/lib/http";
 import { CUSTOM_KEY_RE, CUSTOM_META } from "../shop/custom-themes/meta";
 import { clearShopCache } from "./resolve";
-import { shopUrl, type PCtx, type PEnv } from "./lib";
+import { shopUrl, slugTaken, validateSlug, type PCtx, type PEnv } from "./lib";
+import { hashPassword } from "../shop/lib/auth";
+import { normalizePhone } from "../shop/lib/phone";
 import { Card } from "./super-views";
 
 type Helpers = {
@@ -18,6 +20,7 @@ type Helpers = {
   forbidden: (c: PCtx) => Response;
   flash: (c: PCtx, type: "ok" | "error", text: string) => void;
   audit: (c: PCtx, action: string, targetType: string | null, targetId: string | null, detail?: string) => Promise<void>;
+  readablePassword: () => string;
 };
 
 export type CustomProject = {
@@ -36,11 +39,26 @@ const hasCode = (key: string) => Object.prototype.hasOwnProperty.call(CUSTOM_MET
 
 const Steps = () => (
   <ol class="sa-muted" style="margin:0;padding-left:20px;line-height:1.8">
-    <li>এখানে নতুন প্রজেক্ট খুলুন — <b>key</b> হবে কোডের ফোল্ডারের নাম (যেমন <code>rojoni</code> → <code>custom-themes/rojoni/</code>)।</li>
+    <li>এখানে নতুন প্রজেক্ট খুলুন — <b>key</b> হবে কোডের ফোল্ডারের নাম (যেমন <code>rojoni</code> → <code>custom-themes/rojoni/</code>)। সাথে প্রজেক্টের নিজের দোকান (সাবডোমেইন, যেমন <code>rojoni.sellxbd.com</code>) অ্যাডমিন প্যানেলসহ তৈরি হয় — ডোমেইন কেনার আগেই ক্লায়েন্টকে পুরো সাইট আর প্যানেল দেখানো যায়।</li>
     <li>Claude-কে বলুন: <i>"custom-themes/rojoni প্রজেক্টের ডিজাইন বানাও — …"</i> (নিশ, পছন্দের সাইট, রং)। পরে বদল লাগলেও একইভাবে প্রজেক্টের নাম দিয়ে বলুন।</li>
-    <li>কোড লাইভ হলে "কোড" ঘরে ✓ দেখাবে। দোকান বসিয়ে <b>প্রিভিউ লিংক</b> ক্লায়েন্টকে পাঠান — ক্রেতারা তখনো আগের ডিজাইন দেখে।</li>
-    <li>ক্লায়েন্ট রাজি হলে অবস্থা <b>লাইভ</b> করুন। সমস্যা হলে <b>বন্ধ</b> করলেই আগের থিমে ফেরত।</li>
+    <li>কোড লাইভ হলে "কোড" ঘরে ✓ দেখাবে। প্রজেক্টের নিজের দোকানে ডিজাইন নিজে থেকেই চালু হয় — সাবডোমেইনের লিংক আর প্যানেলের লগইন ক্লায়েন্টকে দিন। ক্লায়েন্টের আগে থেকে চালু দোকান হলে <b>প্রিভিউ লিংক</b> পাঠান — ক্রেতারা তখনো আগের ডিজাইন দেখে।</li>
+    <li>ক্লায়েন্ট রাজি হলে ডোমেইন কিনে/যোগ করে দোকানে লাগান। সমস্যা হলে <b>বন্ধ</b> করলেই আগের থিমে ফেরত।</li>
   </ol>
+);
+
+/** প্রজেক্টের জন্য নতুন দোকান (সাবডোমেইন + অ্যাডমিন প্যানেল) */
+const NewShopFields = ({ keyHint, open }: { keyHint?: string; open: boolean }) => (
+  <fieldset class="ct-newshop" style="border:1px dashed #cbd5e1;border-radius:12px;padding:12px;margin:6px 0">
+    <legend style="padding:0 6px;font-weight:600">প্রজেক্টের দোকান (সাবডোমেইন)</legend>
+    <label style="display:flex;gap:8px;align-items:center;font-weight:500"><input type="checkbox" name="new_shop" value="1" checked={open} /> নতুন দোকান বানান — অ্যাডমিন প্যানেলসহ পুরো সিস্টেম</label>
+    <label>দোকানের ঠিকানা (সাবডোমেইন)</label>
+    <input type="text" name="new_slug" maxlength={30} pattern="[a-z0-9][a-z0-9-]{1,28}[a-z0-9]" placeholder={keyHint || "joysemiz"} />
+    <small class="sa-muted">খালি রাখলে key-টাই ঠিকানা হবে → <code>{keyHint || "key"}.sellxbd.com</code></small>
+    <label>দোকানের নাম</label><input type="text" name="new_name" maxlength={60} placeholder="খালি রাখলে ক্লায়েন্টের নাম" />
+    <label>প্যানেলে লগইনের ইমেইল (ঐচ্ছিক — খালি রাখলে একটা ঠিকানা বানানো হবে, পরে বদলানো যায়)</label>
+    <input type="email" name="new_email" maxlength={120} placeholder="client@gmail.com" />
+    <small class="sa-muted">পাসওয়ার্ড নিজে তৈরি হয়ে একবার দেখাবে। দোকান সাধারণ নিয়মে চলে (প্যাকেজ রিচার্জ হলে অর্ডার চালু)।</small>
+  </fieldset>
 );
 
 const ProjectForm = ({ p, action }: { p?: CustomProject; action: string }) => (
@@ -48,7 +66,8 @@ const ProjectForm = ({ p, action }: { p?: CustomProject; action: string }) => (
     {!p && <><label>key (কোডের ফোল্ডার — ইংরেজি ছোট হাতের অক্ষর, সংখ্যা, -)</label><input type="text" name="key" required pattern="[a-z][a-z0-9-]{1,29}" maxlength={30} placeholder="rojoni" /></>}
     <label>ক্লায়েন্টের নাম</label><input type="text" name="client_name" value={p?.client_name ?? ""} maxlength={80} required />
     <label>ক্লায়েন্টের মোবাইল</label><input type="tel" name="client_phone" value={p?.client_phone ?? ""} maxlength={20} />
-    <label>দোকানের slug (যেমন rojonifashion — না খোলা থাকলে পরে দিন)</label><input type="text" name="shop_slug" value={p?.shop_slug ?? ""} maxlength={40} />
+    {!p && <NewShopFields open />}
+    <label>{p ? "দোকানের slug" : "অথবা ক্লায়েন্টের চালু দোকানের slug (যেমন rojonifashion — দিলে নতুন দোকান হবে না)"}</label><input type="text" name="shop_slug" value={p?.shop_slug ?? ""} maxlength={40} />
     <label>প্যাকেজ</label>
     <input type="text" name="package" value={p?.package ?? ""} maxlength={40} list="ct-packages" />
     <datalist id="ct-packages">{PACKAGES.map((x) => <option value={x} />)}</datalist>
@@ -100,11 +119,30 @@ const ListPage = ({ rows }: { rows: CustomProject[] }) => {
   );
 };
 
-const DetailPage = ({ p, preview, siteUrl }: { p: CustomProject; preview: string | null; siteUrl: string | null }) => (
+const DetailPage = ({ p, preview, siteUrl, canEnter }: { p: CustomProject; preview: string | null; siteUrl: string | null; canEnter: boolean }) => (
   <div class="sa-grid-2">
     <Card title={`${p.key} — ${p.client_name}`}>
       <ProjectForm p={p} action={`/super/custom-designs/${p.id}`} />
     </Card>
+    {p.shop_slug ? (
+      <Card title="প্রজেক্টের দোকান">
+        <div class="sa-form">
+          <p><b>{p.shop_name || p.shop_slug}</b> — <code>{siteUrl?.replace(/^https?:\/\//, "")}</code></p>
+          {siteUrl && <a class="sa-btn" href={siteUrl} target="_blank" rel="noopener">সাইট দেখুন ↗</a>}
+          {siteUrl && <a class="sa-btn" href={`${siteUrl.replace(/\/$/, "")}/admin/login`} target="_blank" rel="noopener">প্যানেলের লগইন পেজ ↗</a>}
+          {canEnter && <form method="post" action={`/super/shops/${p.shop_id}/impersonate`} target="_blank"><button class="sa-btn sa-btn-accent">পাসওয়ার্ড ছাড়া প্যানেলে ঢুকুন ↗</button></form>}
+          <a class="sa-btn sa-btn-ghost" href={`/super/shops/${p.shop_id}`}>দোকানের বিস্তারিত (ডোমেইন, পাসওয়ার্ড রিসেট)</a>
+          <small class="sa-muted">ডোমেইন কেনার আগে এই সাবডোমেইনেই ক্লায়েন্টকে সাইট আর প্যানেল দেখান। পরে দোকানের প্যানেল → ডোমেইন থেকে ডোমেইন লাগালে সব লিংক সেখানে চলে যায়।</small>
+        </div>
+      </Card>
+    ) : (
+      <Card title="প্রজেক্টের দোকান বানান">
+        <form method="post" action={`/super/custom-designs/${p.id}/shop`} class="sa-form">
+          <NewShopFields keyHint={p.key} open />
+          <button class="sa-btn sa-btn-primary">দোকান বানান</button>
+        </form>
+      </Card>
+    )}
     <Card title="প্রিভিউ আর লাইভ">
       <div class="sa-form">
         <p>কোড: {hasCode(p.key)
@@ -142,10 +180,76 @@ async function readBody(c: PCtx) {
     due_date: /^\d{4}-\d{2}-\d{2}$/.test(due) ? due : null,
     notes: str(b.notes, 3000),
     status: (str(b.status, 10) in CT_STATUS ? str(b.status, 10) : "design") as CustomProject["status"],
+    new_shop: b.new_shop === "1",
+    new_slug: str(b.new_slug, 30).toLowerCase(),
+    new_name: str(b.new_name, 60),
+    new_email: str(b.new_email, 120).toLowerCase(),
   };
 }
 
+type NewShop = { slug: string; name: string; email: string; phone: string };
+
+/** নতুন দোকান বানানো (সাইনআপের মতো, কিন্তু সুপার অ্যাডমিন থেকে — যাচাই করা ধরা হয়, নমুনা পণ্য ছাড়া) */
+async function createProjectShop(c: PCtx, h: Helpers, f: NewShop): Promise<{ id: string; slug: string; email: string; password: string } | { error: string }> {
+  const db = c.env.PLATFORM_DB;
+  const slugErr = validateSlug(f.slug);
+  if (slugErr) return { error: `দোকানের ঠিকানা: ${slugErr}` };
+  if (await slugTaken(c.env, f.slug)) return { error: `"${f.slug}.${c.env.PLATFORM_DOMAIN}" ঠিকানা আগেই নেওয়া — অন্যটা দিন, অথবা চালু দোকান হলে নিচে slug দিন।` };
+  const email = f.email || `${f.slug}@client.${c.env.PLATFORM_DOMAIN}`;
+  if (f.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email)) return { error: "ইমেইল ঠিক নেই।" };
+  const phone = normalizePhone(f.phone) || "";
+  const dup = await db.prepare("SELECT slug FROM shops WHERE deleted_at IS NULL AND demo_niche IS NULL AND (lower(owner_email) = ? OR (? != '' AND owner_phone = ?)) LIMIT 1")
+    .bind(email, phone, phone).first<{ slug: string }>();
+  if (dup) return { error: `এই ক্লায়েন্টের ইমেইল/মোবাইলে আগেই দোকান আছে: ${dup.slug} — নতুন না বানিয়ে সেই slug দিন।` };
+  const id = crypto.randomUUID();
+  await db.prepare(
+    `INSERT INTO shops (id, slug, name, owner_name, owner_phone, owner_email, status, trial_ends_at, trial_orders_left, plan, email_verified, phone_verified)
+     VALUES (?, ?, ?, ?, ?, ?, 'active', NULL, 0, 'free', 1, 1)`,
+  ).bind(id, f.slug, f.name, f.name, phone || null, email).run();
+  const password = h.readablePassword();
+  await c.env.SHOP.getByName(id).setupShop({
+    shopId: id, shopName: f.name, ownerName: f.name, ownerEmail: email, ownerPhone: phone, passwordHash: await hashPassword(password), seedDemo: false,
+  });
+  clearShopCache();
+  return { id, slug: f.slug, email, password };
+}
+
 const LIST_SQL = "SELECT p.*, s.slug AS shop_slug, s.name AS shop_name FROM custom_projects p LEFT JOIN shops s ON s.id = p.shop_id";
+
+/** দোকান তৈরির পর একবারই — সাইট, প্যানেলের লগইন, পাসওয়ার্ড আর ক্লায়েন্টকে পাঠানোর মেসেজ */
+const ShopReady = ({ projectId, keyName, client, phone, site, login, email, password, live }: {
+  projectId: number; keyName: string; client: string; phone: string; site: string; login: string; email: string; password: string; live: boolean;
+}) => {
+  const msg = `আসসালামু আলাইকুম ${client}, আপনার ওয়েবসাইট তৈরি হয়েছে।\n\nসাইট: ${site}\nঅ্যাডমিন প্যানেল: ${login}\nইমেইল: ${email}\nপাসওয়ার্ড: ${password}\n\nলগইন করে সেটিংস থেকে নিজের পাসওয়ার্ড দিয়ে দিন। ডোমেইন কেনার পর এই সাইটেই লাগানো হবে। — SellxBD`;
+  const p = normalizePhone(phone);
+  const wa = p ? `https://wa.me/${p.replace(/^0/, "880")}?text=${encodeURIComponent(msg)}` : null;
+  const row = (label: string, v: string, big = false) => (
+    <div class="pw-row"><span>{label}</span><code class={big ? "pw-big" : undefined}>{v}</code><button type="button" class="sa-btn sa-btn-sm sa-btn-ghost" data-copy-text={v}><span>কপি</span></button></div>
+  );
+  return (
+    <div class="sa-card pw-card">
+      <h2>✅ প্রজেক্টের দোকান তৈরি হয়েছে</h2>
+      <p class="sa-muted">{keyName} — {client}। {live ? "কাস্টম ডিজাইন এই দোকানে চালু।" : `ডিজাইন বানানো হলে চালু হবে — Claude-কে বলুন: custom-themes/${keyName} প্রজেক্টের ডিজাইন বানাও।`} পুরো অ্যাডমিন প্যানেল আর সিস্টেম সবার মতোই।</p>
+      <div class="pw-rows">{row("সাইট", site)}{row("প্যানেলের লগইন", login)}{row("ইমেইল", email)}{row("পাসওয়ার্ড", password, true)}</div>
+      <p class="pw-warn">⚠️ পাসওয়ার্ড শুধু এখনই দেখা যাচ্ছে — পেজ ছাড়লে আর দেখা যাবে না। দরকার হলে দোকানের পাতা থেকে নতুন পাসওয়ার্ড বানানো যায়।</p>
+      <h3>ক্লায়েন্টকে পাঠানোর মেসেজ</h3>
+      <textarea class="pw-msg" readonly rows={9}>{msg}</textarea>
+      <div class="pw-actions">
+        <button type="button" class="sa-btn" data-copy-text={msg}><span>কপি</span></button>
+        {wa && <a class="sa-btn sa-btn-ghost" href={wa} target="_blank" rel="noopener">WhatsApp-এ পাঠান</a>}
+        <a class="sa-btn sa-btn-ghost" href={site} target="_blank" rel="noopener">সাইট দেখুন ↗</a>
+        <a class="sa-btn sa-btn-ghost" href={`/super/custom-designs/${projectId}`}>← প্রজেক্টে ফিরুন</a>
+      </div>
+    </div>
+  );
+};
+
+function shopReady(c: PCtx, h: Helpers, projectId: number, key: string, client: string, phone: string, r: { slug: string; email: string; password: string }, live: boolean) {
+  c.header("cache-control", "no-store");
+  const site = shopUrl(c.env, r.slug).replace(/\/+$/, "");
+  return h.page(c, `কাস্টম ডিজাইন — ${key}`, "custom-designs",
+    <ShopReady projectId={projectId} keyName={key} client={client} phone={phone} site={site} login={`${site}/admin/login`} email={r.email} password={r.password} live={live} />);
+}
 
 export function registerSuperCustomDesigns(app: Hono<PEnv>, h: Helpers) {
   app.get("/custom-designs", async (c) => {
@@ -162,13 +266,23 @@ export function registerSuperCustomDesigns(app: Hono<PEnv>, h: Helpers) {
     if (!f.client_name) { h.flash(c, "error", "ক্লায়েন্টের নাম দিন।"); return c.redirect("/super/custom-designs", 303); }
     if (await db.prepare("SELECT 1 FROM custom_projects WHERE key = ?").bind(f.key).first()) { h.flash(c, "error", `"${f.key}" নামে প্রজেক্ট আগেই আছে।`); return c.redirect("/super/custom-designs", 303); }
     let shopId: string | null = null;
+    let made: { slug: string; email: string; password: string } | null = null;
     if (f.shop_slug) {
       shopId = (await db.prepare("SELECT id FROM shops WHERE slug = ?").bind(f.shop_slug).first<{ id: string }>())?.id ?? null;
       if (!shopId) { h.flash(c, "error", `"${f.shop_slug}" নামে কোনো দোকান নেই।`); return c.redirect("/super/custom-designs", 303); }
+    } else if (f.new_shop) {
+      const r = await createProjectShop(c, h, { slug: f.new_slug || f.key, name: f.new_name || f.client_name, email: f.new_email, phone: f.client_phone });
+      if ("error" in r) { h.flash(c, "error", r.error); return c.redirect("/super/custom-designs", 303); }
+      shopId = r.id; made = r;
+      await h.audit(c, "custom_design.shop", "shop", r.id, `${f.key}: ${r.slug}`);
     }
-    const r = await db.prepare(`INSERT INTO custom_projects (key, client_name, client_phone, shop_id, package, price, paid, due_date, notes, preview_token) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`)
-      .bind(f.key, f.client_name, f.client_phone, shopId, f.package, f.price, f.paid, f.due_date, f.notes, newToken()).first<{ id: number }>();
+    // প্রজেক্টের নিজের দোকানে কোড থাকলে ডিজাইন সাথে সাথে চালু (দোকানটা শুধু এই ক্লায়েন্টের)
+    const status = made && hasCode(f.key) ? "live" : "design";
+    const r = await db.prepare(`INSERT INTO custom_projects (key, client_name, client_phone, shop_id, package, price, paid, due_date, notes, status, preview_token) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`)
+      .bind(f.key, f.client_name, f.client_phone, shopId, f.package, f.price, f.paid, f.due_date, f.notes, status, newToken()).first<{ id: number }>();
+    if (made) clearShopCache();
     await h.audit(c, "custom_design.create", "custom_project", String(r!.id), `${f.key} — ${f.client_name}`);
+    if (made) return shopReady(c, h, r!.id, f.key, f.client_name, f.client_phone, made, status === "live");
     h.flash(c, "ok", `প্রজেক্ট "${f.key}" খোলা হয়েছে। এবার Claude-কে বলুন: custom-themes/${f.key} প্রজেক্টের ডিজাইন বানাও।`);
     return c.redirect(`/super/custom-designs/${r!.id}`, 303);
   });
@@ -179,7 +293,7 @@ export function registerSuperCustomDesigns(app: Hono<PEnv>, h: Helpers) {
     if (!p) return h.page(c, "পাওয়া যায়নি", "custom-designs", <p>এই প্রজেক্ট নেই।</p>, 404);
     const preview = p.shop_slug && hasCode(p.key) ? shopUrl(c.env, p.shop_slug, `/?__ct=${p.preview_token}`) : null;
     const siteUrl = p.shop_slug ? shopUrl(c.env, p.shop_slug) : null;
-    return h.page(c, `কাস্টম ডিজাইন — ${p.key}`, "custom-designs", <DetailPage p={p} preview={preview} siteUrl={siteUrl} />);
+    return h.page(c, `কাস্টম ডিজাইন — ${p.key}`, "custom-designs", <DetailPage p={p} preview={preview} siteUrl={siteUrl} canEnter={h.allowed(c, "shop.impersonate")} />);
   });
 
   app.post("/custom-designs/:id{[0-9]+}", async (c) => {
@@ -208,6 +322,24 @@ export function registerSuperCustomDesigns(app: Hono<PEnv>, h: Helpers) {
     await h.audit(c, "custom_design.update", "custom_project", String(id), `${old.key}: ${CT_STATUS[old.status]} → ${CT_STATUS[f.status]}${shopId ? ` · shop ${f.shop_slug}` : ""}`);
     h.flash(c, "ok", f.status !== old.status && f.status === "live" ? `"${old.key}" এখন দোকানে লাইভ (১ মিনিটের মধ্যে সবাই দেখবে)।` : "সেভ হয়েছে।");
     return c.redirect(back, 303);
+  });
+
+  app.post("/custom-designs/:id{[0-9]+}/shop", async (c) => {
+    if (!h.allowed(c, "settings")) return h.forbidden(c);
+    const db = c.env.PLATFORM_DB;
+    const id = toInt(c.req.param("id"));
+    const p = await db.prepare("SELECT * FROM custom_projects WHERE id = ?").bind(id).first<CustomProject>();
+    if (!p) return c.redirect("/super/custom-designs", 303);
+    const back = `/super/custom-designs/${id}`;
+    if (p.shop_id) { h.flash(c, "error", "এই প্রজেক্টে আগেই দোকান আছে।"); return c.redirect(back, 303); }
+    const f = await readBody(c);
+    const r = await createProjectShop(c, h, { slug: f.new_slug || p.key, name: f.new_name || p.client_name, email: f.new_email, phone: p.client_phone });
+    if ("error" in r) { h.flash(c, "error", r.error); return c.redirect(back, 303); }
+    const live = hasCode(p.key);
+    await db.prepare(`UPDATE custom_projects SET shop_id = ?, status = CASE WHEN ? THEN 'live' ELSE status END, updated_at = datetime('now') WHERE id = ?`).bind(r.id, live ? 1 : 0, id).run();
+    clearShopCache();
+    await h.audit(c, "custom_design.shop", "shop", r.id, `${p.key}: ${r.slug}`);
+    return shopReady(c, h, id, p.key, p.client_name, p.client_phone, r, live);
   });
 
   app.post("/custom-designs/:id{[0-9]+}/token", async (c) => {

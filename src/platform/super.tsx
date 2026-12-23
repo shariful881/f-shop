@@ -1250,4 +1250,4 @@ registerSuperVisitors(superApp, { page, allowed, forbidden, audit });
 registerSuperDomainSale(superApp, { page, allowed, forbidden, flash, audit });
 registerSuperVoice(superApp, { page, allowed, forbidden, flash, audit });
 registerSuperBackup(superApp, { page, allowed, forbidden, flash, audit });
-registerSuperCustomDesigns(superApp, { page, allowed, forbidden, flash, audit });
+registerSuperCustomDesigns(superApp, { page, allowed, forbidden, flash, audit, readablePassword });

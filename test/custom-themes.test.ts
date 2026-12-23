@@ -179,3 +179,60 @@ describe("এক পণ্যের সাইট (semiz)", () => {
     expect(await r.text()).not.toContain('id="order-form"');
   });
 });
+
+describe("প্রজেক্টের নিজের দোকান (সাবডোমেইন + প্যানেল)", () => {
+  afterEach(async () => {
+    await env.PLATFORM_DB.prepare("DELETE FROM shops WHERE slug IN ('joysemiz', 'semiz', 'later-shop')").run();
+    clearShopCache();
+  });
+
+  it("প্রজেক্ট খোলার সাথে দোকান তৈরি, ডিজাইন চালু, মালিক প্যানেলে লগইন করতে পারে", async () => {
+    const sb = await superBrowser();
+    const r = await sb.fetch("/super/custom-designs", { method: "POST", base: P, body: new URLSearchParams({
+      key: "semiz", client_name: "জয় সেমিজ", client_phone: "01811111111", new_shop: "1", new_slug: "joysemiz", new_email: "joy@client.test",
+    }) } as RequestInit);
+    expect(r.status).toBe(200);
+    const html = await r.text();
+    expect(html).toContain("প্রজেক্টের দোকান তৈরি হয়েছে");
+    expect(html).toContain("joysemiz.ourdomain.com");
+    const pw = /class="pw-big">([^<]+)</.exec(html)![1]!;
+    expect(r.headers.get("cache-control")).toContain("no-store");
+
+    const shop = await env.PLATFORM_DB.prepare("SELECT id, name, owner_email, plan, email_verified FROM shops WHERE slug = 'joysemiz'").first<any>();
+    expect(shop).toMatchObject({ name: "জয় সেমিজ", owner_email: "joy@client.test", plan: "free", email_verified: 1 });
+    const proj = await env.PLATFORM_DB.prepare("SELECT status, shop_id FROM custom_projects WHERE key = 'semiz'").first<any>();
+    expect(proj).toEqual({ status: "live", shop_id: shop.id });
+
+    // সাবডোমেইনে ডিজাইন চালু, আর অ্যাডমিন প্যানেলে লগইন
+    const b = new Browser();
+    const home = await b.fetch("/", { base: "https://joysemiz.ourdomain.com" } as RequestInit);
+    expect(home.status).toBe(200);
+    expect(await home.text()).toContain("ct-semiz");
+    const login = await b.fetch("/admin/login", { method: "POST", base: "https://joysemiz.ourdomain.com", body: new URLSearchParams({ email: "joy@client.test", password: pw }) } as RequestInit);
+    expect(login.status).toBe(303);
+    const panel = await b.fetch("/admin", { base: "https://joysemiz.ourdomain.com" } as RequestInit);
+    expect(panel.status).toBe(200);
+
+    // প্রজেক্টের পাতায় দোকানের কার্ড
+    const id = (await env.PLATFORM_DB.prepare("SELECT id FROM custom_projects WHERE key = 'semiz'").first<{ id: number }>())!.id;
+    const detail = await (await sb.fetch(`/super/custom-designs/${id}`, { base: P } as RequestInit)).text();
+    expect(detail).toContain("পাসওয়ার্ড ছাড়া প্যানেলে ঢুকুন");
+  });
+
+  it("নেওয়া ঠিকানা আটকায়; প্রজেক্ট পরে দোকান বানাতে পারে (কোড না থাকলে ডিজাইন চালু হয় না)", async () => {
+    const sb = await superBrowser();
+    const post = (path: string, data: Record<string, string>) => sb.fetch(path, { method: "POST", base: P, body: new URLSearchParams(data) } as RequestInit);
+    const taken = (await env.PLATFORM_DB.prepare("SELECT slug FROM shops WHERE id = ?").bind(DEMO_SHOP_ID).first<{ slug: string }>())!.slug;
+    expect((await post("/super/custom-designs", { key: "notyet", client_name: "করিম", new_shop: "1", new_slug: taken })).status).toBe(303);
+    expect(await env.PLATFORM_DB.prepare("SELECT COUNT(*) n FROM custom_projects").first("n")).toBe(0);
+
+    await post("/super/custom-designs", { key: "notyet", client_name: "করিম" });
+    const id = (await env.PLATFORM_DB.prepare("SELECT id FROM custom_projects WHERE key = 'notyet'").first<{ id: number }>())!.id;
+    const r = await post(`/super/custom-designs/${id}/shop`, { new_slug: "later-shop" });
+    expect(r.status).toBe(200);
+    expect(await r.text()).toContain("later-shop@client.ourdomain.com");
+    const proj = await env.PLATFORM_DB.prepare("SELECT status, shop_id FROM custom_projects WHERE id = ?").bind(id).first<any>();
+    expect(proj.status).toBe("design");
+    expect(proj.shop_id).toBeTruthy();
+  });
+});
