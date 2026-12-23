@@ -43,6 +43,7 @@ import m0033 from "../../migrations/shop/0033_order_notes.sql";
 import m0034 from "../../migrations/shop/0034_spam.sql";
 import m0035 from "../../migrations/shop/0035_order_geo.sql";
 import m0036 from "../../migrations/shop/0036_auto_call.sql";
+import m0037 from "../../migrations/shop/0037_blocked_orders.sql";
 import { MirrorImageStore, QuotaImageStore, r2Key, R2_CACHE, SqlImageStore, type ImageStore } from "./lib/images";
 import { pushToShop } from "./lib/push";
 import { nextReminder } from "./lib/order-notes";
@@ -91,6 +92,7 @@ export const SHOP_MIGRATIONS: [string, string][] = [
   ["0034_spam", m0034],
   ["0035_order_geo", m0035],
   ["0036_auto_call", m0036],
+  ["0037_blocked_orders", m0037],
 ];
 
 export type SetupInput = {

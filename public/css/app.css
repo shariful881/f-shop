@@ -792,3 +792,8 @@ html body .px-bottom-cart i { display: inline-flex; align-items: center; justify
 /* কাস্টম ডিজাইনের প্রিভিউ বার (সুপার অ্যাডমিনের প্রিভিউ লিংক) */
 .ct-preview-bar{position:sticky;top:0;z-index:2000;background:#1e1b4b;color:#e0e7ff;font-size:.88rem;text-align:center;padding:8px 12px;line-height:1.5}
 .ct-preview-bar a{color:#fde68a;font-weight:700;margin-left:6px}
+/* অর্ডার আটকালে দোকানে যোগাযোগের বাটন */
+.alert-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.alert-actions .btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; border-radius: 10px; font-weight: 700; font-size: .92rem; text-decoration: none; border: 0; color: #fff; }
+.alert-actions .alert-call { background: #0f766e; }
+.alert-actions .alert-wa { background: #16a34a; }

@@ -123,8 +123,18 @@ describe("স্ট্যাটাস বদলের নিয়ম", () => {
   });
 });
 
-describe("নিয়ম ৪: ফেক বা বাতিল = স্থায়ী ব্লক", () => {
-  it.each(["fake", "cancelled"])("%s করলে নম্বর আর ডিভাইস ব্ল্যাকলিস্টে যায়, আর অর্ডার দিতে পারে না", async (to) => {
+describe("নিয়ম ৪: ফেক = স্থায়ী ব্লক; বাতিলে শুধু সেটিং চালু থাকলে", () => {
+  it("বাতিল করলে শুরুতে ব্লক হয় না, ক্রেতা আবার অর্ডার দিতে পারে", async () => {
+    const a = await adminBrowser();
+    const b = new Browser();
+    const o = await orderAs(b, "01712345678");
+    await setStatus(a, o.id, "cancelled");
+    expect((await DB.prepare("SELECT COUNT(*) n FROM blacklist_entries").first<{ n: number }>())!.n).toBe(0);
+    expect((await b.order({ phone: "01712345678" })).status).toBe(303);
+  });
+
+  it.each(["fake", "cancelled"])("%s করলে (বাতিলে 'বাতিলেও ব্লক করো' চালু) নম্বর আর ডিভাইস ব্ল্যাকলিস্টে যায়, আর অর্ডার দিতে পারে না", async (to) => {
+    await DB.prepare("INSERT INTO settings (key, value) VALUES ('block_cancelled', '1') ON CONFLICT(key) DO UPDATE SET value = '1'").run();
     const a = await adminBrowser();
     const b = new Browser();
     const o = await orderAs(b, "01712345678");

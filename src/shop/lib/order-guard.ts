@@ -26,19 +26,55 @@ export const MSG_BLOCKED = (contact: string) =>
 export const MSG_PENDING = (contact: string) =>
   `আপনার আগের অর্ডারটি এখনো কনফার্মের অপেক্ষায় আছে। কনফার্ম হলে আবার অর্ডার দিতে পারবেন। দরকার হলে যোগাযোগ করুন: ${contact}`;
 
+export const MSG_REPEAT = (contact: string) =>
+  `আপনি কিছুক্ষণ আগেই অর্ডার করেছেন। আবার অর্ডার করতে চাইলে আমাদের সাথে যোগাযোগ করুন: ${contact}`;
+
+/** আটকানোর কারণ — অসম্পূর্ণ অর্ডারের তালিকায় দোকানদার এটা দেখে */
+export type GuardReason = "blocked" | "pending" | "duplicate" | "repeat";
+export const GUARD_REASON_LABEL: Record<GuardReason, string> = {
+  blocked: "ব্লক করা নম্বর/মোবাইল",
+  pending: "আগের অর্ডার কনফার্ম হয়নি",
+  duplicate: "একই পণ্য আবার (ডুপ্লিকেট)",
+  repeat: "অল্প সময়ে আবার অর্ডার",
+};
+
+/** "অর্ডার সুরক্ষা" সেটিংস — ফাঁকা থাকলে ডিফল্ট */
+export function guardConfig(s: Settings) {
+  const hours = (v: string | undefined, d: number) => Math.min(720, Math.max(1, parseInt(v || "", 10) || d));
+  return {
+    pending: s.guard_pending !== "0",
+    same: s.guard_same !== "0",
+    sameHours: hours(s.guard_same_hours, 24),
+    other: s.guard_other === "1",
+    otherHours: hours(s.guard_other_hours, 72),
+    message: (s.guard_msg || "").trim(),
+    buttons: s.guard_buttons !== "0",
+    blockCancelled: s.block_cancelled === "1",
+  };
+}
+
+export type GuardResult = { ok: true } | { ok: false; reason: GuardReason; message: string };
+
 /**
- * নিয়ম ৩ আর ৪:
- * - নম্বর বা ডিভাইস ব্ল্যাকলিস্টে থাকলে অর্ডার নয়
- * - একই নম্বর বা একই ডিভাইসের কোনো অর্ডার "নতুন" অবস্থায় থাকলে নতুন অর্ডার নয়
+ * অর্ডার সুরক্ষা:
+ * - নম্বর বা ডিভাইস ব্ল্যাকলিস্টে থাকলে অর্ডার নয় (সবসময়)
+ * - একই নম্বর/ডিভাইসের কোনো অর্ডার "নতুন" অবস্থায় থাকলে নতুন অর্ডার নয় (চালু/বন্ধ)
+ * - একই পণ্য X ঘণ্টার মধ্যে আবার নয় (চালু/বন্ধ)
+ * - যেকোনো পণ্য Y ঘণ্টার মধ্যে আবার নয় (শুরুতে বন্ধ)
+ * বাতিল/ফেক অর্ডার সময়ের হিসাবে ধরা হয় না।
  */
 export async function checkOrderGuards(
   db: D1Database,
   phone: string,
   deviceIds: string[],
   s: Settings,
-): Promise<{ ok: true } | { ok: false; reason: "blocked" | "pending"; message: string }> {
+  productIds: number[] = [],
+): Promise<GuardResult> {
   const contact = s.contact_phone || "";
+  const g = guardConfig(s);
+  const own = (fallback: string) => g.message || fallback;
   const dph = deviceIds.map(() => "?").join(",");
+  const who = `(o.phone = ? ${deviceIds.length ? `OR o.device_id IN (${dph})` : ""})`;
 
   const blocked = await db
     .prepare(
@@ -50,15 +86,27 @@ export async function checkOrderGuards(
     .first();
   if (blocked) return { ok: false, reason: "blocked", message: MSG_BLOCKED(contact) };
 
-  const pending = await db
-    .prepare(
-      `SELECT 1 FROM orders
-       WHERE status = 'new' AND (phone = ? ${deviceIds.length ? `OR device_id IN (${dph})` : ""})
-       LIMIT 1`,
-    )
-    .bind(phone, ...deviceIds)
-    .first();
-  if (pending) return { ok: false, reason: "pending", message: MSG_PENDING(contact) };
+  if (g.pending) {
+    const pending = await db.prepare(`SELECT 1 FROM orders o WHERE o.status = 'new' AND ${who} LIMIT 1`).bind(phone, ...deviceIds).first();
+    if (pending) return { ok: false, reason: "pending", message: own(MSG_PENDING(contact)) };
+  }
+
+  const recent = `o.status NOT IN ('cancelled', 'fake') AND ${who} AND o.created_at >= datetime('now', ?)`;
+  const ids = [...new Set(productIds.filter((x) => x > 0))];
+  if (g.same && ids.length) {
+    const dup = await db
+      .prepare(
+        `SELECT 1 FROM orders o JOIN order_items i ON i.order_id = o.id
+         WHERE ${recent} AND i.product_id IN (${ids.map(() => "?").join(",")}) LIMIT 1`,
+      )
+      .bind(phone, ...deviceIds, `-${g.sameHours} hours`, ...ids)
+      .first();
+    if (dup) return { ok: false, reason: "duplicate", message: own(MSG_REPEAT(contact)) };
+  }
+  if (g.other) {
+    const again = await db.prepare(`SELECT 1 FROM orders o WHERE ${recent} LIMIT 1`).bind(phone, ...deviceIds, `-${g.otherHours} hours`).first();
+    if (again) return { ok: false, reason: "repeat", message: own(MSG_REPEAT(contact)) };
+  }
 
   return { ok: true };
 }

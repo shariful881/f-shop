@@ -28,7 +28,7 @@ import { PagesPage, SettingsAppearancePage, type PageRow, SettingsCheckoutPage, 
 import { bn, enNum, taka, youtubeId } from "../lib/format";
 import { AccountPage, ForgotPage, ResetPage } from "../views/account";
 import { createResetToken, resetBase, resetUser, sendResetEmail } from "../lib/password-reset";
-import { hitRateLimit, peekRateLimit } from "../lib/order-guard";
+import { guardConfig, hitRateLimit, peekRateLimit } from "../lib/order-guard";
 import { sendPurchase } from "../lib/capi";
 import { CouponsPage, LandingBuilderPage, LandingInfoPage, LandingListPage, ReportsPage, TemplateGalleryPage, type CouponRow, type LandingRow } from "../views/admin";
 import { buildReport, resolveRange } from "../lib/reports";
@@ -510,11 +510,14 @@ admin.get("/orders", async (c) => {
   const history: Record<string, PhoneStat> = {};
   if (phones.length) {
     const { results: h } = await db.prepare(
-      `SELECT phone, COUNT(*) n, SUM(status IN ('confirmed', 'shipped')) good, SUM(status IN ('cancelled', 'fake')) bad,
-              SUM(status = 'new' AND created_at >= datetime('now', '-1 day')) fresh
-       FROM orders WHERE phone IN (${phones.map(() => "?").join(",")}) GROUP BY phone`,
+      `SELECT o.phone, COUNT(*) n, SUM(o.status IN ('confirmed', 'shipped') AND IFNULL(o.outcome, '') <> 'returned') good, SUM(o.status IN ('cancelled', 'fake')) bad,
+              SUM(o.status = 'new' AND o.created_at >= datetime('now', '-1 day')) fresh,
+              SUM(o.outcome = 'returned') ret,
+              SUM(CASE WHEN o.status IN ('confirmed', 'shipped') AND IFNULL(o.outcome, '') <> 'returned'
+                       THEN (SELECT COALESCE(SUM(qty), 0) FROM order_items WHERE order_id = o.id) ELSE 0 END) units
+       FROM orders o WHERE o.phone IN (${phones.map(() => "?").join(",")}) GROUP BY o.phone`,
     ).bind(...phones).all<{ phone: string } & PhoneStat>();
-    for (const r of h) history[r.phone] = { n: r.n, good: r.good, bad: r.bad, fresh: r.fresh };
+    for (const r of h) history[r.phone] = { n: r.n, good: r.good, bad: r.bad, fresh: r.fresh, ret: r.ret ?? 0, units: r.units ?? 0 };
   }
   const risk = await riskMap(c, phones);
   // অর্ডারে সেভ করা রিপোর্ট আগে; না থাকলে (পুরনো অর্ডার) নম্বরের ক্যাশ
@@ -540,7 +543,7 @@ admin.get("/orders", async (c) => {
   const followCount = (await db.prepare(`SELECT COUNT(DISTINCT order_id) n FROM order_notes WHERE remind_at IS NOT NULL AND done_at IS NULL AND remind_at <= ?`).bind(eod).first<{ n: number }>())?.n ?? 0;
 
   return render(c, "অর্ডার", "orders",
-    <OrdersPage itemsText={itemsText} itemImg={itemImg} notes={notes} follow={follow} followCount={followCount} orders={orders} counts={counts} status={status} spamTab={spamTab && !q && !payPending && !follow} spamWeek={spamTab ? await spamWeek(db) : undefined} spamLevel={spamLevel(c.var.settings)} q={q} page={page} range={range} history={history} risk={risk} payPending={payPending} courier={courierSums} crReady={crReady}
+    <OrdersPage blockCancelled={guardConfig(c.var.settings).blockCancelled} itemsText={itemsText} itemImg={itemImg} notes={notes} follow={follow} followCount={followCount} orders={orders} counts={counts} status={status} spamTab={spamTab && !q && !payPending && !follow} spamWeek={spamTab ? await spamWeek(db) : undefined} spamLevel={spamLevel(c.var.settings)} q={q} page={page} range={range} history={history} risk={risk} payPending={payPending} courier={courierSums} crReady={crReady}
       payCount={(await db.prepare("SELECT COUNT(*) n FROM orders WHERE pay_status = 'pending' AND status IN ('new', 'confirmed')").first<{ n: number }>())?.n ?? 0}
       hasMore={results.length > PER_PAGE} couriers={configuredCouriers(c.var.settings)} />);
 });
@@ -576,15 +579,16 @@ admin.get("/orders/phone-history", async (c) => {
   const db = c.env.DB;
   const LIMIT = 20;
   const { results } = await db.prepare(
-    "SELECT id, order_no, status, total, created_at, name, outcome FROM orders WHERE phone = ? ORDER BY id DESC LIMIT ?",
+    "SELECT id, order_no, status, total, created_at, name, outcome, delivery_charge, discount, address, area, courier, consignment_id FROM orders WHERE phone = ? ORDER BY id DESC LIMIT ?",
   ).bind(phone, LIMIT + 1).all<Omit<PhoneHistoryOrder, "items">>();
   const list = results.slice(0, LIMIT);
   const total = results.length > LIMIT ? (await db.prepare("SELECT COUNT(*) n FROM orders WHERE phone = ?").bind(phone).first<{ n: number }>())?.n ?? list.length : list.length;
   const items: Record<number, PhoneHistoryOrder["items"]> = {};
   if (list.length) {
     const { results: it } = await db.prepare(
-      `SELECT order_id, product_name, variant_label, qty FROM order_items WHERE order_id IN (${list.map(() => "?").join(",")}) ORDER BY id`,
-    ).bind(...list.map((o) => o.id)).all<{ order_id: number; product_name: string; variant_label: string | null; qty: number }>();
+      `SELECT i.order_id, i.product_name, i.variant_label, i.qty, i.price, p.image FROM order_items i LEFT JOIN products p ON p.id = i.product_id
+       WHERE i.order_id IN (${list.map(() => "?").join(",")}) ORDER BY i.id`,
+    ).bind(...list.map((o) => o.id)).all<{ order_id: number; product_name: string; variant_label: string | null; qty: number; price: number; image: string | null }>();
     for (const i of it) (items[i.order_id] ??= []).push(i);
   }
   c.header("cache-control", "no-store");
@@ -714,7 +718,7 @@ async function convertView(c: Ctx, row: IncompleteRow, extra: { values?: OrderEd
   };
   const blocked = !!(await db.prepare("SELECT 1 FROM blacklist_entries WHERE type = 'phone' AND value = ?").bind(row.phone).first());
   return { lines, page: render(c, "অর্ডার বানান", "incomplete",
-    <IncompleteConvertPage rowId={row.id} phone={row.phone} options={await manualOptions(db)} values={values} blocked={blocked}
+    <IncompleteConvertPage rowId={row.id} phone={row.phone} options={await manualOptions(db)} values={values} blocked={blocked} blockReason={row.block_reason}
       lines={lines.map((l, i) => ({ key: String(i), name: l.name, label: l.variant_label, price: l.price, image: l.image }))}
       rates={{ inside: deliveryCharge(s, "inside"), outside: deliveryCharge(s, "outside"), freeMin: freeDeliveryMin(s) }}
       confirm={extra.confirm} error={extra.error} errors={extra.errors} />, status) };
@@ -858,7 +862,7 @@ admin.get("/orders/:id{[0-9]+}", async (c) => {
   const [changes, notes] = await Promise.all([orderChanges(db, o.id), orderNotes(db, o.id)]);
   const st = c.var.settings;
   return render(c, o.order_no, "orders",
-    <OrderDetailPage changes={changes} notes={notes} presets={remindPresets()} editCustomer={c.req.query("edit") === "customer"}
+    <OrderDetailPage blockCancelled={guardConfig(c.var.settings).blockCancelled} changes={changes} notes={notes} presets={remindPresets()} editCustomer={c.req.query("edit") === "customer"}
       rates={{ inside: deliveryCharge(st, "inside"), outside: deliveryCharge(st, "outside"), freeMin: freeDeliveryMin(st) }} order={o} items={data.items} history={hist!.results as Order[]} blocked={{ phone: types.includes("phone"), device: types.includes("device") }} couriers={configuredCouriers(c.var.settings)} sms={sms}
       record={{ ...record, risk: riskOf(record.own, record.shared, record.courier) }} wa={waMessages(o, data.items, c.var.settings, await storeOrigin(c))} />);
 });
@@ -872,7 +876,7 @@ export async function applyStatus(c: Ctx, id: number, to: OrderStatus): Promise<
     const short = await checkOrderStock(c.env.DB, id);
     if (short) return { ok: false, message: short };
   }
-  const res = await changeStatus(c.env.DB, id, to);
+  const res = await changeStatus(c.env.DB, id, to, { blockCancelled: guardConfig(c.var.settings).blockCancelled });
   if (!res.ok) return { ok: false, message: res.message };
   later(c, liveOrder(c.env, id, "status", c.var.admin));
   // নতুন ছাড়া অন্য স্ট্যাটাসে গেলে বাকি ফলো-আপ বন্ধ
@@ -2218,6 +2222,11 @@ async function saveSettingsForm(c: Ctx, section: string) {
     v.invoice_barcode = b.invoice_barcode ? "1" : "0";
     v.invoice_image = b.invoice_image ? "1" : "0";
     v.incomplete_capture = b.incomplete_capture ? "1" : "0";
+  }
+  if (has("guard_form")) {
+    for (const k of ["guard_pending", "guard_same", "guard_other", "guard_buttons", "block_cancelled"]) v[k] = b[k] ? "1" : "0";
+    for (const [k, d] of [["guard_same_hours", 24], ["guard_other_hours", 72]] as const) v[k] = String(Math.min(720, Math.max(1, toInt(b[k], d))));
+    v.guard_msg = str(b.guard_msg, 300);
   }
   if (has("max_qty")) v.max_qty = String(Math.min(50, Math.max(1, toInt(b.max_qty, 5))));
   if (has("invoice_size")) v.invoice_size = b.invoice_size === "sticker" ? "sticker" : "a4";

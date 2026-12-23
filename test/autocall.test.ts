@@ -246,7 +246,9 @@ describe("প্যানেলের ফোন (ব্রাউজারে ক
     await J(a, `/admin/phone/calls/${r.id}/answer`);
     await DB.prepare("UPDATE phone_calls SET answered_at = datetime('now', '-600 seconds'), last_ping = datetime('now', '-500 seconds') WHERE id = ?").bind(r.id).run();
     const e = await (await J(a, `/admin/phone/calls/${r.id}/end`)).json() as any;
-    expect(e.duration).toBe(145);
+    // ১০০ সেকেন্ড চলেছে + ৪৫ সেকেন্ড ছাড়; দুই কোয়েরির মাঝে সেকেন্ড পার হলে ±১ হতে পারে
+    expect(e.duration).toBeGreaterThanOrEqual(144);
+    expect(e.duration).toBeLessThanOrEqual(146);
   });
 
   it("আসা কল না ধরলে মিস কল, খরচ নেই; ব্যালেন্স কম হলে বাইরে কল নয়", async () => {

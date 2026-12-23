@@ -122,6 +122,9 @@ describe("নিয়ম ৩: আগের অর্ডার কনফার�
     await b.order({ phone: "01712345678" });
     expect((await b.order({ phone: "01712345678" })).status).toBe(403);
     await DB.prepare("UPDATE orders SET status='confirmed'").run();
+    // একই পণ্য ২৪ ঘণ্টার মধ্যে আবার — শুরুতে আটকায়; সেটিং বন্ধ করলে যায়
+    expect((await b.order({ phone: "01712345678" })).status).toBe(403);
+    await DB.prepare("INSERT INTO settings (key, value) VALUES ('guard_same', '0') ON CONFLICT(key) DO UPDATE SET value = '0'").run();
     expect((await b.order({ phone: "01712345678" })).status).toBe(303);
     expect(await countOrders()).toBe(2);
   });
