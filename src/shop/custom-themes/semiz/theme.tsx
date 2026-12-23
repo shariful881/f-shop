@@ -11,6 +11,7 @@ import { deliveryCharge } from "../../lib/settings";
 import { sanitizeHtml } from "../../lib/sanitize";
 import { MadeBy } from "../../views/pro";
 import { OrderForm } from "../../views/shop";
+import type { Product } from "../../lib/products";
 import type { CustomThemeViews, FooterProps, HeaderProps, LandingProps } from "../types";
 
 /* ---------- লেখা (ক্লায়েন্ট বদলাতে চাইলে এখানেই) ---------- */
@@ -118,13 +119,17 @@ const Footer = ({ s, pages = [] }: FooterProps) => {
 };
 
 /* ---------- রং আর সাইজ — দুই সারিতে বাছাই (জাভাস্ক্রিপ্ট না চললে মূল টাইলগুলোই দেখায়) ---------- */
+const isSize = (xs: string[]) => xs.every((x) => /^(X{0,3}S|M|X{0,3}L|\d{2})$/i.test(x));
+
 function splitVariants(labels: string[]): { sizes: string[]; colors: string[] } | null {
   const parts = labels.map((l) => l.split(" / ").map((x) => x.trim()));
-  if (!parts.length || parts.some((p) => p.length !== 2)) return null;
+  if (!parts.length) return null;
+  // শুধু সাইজ (যেমন কম্বো — রং মেশানো থাকে): M / L / XL
+  if (parts.every((p) => p.length === 1) && isSize(parts.map((p) => p[0]!))) return { sizes: parts.map((p) => p[0]!), colors: [] };
+  if (parts.some((p) => p.length !== 2)) return null;
   const uniq = (i: number) => [...new Set(parts.map((p) => p[i]!))];
   const a = uniq(0), b = uniq(1);
   // সাইজের সারি = যেটায় M/L/XL ধরনের মান
-  const isSize = (xs: string[]) => xs.every((x) => /^(X{0,3}S|M|X{0,3}L|\d{2})$/i.test(x));
   if (isSize(a)) return { sizes: a, colors: b };
   if (isSize(b)) return { sizes: b, colors: a };
   return { sizes: a, colors: b };
@@ -132,16 +137,16 @@ function splitVariants(labels: string[]): { sizes: string[]; colors: string[] } 
 
 const PICKER_JS = `(function(){var f=document.getElementById("order-form");var w=document.querySelector("[data-sz-pick]");if(!f||!w)return;
 var box=f.querySelector("[data-vt]");if(!box)return;box.classList.add("sz-hide-vt");w.hidden=false;
-var sel={size:"",color:""};var order=w.getAttribute("data-order");
+var sel={size:"",color:""};var order=w.getAttribute("data-order");var one=w.getAttribute("data-dims")==="1";
 function apply(){w.querySelectorAll("[data-k]").forEach(function(b){b.classList.toggle("on",sel[b.dataset.k]===b.dataset.v)});
-if(!sel.size||!sel.color)return;var want=order==="cs"?sel.color+" / "+sel.size:sel.size+" / "+sel.color;
+if(!sel.size||(!one&&!sel.color))return;var want=one?sel.size:order==="cs"?sel.color+" / "+sel.size:sel.size+" / "+sel.color;
 var hit=null;f.querySelectorAll("input[name=variant_id]").forEach(function(r){if(r.dataset.label===want)hit=r});
 var msg=w.querySelector("[data-sz-msg]");
 if(hit&&!hit.disabled){hit.checked=true;hit.dispatchEvent(new Event("change",{bubbles:true}));msg.textContent="✓ বাছাই: "+want;msg.className="sz-pick-msg ok"}
-else{f.querySelectorAll("input[name=variant_id]").forEach(function(r){r.checked=false});msg.textContent="এই সাইজ-রং এখন স্টকে নেই — অন্যটা বাছুন";msg.className="sz-pick-msg bad"}}
+else{f.querySelectorAll("input[name=variant_id]").forEach(function(r){r.checked=false});msg.textContent=one?"এই সাইজ এখন স্টকে নেই — অন্যটা বাছুন":"এই সাইজ-রং এখন স্টকে নেই — অন্যটা বাছুন";msg.className="sz-pick-msg bad"}}
 w.addEventListener("click",function(e){var b=e.target.closest("[data-k]");if(!b)return;e.preventDefault();sel[b.dataset.k]=b.dataset.v;apply()});
 document.querySelectorAll("[data-sz-color]").forEach(function(a){a.addEventListener("click",function(){sel.color=a.getAttribute("data-sz-color");apply()})});
-var c=f.querySelector("input[name=variant_id]:checked");if(c){var p=c.dataset.label.split(" / ");if(order==="cs"){sel.color=p[0];sel.size=p[1]}else{sel.size=p[0];sel.color=p[1]}apply()}
+var c=f.querySelector("input[name=variant_id]:checked");if(c){var p=c.dataset.label.split(" / ");if(one){sel.size=p[0]}else if(order==="cs"){sel.color=p[0];sel.size=p[1]}else{sel.size=p[0];sel.color=p[1]}apply()}
 f.addEventListener("submit",function(e){if(f.querySelector("input[name=variant_id]")&&!f.querySelector("input[name=variant_id]:checked")){e.preventDefault();e.stopImmediatePropagation();w.classList.add("sz-pick-err");w.scrollIntoView({behavior:"smooth",block:"center"});setTimeout(function(){w.classList.remove("sz-pick-err")},1600)}},true);
 })();
 (function(){var t=document.querySelector("[data-sz-track]");if(!t)return;var dots=document.querySelectorAll("[data-sz-dot]");
@@ -151,8 +156,31 @@ document.querySelectorAll("[data-sz-thumb]").forEach(function(b,j){b.addEventLis
 (function(){var b=document.querySelector(".sz-sticky"),o=document.getElementById("order");if(!b||!o||!window.IntersectionObserver)return;
 new IntersectionObserver(function(e){b.style.display=e[0].isIntersecting?"none":""}).observe(o)})();`;
 
+/** সাইজ বোতামের ছোট ভেক্টর আইকন — সেমিজের আকার */
+const SizeIcon = () => raw('<svg class="sz-size-ic" viewBox="0 0 32 32" aria-hidden="true"><path d="M10 4v7c0 1.2-1.6 2-2.6 3.2C6.4 15.5 6 17.4 6 19.5V25c0 .8.6 1.4 1.4 1.4h17.2c.8 0 1.4-.6 1.4-1.4v-5.5c0-2.1-.4-4-1.4-5.3C23.6 13 22 12.2 22 11V4"/><path d="M10 11c2.2 3.6 9.8 3.6 12 0"/><path d="M6.2 21.5h19.6"/></svg>');
+/** সাইজ চার্ট থেকে ছোট ইঙ্গিত (যেমন ৩২–৩৪) */
+const sizeHint = (x: string) => T.sizes.find(([k]) => k.toUpperCase() === x.toUpperCase())?.[1] ?? "";
+
+/** একাধিক পণ্য (যেমন ৪ পিস আর ৫ পিসের কম্বো) — বাছার কার্ড */
+const Chooser = ({ list, current, compact = false }: { list: Product[]; current: number; compact?: boolean }) => (
+  <div class={`sz-choose${compact ? " sz-choose-sm" : ""}`}>
+    {list.map((x, i) => (
+      <a href={i === 0 ? "/#order" : `/p/${x.slug}#order`} class={`sz-choice${x.id === current ? " on" : ""}`} aria-current={x.id === current ? "true" : undefined}>
+        <img src={imageUrl(x.image)} alt="" width="88" height="110" loading="lazy" />
+        <span class="sz-choice-t">
+          <b>{x.name}</b>
+          {!compact && x.short_desc && <small>{x.short_desc}</small>}
+          <em>{taka(x.price)}</em>
+        </span>
+        <span class="sz-choice-tick">{x.id === current ? "✓ বাছাই করা" : "এটা নিন"}</span>
+      </a>
+    ))}
+  </div>
+);
+
 /* ---------- ল্যান্ডিং (হোম পেজ) ---------- */
-const Landing = ({ p, variants = [], settings: s, form, closed, cfg, reviews }: LandingProps) => {
+const Landing = ({ p, variants = [], settings: s, form, closed, cfg, reviews, siblings = [] }: LandingProps) => {
+  const many = siblings.length > 1;
   const imgs = [p.image, ...parseGallery(p.gallery_json)].filter((k, i, a): k is string => !!k && a.indexOf(k) === i).slice(0, 8);
   const off = discountPercent(p.price, p.compare_price);
   const split = splitVariants(variants.map((v) => v.label));
@@ -199,6 +227,15 @@ const Landing = ({ p, variants = [], settings: s, form, closed, cfg, reviews }: 
           </div>
         </div>
       </section>
+
+      {many && (
+        <section class="sz-sec sz-soft sz-choose-sec">
+          <div class="sz-wrap">
+            <h2 class="sz-h2">আপনার পছন্দের প্যাকেজ বাছুন</h2>
+            <Chooser list={siblings} current={p.id} />
+          </div>
+        </section>
+      )}
 
       {/* সুবিধা */}
       <section class="sz-sec">
@@ -256,22 +293,32 @@ const Landing = ({ p, variants = [], settings: s, form, closed, cfg, reviews }: 
         <div class="sz-wrap sz-order-in">
           <div class="sz-order-card">
             <h2 class="sz-h2">{T.orderTitle}</h2>
-            <div class="sz-order-prod">
-              <img src={imageUrl(p.image)} alt="" width="72" height="90" loading="lazy" />
-              <div><b>{p.name}</b><Price /></div>
-            </div>
+            {many ? <Chooser list={siblings} current={p.id} compact /> : (
+              <div class="sz-order-prod">
+                <img src={imageUrl(p.image)} alt="" width="72" height="90" loading="lazy" />
+                <div><b>{p.name}</b><Price /></div>
+              </div>
+            )}
             {closed ? <div class="alert alert-error">{closed}</div> : (
               <>
                 {split && (
-                  <div class="sz-pick" data-sz-pick data-order={order} hidden>
+                  <div class="sz-pick" data-sz-pick data-order={order} data-dims={split.colors.length ? "2" : "1"} hidden>
                     <div class="sz-pick-row">
-                      <span class="sz-pick-label">১. সাইজ বাছুন *</span>
-                      <div class="sz-pick-btns">{split.sizes.map((x) => <button type="button" class="sz-opt sz-opt-size" data-k="size" data-v={x}>{x}</button>)}</div>
+                      <span class="sz-pick-label">{split.colors.length ? "১. সাইজ বাছুন *" : "আপনার সাইজ বাছুন *"}</span>
+                      <div class="sz-pick-btns sz-size-btns">{split.sizes.map((x) => (
+                        <button type="button" class="sz-opt sz-opt-size" data-k="size" data-v={x}>
+                          <SizeIcon />
+                          <b>{x}</b>
+                          {sizeHint(x) && <small>{sizeHint(x)}</small>}
+                        </button>
+                      ))}</div>
                     </div>
-                    <div class="sz-pick-row">
-                      <span class="sz-pick-label">২. রং বাছুন *</span>
-                      <div class="sz-pick-btns">{split.colors.map((x) => <button type="button" class="sz-opt" data-k="color" data-v={x}><i style={`background:${swatch(x)}`}></i>{x}</button>)}</div>
-                    </div>
+                    {split.colors.length > 0 && (
+                      <div class="sz-pick-row">
+                        <span class="sz-pick-label">২. রং বাছুন *</span>
+                        <div class="sz-pick-btns">{split.colors.map((x) => <button type="button" class="sz-opt" data-k="color" data-v={x}><i style={`background:${swatch(x)}`}></i>{x}</button>)}</div>
+                      </div>
+                    )}
                     <p class="sz-pick-msg" data-sz-msg aria-live="polite"></p>
                   </div>
                 )}

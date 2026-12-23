@@ -158,3 +158,28 @@ body.ct-semiz {
   .ct-semiz .sz-sticky { display: block; position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 40; background: var(--sz-berry); color: #fff; text-align: center; font-weight: 700; padding: 14px; border-radius: 999px; text-decoration: none; box-shadow: 0 10px 24px -8px rgba(157,23,77,.7); }
   .ct-semiz .sz-foot { padding-bottom: 76px; }
 }
+
+/* প্যাকেজ বাছাই (একাধিক কম্বো) */
+.ct-semiz .sz-choose { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; max-width: 860px; margin: 0 auto; }
+.ct-semiz .sz-choice { position: relative; display: flex; gap: 14px; align-items: center; background: #fff; border: 2px solid var(--sz-line); border-radius: 18px; padding: 12px; text-decoration: none; color: var(--sz-ink); transition: border-color .15s, box-shadow .15s; }
+.ct-semiz .sz-choice:hover { border-color: var(--sz-accent, #db2777); }
+.ct-semiz .sz-choice.on { border-color: var(--sz-berry); box-shadow: 0 10px 24px -16px rgba(157,23,77,.7); background: #fff7fa; }
+.ct-semiz .sz-choice img { width: 76px; height: 95px; object-fit: cover; border-radius: 12px; flex: none; background: var(--sz-blush); }
+.ct-semiz .sz-choice-t { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.ct-semiz .sz-choice-t b { font-size: 1.02rem; line-height: 1.35; }
+.ct-semiz .sz-choice-t small { color: var(--sz-mute); font-size: .85rem; line-height: 1.45; }
+.ct-semiz .sz-choice-t em { font-style: normal; font-weight: 800; color: var(--sz-berry-d); font-size: 1.25rem; }
+.ct-semiz .sz-choice-tick { position: absolute; top: -10px; right: 12px; background: #fff; border: 1px solid var(--sz-line); border-radius: 999px; font-size: .78rem; font-weight: 700; padding: 2px 10px; color: var(--sz-mute); }
+.ct-semiz .sz-choice.on .sz-choice-tick { background: var(--sz-berry); border-color: var(--sz-berry); color: #fff; }
+.ct-semiz .sz-choose-sm { grid-template-columns: 1fr 1fr; gap: 10px; margin: 6px 0 16px; }
+.ct-semiz .sz-choose-sm .sz-choice { flex-direction: column; text-align: center; padding: 14px 8px 10px; gap: 6px; }
+.ct-semiz .sz-choose-sm .sz-choice img { width: 64px; height: 80px; }
+.ct-semiz .sz-choose-sm .sz-choice-t b { font-size: .9rem; }
+
+/* সাইজ বোতাম — ভেক্টর আইকনসহ */
+.ct-semiz .sz-size-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.ct-semiz .sz-opt.sz-opt-size { flex-direction: column; gap: 2px; padding: 10px 6px; min-height: 92px; }
+.ct-semiz .sz-opt-size b { font-size: 1.3rem; line-height: 1.1; }
+.ct-semiz .sz-opt-size small { font-size: .74rem; font-weight: 500; opacity: .8; }
+.ct-semiz .sz-size-ic { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; color: var(--sz-berry); }
+.ct-semiz .sz-opt.on .sz-size-ic { color: #fff; }

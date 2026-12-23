@@ -35,7 +35,7 @@ export type HeaderProps = { s: Settings; cfg: Cfg; cartCount: number; nav: NavCa
 export type FooterProps = { s: Settings; cfg: Cfg; nav: NavCat[]; pages?: NavPage[] };
 export type HomeProps = { s: Settings; cfg: Cfg; sections: HomeSection[]; picked: Map<number, Product>; latest: Product[] };
 /** ল্যান্ডিং পেজ (/p/slug, আর single থিমে হোম পেজ) — অর্ডার ফর্ম ভুল হলে এটাই আবার আসে */
-export type LandingProps = { p: Product; variants?: Variant[]; settings: Settings; form?: FormState; closed?: string; cfg?: Cfg; reviews?: unknown };
+export type LandingProps = { p: Product; variants?: Variant[]; settings: Settings; form?: FormState; closed?: string; cfg?: Cfg; reviews?: unknown; siblings?: Product[] };
 export type CardProps = { p: Product; cfg?: Cfg };
 
 /** ভিউ — যেটা দেওয়া নেই সেটা মূল থিমের */

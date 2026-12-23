@@ -236,3 +236,28 @@ describe("প্রজেক্টের নিজের দোকান (সা
     expect(proj.shop_id).toBeTruthy();
   });
 });
+
+describe("semiz: দুই রকম কম্বো আর শুধু সাইজ", () => {
+  it("দুটো পণ্য থাকলে বাছার কার্ড; শুধু সাইজের ভ্যারিয়েন্টে আইকনসহ সাইজ বোতাম; অর্ডার হয়", async () => {
+    await DB.prepare("UPDATE products SET is_active = 0 WHERE id > 2").run();
+    await DB.prepare("UPDATE products SET is_active = 1, sort_order = id WHERE id IN (1, 2)").run();
+    await DB.prepare("DELETE FROM product_variants WHERE product_id IN (1, 2)").run();
+    for (const pid of [1, 2]) for (const [i, sz] of ["M", "L", "XL"].entries())
+      await DB.prepare("INSERT INTO product_variants (product_id, label, price, active, sort_order) VALUES (?, ?, NULL, 1, ?)").bind(pid, sz, i).run();
+    await project("semiz", "live");
+    const b = new Browser();
+    const html = await (await b.get("/")).text();
+    expect(html).toContain("আপনার পছন্দের প্যাকেজ বাছুন");
+    expect((html.match(/class="sz-choice on"/g) || []).length).toBe(2); // উপরে আর অর্ডার ফর্মে
+    expect(html).toContain('data-dims="1"');
+    expect(html).toContain("sz-size-ic");
+    expect(html).not.toContain('data-k="color"');
+    const p2 = (await DB.prepare("SELECT slug FROM products WHERE id = 2").first<{ slug: string }>())!.slug;
+    const other = await (await b.get(`/p/${p2}`)).text();
+    expect(other).toContain('name="product_id" value="2"');
+    const v = (await DB.prepare("SELECT id FROM product_variants WHERE product_id = 1 AND label = 'XL'").first<{ id: number }>())!.id;
+    const ok = await b.order({ variant_id: v });
+    expect(ok.status).toBeLessThan(400);
+    expect(await DB.prepare("SELECT variant_label FROM order_items ORDER BY id DESC LIMIT 1").first("variant_label")).toBe("XL");
+  });
+});

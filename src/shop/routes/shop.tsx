@@ -134,13 +134,17 @@ shop.get("/", async (c) => {
 async function renderLanding(c: Ctx, p: Product, form?: FormState, status: 200 | 422 | 429 | 403 = 200, home = false) {
   const s = c.var.settings;
   const Landing = customThemeOf(s)?.Landing ?? LandingPage;
+  // এক পণ্যের কাস্টম সাইটে একাধিক পণ্য (যেমন দুই রকম কম্বো) থাকলে বাছার জন্য সবগুলো
+  const siblings = customMetaOf(s)?.single
+    ? (await c.env.DB.prepare("SELECT * FROM products WHERE is_active = 1 ORDER BY sort_order, id LIMIT 6").all<Product>()).results
+    : undefined;
   const variants = variantsForSale(p, await productVariants(c.env.DB, p.id));
   const cfg = themeConfig(s);
   const head = pixel(c, [{ name: "ViewContent", id: newEventId("vc"), params: { ...productData([p]), content_name: p.name } }]);
   return page(c,
     <Layout title={home ? s.seo_title || p.meta_title || p.headline || p.name : p.meta_title || p.headline || p.name} settings={s} cartCount={readCart(c).length} head={head} nav={c.var.navCats} pages={c.var.navPages} bare {...landingChrome(p.landing_json)}
       description={p.meta_description || p.short_desc || undefined} ogImage={new URL(imageUrl(p.image), publicUrl(c)).toString()}>
-      <Landing p={p} variants={variants} settings={s} form={form} cfg={cfg}
+      <Landing p={p} variants={variants} settings={s} form={form} cfg={cfg} siblings={siblings}
         reviews={reviewsOn(c) && cfg.rv_landing === "1" && (p.rating_count ?? 0) > 0 ? <ReviewsBlock reviews={await productReviews(c.env.DB, p.id, reviewLimit(cfg))} avg={p.rating_avg ?? 0} count={p.rating_count ?? 0} slug={p.slug} cfg={cfg} /> : undefined} closed={!c.var.shopState.accepting ? ordersClosedMessage(s.contact_phone || "") : soldOut(p) ? SOLD_OUT_MSG : undefined} />
     </Layout>,
     status,
