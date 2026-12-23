@@ -205,8 +205,8 @@ describe("প্রজেক্টের নিজের দোকান (সা
     const pw = /class="pw-big">([^<]+)</.exec(html)![1]!;
     expect(r.headers.get("cache-control")).toContain("no-store");
 
-    const shop = await env.PLATFORM_DB.prepare("SELECT id, name, owner_email, plan, email_verified FROM shops WHERE slug = 'joysemiz'").first<any>();
-    expect(shop).toMatchObject({ name: "জয় সেমিজ", owner_email: "joy@client.test", plan: "free", email_verified: 1 });
+    const shop = await env.PLATFORM_DB.prepare("SELECT id, name, owner_email, plan, email_verified, status, trial_orders_left FROM shops WHERE slug = 'joysemiz'").first<any>();
+    expect(shop).toMatchObject({ name: "জয় সেমিজ", owner_email: "joy@client.test", plan: "free", email_verified: 1, status: "trial", trial_orders_left: 20 });
     const proj = await env.PLATFORM_DB.prepare("SELECT status, shop_id FROM custom_projects WHERE key = 'semiz'").first<any>();
     expect(proj).toEqual({ status: "live", shop_id: shop.id });
 
@@ -269,5 +269,31 @@ describe("semiz: দুই রকম কম্বো আর শুধু সা�
     const ok = await b.order({ variant_id: v });
     expect(ok.status).toBeLessThan(400);
     expect(await DB.prepare("SELECT variant_label FROM order_items ORDER BY id DESC LIMIT 1").first("variant_label")).toBe("XL");
+  });
+});
+
+
+describe("প্রজেক্টের দোকানে টেস্ট অর্ডার", () => {
+  afterEach(async () => {
+    await env.PLATFORM_DB.prepare("DELETE FROM shops WHERE slug = 'tt-shop'").run();
+    clearShopCache();
+  });
+  it("প্যাকেজ ছাড়া দোকানে টেস্ট ট্রায়াল চালু হয়, অর্ডার নেওয়া চালু; প্যাকেজওয়ালা দোকানে হাত দেয় না", async () => {
+    const sb = await superBrowser();
+    const post = (path: string, data: Record<string, string>) => sb.fetch(path, { method: "POST", base: P, body: new URLSearchParams(data) } as RequestInit);
+    await post("/super/custom-designs", { key: "semiz", client_name: "জয়", new_shop: "1", new_slug: "tt-shop" });
+    const shopId = (await env.PLATFORM_DB.prepare("SELECT id FROM shops WHERE slug = 'tt-shop'").first<{ id: string }>())!.id;
+    const pid = (await env.PLATFORM_DB.prepare("SELECT id FROM custom_projects WHERE key = 'semiz'").first<{ id: number }>())!.id;
+    // ট্রায়াল শেষ ধরে নিই → প্যাকেজ ছাড়া
+    await env.PLATFORM_DB.prepare("UPDATE shops SET status = 'active', trial_ends_at = NULL, trial_orders_left = 0 WHERE id = ?").bind(shopId).run();
+    clearShopCache();
+    const page = await (await sb.fetch(`/super/custom-designs/${pid}`, { base: P } as RequestInit)).text();
+    expect(page).toContain("টেস্ট অর্ডার চালু করুন");
+    await post(`/super/custom-designs/${pid}/test-trial`, {});
+    expect(await env.PLATFORM_DB.prepare("SELECT status || ':' || trial_orders_left FROM shops WHERE id = ?").bind(shopId).first("status || ':' || trial_orders_left")).toBe("trial:20");
+    // প্যাকেজ আছে → বদলায় না
+    await env.PLATFORM_DB.prepare("UPDATE shops SET status = 'active', plan = 'grow' WHERE id = ?").bind(shopId).run();
+    await post(`/super/custom-designs/${pid}/test-trial`, {});
+    expect(await env.PLATFORM_DB.prepare("SELECT status FROM shops WHERE id = ?").bind(shopId).first("status")).toBe("active");
   });
 });

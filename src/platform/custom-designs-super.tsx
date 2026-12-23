@@ -28,11 +28,16 @@ export type CustomProject = {
   package: string; price: number; paid: number; status: "design" | "review" | "live" | "paused";
   due_date: string | null; notes: string; preview_token: string; created_at: string; updated_at: string;
   shop_slug?: string | null; shop_name?: string | null;
+  shop_status?: string | null; shop_plan?: string | null; shop_trial_ends?: string | null; shop_trial_left?: number | null;
 };
 
 export const CT_STATUS: Record<CustomProject["status"], string> = { design: "বানানো চলছে", review: "ক্লায়েন্ট দেখছে", live: "লাইভ", paused: "বন্ধ" };
 const STATUS_CLS: Record<CustomProject["status"], string> = { design: "", review: "sa-badge-warn", live: "sa-badge-ok", paused: "" };
 const PACKAGES = ["বেসিক", "স্ট্যান্ডার্ড", "প্রিমিয়াম"];
+
+/** ক্লায়েন্টকে দেখানোর সময় টেস্ট অর্ডার দেওয়া যায় — ছোট ট্রায়াল (সাধারণ ট্রায়ালের নিয়মেই শেষ হয়, তারপর প্যাকেজ রিচার্জ লাগে) */
+export const TEST_TRIAL_DAYS = 7;
+export const TEST_TRIAL_ORDERS = 20;
 
 const newToken = () => [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join("");
 const hasCode = (key: string) => Object.prototype.hasOwnProperty.call(CUSTOM_META, key);
@@ -57,7 +62,7 @@ const NewShopFields = ({ keyHint, open }: { keyHint?: string; open: boolean }) =
     <label>দোকানের নাম</label><input type="text" name="new_name" maxlength={60} placeholder="খালি রাখলে ক্লায়েন্টের নাম" />
     <label>প্যানেলে লগইনের ইমেইল (ঐচ্ছিক — খালি রাখলে একটা ঠিকানা বানানো হবে, পরে বদলানো যায়)</label>
     <input type="email" name="new_email" maxlength={120} placeholder="client@gmail.com" />
-    <small class="sa-muted">পাসওয়ার্ড নিজে তৈরি হয়ে একবার দেখাবে। দোকান সাধারণ নিয়মে চলে (প্যাকেজ রিচার্জ হলে অর্ডার চালু)।</small>
+    <small class="sa-muted">পাসওয়ার্ড নিজে তৈরি হয়ে একবার দেখাবে। টেস্ট অর্ডারের জন্য {TEST_TRIAL_DAYS} দিন / {TEST_TRIAL_ORDERS}টা কনফার্ম অর্ডারের ট্রায়াল চালু থাকে; তারপর সাধারণ নিয়মে (প্যাকেজ রিচার্জ হলে অর্ডার চালু)।</small>
   </fieldset>
 );
 
@@ -131,6 +136,14 @@ const DetailPage = ({ p, preview, siteUrl, canEnter }: { p: CustomProject; previ
           {siteUrl && <a class="sa-btn" href={siteUrl} target="_blank" rel="noopener">সাইট দেখুন ↗</a>}
           {siteUrl && <a class="sa-btn" href={`${siteUrl.replace(/\/$/, "")}/admin/login`} target="_blank" rel="noopener">প্যানেলের লগইন পেজ ↗</a>}
           {canEnter && <form method="post" action={`/super/shops/${p.shop_id}/impersonate`} target="_blank"><button class="sa-btn sa-btn-accent">পাসওয়ার্ড ছাড়া প্যানেলে ঢুকুন ↗</button></form>}
+          <p class="sa-muted" style="margin:4px 0 0">অর্ডার: {p.shop_status === "trial"
+            ? <>টেস্ট ট্রায়াল চলছে — {p.shop_trial_ends ? `${p.shop_trial_ends.slice(0, 10)} পর্যন্ত` : ""}, আর {bn(p.shop_trial_left ?? 0)}টা কনফার্ম অর্ডার</>
+            : p.shop_plan === "free" ? "বন্ধ — প্যাকেজ রিচার্জ হয়নি" : "চালু (প্যাকেজ আছে)"}</p>
+          {p.shop_status === "active" && p.shop_plan === "free" && (
+            <form method="post" action={`/super/custom-designs/${p.id}/test-trial`}>
+              <button class="sa-btn">টেস্ট অর্ডার চালু করুন ({bn(TEST_TRIAL_DAYS)} দিন / {bn(TEST_TRIAL_ORDERS)}টা অর্ডার)</button>
+            </form>
+          )}
           <a class="sa-btn sa-btn-ghost" href={`/super/shops/${p.shop_id}`}>দোকানের বিস্তারিত (ডোমেইন, পাসওয়ার্ড রিসেট)</a>
           <small class="sa-muted">ডোমেইন কেনার আগে এই সাবডোমেইনেই ক্লায়েন্টকে সাইট আর প্যানেল দেখান। পরে দোকানের প্যানেল → ডোমেইন থেকে ডোমেইন লাগালে সব লিংক সেখানে চলে যায়।</small>
         </div>
@@ -204,8 +217,8 @@ async function createProjectShop(c: PCtx, h: Helpers, f: NewShop): Promise<{ id:
   const id = crypto.randomUUID();
   await db.prepare(
     `INSERT INTO shops (id, slug, name, owner_name, owner_phone, owner_email, status, trial_ends_at, trial_orders_left, plan, email_verified, phone_verified)
-     VALUES (?, ?, ?, ?, ?, ?, 'active', NULL, 0, 'free', 1, 1)`,
-  ).bind(id, f.slug, f.name, f.name, phone || null, email).run();
+     VALUES (?, ?, ?, ?, ?, ?, 'trial', datetime('now', '+' || ? || ' days'), ?, 'free', 1, 1)`,
+  ).bind(id, f.slug, f.name, f.name, phone || null, email, TEST_TRIAL_DAYS, TEST_TRIAL_ORDERS).run();
   const password = h.readablePassword();
   await c.env.SHOP.getByName(id).setupShop({
     shopId: id, shopName: f.name, ownerName: f.name, ownerEmail: email, ownerPhone: phone, passwordHash: await hashPassword(password), seedDemo: false,
@@ -214,7 +227,7 @@ async function createProjectShop(c: PCtx, h: Helpers, f: NewShop): Promise<{ id:
   return { id, slug: f.slug, email, password };
 }
 
-const LIST_SQL = "SELECT p.*, s.slug AS shop_slug, s.name AS shop_name FROM custom_projects p LEFT JOIN shops s ON s.id = p.shop_id";
+const LIST_SQL = "SELECT p.*, s.slug AS shop_slug, s.name AS shop_name, s.status AS shop_status, s.plan AS shop_plan, s.trial_ends_at AS shop_trial_ends, s.trial_orders_left AS shop_trial_left FROM custom_projects p LEFT JOIN shops s ON s.id = p.shop_id";
 
 /** দোকান তৈরির পর একবারই — সাইট, প্যানেলের লগইন, পাসওয়ার্ড আর ক্লায়েন্টকে পাঠানোর মেসেজ */
 const ShopReady = ({ projectId, keyName, client, phone, site, login, email, password, live }: {
@@ -340,6 +353,24 @@ export function registerSuperCustomDesigns(app: Hono<PEnv>, h: Helpers) {
     clearShopCache();
     await h.audit(c, "custom_design.shop", "shop", r.id, `${p.key}: ${r.slug}`);
     return shopReady(c, h, id, p.key, p.client_name, p.client_phone, r, live);
+  });
+
+  app.post("/custom-designs/:id{[0-9]+}/test-trial", async (c) => {
+    if (!h.allowed(c, "settings")) return h.forbidden(c);
+    const id = toInt(c.req.param("id"));
+    const back = `/super/custom-designs/${id}`;
+    const p = await c.env.PLATFORM_DB.prepare("SELECT shop_id FROM custom_projects WHERE id = ?").bind(id).first<{ shop_id: string | null }>();
+    if (!p?.shop_id) { h.flash(c, "error", "আগে প্রজেক্টের দোকান বানান।"); return c.redirect(back, 303); }
+    // শুধু প্যাকেজ ছাড়া চালু দোকানে — টাকা দেওয়া প্যাকেজ বা স্থগিত দোকানে হাত দেয় না
+    const r = await c.env.PLATFORM_DB.prepare(
+      `UPDATE shops SET status = 'trial', trial_ends_at = datetime('now', '+' || ? || ' days'), trial_orders_left = ?, status_changed_at = datetime('now')
+       WHERE id = ? AND status = 'active' AND plan = 'free'`,
+    ).bind(TEST_TRIAL_DAYS, TEST_TRIAL_ORDERS, p.shop_id).run();
+    if (!r.meta.changes) { h.flash(c, "error", "এই দোকানে টেস্ট ট্রায়াল দেওয়া যায় না (প্যাকেজ আছে বা দোকান স্থগিত)।"); return c.redirect(back, 303); }
+    clearShopCache();
+    await h.audit(c, "custom_design.test_trial", "shop", p.shop_id, `${TEST_TRIAL_DAYS} দিন / ${TEST_TRIAL_ORDERS} অর্ডার`);
+    h.flash(c, "ok", `টেস্ট অর্ডার চালু — ${TEST_TRIAL_DAYS} দিন বা ${TEST_TRIAL_ORDERS}টা কনফার্ম অর্ডার পর্যন্ত। তারপর প্যাকেজ রিচার্জ হলে অর্ডার চলবে।`);
+    return c.redirect(back, 303);
   });
 
   app.post("/custom-designs/:id{[0-9]+}/token", async (c) => {
