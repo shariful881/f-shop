@@ -209,3 +209,37 @@ body.ct-semiz {
   .ct-semiz .sz-pcard-price strong { font-size: 1.2rem; }
   .ct-semiz .sz-pcard-btn { font-size: .9rem; padding: 9px; }
 }
+
+/* পণ্যের বিবরণ — অ্যাপের মতো কার্ড */
+.ct-semiz .sz-dsec { padding-top: 28px; }
+.ct-semiz .sz-dcards { display: grid; gap: 14px; }
+.ct-semiz .sz-dcard { background: #fff; border: 1px solid var(--sz-line); border-radius: 20px; padding: 16px 16px 14px; box-shadow: 0 10px 26px -22px rgba(157,23,77,.55); }
+.ct-semiz .sz-dcard-h { display: flex; align-items: center; gap: 10px; font-size: 1.08rem; margin: 0 0 12px; line-height: 1.35; }
+.ct-semiz .sz-dcard-h small { margin-left: auto; font-size: .72rem; font-weight: 600; color: var(--sz-mute); background: var(--sz-blush); border-radius: 999px; padding: 2px 8px; }
+.ct-semiz .sz-dcard-ic { width: 38px; height: 38px; border-radius: 12px; background: var(--sz-blush2); color: var(--sz-berry); display: grid; place-items: center; flex: none; }
+.ct-semiz .sz-dcard-b { color: var(--sz-ink); font-size: .95rem; line-height: 1.7; }
+.ct-semiz .sz-dcard-b > p { margin: 0 0 8px; color: var(--sz-mute); }
+.ct-semiz .sz-ticks { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ct-semiz .sz-ticks li { display: flex; gap: 10px; align-items: flex-start; background: var(--sz-blush); border-radius: 12px; padding: 10px 12px; }
+.ct-semiz .sz-ticks .sz-ic { color: #16a34a; width: 18px; height: 18px; stroke-width: 2.4; margin-top: 4px; }
+.ct-semiz .sz-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ct-semiz .sz-tile { background: linear-gradient(160deg, #fff 0%, var(--sz-blush) 100%); border: 1px solid var(--sz-line); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 4px; }
+.ct-semiz .sz-tile b { color: var(--sz-berry-d); font-size: .95rem; }
+.ct-semiz .sz-tile span { color: var(--sz-mute); font-size: .86rem; line-height: 1.55; }
+.ct-semiz .sz-spec { margin: 0; border: 1px solid var(--sz-line); border-radius: 14px; overflow: hidden; }
+.ct-semiz .sz-spec div { display: flex; justify-content: space-between; gap: 12px; padding: 11px 14px; }
+.ct-semiz .sz-spec div:nth-child(odd) { background: var(--sz-blush); }
+.ct-semiz .sz-spec dt { color: var(--sz-mute); font-size: .9rem; flex: none; }
+.ct-semiz .sz-spec dd { margin: 0; font-weight: 600; text-align: right; font-size: .92rem; }
+.ct-semiz .sz-offer { margin-top: 16px; display: flex; align-items: center; gap: 14px; background: linear-gradient(120deg, var(--sz-berry-d), var(--sz-berry) 60%, #e11d74); color: #fff; border-radius: 20px; padding: 16px 18px; box-shadow: 0 16px 32px -18px rgba(157,23,77,.8); }
+.ct-semiz .sz-offer-ic { width: 46px; height: 46px; border-radius: 14px; background: rgba(255,255,255,.18); display: grid; place-items: center; flex: none; }
+.ct-semiz .sz-offer-ic .sz-ic { width: 26px; height: 26px; }
+.ct-semiz .sz-offer b { font-size: 1.05rem; }
+.ct-semiz .sz-offer p { margin: 2px 0 0; font-size: .92rem; line-height: 1.55; opacity: .95; }
+.ct-semiz .sz-offer .sz-btn { margin-left: auto; background: #fff; color: var(--sz-berry-d); box-shadow: none; white-space: nowrap; }
+@media (max-width: 600px) {
+  .ct-semiz .sz-dcard { padding: 14px 12px 12px; border-radius: 18px; }
+  .ct-semiz .sz-tiles { grid-template-columns: 1fr; }
+  .ct-semiz .sz-offer { flex-wrap: wrap; }
+  .ct-semiz .sz-offer .sz-btn { width: 100%; margin-left: 0; }
+}

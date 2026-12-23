@@ -306,3 +306,20 @@ describe("প্রজেক্টের দোকানে টেস্ট অ�
     expect(await env.PLATFORM_DB.prepare("SELECT status FROM shops WHERE id = ?").bind(shopId).first("status")).toBe("active");
   });
 });
+
+describe("semiz: পণ্যের বিবরণ কার্ডে", () => {
+  it("h2 ধরে কার্ড, 'নাম: মান' লিস্ট তথ্যের সারি, বোল্ড অনুচ্ছেদ টাইল, অফার ব্যানার; সাধারণ সুবিধা লুকায়", async () => {
+    const html = `<h2>যাদের জন্য</h2><ul><li>যারা সারাদিন পরতে পারেন না</li></ul><h2>পার্থক্য</h2><p><b>নরম কাপড়:</b> টানলে বাড়ে</p><h2>পণ্যের তথ্য</h2><ul><li>প্যাকে: ৩ পিস</li><li>সাইজ: M / L / XL</li></ul><p><b>অফার:</b> মাত্র ৯৯৯ টাকা</p>`;
+    await DB.prepare("UPDATE products SET details_html = ?, features = 'নরম গেঞ্জি কাপড়' WHERE id = 1").bind(html).run();
+    await project("semiz", "live");
+    const slug = (await DB.prepare("SELECT slug FROM products WHERE id = 1").first<{ slug: string }>())!.slug;
+    const page = await (await new Browser().get(`/${slug}`)).text();
+    expect((page.match(/class="sz-dcard"/g) || []).length).toBe(3);
+    expect(page).toContain('<dl class="sz-spec"><div><dt>প্যাকে</dt><dd>৩ পিস</dd></div>');
+    expect(page).toContain('<div class="sz-tile"><b>নরম কাপড়</b><span>টানলে বাড়ে</span></div>');
+    expect(page).toContain("sz-offer");
+    expect(page).toContain("মাত্র ৯৯৯ টাকা");
+    expect(page).not.toContain("sz-feats"); // সাধারণ সুবিধাগুলো নয়
+    expect(page).toContain("নরম গেঞ্জি কাপড়"); // পণ্যের নিজের বৈশিষ্ট্য উপরে
+  });
+});
