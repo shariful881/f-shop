@@ -68,7 +68,7 @@ describe("একই নম্বরের অর্ডার — ব্যাজ
     const html = await (await a.get("/admin/orders?status=new")).text();
     expect(html).toContain(`data-ph-open="01711111111" data-ph-order="${cur}"`);
     expect(html).toContain("ph-badge ph-bad");
-    expect(html).toContain("৩টা অর্ডার");
+    expect(html).toContain("আগে <b>১টা</b> বাতিল/ফেক");
     expect(html).toContain("ডুপ্লিকেট?");
     expect(html).not.toContain('data-ph-open="01799999999"');
     expect(html).toContain('id="ph-dlg"');
@@ -84,10 +84,28 @@ describe("একই নম্বরের অর্ডার — ব্যাজ
     const res = await a.get(`/admin/orders/phone-history?phone=01711111111&order=${cur}`);
     expect(res.status).toBe(200);
     const html = await res.text();
-    for (const s of ["P1", "P2", "P3", "পিরিয়ড প্যান্টি", "(L)", "× ২", "ওয়াল শেলফ", "শিপড", "বাতিল", "নতুন", "এই অর্ডার", "is-cur", "/admin/orders?q=01711111111"]) expect(html).toContain(s);
+    for (const s of ["P1", "P2", "P3", "পিরিয়ড প্যান্টি", "(L)", "২ × ৳৫৯৯", "৳১,১৯৮", "ওয়াল শেলফ", "পুরনো ক্রেতা — সাবধানে", "প্রথম অর্ডার", "শিপড", "বাতিল", "নতুন", "এই অর্ডার", "is-cur", "/admin/orders?q=01711111111"]) expect(html).toContain(s);
     expect(html).toMatch(/মোট অর্ডার<\/small><b>৩/);
     expect(html).toMatch(/মোট কেনা<\/small><b>৳৫৬০/);
+    expect(html).toMatch(/মোট পণ্য নিয়েছে<\/small><b>২টা/);
     expect((await a.get("/admin/orders/phone-history?phone=abc")).status).toBe(400);
+  });
+
+  it("পুরনো ভালো ক্রেতার ব্যাজে কতবার কেনা আর কয়টা পণ্য; ফেরত থাকলে হলুদ", async () => {
+    const o1 = await addOrder("G1", "01733333333", "shipped", "2026-01-05 04:00:00");
+    const o2 = await addOrder("G2", "01733333333", "confirmed", "2026-02-05 04:00:00");
+    await addOrder("G3", "01733333333", "new");
+    await DB.prepare("INSERT INTO order_items (order_id, product_name, price, qty) VALUES (?, 'ক', 100, 2), (?, 'খ', 100, 1)").bind(o1, o2).run();
+    const a = await adminBrowser();
+    let html = await (await a.get("/admin/orders?status=new")).text();
+    expect(html).toContain("ph-badge ph-good");
+    expect(html).toContain("পুরনো ক্রেতা · <b>২ বার</b> কেনা · ৩টা পণ্য");
+    await DB.prepare("UPDATE orders SET outcome = 'returned' WHERE id = ?").bind(o1).run();
+    html = await (await a.get("/admin/orders?status=new")).text();
+    expect(html).toContain("ph-badge ph-warn");
+    expect(html).toContain("<b>১ বার</b> কেনা · ১টা পণ্য");
+    expect(html).toContain("১টা ফেরত");
+    expect(html).toContain("· ১টা পণ্য");
   });
 });
 

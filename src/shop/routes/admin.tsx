@@ -510,11 +510,14 @@ admin.get("/orders", async (c) => {
   const history: Record<string, PhoneStat> = {};
   if (phones.length) {
     const { results: h } = await db.prepare(
-      `SELECT phone, COUNT(*) n, SUM(status IN ('confirmed', 'shipped')) good, SUM(status IN ('cancelled', 'fake')) bad,
-              SUM(status = 'new' AND created_at >= datetime('now', '-1 day')) fresh
-       FROM orders WHERE phone IN (${phones.map(() => "?").join(",")}) GROUP BY phone`,
+      `SELECT o.phone, COUNT(*) n, SUM(o.status IN ('confirmed', 'shipped') AND IFNULL(o.outcome, '') <> 'returned') good, SUM(o.status IN ('cancelled', 'fake')) bad,
+              SUM(o.status = 'new' AND o.created_at >= datetime('now', '-1 day')) fresh,
+              SUM(o.outcome = 'returned') ret,
+              SUM(CASE WHEN o.status IN ('confirmed', 'shipped') AND IFNULL(o.outcome, '') <> 'returned'
+                       THEN (SELECT COALESCE(SUM(qty), 0) FROM order_items WHERE order_id = o.id) ELSE 0 END) units
+       FROM orders o WHERE o.phone IN (${phones.map(() => "?").join(",")}) GROUP BY o.phone`,
     ).bind(...phones).all<{ phone: string } & PhoneStat>();
-    for (const r of h) history[r.phone] = { n: r.n, good: r.good, bad: r.bad, fresh: r.fresh };
+    for (const r of h) history[r.phone] = { n: r.n, good: r.good, bad: r.bad, fresh: r.fresh, ret: r.ret ?? 0, units: r.units ?? 0 };
   }
   const risk = await riskMap(c, phones);
   // অর্ডারে সেভ করা রিপোর্ট আগে; না থাকলে (পুরনো অর্ডার) নম্বরের ক্যাশ
@@ -576,15 +579,16 @@ admin.get("/orders/phone-history", async (c) => {
   const db = c.env.DB;
   const LIMIT = 20;
   const { results } = await db.prepare(
-    "SELECT id, order_no, status, total, created_at, name, outcome FROM orders WHERE phone = ? ORDER BY id DESC LIMIT ?",
+    "SELECT id, order_no, status, total, created_at, name, outcome, delivery_charge, discount, address, area, courier, consignment_id FROM orders WHERE phone = ? ORDER BY id DESC LIMIT ?",
   ).bind(phone, LIMIT + 1).all<Omit<PhoneHistoryOrder, "items">>();
   const list = results.slice(0, LIMIT);
   const total = results.length > LIMIT ? (await db.prepare("SELECT COUNT(*) n FROM orders WHERE phone = ?").bind(phone).first<{ n: number }>())?.n ?? list.length : list.length;
   const items: Record<number, PhoneHistoryOrder["items"]> = {};
   if (list.length) {
     const { results: it } = await db.prepare(
-      `SELECT order_id, product_name, variant_label, qty FROM order_items WHERE order_id IN (${list.map(() => "?").join(",")}) ORDER BY id`,
-    ).bind(...list.map((o) => o.id)).all<{ order_id: number; product_name: string; variant_label: string | null; qty: number }>();
+      `SELECT i.order_id, i.product_name, i.variant_label, i.qty, i.price, p.image FROM order_items i LEFT JOIN products p ON p.id = i.product_id
+       WHERE i.order_id IN (${list.map(() => "?").join(",")}) ORDER BY i.id`,
+    ).bind(...list.map((o) => o.id)).all<{ order_id: number; product_name: string; variant_label: string | null; qty: number; price: number; image: string | null }>();
     for (const i of it) (items[i.order_id] ??= []).push(i);
   }
   c.header("cache-control", "no-store");

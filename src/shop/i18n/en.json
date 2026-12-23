@@ -4165,5 +4165,18 @@
  "কোডের মেয়াদ শেষ — নতুন কোড পাঠান": "Code expired — send a new code",
  "অনেকবার ভুল হয়েছে — নতুন কোড পাঠান": "Too many wrong tries — send a new code",
  "কোড মেলেনি — আবার দেখে লিখুন (আর {n} বার চেষ্টা করা যাবে)": "Code didn't match — check and try again ({n} tries left)",
- "১ মিনিট পরে আবার পাঠাতে পারবেন": "You can send again in 1 minute"
+ "১ মিনিট পরে আবার পাঠাতে পারবেন": "You can send again in 1 minute",
+ "ক্রেতার আগের অর্ডার": "Customer's past orders",
+ "পুরনো ভালো ক্রেতা": "Returning good customer",
+ "পুরনো ক্রেতা — সাবধানে": "Returning customer — be careful",
+ "আগে বাতিল/ফেক আছে": "Has cancelled/fake orders",
+ "এখনো কিছু নেয়নি": "Hasn't received anything yet",
+ "হাতে পেয়েছে": "Received",
+ "মোট পণ্য নিয়েছে": "Total items received",
+ "প্রথম অর্ডার {x}": "First order {x}",
+ "পুরনো ক্রেতা": "Returning customer",
+ "বার": "times",
+ "কেনা": "bought",
+ "সর্বশেষ {n}টা দেখানো হচ্ছে (হিসাবও এগুলোর)।": "Showing the latest {n} (totals are for these).",
+ "টা বাতিল/ফেক": " cancelled/fake"
 }
