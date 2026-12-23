@@ -307,3 +307,53 @@ body.ct-semiz {
 .ct-semiz .sz-pick:not(.sz-need) .sz-pick-hint { background: #f0fdf4; border-color: #bbf7d0; color: #15803d; }
 @media (prefers-reduced-motion: reduce) { .ct-semiz .sz-pick.sz-need, .ct-semiz .sz-pick-hint em { animation: none; } }
 .ct-semiz .sz-pick-msg.ok { display: none; }
+
+/* ---------- হোম: রং দেখা, কাছ থেকে, কাদের জন্য, ডেলিভারি, শেষ ডাক ---------- */
+.ct-semiz .sz-view { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 28px; align-items: center; max-width: 900px; margin: 0 auto; }
+.ct-semiz .sz-view-main { margin: 0; position: relative; border-radius: 22px; overflow: hidden; background: #f6efe9; box-shadow: 0 16px 40px -22px rgba(80,20,50,.45); }
+.ct-semiz .sz-view-main img { display: block; width: 100%; height: auto; aspect-ratio: 600/1064; object-fit: cover; }
+.ct-semiz .sz-view-main figcaption { position: absolute; left: 12px; bottom: 12px; background: rgba(255,255,255,.92); border-radius: 999px; padding: 5px 14px; font-weight: 700; font-size: .9rem; color: var(--sz-ink); }
+.ct-semiz .sz-view-ctl > b { display: block; margin: 14px 0 8px; font-size: .95rem; color: var(--sz-mute); }
+.ct-semiz .sz-view-ctl > b:first-child { margin-top: 0; }
+.ct-semiz .sz-view-colors { display: flex; flex-wrap: wrap; gap: 10px; }
+.ct-semiz .sz-view-colors button { display: flex; flex-direction: column; align-items: center; gap: 5px; background: none; border: 0; padding: 0; cursor: pointer; font: inherit; color: var(--sz-ink); font-size: .85rem; }
+.ct-semiz .sz-view-colors i { width: 42px; height: 42px; border-radius: 50%; box-shadow: inset 0 0 0 2px rgba(255,255,255,.85), 0 0 0 2px var(--sz-line); transition: box-shadow .15s, transform .15s; }
+.ct-semiz .sz-view-colors button.on i { box-shadow: inset 0 0 0 3px #fff, 0 0 0 3px var(--sz-berry); transform: scale(1.06); }
+.ct-semiz .sz-view-colors button.on span { font-weight: 700; color: var(--sz-berry-d); }
+.ct-semiz .sz-view-sides { display: inline-flex; background: var(--sz-blush); border-radius: 999px; padding: 4px; gap: 4px; }
+.ct-semiz .sz-view-sides button { border: 0; background: none; border-radius: 999px; padding: 8px 18px; font: inherit; font-weight: 600; color: var(--sz-mute); cursor: pointer; }
+.ct-semiz .sz-view-sides button.on { background: #fff; color: var(--sz-berry-d); box-shadow: 0 2px 8px -3px rgba(80,20,50,.35); }
+
+.ct-semiz .sz-close { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+.ct-semiz .sz-close-card { margin: 0; background: #fff; border: 1px solid var(--sz-line); border-radius: 18px; overflow: hidden; }
+.ct-semiz .sz-close-card img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; }
+.ct-semiz .sz-close-card figcaption { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 3px; }
+.ct-semiz .sz-close-card b { font-size: .95rem; color: var(--sz-berry-d); }
+.ct-semiz .sz-close-card span { font-size: .84rem; color: var(--sz-mute); line-height: 1.45; }
+
+.ct-semiz .sz-for { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.ct-semiz .sz-for li { display: flex; gap: 10px; align-items: flex-start; background: #fff; border: 1px solid var(--sz-line); border-radius: 14px; padding: 12px 14px; line-height: 1.5; }
+.ct-semiz .sz-for .sz-ic { flex: none; width: 22px; height: 22px; padding: 3px; border-radius: 50%; background: var(--sz-blush2); color: var(--sz-berry); margin-top: 1px; }
+
+.ct-semiz .sz-ship { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+.ct-semiz .sz-ship > div { background: #fff; border: 1px solid var(--sz-line); border-radius: 16px; padding: 16px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.ct-semiz .sz-ship .sz-ic { width: 28px; height: 28px; color: var(--sz-berry); }
+.ct-semiz .sz-ship strong { font-size: 1.5rem; color: var(--sz-berry-d); }
+.ct-semiz .sz-ship small { color: var(--sz-mute); }
+
+.ct-semiz .sz-endcta { background: linear-gradient(135deg, var(--sz-berry-d), var(--sz-berry)); color: #fff; text-align: center; }
+.ct-semiz .sz-endcta h2 { color: #fff; margin: 0 0 8px; font-size: 1.5rem; }
+.ct-semiz .sz-endcta p { opacity: .92; margin: 0 0 18px; }
+.ct-semiz .sz-endcta .sz-btn { background: #fff; color: var(--sz-berry-d); }
+.ct-semiz .sz-endcall { display: flex; align-items: center; justify-content: center; gap: 6px; color: #fff; margin-top: 14px; font-weight: 600; text-decoration: none; }
+.ct-semiz .sz-endcall .sz-ic { width: 18px; height: 18px; }
+
+@media (max-width: 860px) {
+  .ct-semiz .sz-view { grid-template-columns: 1fr; gap: 16px; }
+  .ct-semiz .sz-view-main { max-width: 290px; width: 100%; margin: 0 auto; }
+  .ct-semiz .sz-view-ctl { text-align: center; }
+  .ct-semiz .sz-view-colors { justify-content: center; }
+  .ct-semiz .sz-close { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .ct-semiz .sz-close-card:last-child { grid-column: 1 / -1; display: grid; grid-template-columns: 45% 1fr; align-items: center; }
+  .ct-semiz .sz-close-card figcaption { padding: 8px 10px 10px; }
+}
