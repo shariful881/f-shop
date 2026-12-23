@@ -270,3 +270,16 @@ body.ct-semiz {
 @media (max-width: 860px) {
   .ct-semiz .sz-head { display: none; }
 }
+
+/* পণ্যের পেজ: প্রথমে শুধু ছবি, তারপর অর্ডার ফর্ম */
+.ct-semiz .sz-imgfirst { padding: 18px 0 6px; background: #fff; }
+.ct-semiz .sz-imgfirst .sz-gal { max-width: 560px; margin: 0 auto; }
+.ct-semiz .sz-imgfirst .sz-track { aspect-ratio: auto; background: transparent; }
+.ct-semiz .sz-imgfirst .sz-track img { height: auto; object-fit: contain; }
+.ct-semiz .sz-imgfirst .sz-thumbs { justify-content: center; }
+.ct-semiz .sz-imgfirst + .sz-order, .ct-semiz .sz-imgfirst ~ #order { padding-top: 18px; }
+@media (max-width: 860px) {
+  .ct-semiz .sz-imgfirst { padding: 0 0 4px; }
+  .ct-semiz .sz-imgfirst .sz-wrap { padding: 0; }
+  .ct-semiz .sz-imgfirst .sz-track { border-radius: 0; }
+}
