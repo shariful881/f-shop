@@ -323,3 +323,15 @@ describe("semiz: পণ্যের বিবরণ কার্ডে", () => {
     expect(page).toContain("নরম গেঞ্জি কাপড়"); // পণ্যের নিজের বৈশিষ্ট্য উপরে
   });
 });
+
+describe("semiz: 'অর্ডার করা খুব সহজ' অংশ নেই", () => {
+  it("হোম আর পণ্যের পেজে ধাপের অংশ দেখায় না", async () => {
+    await project("semiz", "live");
+    const slug = (await DB.prepare("SELECT slug FROM products WHERE is_active = 1 ORDER BY id LIMIT 1").first<{ slug: string }>())!.slug;
+    for (const path of ["/", `/${slug}`]) {
+      const html = await (await new Browser().get(path)).text();
+      expect(html, path).not.toContain("অর্ডার করা খুব সহজ");
+      expect(html, path).not.toContain("sz-steps");
+    }
+  });
+});

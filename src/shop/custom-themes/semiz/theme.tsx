@@ -40,12 +40,6 @@ const T = {
     ["L", "৩৪ – ৩৬", "৩১ – ৩৪ ইঞ্চি"],
     ["XL", "৩৬ – ৩৮", "৩৪ – ৩৭ ইঞ্চি"],
   ] as [string, string, string][],
-  stepsTitle: "অর্ডার করা খুব সহজ",
-  steps: [
-    ["সাইজ আর রং বাছুন", "নিচের ফর্মে আপনার সাইজ আর রং চাপুন"],
-    ["নাম, নম্বর, ঠিকানা দিন", "কোনো অগ্রিম টাকা লাগবে না"],
-    ["আমরা কল করে নিশ্চিত করব", "তারপর গোপন প্যাকেটে আপনার ঠিকানায় পাঠাব"],
-  ] as [string, string][],
   orderTitle: "এখনই অর্ডার করুন",
   privacyTitle: "আপনার গোপনীয়তা আমাদের দায়িত্ব",
   privacy: ["সাদামাটা প্যাকেটে পাঠানো হয় — বাইরে থেকে বোঝা যায় না ভেতরে কী আছে", "আপনার নাম-নম্বর কারও সাথে শেয়ার করা হয় না", "পণ্য হাতে পেয়ে টাকা দিন"],
@@ -185,14 +179,6 @@ const SizeChart = () => (
         <tbody>{T.sizes.map(([a, b, c]) => <tr><td><b>{a}</b></td><td>{b}</td><td>{c}</td></tr>)}</tbody>
       </table>
       <p class="sz-note">{T.sizeNote}</p>
-    </div>
-  </section>
-);
-const Steps = () => (
-  <section class="sz-sec">
-    <div class="sz-wrap">
-      <h2 class="sz-h2">{T.stepsTitle}</h2>
-      <ol class="sz-steps">{T.steps.map(([t, d], i) => <li><span>{bn(i + 1)}</span><div><b>{t}</b><small>{d}</small></div></li>)}</ol>
     </div>
   </section>
 );
@@ -339,7 +325,6 @@ const Home = ({ s, all = [] }: HomeProps) => {
 
       <Features />
       <SizeChart />
-      <Steps />
       <Faq s={s} />
       {all.length > 0 && <a href="#products" class="sz-sticky">পছন্দের প্যাকেজ বাছুন</a>}
     </div>
@@ -413,7 +398,6 @@ const Landing = ({ p, variants = [], settings: s, form, closed, cfg, reviews }: 
 
       <SizeChart />
 
-      <Steps />
 
       {/* অর্ডার ফর্ম */}
       <section id="order" class="sz-order">
