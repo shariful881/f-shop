@@ -1,5 +1,5 @@
 /**
- * সেমিজ কালেকশন — এক পণ্যের সাইট।
+ * জয় সেমিজ — এক পণ্যের সাইট।
  * হোম পেজ (আর /p/slug) = এই ল্যান্ডিং: ছবি → সুবিধা → রং → সাইজ চার্ট → কীভাবে অর্ডার → অর্ডার ফর্ম → প্রশ্নোত্তর।
  * দাম, ছবি, সাইজ/রং, ডেলিভারি চার্জ — সব দোকানের অ্যাডমিন থেকে (পণ্য আর সেটিংস)। লেখাগুলো নিচের T-তে।
  * রিভিউ শুধু আসল (দোকানের রিভিউ সিস্টেম থেকে) — বানানো রিভিউ এখানে নেই।
@@ -17,10 +17,10 @@ import type { CustomThemeViews, FooterProps, HeaderProps, LandingProps } from ".
 const T = {
   bar: "সারা বাংলাদেশে ক্যাশ অন ডেলিভারি · গোপন প্যাকেটে পাঠানো হয়",
   kicker: "তার নেই · হুক নেই · সারাদিন আরাম",
-  headline: "গরমেও আরাম, সারাদিন নিশ্চিন্ত — জালি বুননের সিমলেস সেমিজ ব্রা",
-  sub: "মাথা গলিয়ে পরুন, ভুলে যান যে পরে আছেন। ঘরে, অফিসে, বাইরে — কামিজ বা টপসের নিচে বোঝা যায় না।",
+  headline: "জয় সেমিজ — গরমেও আরাম, সারাদিন নিশ্চিন্ত",
+  sub: "জালি বুননের সিমলেস সেমিজ ব্রা — মাথা গলিয়ে পরুন, ভুলে যান যে পরে আছেন। ঘরে, অফিসে, বাইরে — কামিজ বা টপসের নিচে বোঝা যায় না।",
   chips: ["তার (wire) নেই", "হুক নেই", "জালি বুনন — বাতাস চলে", "সিমলেস"],
-  featTitle: "কেন এই সেমিজ এত আরামের?",
+  featTitle: "কেন জয় সেমিজ এত আরামের?",
   features: [
     ["air", "জালি বুনন, বাতাস চলাচল", "সামনে আর পিঠে জালির নকশা — গরমে ঘাম জমে না, ত্বক শুকনো থাকে।"],
     ["wave", "সেলাইয়ের দাগ নেই", "এক টুকরো সিমলেস বুনন — পাতলা কামিজ বা টি-শার্টের নিচেও দাগ বোঝা যায় না।"],
@@ -82,7 +82,7 @@ const Header = ({ s }: HeaderProps) => {
       <header class="sz-head">
         <div class="sz-wrap sz-head-in">
           <a href="/" class="sz-logo">
-            {s.logo ? <img src={imageUrl(s.logo)} alt={s.site_name || ""} height="40" /> : <span>{s.site_name || "সেমিজ কালেকশন"}</span>}
+            {s.logo ? <img src={imageUrl(s.logo)} alt={s.site_name || ""} height="40" /> : <span>{s.site_name || "জয় সেমিজ"}</span>}
           </a>
           <div class="sz-head-btns">
             {phone && <a href={`tel:${phone}`} class="sz-call" aria-label="কল করুন"><Ico n="phone" /><span>{s.contact_phone}</span></a>}
@@ -101,7 +101,7 @@ const Footer = ({ s, pages = [] }: FooterProps) => {
     <footer class="sz-foot">
       <div class="sz-wrap sz-foot-in">
         <div>
-          <b class="sz-foot-name">{s.site_name || "সেমিজ কালেকশন"}</b>
+          <b class="sz-foot-name">{s.site_name || "জয় সেমিজ"}</b>
           <p>ক্যাশ অন ডেলিভারি · সারা বাংলাদেশে হোম ডেলিভারি · গোপন প্যাকেট</p>
         </div>
         <div class="sz-foot-links">
