@@ -120,12 +120,16 @@ shop.get("/", async (c) => {
     const { results } = await c.env.DB.prepare(`${LISTING_SQL} AND p.id IN (${ids.map(() => "?").join(",")})`).bind(...ids).all<Product>();
     for (const p of results) picked.set(p.id, p);
   }
+  // কয়েকটা পণ্যের কাস্টম সাইট: হোমে সব চালু পণ্য
+  const all = customMetaOf(s)?.catalog
+    ? (await c.env.DB.prepare(`${LISTING_SQL} ORDER BY p.sort_order, p.id LIMIT 60`).all<Product>()).results
+    : undefined;
   const latest = on("latest")
     ? (await c.env.DB.prepare(`${LISTING_SQL} ORDER BY p.id DESC LIMIT ?`).bind(Math.min(12, parseInt(cfg.latest_count || "8", 10))).all<Product>()).results
     : [];
   return page(c,
     <Layout title={s.seo_title || s.site_name || "দোকান"} settings={s} cartCount={readCart(c).length} head={pixel(c)} nav={c.var.navCats} pages={c.var.navPages}>
-      {(() => { const Home = customThemeOf(s)?.Home ?? StoreHome; return <Home s={s} cfg={cfg} sections={sections} picked={picked} latest={latest} />; })()}
+      {(() => { const Home = customThemeOf(s)?.Home ?? StoreHome; return <Home s={s} cfg={cfg} sections={sections} picked={picked} latest={latest} all={all} />; })()}
     </Layout>,
   );
 });
@@ -135,7 +139,8 @@ async function renderLanding(c: Ctx, p: Product, form?: FormState, status: 200 |
   const s = c.var.settings;
   const Landing = customThemeOf(s)?.Landing ?? LandingPage;
   // এক পণ্যের কাস্টম সাইটে একাধিক পণ্য (যেমন দুই রকম কম্বো) থাকলে বাছার জন্য সবগুলো
-  const siblings = customMetaOf(s)?.single
+  const ctm = customMetaOf(s);
+  const siblings = ctm?.single || ctm?.catalog
     ? (await c.env.DB.prepare("SELECT * FROM products WHERE is_active = 1 ORDER BY sort_order, id LIMIT 6").all<Product>()).results
     : undefined;
   const variants = variantsForSale(p, await productVariants(c.env.DB, p.id));
@@ -194,6 +199,7 @@ async function renderProduct(c: Ctx, p: Product, error?: string) {
 shop.get("/product/:slug", async (c) => {
   const p = await activeProductBySlug(c.env.DB, c.req.param("slug"));
   if (!p) return slugMoved(c, "/product/");
+  if (customMetaOf(c.var.settings)?.catalog) return renderLanding(c, p);
   return renderProduct(c, p, c.req.query("need") === "variant" ? "সাইজ/রং বাছাই করুন" : undefined);
 });
 

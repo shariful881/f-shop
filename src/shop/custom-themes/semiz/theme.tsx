@@ -12,7 +12,8 @@ import { sanitizeHtml } from "../../lib/sanitize";
 import { MadeBy } from "../../views/pro";
 import { OrderForm } from "../../views/shop";
 import type { Product } from "../../lib/products";
-import type { CustomThemeViews, FooterProps, HeaderProps, LandingProps } from "../types";
+import type { CustomThemeViews, FooterProps, HeaderProps, HomeProps, LandingProps } from "../types";
+import type { Settings } from "../../lib/settings";
 
 /* ---------- লেখা (ক্লায়েন্ট বদলাতে চাইলে এখানেই) ---------- */
 const T = {
@@ -87,7 +88,7 @@ const Header = ({ s }: HeaderProps) => {
           </a>
           <div class="sz-head-btns">
             {phone && <a href={`tel:${phone}`} class="sz-call" aria-label="কল করুন"><Ico n="phone" /><span>{s.contact_phone}</span></a>}
-            <a href="/#order" class="sz-btn sz-btn-sm">অর্ডার করুন</a>
+            <a href="/#products" class="sz-btn sz-btn-sm">অর্ডার করুন</a>
           </div>
         </div>
       </header>
@@ -164,8 +165,8 @@ const sizeHint = (x: string) => T.sizes.find(([k]) => k.toUpperCase() === x.toUp
 /** একাধিক পণ্য (যেমন ৪ পিস আর ৫ পিসের কম্বো) — বাছার কার্ড */
 const Chooser = ({ list, current, compact = false }: { list: Product[]; current: number; compact?: boolean }) => (
   <div class={`sz-choose${compact ? " sz-choose-sm" : ""}`}>
-    {list.map((x, i) => (
-      <a href={i === 0 ? "/#order" : `/p/${x.slug}#order`} class={`sz-choice${x.id === current ? " on" : ""}`} aria-current={x.id === current ? "true" : undefined}>
+    {list.map((x) => (
+      <a href={`/p/${x.slug}#order`} class={`sz-choice${x.id === current ? " on" : ""}`} aria-current={x.id === current ? "true" : undefined}>
         <img src={imageUrl(x.image)} alt="" width="88" height="110" loading="lazy" />
         <span class="sz-choice-t">
           <b>{x.name}</b>
@@ -178,7 +179,116 @@ const Chooser = ({ list, current, compact = false }: { list: Product[]; current:
   </div>
 );
 
-/* ---------- ল্যান্ডিং (হোম পেজ) ---------- */
+
+/* ---------- দুই পেজেই যে অংশগুলো ---------- */
+const Features = () => (
+  <section class="sz-sec">
+    <div class="sz-wrap">
+      <h2 class="sz-h2">{T.featTitle}</h2>
+      <div class="sz-feats">
+        {T.features.map(([ic, t, d]) => (
+          <div class="sz-feat"><span class="sz-feat-ic"><Ico n={ic} /></span><div><h3>{t}</h3><p>{d}</p></div></div>
+        ))}
+      </div>
+    </div>
+  </section>
+);
+const SizeChart = () => (
+  <section class="sz-sec">
+    <div class="sz-wrap sz-narrow">
+      <h2 class="sz-h2">{T.sizeTitle}</h2>
+      <table class="sz-size">
+        <thead><tr><th>সাইজ</th><th>সাধারণত যে ব্রা পরেন</th><th>বুকের নিচের মাপ</th></tr></thead>
+        <tbody>{T.sizes.map(([a, b, c]) => <tr><td><b>{a}</b></td><td>{b}</td><td>{c}</td></tr>)}</tbody>
+      </table>
+      <p class="sz-note">{T.sizeNote}</p>
+    </div>
+  </section>
+);
+const Steps = () => (
+  <section class="sz-sec">
+    <div class="sz-wrap">
+      <h2 class="sz-h2">{T.stepsTitle}</h2>
+      <ol class="sz-steps">{T.steps.map(([t, d], i) => <li><span>{bn(i + 1)}</span><div><b>{t}</b><small>{d}</small></div></li>)}</ol>
+    </div>
+  </section>
+);
+const Faq = ({ s }: { s: Settings }) => (
+  <section class="sz-sec sz-soft">
+    <div class="sz-wrap sz-narrow">
+      <h2 class="sz-h2">{T.faqTitle}</h2>
+      {[...T.faqs, ["কতদিনে পাব?", `ঢাকার ভিতরে ${s.delivery_time_inside || "সাধারণত ১–২ দিন"}, ঢাকার বাইরে ${s.delivery_time_outside || "সাধারণত ২–৪ দিন"}।`]].map(([q, a]) => <details class="sz-faq"><summary>{q}</summary><p>{a}</p></details>)}
+    </div>
+  </section>
+);
+
+/* ---------- হোম পেজ: সব কম্বো/পণ্য, প্রতিটা নিজের অর্ডার পেজে যায় ---------- */
+const Home = ({ s, all = [] }: HomeProps) => {
+  const hero = all[0];
+  return (
+    <div class="sz">
+      <section class="sz-hero sz-home-hero">
+        <div class="sz-wrap sz-hero-in">
+          <div class="sz-hero-text">
+            <small class="sz-kicker">{T.kicker}</small>
+            <h1>{s.seo_title || T.headline}</h1>
+            <p class="sz-lead">{s.seo_description || T.sub}</p>
+            <ul class="sz-chips">{T.chips.map((x) => <li><Ico n="check" />{x}</li>)}</ul>
+            <a href="#products" class="sz-btn sz-btn-lg">পছন্দের প্যাকেজ বাছুন</a>
+            <div class="sz-mini-trust">
+              <span><Ico n="cash" />হাতে পেয়ে টাকা</span>
+              <span><Ico n="lock" />গোপন প্যাকেট</span>
+              <span><Ico n="truck" />সারা দেশে ডেলিভারি</span>
+            </div>
+          </div>
+          {hero && (
+            <div class="sz-gal">
+              <div class="sz-track"><img src={imageUrl(s.banner_1 || hero.image)} alt={s.site_name || hero.name} width="800" height="1000" fetchpriority="high" /></div>
+            </div>
+          )}
+        </div>
+      </section>
+
+      <section id="products" class="sz-sec sz-soft sz-products">
+        <div class="sz-wrap">
+          <h2 class="sz-h2">আমাদের প্যাকেজগুলো</h2>
+          {all.length === 0 ? <p class="sz-note">শীঘ্রই আসছে।</p> : (
+            <div class="sz-pgrid">
+              {all.map((x) => {
+                const off = discountPercent(x.price, x.compare_price);
+                return (
+                  <a href={`/p/${x.slug}`} class="sz-pcard">
+                    <span class="sz-pcard-img">
+                      <img src={imageUrl(x.image)} alt={x.name} width="600" height="750" loading="lazy" />
+                      {off > 0 && <em class="sz-off">{bn(off)}% ছাড়</em>}
+                    </span>
+                    <span class="sz-pcard-body">
+                      <b>{x.name}</b>
+                      {x.short_desc && <small>{x.short_desc}</small>}
+                      <span class="sz-pcard-price">
+                        <strong>{taka(x.price)}</strong>
+                        {x.compare_price && x.compare_price > x.price && <del>{taka(x.compare_price)}</del>}
+                      </span>
+                      <span class="sz-btn sz-pcard-btn">অর্ডার করুন</span>
+                    </span>
+                  </a>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </section>
+
+      <Features />
+      <SizeChart />
+      <Steps />
+      <Faq s={s} />
+      {all.length > 0 && <a href="#products" class="sz-sticky">পছন্দের প্যাকেজ বাছুন</a>}
+    </div>
+  );
+};
+
+/* ---------- ল্যান্ডিং (প্রতিটা পণ্যের নিজের অর্ডার পেজ) ---------- */
 const Landing = ({ p, variants = [], settings: s, form, closed, cfg, reviews, siblings = [] }: LandingProps) => {
   const many = siblings.length > 1;
   const imgs = [p.image, ...parseGallery(p.gallery_json)].filter((k, i, a): k is string => !!k && a.indexOf(k) === i).slice(0, 8);
@@ -237,17 +347,7 @@ const Landing = ({ p, variants = [], settings: s, form, closed, cfg, reviews, si
         </section>
       )}
 
-      {/* সুবিধা */}
-      <section class="sz-sec">
-        <div class="sz-wrap">
-          <h2 class="sz-h2">{T.featTitle}</h2>
-          <div class="sz-feats">
-            {T.features.map(([ic, t, d]) => (
-              <div class="sz-feat"><span class="sz-feat-ic"><Ico n={ic} /></span><div><h3>{t}</h3><p>{d}</p></div></div>
-            ))}
-          </div>
-        </div>
-      </section>
+      <Features />
 
       {/* রং — গ্যালারির ছবি থেকে */}
       {split && split.colors.length > 1 && (
@@ -261,17 +361,7 @@ const Landing = ({ p, variants = [], settings: s, form, closed, cfg, reviews, si
         </section>
       )}
 
-      {/* সাইজ চার্ট */}
-      <section class="sz-sec">
-        <div class="sz-wrap sz-narrow">
-          <h2 class="sz-h2">{T.sizeTitle}</h2>
-          <table class="sz-size">
-            <thead><tr><th>সাইজ</th><th>সাধারণত যে ব্রা পরেন</th><th>বুকের নিচের মাপ</th></tr></thead>
-            <tbody>{T.sizes.map(([a, b, c]) => <tr><td><b>{a}</b></td><td>{b}</td><td>{c}</td></tr>)}</tbody>
-          </table>
-          <p class="sz-note">{T.sizeNote}</p>
-        </div>
-      </section>
+      <SizeChart />
 
       {/* বিস্তারিত (পণ্যের অ্যাডমিন থেকে, থাকলে) */}
       {p.details_html && (
@@ -280,13 +370,7 @@ const Landing = ({ p, variants = [], settings: s, form, closed, cfg, reviews, si
         </section>
       )}
 
-      {/* কীভাবে অর্ডার */}
-      <section class="sz-sec">
-        <div class="sz-wrap">
-          <h2 class="sz-h2">{T.stepsTitle}</h2>
-          <ol class="sz-steps">{T.steps.map(([t, d], i) => <li><span>{bn(i + 1)}</span><div><b>{t}</b><small>{d}</small></div></li>)}</ol>
-        </div>
-      </section>
+      <Steps />
 
       {/* অর্ডার ফর্ম */}
       <section id="order" class="sz-order">
@@ -340,12 +424,7 @@ const Landing = ({ p, variants = [], settings: s, form, closed, cfg, reviews, si
       {reviews ? <section class="sz-sec"><div class="sz-wrap sz-narrow">{reviews}</div></section> : null}
 
       {/* প্রশ্নোত্তর */}
-      <section class="sz-sec sz-soft">
-        <div class="sz-wrap sz-narrow">
-          <h2 class="sz-h2">{T.faqTitle}</h2>
-          {[...T.faqs, ["কতদিনে পাব?", `ঢাকার ভিতরে ${s.delivery_time_inside || "সাধারণত ১–২ দিন"}, ঢাকার বাইরে ${s.delivery_time_outside || "সাধারণত ২–৪ দিন"}।`]].map(([q, a]) => <details class="sz-faq"><summary>{q}</summary><p>{a}</p></details>)}
-        </div>
-      </section>
+      <Faq s={s} />
 
       <a href="#order" class="sz-sticky">অর্ডার করুন — {taka(p.price)}</a>
       <script dangerouslySetInnerHTML={{ __html: PICKER_JS }} />
@@ -363,5 +442,5 @@ function swatch(name: string): string {
   return map.find(([r]) => r.test(n))?.[1] ?? "linear-gradient(135deg,#f9a8d4,#9d174d)";
 }
 
-const views: CustomThemeViews = { Header, Footer, Landing };
+const views: CustomThemeViews = { Header, Footer, Home, Landing };
 export default views;

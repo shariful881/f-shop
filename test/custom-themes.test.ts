@@ -144,10 +144,17 @@ describe("এক পণ্যের সাইট (semiz)", () => {
     }
   }
 
-  it("হোম পেজেই পণ্য, সাইজ চার্ট আর অর্ডার ফর্ম; সাইজ-রং আলাদা সারিতে", async () => {
+  it("হোমে সব পণ্যের কার্ড; পণ্যের নিজের পেজে সাইজ চার্ট আর অর্ডার ফর্ম; সাইজ-রং আলাদা সারিতে", async () => {
     await semizProduct();
     await project("semiz", "live");
-    const html = await (await new Browser().get("/")).text();
+    const slug = (await DB.prepare("SELECT slug FROM products WHERE id = 1").first<{ slug: string }>())!.slug;
+    const home = await (await new Browser().get("/")).text();
+    expect(home).toContain('id="products"');
+    expect(home).toContain(`href="/p/${slug}"`);
+    expect(home).not.toContain('id="order-form"');
+    // /product/slug-ও একই অর্ডার পেজ
+    expect(await (await new Browser().get(`/product/${slug}`)).text()).toContain('id="order-form"');
+    const html = await (await new Browser().get(`/p/${slug}`)).text();
     expect(html).toContain('class="theme-pro ct-semiz"');
     expect(html).toContain('id="order-form"');
     expect(html).toContain('name="product_id" value="1"');
@@ -246,7 +253,10 @@ describe("semiz: দুই রকম কম্বো আর শুধু সা�
       await DB.prepare("INSERT INTO product_variants (product_id, label, price, active, sort_order) VALUES (?, ?, NULL, 1, ?)").bind(pid, sz, i).run();
     await project("semiz", "live");
     const b = new Browser();
-    const html = await (await b.get("/")).text();
+    const home = await (await b.get("/")).text();
+    expect((home.match(/class="sz-pcard"/g) || []).length).toBe(2);
+    const p1 = (await DB.prepare("SELECT slug FROM products WHERE id = 1").first<{ slug: string }>())!.slug;
+    const html = await (await b.get(`/p/${p1}`)).text();
     expect(html).toContain("আপনার পছন্দের প্যাকেজ বাছুন");
     expect((html.match(/class="sz-choice on"/g) || []).length).toBe(2); // উপরে আর অর্ডার ফর্মে
     expect(html).toContain('data-dims="1"');

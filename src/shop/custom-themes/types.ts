@@ -29,11 +29,16 @@ export type CustomThemeMeta = {
    * বিজ্ঞাপনের লিংক সরাসরি sitename.com — আলাদা /p/... লাগে না।
    */
   single?: boolean;
+  /**
+   * কয়েকটা পণ্যের সাইট: হোম পেজে সব চালু পণ্যের তালিকা (Home পায় `all`), প্রতিটা পণ্যের নিজের পেজ
+   * (/p/slug আর /product/slug দুটোই) = থিমের Landing, সাথে অন্য পণ্যগুলো (`siblings`)। নতুন পণ্য যোগ করলে নিজে আসে।
+   */
+  catalog?: boolean;
 };
 
 export type HeaderProps = { s: Settings; cfg: Cfg; cartCount: number; nav: NavCat[]; q?: string; pages?: NavPage[] };
 export type FooterProps = { s: Settings; cfg: Cfg; nav: NavCat[]; pages?: NavPage[] };
-export type HomeProps = { s: Settings; cfg: Cfg; sections: HomeSection[]; picked: Map<number, Product>; latest: Product[] };
+export type HomeProps = { s: Settings; cfg: Cfg; sections: HomeSection[]; picked: Map<number, Product>; latest: Product[]; all?: Product[] };
 /** ল্যান্ডিং পেজ (/p/slug, আর single থিমে হোম পেজ) — অর্ডার ফর্ম ভুল হলে এটাই আবার আসে */
 export type LandingProps = { p: Product; variants?: Variant[]; settings: Settings; form?: FormState; closed?: string; cfg?: Cfg; reviews?: unknown; siblings?: Product[] };
 export type CardProps = { p: Product; cfg?: Cfg };
