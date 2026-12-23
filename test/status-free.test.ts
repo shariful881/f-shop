@@ -29,6 +29,8 @@ describe("অর্ডারের স্ট্যাটাস যেকোন�
     expect(await charges()).toBe(c1); // আবার কনফার্মে দুবার কাটে না
     await go("cancelled");
     expect(await status(o.id)).toMatchObject({ status: "cancelled", stock_applied: 0 });
+    expect(await blocks(o.id)).toBe(0); // বাতিলে শুরুতে ব্লক হয় না
+    await go("fake");
     expect(await blocks(o.id)).toBeGreaterThan(0);
     await go("shipped");
     expect(await status(o.id)).toMatchObject({ status: "shipped", stock_applied: 1 });

@@ -975,3 +975,5 @@ body.admin .pill-info { background: #eff6ff; color: #1e40af; }
   .ph-iname { grid-area: name; } .ph-iq { grid-area: qty; } .ph-ilt { grid-area: total; }
 }
 .ph-badge.ph-warn { background: #fffbeb; color: #92400e; border-color: #fcd34d; }
+.inc-block { display: flex; width: fit-content; align-items: center; gap: 4px; margin-bottom: 4px; padding: 2px 9px; border-radius: 999px; background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; font-size: .74rem; font-weight: 700; }
+.inc-block svg { width: 12px; height: 12px; }

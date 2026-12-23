@@ -87,7 +87,8 @@ describe("কাস্টমারের অর্ডারে কুপন", ()
     await makeCoupon(a, { code: "TWO", type: "fixed", value: 50, usage_limit: 1, once_per_phone: 0 });
     await new Browser().order({ coupon: "ONCE", phone: "01711111111" });
     const o = (await lastOrder())!;
-    await setStatus(a, o.id, "confirmed"); // কনফার্মের পর আবার অর্ডার দেওয়া যায়, কিন্তু কুপন নয়
+    await setStatus(a, o.id, "confirmed"); // কনফার্মের পর আবার অর্ডার দেওয়া যায় (একই পণ্যের নিয়ম বন্ধ থাকলে), কিন্তু কুপন নয়
+    await DB.prepare("INSERT INTO settings (key, value) VALUES ('guard_same', '0') ON CONFLICT(key) DO UPDATE SET value = '0'").run();
     const r = await new Browser().order({ coupon: "ONCE", phone: "01711111111" });
     expect(await r.text()).toContain("আগেই ব্যবহার করা হয়েছে");
 

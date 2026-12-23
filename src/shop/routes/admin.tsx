@@ -28,7 +28,7 @@ import { PagesPage, SettingsAppearancePage, type PageRow, SettingsCheckoutPage, 
 import { bn, enNum, taka, youtubeId } from "../lib/format";
 import { AccountPage, ForgotPage, ResetPage } from "../views/account";
 import { createResetToken, resetBase, resetUser, sendResetEmail } from "../lib/password-reset";
-import { hitRateLimit, peekRateLimit } from "../lib/order-guard";
+import { guardConfig, hitRateLimit, peekRateLimit } from "../lib/order-guard";
 import { sendPurchase } from "../lib/capi";
 import { CouponsPage, LandingBuilderPage, LandingInfoPage, LandingListPage, ReportsPage, TemplateGalleryPage, type CouponRow, type LandingRow } from "../views/admin";
 import { buildReport, resolveRange } from "../lib/reports";
@@ -543,7 +543,7 @@ admin.get("/orders", async (c) => {
   const followCount = (await db.prepare(`SELECT COUNT(DISTINCT order_id) n FROM order_notes WHERE remind_at IS NOT NULL AND done_at IS NULL AND remind_at <= ?`).bind(eod).first<{ n: number }>())?.n ?? 0;
 
   return render(c, "অর্ডার", "orders",
-    <OrdersPage itemsText={itemsText} itemImg={itemImg} notes={notes} follow={follow} followCount={followCount} orders={orders} counts={counts} status={status} spamTab={spamTab && !q && !payPending && !follow} spamWeek={spamTab ? await spamWeek(db) : undefined} spamLevel={spamLevel(c.var.settings)} q={q} page={page} range={range} history={history} risk={risk} payPending={payPending} courier={courierSums} crReady={crReady}
+    <OrdersPage blockCancelled={guardConfig(c.var.settings).blockCancelled} itemsText={itemsText} itemImg={itemImg} notes={notes} follow={follow} followCount={followCount} orders={orders} counts={counts} status={status} spamTab={spamTab && !q && !payPending && !follow} spamWeek={spamTab ? await spamWeek(db) : undefined} spamLevel={spamLevel(c.var.settings)} q={q} page={page} range={range} history={history} risk={risk} payPending={payPending} courier={courierSums} crReady={crReady}
       payCount={(await db.prepare("SELECT COUNT(*) n FROM orders WHERE pay_status = 'pending' AND status IN ('new', 'confirmed')").first<{ n: number }>())?.n ?? 0}
       hasMore={results.length > PER_PAGE} couriers={configuredCouriers(c.var.settings)} />);
 });
@@ -718,7 +718,7 @@ async function convertView(c: Ctx, row: IncompleteRow, extra: { values?: OrderEd
   };
   const blocked = !!(await db.prepare("SELECT 1 FROM blacklist_entries WHERE type = 'phone' AND value = ?").bind(row.phone).first());
   return { lines, page: render(c, "অর্ডার বানান", "incomplete",
-    <IncompleteConvertPage rowId={row.id} phone={row.phone} options={await manualOptions(db)} values={values} blocked={blocked}
+    <IncompleteConvertPage rowId={row.id} phone={row.phone} options={await manualOptions(db)} values={values} blocked={blocked} blockReason={row.block_reason}
       lines={lines.map((l, i) => ({ key: String(i), name: l.name, label: l.variant_label, price: l.price, image: l.image }))}
       rates={{ inside: deliveryCharge(s, "inside"), outside: deliveryCharge(s, "outside"), freeMin: freeDeliveryMin(s) }}
       confirm={extra.confirm} error={extra.error} errors={extra.errors} />, status) };
@@ -862,7 +862,7 @@ admin.get("/orders/:id{[0-9]+}", async (c) => {
   const [changes, notes] = await Promise.all([orderChanges(db, o.id), orderNotes(db, o.id)]);
   const st = c.var.settings;
   return render(c, o.order_no, "orders",
-    <OrderDetailPage changes={changes} notes={notes} presets={remindPresets()} editCustomer={c.req.query("edit") === "customer"}
+    <OrderDetailPage blockCancelled={guardConfig(c.var.settings).blockCancelled} changes={changes} notes={notes} presets={remindPresets()} editCustomer={c.req.query("edit") === "customer"}
       rates={{ inside: deliveryCharge(st, "inside"), outside: deliveryCharge(st, "outside"), freeMin: freeDeliveryMin(st) }} order={o} items={data.items} history={hist!.results as Order[]} blocked={{ phone: types.includes("phone"), device: types.includes("device") }} couriers={configuredCouriers(c.var.settings)} sms={sms}
       record={{ ...record, risk: riskOf(record.own, record.shared, record.courier) }} wa={waMessages(o, data.items, c.var.settings, await storeOrigin(c))} />);
 });
@@ -876,7 +876,7 @@ export async function applyStatus(c: Ctx, id: number, to: OrderStatus): Promise<
     const short = await checkOrderStock(c.env.DB, id);
     if (short) return { ok: false, message: short };
   }
-  const res = await changeStatus(c.env.DB, id, to);
+  const res = await changeStatus(c.env.DB, id, to, { blockCancelled: guardConfig(c.var.settings).blockCancelled });
   if (!res.ok) return { ok: false, message: res.message };
   later(c, liveOrder(c.env, id, "status", c.var.admin));
   // নতুন ছাড়া অন্য স্ট্যাটাসে গেলে বাকি ফলো-আপ বন্ধ
@@ -2222,6 +2222,11 @@ async function saveSettingsForm(c: Ctx, section: string) {
     v.invoice_barcode = b.invoice_barcode ? "1" : "0";
     v.invoice_image = b.invoice_image ? "1" : "0";
     v.incomplete_capture = b.incomplete_capture ? "1" : "0";
+  }
+  if (has("guard_form")) {
+    for (const k of ["guard_pending", "guard_same", "guard_other", "guard_buttons", "block_cancelled"]) v[k] = b[k] ? "1" : "0";
+    for (const [k, d] of [["guard_same_hours", 24], ["guard_other_hours", 72]] as const) v[k] = String(Math.min(720, Math.max(1, toInt(b[k], d))));
+    v.guard_msg = str(b.guard_msg, 300);
   }
   if (has("max_qty")) v.max_qty = String(Math.min(50, Math.max(1, toInt(b.max_qty, 5))));
   if (has("invoice_size")) v.invoice_size = b.invoice_size === "sticker" ? "sticker" : "a4";

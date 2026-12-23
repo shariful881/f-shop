@@ -1,3 +1,4 @@
+import { GUARD_REASON_LABEL, type GuardReason } from "../lib/order-guard";
 import type { Order, OrderItem } from "../lib/orders";
 import { AREA_LABEL } from "../lib/orders";
 import { bn, imageUrl, taka } from "../lib/format";
@@ -126,7 +127,7 @@ export const OrderEditPage = (p: {
 /** অসম্পূর্ণ অর্ডার থেকে অর্ডার বানানো — এডিট পাতার মতোই ফর্ম (ক্রেতার বাছা পণ্য আগে থেকে বসানো) */
 export const IncompleteConvertPage = (p: {
   rowId: number; phone: string; lines: EditLineView[]; options: ManualOption[]; values: OrderEditValues;
-  rates: { inside: number; outside: number; freeMin: number }; blocked: boolean; confirm?: boolean; error?: string; errors?: Record<string, string>;
+  rates: { inside: number; outside: number; freeMin: number }; blocked: boolean; blockReason?: string | null; confirm?: boolean; error?: string; errors?: Record<string, string>;
 }) => (
   <>
     <p><a href="/admin/incomplete">← অসম্পূর্ণ অর্ডার</a></p>
@@ -134,6 +135,7 @@ export const IncompleteConvertPage = (p: {
     <form method="post" action={`/admin/incomplete/${p.rowId}/convert`} class="admin-form sa-card mo-form oe-form" data-manual-order data-edit="1"
       data-inside={p.rates.inside} data-outside={p.rates.outside} data-free={p.rates.freeMin}>
       <p class="oe-info"><Icon name="info" size="sm" /> ক্রেতার সাথে কথা বলে পণ্য, পরিমাণ আর ঠিকানা ঠিক করে নিন। অর্ডারটা "নতুন" তালিকায় যাবে।</p>
+      {p.blockReason && <div class="alert alert-warn">ক্রেতা নিজে অর্ডার জমা দিয়েছিল, কিন্তু অর্ডার সুরক্ষার নিয়মে আটকেছে — কারণ: <b>{GUARD_REASON_LABEL[p.blockReason as GuardReason] ?? p.blockReason}</b>। কথা বলে আসল ক্রেতা হলে এখান থেকে অর্ডার বানান।</div>}
       {p.blocked && <div class="alert alert-error">এই নম্বর আপনার ফেক অর্ডার ব্লক তালিকায় আছে — নিশ্চিত হয়ে তারপর বানান।</div>}
       {p.error && <div class="alert alert-error">{p.error}</div>}
       <OrderFormBody linesTitle="ক্রেতার বাছা পণ্য" options={p.options} values={p.values} rates={p.rates} errors={p.errors} lines={p.lines} phoneLocked />

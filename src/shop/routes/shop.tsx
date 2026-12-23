@@ -27,7 +27,7 @@ import { bn, imageUrl, taka } from "../lib/format";
 import { page } from "../lib/render";
 import { newEventId, purchaseGuardOn, sendPurchase, trackServer, type CustomData } from "../lib/capi";
 import { PixelHead, type BrowserEvent } from "../views/pixel";
-import { validateOrderInput, checkOrderGuards, acquireOrderLocks, releaseOrderLocks, hitRateLimit, ORDER_RATE_LIMIT } from "../lib/order-guard";
+import { validateOrderInput, checkOrderGuards, guardConfig, acquireOrderLocks, releaseOrderLocks, hitRateLimit, ORDER_RATE_LIMIT } from "../lib/order-guard";
 import { isUuid } from "../middleware/device";
 import { markConverted, saveDraft } from "../lib/incomplete";
 import { SOLD_OUT_MSG, soldOut, variantsForSale } from "../lib/stock";
@@ -550,8 +550,25 @@ shop.post("/order", async (c) => {
 
   try {
     // ৩. ব্ল্যাকলিস্ট আর পেন্ডিং অর্ডার চেক
-    const guard = await checkOrderGuards(c.env.DB, v.phone, deviceIds, s);
-    if (!guard.ok) return fail({ alert: guard.message }, 403);
+    const guard = await checkOrderGuards(c.env.DB, v.phone, deviceIds, s, products.map((l) => l.id));
+    if (!guard.ok) {
+      // আটকানো অর্ডার হারায় না: কারণসহ "অসম্পূর্ণ অর্ডার" তালিকায় যায়, দোকানদার কল করে চাইলে অর্ডার বানাতে পারে
+      if (s.demo_mode !== "1") {
+        await saveDraft(c.env.DB, {
+          phone: v.phone,
+          name: values.name || "",
+          address: values.address || "",
+          area: v.area,
+          source,
+          items: products.map((l) => ({ productId: l.id, variantId: l.variant_id ?? null, qty: l.qty ?? 1 })),
+          subtotal: linesSubtotal(products),
+          deviceId,
+          sourceUrl: (c.req.header("referer") || "").slice(0, 500),
+          blockReason: guard.reason,
+        }).catch((e) => { console.error("blocked draft", e); });
+      }
+      return fail({ alert: guard.message, contact: guardConfig(s).buttons ? { phone: s.contact_phone || "", whatsapp: s.whatsapp || "" } : undefined }, 403);
+    }
 
     // ৪. কুপন (থাকলে) — সার্ভারে যাচাই
     const subtotal = linesSubtotal(products);

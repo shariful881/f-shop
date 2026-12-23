@@ -522,3 +522,8 @@ a.sa-kpi:hover { border-color: #99f6e4; box-shadow: 0 6px 18px rgba(15,118,110,.
 .sa-voice-req { border: 1px solid var(--sa-line); border-radius: 12px; padding: 12px; margin-bottom: 12px; }
 .sa-voice-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
 .sa-voice-row input { flex: 1 1 180px; min-width: 0; }
+.gp-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.gp-hours { display: inline-flex; align-items: center; gap: 6px; font-size: .88rem; color: #475569; }
+.gp-hours input { width: 84px; }
+.set-check > span { font-weight: 500; }
+.set-check > span b { font-weight: 700; }

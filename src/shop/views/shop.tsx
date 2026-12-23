@@ -9,6 +9,7 @@ import { sanitizeHtml } from "../lib/sanitize";
 import { BuiltLanding } from "./landing";
 import { VariantTiles } from "./variant-tiles";
 import type { Cfg } from "../lib/theme-config";
+import { normalizePhone } from "../lib/phone";
 import { advanceAmount, advanceConfig, PAY_TYPE, payMethods } from "../lib/payment";
 
 /* ---------- পণ্যের কার্ড (থিম কাস্টমাইজের লেখা/বাটন অনুযায়ী) ---------- */
@@ -84,6 +85,21 @@ export type FormState = {
   alert?: string;
   /** ঝুঁকির ক্রেতা: সার্ভার বলেছে অগ্রিম লাগবে */
   needAdvance?: boolean;
+  /** অর্ডার আটকালে মেসেজের নিচে কল/WhatsApp বাটন */
+  contact?: { phone: string; whatsapp: string };
+};
+
+/** অর্ডার আটকালে: দোকানে সরাসরি কল বা WhatsApp */
+const ContactButtons = ({ c }: { c: { phone: string; whatsapp: string } }) => {
+  const tel = normalizePhone(c.phone) || (c.phone.replace(/[^\d+]/g, "") || null);
+  const wa = normalizePhone(c.whatsapp) || normalizePhone(c.phone);
+  if (!tel && !wa) return null;
+  return (
+    <div class="alert-actions">
+      {tel && <a class="btn alert-call" href={`tel:${tel}`}>📞 কল করুন</a>}
+      {wa && <a class="btn alert-wa" href={`https://wa.me/88${wa}?text=${encodeURIComponent("আমি অর্ডার করতে চাই")}`} target="_blank" rel="noopener">💬 WhatsApp</a>}
+    </div>
+  );
 };
 
 const ADV_TEXT = { delivery: "ডেলিভারি চার্জ", full: "পুরো টাকা", fixed: "কিছু টাকা", off: "" } as const;
@@ -144,7 +160,7 @@ export const OrderForm = (p: {
       data-source={p.source} data-product-id={p.productId ? String(p.productId) : ""}
       data-draft={s.incomplete_capture !== "0" && s.demo_mode !== "1" ? "1" : undefined} novalidate>
       {s.order_form_title && <h3 class="order-form-title">{s.order_form_title}</h3>}
-      {p.form?.alert && <div class="alert alert-error" role="alert">{p.form.alert}</div>}
+      {p.form?.alert && <div class="alert alert-error" role="alert">{p.form.alert}{p.form.contact && <ContactButtons c={p.form.contact} />}</div>}
       {freeMin > 0 && <p class="free-delivery-note" data-free-note>🚚 {taka(freeMin)} বা তার বেশি অর্ডারে ডেলিভারি ফ্রি!</p>}
       <input type="hidden" name="source" value={p.source} />
       {p.productId && <input type="hidden" name="product_id" value={String(p.productId)} />}

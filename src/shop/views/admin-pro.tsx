@@ -1,6 +1,7 @@
 /**
  * দোকানের অ্যাডমিন — প্রফেশনাল লেআউট (সাইডবার), ড্যাশবোর্ড আর সেটিংস কেন্দ্র।
  */
+import { guardConfig, MSG_REPEAT } from "../lib/order-guard";
 import { SPAM_LEVELS, spamLevel } from "../lib/spam";
 import { shopLink } from "../lib/store-origin";
 import { LANGS } from "../i18n";
@@ -505,7 +506,7 @@ export const SettingsPaymentPage = ({ s }: { s: Settings }) => {
   );
 };
 
-export const SettingsCheckoutPage = ({ s }: { s: Settings }) => (
+export const SettingsCheckoutPage = ({ s }: { s: Settings }) => { const g = guardConfig(s); return (
   <>
     <Tabs active="checkout" />
     <SettingsForm section="checkout" action="/admin/settings/checkout">
@@ -515,6 +516,31 @@ export const SettingsCheckoutPage = ({ s }: { s: Settings }) => (
           <select name="spam_level">{Object.entries(SPAM_LEVELS).map(([k, l]) => <option value={k} selected={spamLevel(s) === k}>{l}</option>)}</select>
         </F>
       </Section>
+      <Section title="অর্ডার সুরক্ষা" desc="একই ক্রেতার বারবার অর্ডার আর ফেক অর্ডার আটকানোর নিয়ম। কারো অর্ডার আটকালে সেটা হারায় না — কারণসহ &quot;অসম্পূর্ণ অর্ডার&quot; তালিকায় যায়, সেখান থেকে কল করে অর্ডার বানাতে পারবেন।">
+        <span id="protect"></span>
+        <input type="hidden" name="guard_form" value="1" />
+        <label class="set-check wide"><input type="checkbox" name="guard_pending" value="1" checked={g.pending} /> <span><b>আগের অর্ডার কনফার্ম না হওয়া পর্যন্ত নতুন অর্ডার নয়</b> — একই নম্বর বা মোবাইল থেকে "নতুন" অবস্থায় অর্ডার থাকলে</span></label>
+        <div class="gp-row wide">
+          <label class="set-check"><input type="checkbox" name="guard_same" value="1" checked={g.same} /> <span><b>একই পণ্য আবার অর্ডার নয়</b></span></label>
+          <label class="gp-hours"><input type="number" name="guard_same_hours" min="1" max="720" value={String(g.sameHours)} /> ঘণ্টার মধ্যে</label>
+        </div>
+        <div class="gp-row wide">
+          <label class="set-check"><input type="checkbox" name="guard_other" value="1" checked={g.other} /> <span><b>অন্য পণ্যও আবার অর্ডার নয়</b> — যেকোনো অর্ডারের পর</span></label>
+          <label class="gp-hours"><input type="number" name="guard_other_hours" min="1" max="720" value={String(g.otherHours)} /> ঘণ্টার মধ্যে</label>
+        </div>
+        <p class="muted small wide">বাতিল বা ফেক করা অর্ডার এই সময়ের হিসাবে ধরা হয় না। ব্লক তালিকার নম্বর/মোবাইল থেকে কখনোই অর্ডার নেওয়া হয় না — <a href="/admin/blacklist">ব্লক তালিকা</a>।</p>
+        <F label="আটকালে ক্রেতা যে মেসেজ দেখবে (ঐচ্ছিক)" hint={<>ফাঁকা রাখলে: "{MSG_REPEAT(s.contact_phone || "01XXXXXXXXX")}"</>} wide>
+          <textarea name="guard_msg" rows={2} maxlength={300}>{s.guard_msg ?? ""}</textarea>
+        </F>
+        <label class="set-check wide"><input type="checkbox" name="guard_buttons" value="1" checked={g.buttons} /> <span>মেসেজের নিচে <b>কল</b> আর <b>WhatsApp</b> বাটন (সাধারণ সেটিংসের যোগাযোগ নম্বর/WhatsApp থেকে)</span></label>
+        <label class="set-check wide"><input type="checkbox" name="block_cancelled" value="1" checked={g.blockCancelled} /> <span><b>বাতিল করলেও নম্বর আর মোবাইল ব্লক করো</b> — বন্ধ থাকলে শুধু "ফেক" করলে ব্লক হয়। অনেক বাতিল আসল ক্রেতার হয় (নিজে বাতিল করতে বলেছে, স্টক নেই), তাই শুরুতে বন্ধ।</span></label>
+        <F label="এক পণ্য একবারে সর্বোচ্চ কয়টা" hint="কাস্টমার কার্ট/চেকআউটে + চেপে এর বেশি নিতে পারবে না। ফেক অর্ডার কমাতে ছোট রাখুন। ১ দিলে প্রতিটা পণ্য একটা করে।">
+          <input type="number" name="max_qty" min="1" max="50" value={s.max_qty || "5"} />
+        </F>
+        <ul class="set-list wide">
+          <li>✓ সবসময় চালু: শুধু সঠিক বাংলাদেশি মোবাইল নম্বর, এক মিনিটে বারবার চেষ্টা আটকানো, একসাথে দুবার জমা আটকানো</li>
+        </ul>
+      </Section>
       <Section title="অর্ডার ফর্ম" desc="ল্যান্ডিং পেজ আর চেকআউটের অর্ডার ফর্ম">
         <F label="ফর্মের উপরের শিরোনাম" hint="যেমন: অর্ডার করতে নিচের ফর্মটি পূরণ করুন"><input type="text" name="order_form_title" value={s.order_form_title ?? ""} maxlength={100} /></F>
         <F label="সর্বনিম্ন অর্ডার (৳)" hint="এর কম দামের অর্ডার নেওয়া হবে না। ০ = সীমা নেই"><input type="number" min="0" name="min_order" value={s.min_order || "0"} /></F>
@@ -523,9 +549,6 @@ export const SettingsCheckoutPage = ({ s }: { s: Settings }) => (
         <label class="set-check"><input type="checkbox" name="incomplete_capture" value="1" checked={s.incomplete_capture !== "0"} /> অসম্পূর্ণ অর্ডার ধরবে — কেউ সঠিক নম্বর লিখে অর্ডার না করলে "অসম্পূর্ণ অর্ডার" তালিকায় দেখাবে</label>
         <F label="ইমেইল ঘর">
           <select name="checkout_email">{Object.entries({ off: "দেখাবে না", optional: "দেখাবে (ঐচ্ছিক)", required: "দেখাবে (অবশ্যই দিতে হবে)" }).map(([k, l]) => <option value={k} selected={(s.checkout_email || "off") === k}>{l}</option>)}</select>
-        </F>
-        <F label="এক পণ্য একবারে সর্বোচ্চ কয়টা" hint="কাস্টমার কার্ট/চেকআউটে + চেপে এর বেশি নিতে পারবে না। ফেক অর্ডার কমাতে ছোট রাখুন। ১ দিলে আগের মতো প্রতিটা পণ্য একটা করে।">
-          <input type="number" name="max_qty" min="1" max="50" value={s.max_qty || "5"} />
         </F>
         <F label="ডেলিভারি এলাকা আগে থেকে বাছা থাকবে">
           <select name="default_area">{Object.entries({ inside: "ঢাকার ভিতরে", outside: "ঢাকার বাইরে", none: "কোনোটা না (কাস্টমার নিজে বাছবে)" }).map(([k, l]) => <option value={k} selected={(s.default_area || "inside") === k}>{l}</option>)}</select>
@@ -560,17 +583,10 @@ export const SettingsCheckoutPage = ({ s }: { s: Settings }) => (
           <textarea name="thanks_message" rows={3} maxlength={500}>{s.thanks_message ?? ""}</textarea>
         </F>
       </Section>
-      <Section title="ফেক অর্ডার সুরক্ষা" desc="সবসময় চালু থাকে — বন্ধ করার দরকার নেই">
-        <ul class="set-list">
-          <li>✓ শুধু সঠিক বাংলাদেশি মোবাইল নম্বর (01XXXXXXXXX)</li>
-          <li>✓ একই নম্বর বা মোবাইল থেকে আগের অর্ডার কনফার্ম না হলে নতুন অর্ডার নয়</li>
-          <li>✓ ফেক/বাতিল করলে নম্বর আর ডিভাইস স্থায়ীভাবে ব্লক — <a href="/admin/blacklist">ব্লক তালিকা</a></li>
-          <li>✓ এক মিনিটে বারবার অর্ডারের চেষ্টা আটকানো</li>
-        </ul>
-      </Section>
     </SettingsForm>
   </>
 );
+};
 
 export const SettingsSeoPage = ({ s, url }: { s: Settings; url: string }) => (
   <>

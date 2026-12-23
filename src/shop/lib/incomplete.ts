@@ -16,6 +16,8 @@ export type IncompleteRow = {
   device_id: string | null;
   source_url: string | null;
   status: "open" | "called" | "converted" | "dismissed";
+  /** অর্ডার সুরক্ষায় আটকালে কারণ (blocked/pending/duplicate/repeat) */
+  block_reason?: string | null;
   order_id: number | null;
   created_at: string;
   updated_at: string;
@@ -34,6 +36,8 @@ export type DraftInput = {
   subtotal: number;
   deviceId: string | null;
   sourceUrl: string;
+  /** অর্ডার সুরক্ষায় আটকানো অর্ডার হলে কারণ */
+  blockReason?: string | null;
 };
 
 export const KEEP_DAYS = 30;
@@ -41,17 +45,18 @@ export const KEEP_DAYS = 30;
 export async function saveDraft(db: D1Database, d: DraftInput) {
   await db
     .prepare(
-      `INSERT INTO incomplete_orders (phone, name, address, area, source, items, subtotal, device_id, source_url)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `INSERT INTO incomplete_orders (phone, name, address, area, source, items, subtotal, device_id, source_url, block_reason)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
        ON CONFLICT(phone) WHERE status IN ('open', 'called') DO UPDATE SET
          name = COALESCE(NULLIF(excluded.name, ''), name),
          address = COALESCE(NULLIF(excluded.address, ''), address),
          area = COALESCE(NULLIF(excluded.area, ''), area),
          source = excluded.source, items = excluded.items, subtotal = excluded.subtotal,
          device_id = COALESCE(excluded.device_id, device_id), source_url = excluded.source_url,
+         block_reason = COALESCE(excluded.block_reason, block_reason),
          updated_at = datetime('now')`,
     )
-    .bind(d.phone, d.name || null, d.address || null, d.area || null, d.source, JSON.stringify(d.items), d.subtotal, d.deviceId, d.sourceUrl)
+    .bind(d.phone, d.name || null, d.address || null, d.area || null, d.source, JSON.stringify(d.items), d.subtotal, d.deviceId, d.sourceUrl, d.blockReason ?? null)
     .run();
   if (Math.random() < 0.03) {
     await db.prepare(`DELETE FROM incomplete_orders WHERE updated_at < datetime('now', '-${KEEP_DAYS} days')`).run();

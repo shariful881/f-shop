@@ -150,7 +150,7 @@ export const RiskBadge = ({ r }: { r?: Risk & { shared?: number; courier?: numbe
   return <span class={`badge badge-${RISK_TONE[r.level]}`} title={`ডেলিভারি সফল ${bn(r.ratio ?? 0)}% (${bn(r.records)}টা রেকর্ড)${parts ? " — " + parts : ""}`}>{r.label} {r.ratio != null && `${bn(r.ratio)}%`}</span>;
 };
 
-export const OrdersPage = (p: { itemsText?: Record<number, string>; itemImg?: Record<number, string>; notes?: Record<number, ListNoteInfo>; follow?: boolean; followCount?: number;
+export const OrdersPage = (p: { blockCancelled?: boolean; itemsText?: Record<number, string>; itemImg?: Record<number, string>; notes?: Record<number, ListNoteInfo>; follow?: boolean; followCount?: number;
   orders: (Order & { item_count: number })[];
   counts: Record<string, number>;
   status: OrderStatus;
@@ -189,7 +189,7 @@ export const OrdersPage = (p: { itemsText?: Record<number, string>; itemImg?: Re
     { to: "new", label: "নতুনে ফেরান", cls: "btn-outline", ask: "বাছাই করা অর্ডার আবার নতুন তালিকায় নেবেন? স্টক ফেরত যাবে।" },
     { to: "confirmed", label: "কনফার্ম", cls: "btn-primary", ask: "বাছাই করা অর্ডার কনফার্ম করবেন? (একবারে সর্বোচ্চ ১০টা)" },
     { to: "shipped", label: "শিপড", cls: "btn-outline", ask: "বাছাই করা অর্ডার শিপড করবেন?" },
-    { to: "cancelled", label: "বাতিল", cls: "btn-outline", ask: "বাছাই করা অর্ডার বাতিল করবেন? নম্বর ও ডিভাইস ব্লক হবে।" },
+    { to: "cancelled", label: "বাতিল", cls: "btn-outline", ask: p.blockCancelled ? "বাছাই করা অর্ডার বাতিল করবেন? নম্বর ও ডিভাইস ব্লক হবে।" : "বাছাই করা অর্ডার বাতিল করবেন?" },
     { to: "fake", label: "ফেক", cls: "btn-danger", ask: "বাছাই করা অর্ডার ফেক করবেন? নম্বর ও ডিভাইস ব্লক হবে।" },
   ];
   const bulkTo = p.q || p.payPending ? [] : p.follow ? BULK_ALL : p.spamTab ? BULK_ALL.filter((b) => b.to !== "new" && b.to !== "shipped") : BULK_ALL.filter((b) => b.to !== p.status);
@@ -510,7 +510,7 @@ const OrderChangeLog = ({ changes }: { changes: OrderChange[] }) => (
   </details>
 );
 
-export const OrderDetailPage = (p: { notes?: OrderNote[]; presets?: { key: string; label: string }[]; changes?: OrderChange[]; editCustomer?: boolean; rates?: { inside: number; outside: number; freeMin: number }; order: Order; items: OrderItem[]; history: Order[]; blocked: { phone: boolean; device: boolean }; couriers?: CourierKey[]; sms?: SmsLogRow[]; record?: BuyerRecord; wa?: WaMsg[] }) => {
+export const OrderDetailPage = (p: { blockCancelled?: boolean; notes?: OrderNote[]; presets?: { key: string; label: string }[]; changes?: OrderChange[]; editCustomer?: boolean; rates?: { inside: number; outside: number; freeMin: number }; order: Order; items: OrderItem[]; history: Order[]; blocked: { phone: boolean; device: boolean }; couriers?: CourierKey[]; sms?: SmsLogRow[]; record?: BuyerRecord; wa?: WaMsg[] }) => {
   const o = p.order;
   return (
     <>
@@ -537,7 +537,8 @@ export const OrderDetailPage = (p: { notes?: OrderNote[]; presets?: { key: strin
         <div class="od-sheet-head"><b>অর্ডারের কাজ</b><label for="od-more" class="od-x" aria-label="বন্ধ"><Icon name="x" /></label></div>
         {TRANSITIONS[o.status].map((to) => (
           <form method="post" action={`/admin/orders/${o.id}/status`} class="inline"
-            data-confirm={to === "cancelled" || to === "fake" ? `এই অর্ডারের নম্বর ও ডিভাইস ব্লক হবে${o.consignment_id ? "। কুরিয়ারে বুক হয়ে থাকলে কুরিয়ারের প্যানেল থেকেও বাতিল করতে হবে" : ""}, নিশ্চিত?`
+            data-confirm={to === "fake" || (to === "cancelled" && p.blockCancelled) ? `এই অর্ডারের নম্বর ও ডিভাইস ব্লক হবে${o.consignment_id ? "। কুরিয়ারে বুক হয়ে থাকলে কুরিয়ারের প্যানেল থেকেও বাতিল করতে হবে" : ""}, নিশ্চিত?`
+              : to === "cancelled" ? `অর্ডারটা বাতিল করবেন?${o.consignment_id ? " কুরিয়ারে বুক হয়ে থাকলে কুরিয়ারের প্যানেল থেকেও বাতিল করতে হবে।" : ""}`
               : o.status === "cancelled" || o.status === "fake" ? "স্ট্যাটাস বদলাবেন? এই অর্ডারের জন্য নম্বর/ডিভাইসের ব্লক তুলে নেওয়া হবে।"
               : to === "new" ? "অর্ডারটা আবার নতুন তালিকায় নেবেন? স্টক ফেরত যাবে।"
               : to === "confirmed" && o.pay_trx && o.pay_status !== "verified" ? "অগ্রিম পেমেন্ট এখনো মেলানো হয়নি। তবুও কনফার্ম করবেন?" : undefined}>

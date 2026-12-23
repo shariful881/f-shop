@@ -3,6 +3,7 @@
  * এক ক্লিকে কল / WhatsApp, তারপর অর্ডারে রূপান্তর।
  */
 import { bn, dhakaTime, taka } from "../lib/format";
+import { GUARD_REASON_LABEL, type GuardReason } from "../lib/order-guard";
 import { INCOMPLETE_TABS, whatsappLink, type IncompleteRow, type IncompleteTab } from "../lib/incomplete";
 import type { Risk } from "../lib/fraud";
 import type { Product } from "../lib/products";
@@ -25,7 +26,7 @@ export const IncompletePage = (p: { rows: IncompleteRow[]; status: IncompleteTab
   <>
     <PageHead
       title="অসম্পূর্ণ অর্ডার"
-      desc="যারা অর্ডার ফর্মে মোবাইল নম্বর লিখেছে কিন্তু অর্ডার করেনি। ফোন বা WhatsApp করে অর্ডারটা নিয়ে নিন — অনেক বিক্রি এখান থেকেই ফেরে।"
+      desc="যারা অর্ডার ফর্মে মোবাইল নম্বর লিখেছে কিন্তু অর্ডার করেনি, আর যাদের অর্ডার অর্ডার সুরক্ষার নিয়মে আটকেছে (কারণসহ)। ফোন বা WhatsApp করে অর্ডারটা নিয়ে নিন — অনেক বিক্রি এখান থেকেই ফেরে।"
     />
     {!p.capture && <div class="alert alert-error">অসম্পূর্ণ অর্ডার ধরা বন্ধ আছে। <a href="/admin/settings/checkout">অর্ডার ফর্মের সেটিংসে</a> চালু করুন।</div>}
     <div class="tabs">
@@ -44,6 +45,7 @@ export const IncompletePage = (p: { rows: IncompleteRow[]; status: IncompleteTab
             {p.rows.map((r) => (
               <tr>
                 <td>
+                  {r.block_reason && <span class="inc-block" title="ক্রেতা অর্ডার জমা দিয়েছিল, কিন্তু অর্ডার সুরক্ষার নিয়মে আটকেছে"><Icon name="shield-alert" size="sm" /> আটকানো: {GUARD_REASON_LABEL[r.block_reason as GuardReason] ?? r.block_reason}</span>}
                   <strong>{r.name || "নাম লেখেনি"}</strong><br />
                   <a href={`tel:${r.phone}`}>{r.phone}</a> <RiskBadge r={p.risk[r.phone]} />
                   {r.address && <><br /><small class="muted">{r.address}{r.area === "inside" || r.area === "outside" ? ` · ${AREA_LABEL[r.area]}` : ""}</small></>}

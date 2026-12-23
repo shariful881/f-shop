@@ -14,10 +14,11 @@ export function canTransition(from: OrderStatus, to: OrderStatus): boolean {
 export type ChangeResult = { ok: true; order: Order } | { ok: false; message: string };
 
 /**
- * স্ট্যাটাস বদলায়। বাতিল বা ফেক হলে নম্বর আর ডিভাইস দুটোই স্থায়ীভাবে ব্ল্যাকলিস্টে যায়।
+ * স্ট্যাটাস বদলায়। ফেক হলে নম্বর আর ডিভাইস দুটোই স্থায়ীভাবে ব্ল্যাকলিস্টে যায়;
+ * বাতিলে যায় শুধু দোকানের "বাতিলেও ব্লক করো" চালু থাকলে (অনেক বাতিল আসল ক্রেতার হয়)।
  * (Purchase পাঠানো হয় রুট থেকে, কনফার্ম সফল হলে।)
  */
-export async function changeStatus(db: D1Database, orderId: number, to: OrderStatus): Promise<ChangeResult> {
+export async function changeStatus(db: D1Database, orderId: number, to: OrderStatus, opts: { blockCancelled?: boolean } = {}): Promise<ChangeResult> {
   const order = await db.prepare("SELECT * FROM orders WHERE id = ?").bind(orderId).first<Order>();
   if (!order) return { ok: false, message: "অর্ডার পাওয়া যায়নি" };
   if (!canTransition(order.status, to)) {
@@ -43,7 +44,7 @@ export async function changeStatus(db: D1Database, orderId: number, to: OrderSta
     await db.prepare("DELETE FROM blacklist_entries WHERE order_id = ?").bind(order.id).run();
   }
 
-  if (to === "cancelled" || to === "fake") {
+  if (to === "fake" || (to === "cancelled" && opts.blockCancelled)) {
     const stmts = [
       db.prepare("INSERT OR IGNORE INTO blacklist_entries (type, value, reason, order_id) VALUES ('phone', ?, ?, ?)").bind(order.phone, to, order.id),
     ];
