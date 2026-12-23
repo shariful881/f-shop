@@ -1,6 +1,7 @@
 /**
  * দোকানের অ্যাডমিন — প্রফেশনাল লেআউট (সাইডবার), ড্যাশবোর্ড আর সেটিংস কেন্দ্র।
  */
+import { customMetaOf } from "../custom-themes/meta";
 import { SPAM_LEVELS, spamLevel } from "../lib/spam";
 import { shopLink } from "../lib/store-origin";
 import { LANGS } from "../i18n";
@@ -426,6 +427,13 @@ export const SettingsAppearancePage = ({ s }: { s: Settings }) => (
     <Tabs active="appearance" />
     <SettingsForm section="appearance" action="/admin/settings/appearance" multipart>
       <Section title="থিম" desc="দোকান আর ল্যান্ডিং পেজের সামগ্রিক চেহারা">
+        {customMetaOf(s) ? (
+          <div class="ct-own" style="grid-column:1/-1">
+            <input type="hidden" name="theme" value={s.theme || "classic"} />
+            <b>🎨 আপনার জন্য বানানো ডিজাইন: {customMetaOf(s)!.name}</b>
+            <p class="muted small">এই ডিজাইন SellxBD টিম শুধু আপনার দোকানের জন্য বানিয়েছে। রং, লোগো, ব্যানার, হোমপেজের সেকশন আর কয়টা পণ্য দেখাবে — <a href="/admin/design">থিম এডিটরে</a> বদলাতে পারবেন। ডিজাইনে বড় কোনো পরিবর্তন লাগলে আমাদের সাপোর্টে জানান।</p>
+          </div>
+        ) : (
         <div class="theme-picks wide">
           {(Object.entries(THEMES) as [string, { name: string; desc: string }][]).map(([k, t]) => (
             <label class={`theme-pick tp-${k}`}>
@@ -436,6 +444,7 @@ export const SettingsAppearancePage = ({ s }: { s: Settings }) => (
             </label>
           ))}
         </div>
+        )}
       </Section>
       <Section title="লোগো">
         <ImageField name="logo" label="লোগো" current={s.logo} hint="PNG/JPG/WebP, ১ MB পর্যন্ত। ফাঁকা রাখলে আগেরটা থাকবে।" />

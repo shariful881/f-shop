@@ -1,0 +1,134 @@
+import { env } from "cloudflare:test";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { adminBrowser, Browser, DB, DEMO_SHOP_ID, resetDb } from "./helpers";
+import { clearShopCache } from "../src/platform/resolve";
+import { hashPassword } from "../src/shop/lib/auth";
+import { CUSTOM_META } from "../src/shop/custom-themes/meta";
+
+const P = "https://ourdomain.com";
+const TOKEN = "0123456789abcdef0123456789abcdef";
+
+beforeEach(resetDb);
+afterEach(async () => {
+  await env.PLATFORM_DB.prepare("DELETE FROM custom_projects").run();
+  clearShopCache();
+});
+
+async function project(key: string, status: string, shopId: string | null = DEMO_SHOP_ID, token = TOKEN) {
+  await env.PLATFORM_DB.prepare("INSERT INTO custom_projects (key, client_name, shop_id, status, preview_token) VALUES (?, 'ক্লায়েন্ট', ?, ?, ?)").bind(key, shopId, status, token).run();
+  clearShopCache();
+}
+
+async function superBrowser() {
+  await env.PLATFORM_DB.prepare("INSERT OR REPLACE INTO super_admins (id, email, password_hash) VALUES (1, 'boss@test.com', ?)").bind(await hashPassword("bosspass123", 1000)).run();
+  const sb = new Browser();
+  await sb.fetch("/super/login", { method: "POST", base: P, body: new URLSearchParams({ email: "boss@test.com", password: "bosspass123" }) } as RequestInit);
+  return sb;
+}
+
+/** প্রতিটা কাস্টম থিমে দোকানের মূল পেজগুলো খোলে কিনা — নতুন থিম বানালে নিজে থেকেই যাচাই হয় */
+describe.each(Object.keys(CUSTOM_META))("কাস্টম থিম %s", (key) => {
+  it("লাইভ হলে হোম, ক্যাটাগরি, পণ্য, কার্ট, চেকআউট ঠিকমতো খোলে", async () => {
+    await project(key, "live");
+    const b = new Browser();
+    const home = await b.get("/");
+    expect(home.status).toBe(200);
+    const html = await home.text();
+    expect(html).toContain(`ct-${key}`);
+    if (CUSTOM_META[key]!.css) expect(html).toContain(`/custom-themes/${key}/style.css`);
+    expect(html).not.toContain("ct-preview-bar");
+    const prod = (await DB.prepare("SELECT slug, category_id FROM products WHERE is_active = 1 LIMIT 1").first<{ slug: string; category_id: number }>())!;
+    for (const path of [`/c/${prod.category_id}`, `/product/${prod.slug}`, `/p/${prod.slug}`, "/search?q=a", "/cart", "/track"]) {
+      const r = await b.get(path);
+      expect(r.status, path).toBe(200);
+      expect(await r.text(), path).toContain(`ct-${key}`);
+    }
+    // ল্যান্ডিং পেজ থেকে অর্ডার আগের মতোই চলে
+    expect((await b.order()).status).toBeLessThan(400);
+  });
+});
+
+describe("কাস্টম ডিজাইন", () => {
+  it("নমুনা থিম: নিজের হোমপেজ আর ফুটার, শুরুর মান; দোকানদার নিজের থিম বাছতে দেখে না", async () => {
+    await project("namuna", "live");
+    const html = await (await new Browser().get("/")).text();
+    expect(html).toContain("nm-hero");
+    expect(html).toContain("nm-band");
+    expect(html).toContain('class="theme-pro ct-namuna"');
+    const a = await adminBrowser();
+    const app = await (await a.get("/admin/settings/appearance")).text();
+    expect(app).toContain("আপনার জন্য বানানো ডিজাইন");
+    expect(app).not.toContain('name="theme" value="pro"');
+    // সেটিংসে কখনো সেভ হয় না
+    expect(await DB.prepare("SELECT 1 FROM settings WHERE key LIKE '\\_c%' ESCAPE '\\'").first()).toBeNull();
+  });
+
+  it("লাইভ না হলে আগের ডিজাইন; প্রিভিউ লিংক শুধু যে খোলে তার জন্য, ?__ct=off দিলে বন্ধ", async () => {
+    await project("namuna", "review");
+    expect(await (await new Browser().get("/")).text()).not.toContain("ct-namuna");
+
+    const b = new Browser();
+    const first = await b.get(`/?__ct=${TOKEN}`);
+    expect(first.headers.get("cache-control")).toContain("no-store");
+    expect(first.headers.get("x-robots-tag")).toContain("noindex");
+    const html = await first.text();
+    expect(html).toContain("ct-namuna");
+    expect(html).toContain("ct-preview-bar");
+    // কুকিতে মনে থাকে
+    expect(await (await b.get("/cart")).text()).toContain("ct-namuna");
+    // অন্য ক্রেতা দেখে না
+    expect(await (await new Browser().get("/cart")).text()).not.toContain("ct-namuna");
+    // ভুল টোকেন
+    expect(await (await new Browser().get("/?__ct=ffffffffffffffffffffffffffffffff")).text()).not.toContain("ct-namuna");
+    // বন্ধ
+    await b.get("/?__ct=off");
+    expect(await (await b.get("/")).text()).not.toContain("ct-namuna");
+  });
+
+  it("অন্য দোকানের প্রজেক্টের টোকেন এই দোকানে কাজ করে না; কোডে না থাকা key-তে মূল থিম", async () => {
+    await env.PLATFORM_DB.prepare("INSERT OR IGNORE INTO shops (id, slug, name) VALUES ('other-shop', 'othershop', 'অন্য')").run();
+    await project("namuna", "review", "other-shop");
+    expect(await (await new Browser().get(`/?__ct=${TOKEN}`)).text()).not.toContain("ct-namuna");
+    await env.PLATFORM_DB.prepare("DELETE FROM custom_projects").run();
+    await project("no-such-theme", "live");
+    const r = await new Browser().get("/");
+    expect(r.status).toBe(200);
+    expect(await r.text()).not.toContain("ct-no-such-theme");
+  });
+
+  it("সুপার অ্যাডমিন: প্রজেক্ট খোলা, দোকান বসানো, লাইভ (কোড ছাড়া নয়), এক দোকানে একটাই লাইভ", async () => {
+    const sb = await superBrowser();
+    const slug = (await env.PLATFORM_DB.prepare("SELECT slug FROM shops WHERE id = ?").bind(DEMO_SHOP_ID).first<{ slug: string }>())!.slug;
+    const post = (path: string, data: Record<string, string>) => sb.fetch(path, { method: "POST", base: P, body: new URLSearchParams(data) } as RequestInit);
+
+    expect((await post("/super/custom-designs", { key: "Bad Key", client_name: "x" })).status).toBe(303);
+    expect(await env.PLATFORM_DB.prepare("SELECT COUNT(*) n FROM custom_projects").first("n")).toBe(0);
+
+    await post("/super/custom-designs", { key: "namuna", client_name: "রহিম", shop_slug: slug, price: "20000", paid: "10000" });
+    await post("/super/custom-designs", { key: "notyet", client_name: "করিম", shop_slug: slug });
+    const rows = (await env.PLATFORM_DB.prepare("SELECT id, key, status, shop_id, price, paid FROM custom_projects ORDER BY id").all<any>()).results;
+    expect(rows.map((r) => [r.key, r.status, r.shop_id, r.price, r.paid])).toEqual([["namuna", "design", DEMO_SHOP_ID, 20000, 10000], ["notyet", "design", DEMO_SHOP_ID, 0, 0]]);
+
+    const list = await (await sb.fetch("/super/custom-designs", { base: P } as RequestInit)).text();
+    expect(list).toContain("কাস্টম ডিজাইন");
+    expect(list).toContain("৳১০,০০০");
+    const detail = await (await sb.fetch(`/super/custom-designs/${rows[0].id}`, { base: P } as RequestInit)).text();
+    expect(detail).toMatch(/__ct=[a-f0-9]{32}/);
+
+    // কোড নেই — লাইভ হয় না
+    await post(`/super/custom-designs/${rows[1].id}`, { client_name: "করিম", shop_slug: slug, status: "live" });
+    expect(await env.PLATFORM_DB.prepare("SELECT status FROM custom_projects WHERE id = ?").bind(rows[1].id).first("status")).toBe("design");
+
+    await post(`/super/custom-designs/${rows[0].id}`, { client_name: "রহিম", shop_slug: slug, status: "live", price: "20000", paid: "20000" });
+    expect(await (await new Browser().get("/")).text()).toContain("ct-namuna");
+
+    // নতুন প্রিভিউ টোকেন
+    const before = await env.PLATFORM_DB.prepare("SELECT preview_token FROM custom_projects WHERE id = ?").bind(rows[0].id).first("preview_token");
+    await post(`/super/custom-designs/${rows[0].id}/token`, {});
+    expect(await env.PLATFORM_DB.prepare("SELECT preview_token FROM custom_projects WHERE id = ?").bind(rows[0].id).first("preview_token")).not.toBe(before);
+
+    // বন্ধ → মূল থিম
+    await post(`/super/custom-designs/${rows[0].id}`, { client_name: "রহিম", shop_slug: slug, status: "paused" });
+    expect(await (await new Browser().get("/")).text()).not.toContain("ct-namuna");
+  });
+});

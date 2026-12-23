@@ -929,3 +929,8 @@ body.admin .pill-info { background: #eff6ff; color: #1e40af; }
 .ph-look-list li { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; padding: 8px 10px; border: 1px solid #eef2f7; border-radius: 10px; }
 .ph-look-items { width: 100%; color: #475569; }
 @media (max-width: 960px) { .wp { right: 14px; bottom: 140px; } .wp.open { bottom: 76px; } body.admin:has(.od-bar) .wp:not(.open) { bottom: 150px; } }
+
+/* দোকানে কাস্টম ডিজাইন চালু থাকলে থিম বাছাইয়ের বদলে */
+.ct-own { border: 1px solid #c7d2fe; background: linear-gradient(135deg, #eef2ff, #fff); border-radius: 14px; padding: 14px 16px; }
+.ct-own b { display: block; margin-bottom: 4px; }
+.ct-own p { margin: 0; }

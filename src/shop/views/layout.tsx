@@ -1,6 +1,7 @@
 import type { Child } from "hono/jsx";
 import type { Settings } from "../lib/settings";
 import { bn, imageUrl } from "../lib/format";
+import { customThemeOf } from "../custom-themes";
 import { GA4_RE, GTM_RE, themeCss, themeOf, TIKTOK_RE } from "../lib/settings";
 import { MadeBy, StoreFloating, StoreFooter, StoreHeader, type NavCat } from "./pro";
 import { cfgCss, cfgFontsHref, themeConfig } from "../lib/theme-config";
@@ -54,6 +55,9 @@ export const Layout = (p: LayoutProps) => {
   const gtm = GTM_RE.test(s.gtm_id || "") ? s.gtm_id : "";
   const cfg = themeConfig(s);
   const fonts = cfgFontsHref(cfg);
+  const ct = customThemeOf(s);
+  const Header = ct?.Header ?? StoreHeader;
+  const Footer = ct?.Footer ?? StoreFooter;
   return (
   <html lang="bn">
     <head>
@@ -73,12 +77,16 @@ export const Layout = (p: LayoutProps) => {
       <link rel="stylesheet" href={`/css/app.css?v=${ASSET_VERSION}`} />
       {themeOf(p.settings) !== "classic" && <link rel="stylesheet" href={`/css/theme-${themeOf(p.settings)}.css?v=${ASSET_VERSION}`} />}
       <link rel="stylesheet" href={`/css/designs.css?v=${ASSET_VERSION}`} />
+      {ct?.css && <link rel="stylesheet" href={`/custom-themes/${ct.key}/style.css?v=${ASSET_VERSION}`} />}
       <style dangerouslySetInnerHTML={{ __html: themeCss(p.settings) + cfgCss(cfg) }} />
       {fonts && <><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" /><link rel="stylesheet" href={fonts} /></>}
       <script src={`/js/device.js?v=${ASSET_VERSION}`}></script>
       {p.head}
     </head>
-    <body class={`theme-${themeOf(p.settings)}`} data-bare={p.bare ? "1" : undefined}>
+    <body class={`theme-${themeOf(p.settings)}${ct ? ` ct-${ct.key}` : ""}`} data-bare={p.bare ? "1" : undefined}>
+      {s._ct_preview === "1" && ct && (
+        <div class="ct-preview-bar">কাস্টম ডিজাইনের প্রিভিউ: <b>{ct.name}</b> — ক্রেতারা এখনো আগের ডিজাইন দেখছে। <a href="?__ct=off">প্রিভিউ বন্ধ</a></div>
+      )}
       {gtm && <noscript><iframe src={`https://www.googletagmanager.com/ns.html?id=${gtm}`} height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>}
       {s.demo_mode === "1" && (
         <div class="demo-bar">
@@ -86,14 +94,14 @@ export const Layout = (p: LayoutProps) => {
           {s.demo_signup_url && <a href={s.demo_signup_url}>এই ডিজাইনে নিজের দোকান খুলুন →</a>}
         </div>
       )}
-      {!p.hideHeader && <StoreHeader s={s} cfg={cfg} cartCount={p.cartCount ?? 0} nav={p.nav ?? []} q={p.q} pages={p.pages ?? []} />}
+      {!p.hideHeader && <Header s={s} cfg={cfg} cartCount={p.cartCount ?? 0} nav={p.nav ?? []} q={p.q} pages={p.pages ?? []} />}
       <main>{p.children}</main>
       {p.hideFooter ? (
         <footer class="lp-mini-foot">
           <div class="lp-mini-copy">© {new Date().getFullYear()} {s.site_name || ""}। সর্বস্বত্ব সংরক্ষিত।</div>
           <MadeBy />
         </footer>
-      ) : <StoreFooter s={s} cfg={cfg} nav={p.nav ?? []} pages={p.pages ?? []} />}
+      ) : <Footer s={s} cfg={cfg} nav={p.nav ?? []} pages={p.pages ?? []} />}
       <StoreFloating s={s} cfg={cfg} cartCount={p.cartCount ?? 0} bare={p.bare} />
       <div id="toast" class="toast" role="status" aria-live="polite"></div>
       <script src={`/js/app.js?v=${ASSET_VERSION}`} defer></script>

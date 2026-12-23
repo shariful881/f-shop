@@ -134,6 +134,24 @@ async function markCron(env: WorkerEnv, key: string) {
   await env.PLATFORM_DB.prepare("INSERT INTO platform_settings (key, value) VALUES (?, datetime('now')) ON CONFLICT(key) DO UPDATE SET value = excluded.value").bind(key).run();
 }
 
+/**
+ * দোকানের কাস্টম ডিজাইন: চালু থাকলে সেটা; সুপার অ্যাডমিনের প্রিভিউ লিংক (?__ct=<token>) হলে
+ * সেই প্রজেক্টের ডিজাইন — কুকিতে মনে থাকে (১ দিন), ?__ct=off দিলে বন্ধ। প্রিভিউ শুধু সেই দোকানের প্রজেক্টের।
+ */
+const CT_COOKIE = "sx_ct";
+async function customThemeFor(env: WorkerEnv, shop: ShopRow, request: Request): Promise<{ key: string | null; preview: boolean; cookie?: string }> {
+  const url = new URL(request.url);
+  const param = url.searchParams.get("__ct");
+  const live = shop.custom_theme || null;
+  if (param === "off") return { key: live, preview: false, cookie: `${CT_COOKIE}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax` };
+  const fromCookie = /(?:^|;\s*)sx_ct=([a-f0-9]{32})/.exec(request.headers.get("cookie") || "")?.[1];
+  const token = param && /^[a-f0-9]{32}$/.test(param) ? param : fromCookie;
+  if (!token) return { key: live, preview: false };
+  const row = await env.PLATFORM_DB.prepare("SELECT key FROM custom_projects WHERE preview_token = ? AND shop_id = ?").bind(token, shop.id).first<{ key: string }>().catch(() => null);
+  if (!row) return { key: live, preview: false, cookie: fromCookie ? `${CT_COOKIE}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax` : undefined };
+  return { key: row.key, preview: true, cookie: param ? `${CT_COOKIE}=${token}; Path=/; Max-Age=86400; HttpOnly; Secure; SameSite=Lax` : undefined };
+}
+
 export async function forwardToShop(env: WorkerEnv, shop: ShopRow, request: Request) {
   const headers = new Headers(request.headers);
   for (const h of INTERNAL_HEADERS) headers.delete(h); // বাইরে থেকে কেউ এগুলো পাঠাতে পারবে না
@@ -146,8 +164,16 @@ export async function forwardToShop(env: WorkerEnv, shop: ShopRow, request: Requ
   if (city && request.method === "POST") headers.set("x-fshop-city", encodeURIComponent(city.slice(0, 60)));
   // বিলিং অবস্থা: দোকান এখন অর্ডার নিতে পারবে কি না (শুধু আমাদের Worker বসায়)
   headers.set("x-fshop-state", encodeURIComponent(JSON.stringify(computeState(shop, await platformSettings(env.PLATFORM_DB)))));
+  const ct = await customThemeFor(env, shop, request);
+  if (ct.key) headers.set("x-fshop-theme", ct.key);
+  if (ct.preview) headers.set("x-fshop-ct-preview", "1");
   const stub = env.SHOP.getByName(shop.id);
-  return stub.fetch(new Request(request, { headers }));
+  const res = await stub.fetch(new Request(request, { headers }));
+  if (!ct.preview && !ct.cookie) return res;
+  const out = new Response(res.body, res);
+  if (ct.cookie) out.headers.append("set-cookie", ct.cookie);
+  if (ct.preview) { out.headers.set("cache-control", "no-store"); out.headers.set("x-robots-tag", "noindex, nofollow"); }
+  return out;
 }
 
 /** এই দোকানের ছবি R2-র পাবলিক ঠিকানা থেকে দেখানো যায় কিনা (সব ছবি কপি হয়ে যাচাই হলে) */

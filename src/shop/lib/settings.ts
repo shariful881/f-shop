@@ -1,3 +1,4 @@
+import { customMetaOf } from "../custom-themes/meta";
 export type Settings = Record<string, string>;
 
 export const SETTING_KEYS = [
@@ -27,7 +28,12 @@ export const THEMES = {
   bold: { name: "বোল্ড", desc: "বড় লেখা, গাঢ় রং, ছায়া — ফ্যাশন আর অফারের জন্য" },
 } as const;
 export type ThemeKey = keyof typeof THEMES;
-export const themeOf = (s: Settings): ThemeKey => (s.theme && s.theme in THEMES ? (s.theme as ThemeKey) : "classic");
+/** দোকানের থিম — কাস্টম থিম চালু থাকলে তার মূল থিম (দোকানদারের বাছাই করা থিম পাশে থাকে) */
+export const themeOf = (s: Settings): ThemeKey => {
+  const ct = customMetaOf(s);
+  if (ct) return ct.base;
+  return s.theme && s.theme in THEMES ? (s.theme as ThemeKey) : "classic";
+};
 
 const HEX = /^#[0-9a-f]{6}$/i;
 export const safeColor = (v: string | undefined, def: string) => (v && HEX.test(v) ? v.toLowerCase() : def);

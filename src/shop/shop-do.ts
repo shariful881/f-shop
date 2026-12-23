@@ -109,7 +109,7 @@ export type SetupInput = {
 export type NicheImage = { key: string; type: string; data: ArrayBuffer; product?: string; setting?: string };
 
 /** যেসব হেডার শুধু আমাদের Worker বসায় (বাইরে থেকে আসলে মুছে ফেলা হয়) */
-export const INTERNAL_HEADERS = ["x-fshop-id", "x-fshop-slug", "x-fshop-seed", "x-fshop-state", "x-fshop-city"];
+export const INTERNAL_HEADERS = ["x-fshop-id", "x-fshop-slug", "x-fshop-seed", "x-fshop-state", "x-fshop-city", "x-fshop-theme", "x-fshop-ct-preview"];
 
 /**
  * একটা দোকান = একটা Durable Object = দোকানের নিজস্ব আলাদা SQLite ডাটাবেস।

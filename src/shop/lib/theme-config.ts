@@ -1,3 +1,4 @@
+import { customMetaOf } from "../custom-themes/meta";
 /**
  * থিম কাস্টমাইজ — প্রতিটা থিমের নিজস্ব আলাদা সেটিংস (settings টেবিলে theme_cfg_<থিম>)।
  * দোকানদার কোড ছাড়া রং, ফন্ট, হেডার, হোমপেজ, কার্ড, ফুটার, ভাসমান বাটন বদলাতে পারে।
@@ -326,7 +327,9 @@ const URL_RE = /^https:\/\/[^\s"'<>]+$/;
 
 /** এক থিমের সেটিংস (ডিফল্ট + সেভ করা, যাচাই করে) */
 export function themeConfig(s: Settings, theme: ThemeKey = themeOf(s)): Cfg {
-  const def = THEME_DEFAULTS[theme];
+  const ct = customMetaOf(s);
+  // কাস্টম থিমের নিজের শুরুর মান মূল থিমের ডিফল্টের উপরে; দোকানদারের সেভ করা মান তার উপরে
+  const def = ct && ct.base === theme ? { ...THEME_DEFAULTS[theme], ...(ct.cfg as Cfg) } : THEME_DEFAULTS[theme];
   let saved: Record<string, unknown> = {};
   try { saved = JSON.parse(s[`theme_cfg_${theme}`] || "{}"); } catch { /* ভাঙা JSON */ }
   const cfg = clean({ ...def, ...(saved && typeof saved === "object" ? saved : {}) }, def);
@@ -335,6 +338,7 @@ export function themeConfig(s: Settings, theme: ThemeKey = themeOf(s)): Cfg {
   if (!cfg.announcement && s.announcement) cfg.announcement = s.announcement;
   cfg._free_min = String(freeDeliveryMin(s));
   cfg._reviews = s.reviews_enabled === "0" ? "0" : "1";
+  if (ct) cfg._ct = ct.key;
   return cfg;
 }
 

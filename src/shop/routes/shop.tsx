@@ -8,6 +8,7 @@ import { getCookie, setCookie } from "hono/cookie";
 import type { AppEnv, Ctx } from "../env";
 import { Layout } from "../views/layout";
 import { CartPage, CheckoutPage, HomePage, LandingPage, NotFoundPage, ThanksPage, type FormState } from "../views/shop";
+import { customThemeOf } from "../custom-themes";
 import { ComingSoonPage, ListingPage, SORTS, StoreHome, TrackPage } from "../views/pro";
 import { normalizePhone } from "../lib/phone";
 import { InvoicePage } from "../views/invoice";
@@ -118,7 +119,7 @@ shop.get("/", async (c) => {
     : [];
   return page(c,
     <Layout title={s.seo_title || s.site_name || "দোকান"} settings={s} cartCount={readCart(c).length} head={pixel(c)} nav={c.var.navCats} pages={c.var.navPages}>
-      <StoreHome s={s} cfg={cfg} sections={sections} picked={picked} latest={latest} />
+      {(() => { const Home = customThemeOf(s)?.Home ?? StoreHome; return <Home s={s} cfg={cfg} sections={sections} picked={picked} latest={latest} />; })()}
     </Layout>,
   );
 });

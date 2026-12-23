@@ -18,6 +18,7 @@ import { setCookie } from "hono/cookie";
 import { sessionUser } from "./lib/auth";
 import { adminToken } from "./middleware/admin-auth";
 import { themeOf } from "./lib/settings";
+import { CUSTOM_KEY_RE } from "./custom-themes/meta";
 import { confirmEmailLink, loadShop } from "../platform/verify";
 import { VerifiedScreen } from "./views/email-verify";
 
@@ -75,6 +76,15 @@ for (const [path, scope] of [["/i18n/en.js", "admin"], ["/i18n/en-site.js", "sit
 }
 
 shopApp.use("*", securityHeaders, withSettings, i18n, sameOriginPost, device);
+
+/** Worker বসানো কাস্টম ডিজাইন (চালু বা প্রিভিউ) — সেটিংসে `_custom_theme` (ডাটাবেসে কখনো সেভ হয় না) */
+shopApp.use("*", async (c, next) => {
+  const key = c.req.header("x-fshop-theme");
+  if (key && CUSTOM_KEY_RE.test(key)) {
+    c.set("settings", { ...c.var.settings, _custom_theme: key, ...(c.req.header("x-fshop-ct-preview") === "1" ? { _ct_preview: "1" } : {}) });
+  }
+  await next();
+});
 
 /**
  * নিরাপত্তা (security/step-4): GTM দিয়ে দোকানের পেজে যেকোনো JavaScript চালানো যায় —

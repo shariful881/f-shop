@@ -8,11 +8,19 @@ import { parseLanding } from "../lib/landing";
 import { sanitizeHtml } from "../lib/sanitize";
 import { BuiltLanding } from "./landing";
 import { VariantTiles } from "./variant-tiles";
+import { customCardOf } from "../custom-themes";
 import type { Cfg } from "../lib/theme-config";
 import { advanceAmount, advanceConfig, PAY_TYPE, payMethods } from "../lib/payment";
 
 /* ---------- পণ্যের কার্ড (থিম কাস্টমাইজের লেখা/বাটন অনুযায়ী) ---------- */
 export const ProductCard = ({ p, cfg }: { p: Product; cfg?: Cfg }) => {
+  // কাস্টম থিমের নিজের কার্ড থাকলে সেটা (তার ভেতরে মূল কার্ড লাগলে BaseProductCard)
+  const Custom = customCardOf(cfg);
+  return Custom ? <Custom p={p} cfg={cfg} /> : <BaseProductCard p={p} cfg={cfg} />;
+};
+
+/** মূল থিমের পণ্যের কার্ড */
+export const BaseProductCard = ({ p, cfg }: { p: Product; cfg?: Cfg }) => {
   const off = discountPercent(p.price, p.compare_price);
   const fmt = cfg?.badge_fmt ?? "pct";
   const orderBtn = (cfg?.card_order_btn ?? "1") === "1";

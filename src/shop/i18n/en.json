@@ -4165,5 +4165,7 @@
  "কোডের মেয়াদ শেষ — নতুন কোড পাঠান": "Code expired — send a new code",
  "অনেকবার ভুল হয়েছে — নতুন কোড পাঠান": "Too many wrong tries — send a new code",
  "কোড মেলেনি — আবার দেখে লিখুন (আর {n} বার চেষ্টা করা যাবে)": "Code didn't match — check and try again ({n} tries left)",
- "১ মিনিট পরে আবার পাঠাতে পারবেন": "You can send again in 1 minute"
+ "১ মিনিট পরে আবার পাঠাতে পারবেন": "You can send again in 1 minute",
+ "এই ডিজাইন SellxBD টিম শুধু আপনার দোকানের জন্য বানিয়েছে। রং, লোগো, ব্যানার, হোমপেজের সেকশন আর কয়টা পণ্য দেখাবে —": "The SellxBD team built this design just for your shop. Colours, logo, banners, home page sections and products per page —",
+ "বদলাতে পারবেন। ডিজাইনে বড় কোনো পরিবর্তন লাগলে আমাদের সাপোর্টে জানান।": "can be changed. For bigger design changes, contact our support."
 }

@@ -84,6 +84,7 @@ const NAV: { key: string; href: string; icon: IconName; label: string; group?: s
   { key: "finance", href: "/super/finance", icon: "chart-line", label: "আয় ও হিসাব" },
   { key: "domain-sale", href: "/super/domain-sale", icon: "globe", label: "ডোমেইন বিক্রি" },
   { key: "voice", href: "/super/voice", icon: "phone", label: "অটো কল" },
+  { key: "custom-designs", href: "/super/custom-designs", icon: "palette", label: "কাস্টম ডিজাইন" },
   { key: "announcements", href: "/super/announcements", icon: "megaphone", label: "ঘোষণা", group: "যোগাযোগ" },
   { key: "templates", href: "/super/templates", icon: "layout-template", label: "ল্যান্ডিং টেমপ্লেট" },
   { key: "demos", href: "/super/demos", icon: "package", label: "ডেমো দোকান" },
