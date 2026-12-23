@@ -131,13 +131,13 @@ function splitVariants(labels: string[]): { sizes: string[]; colors: string[] } 
 }
 
 const PICKER_JS = `(function(){var f=document.getElementById("order-form");var w=document.querySelector("[data-sz-pick]");if(!f||!w)return;
-var box=f.querySelector("[data-vt]");if(!box)return;box.classList.add("sz-hide-vt");w.hidden=false;
+var box=f.querySelector("[data-vt]");if(!box)return;box.classList.add("sz-hide-vt");w.hidden=false;w.classList.add("sz-need");
 var sel={size:"",color:""};var order=w.getAttribute("data-order");var one=w.getAttribute("data-dims")==="1";
 function apply(){w.querySelectorAll("[data-k]").forEach(function(b){b.classList.toggle("on",sel[b.dataset.k]===b.dataset.v)});
 if(!sel.size||(!one&&!sel.color))return;var want=one?sel.size:order==="cs"?sel.color+" / "+sel.size:sel.size+" / "+sel.color;
 var hit=null;f.querySelectorAll("input[name=variant_id]").forEach(function(r){if(r.dataset.label===want)hit=r});
 var msg=w.querySelector("[data-sz-msg]");
-if(hit&&!hit.disabled){hit.checked=true;hit.dispatchEvent(new Event("change",{bubbles:true}));msg.textContent="✓ বাছাই: "+want;msg.className="sz-pick-msg ok"}
+if(hit&&!hit.disabled){hit.checked=true;hit.dispatchEvent(new Event("change",{bubbles:true}));w.classList.remove("sz-need");var h=w.querySelector("[data-sz-hint]");if(h)h.textContent="✓ বাছাই: "+want;msg.textContent="✓ বাছাই: "+want;msg.className="sz-pick-msg ok"}
 else{f.querySelectorAll("input[name=variant_id]").forEach(function(r){r.checked=false});msg.textContent=one?"এই সাইজ এখন স্টকে নেই — অন্যটা বাছুন":"এই সাইজ-রং এখন স্টকে নেই — অন্যটা বাছুন";msg.className="sz-pick-msg bad"}}
 w.addEventListener("click",function(e){var b=e.target.closest("[data-k]");if(!b)return;e.preventDefault();sel[b.dataset.k]=b.dataset.v;apply()});
 document.querySelectorAll("[data-sz-color]").forEach(function(a){a.addEventListener("click",function(){sel.color=a.getAttribute("data-sz-color");apply()})});
@@ -388,7 +388,11 @@ const Landing = ({ p, variants = [], settings: s, form, closed, cfg, reviews }: 
       <section id="order" class="sz-order">
         <div class="sz-wrap sz-order-in">
           <div class="sz-order-card">
-            <h2 class="sz-h2">{T.orderTitle}</h2>
+            <div class="sz-order-head">
+              <h2>{T.orderTitle}</h2>
+              <span class="sz-order-bar" aria-hidden="true"></span>
+              <p>আগে কোনো টাকা লাগবে না — পণ্য হাতে পেয়ে টাকা দিন</p>
+            </div>
             {/* এক পেজে একটাই পণ্য — অন্য প্যাকেজ এখানে নয় (প্রতিটার নিজের পেজ আর চেকআউট) */}
             <div class="sz-order-prod">
               <img src={imageUrl(p.image)} alt="" width="72" height="90" loading="lazy" />
@@ -399,7 +403,10 @@ const Landing = ({ p, variants = [], settings: s, form, closed, cfg, reviews }: 
                 {split && (
                   <div class="sz-pick" data-sz-pick data-order={order} data-dims={split.colors.length ? "2" : "1"} hidden>
                     <div class="sz-pick-row">
-                      <span class="sz-pick-label">{split.colors.length ? "১. সাইজ বাছুন *" : "আপনার সাইজ বাছুন *"}</span>
+                      <div class="sz-pick-head">
+                        <b>{split.colors.length ? "১. আপনার সাইজ বাছুন" : "আপনার সাইজ বাছুন"} <i>*</i></b>
+                        <span class="sz-pick-hint" data-sz-hint>নিচ থেকে আপনার সাইজটা চাপুন <em>↓</em></span>
+                      </div>
                       <div class="sz-pick-btns sz-size-btns">{split.sizes.map((x) => (
                         <button type="button" class="sz-opt sz-opt-size" data-k="size" data-v={x}>
                           <SizeIcon />
