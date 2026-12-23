@@ -357,3 +357,8 @@ body.ct-semiz {
   .ct-semiz .sz-close-card:last-child { grid-column: 1 / -1; display: grid; grid-template-columns: 45% 1fr; align-items: center; }
   .ct-semiz .sz-close-card figcaption { padding: 8px 10px 10px; }
 }
+
+/* ---------- স্ক্রলে ভেসে ওঠা (JS শুধু নিচের জিনিসে sz-rv দেয়) ---------- */
+.ct-semiz .sz-rv { opacity: 0; transform: translateY(28px); transition: opacity .6s ease, transform .6s cubic-bezier(.2,.7,.2,1); }
+.ct-semiz .sz-rv.in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .ct-semiz .sz-rv { opacity: 1; transform: none; transition: none; } }

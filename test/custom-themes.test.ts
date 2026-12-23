@@ -316,7 +316,7 @@ describe("semiz: পণ্যের পেজে প্রথমে ছবি, �
     expect(page).toContain("sz-imgfirst");
     expect(page).toContain('<h1 class="sr-only">');
     expect(page).toContain('id="order-form"');
-    for (const x of ["sz-size", "sz-hero-text", "sz-feats", "sz-steps"]) expect(page, x).not.toContain(x);
+    for (const x of ["sz-size", "sz-hero-text", "sz-feats", "sz-steps"]) expect(page, x).not.toContain(`class="${x}`);
     // ছবি → বিবরণের কার্ড → অর্ডার ফর্ম
     expect(page).toContain('<dl class="sz-spec"><div><dt>প্যাকে</dt><dd>৩ পিস</dd></div>');
     expect(page.indexOf("sz-imgfirst")).toBeLessThan(page.indexOf("sz-dcard"));
@@ -363,5 +363,17 @@ describe("semiz: তথ্যসহ হোম পেজ", () => {
     expect(at('id="products"')).toBeLessThan(at("data-sz-view"));
     expect(at("data-sz-view")).toBeLessThan(at("sz-close-card"));
     expect(at("sz-faq")).toBeLessThan(at("sz-endcta"));
+  });
+});
+
+describe("semiz: স্ক্রলে ভেসে ওঠা", () => {
+  it("হোম আর পণ্যের পেজে স্ক্রিপ্ট আছে; HTML-এ আগে থেকে লুকানো কিছু নেই (JS ছাড়াও সব দেখা যায়)", async () => {
+    await project("semiz", "live");
+    const slug = (await DB.prepare("SELECT slug FROM products WHERE is_active = 1 ORDER BY id LIMIT 1").first<{ slug: string }>())!.slug;
+    for (const path of ["/", `/${slug}`]) {
+      const html = await (await new Browser().get(path)).text();
+      expect(html, path).toContain('classList.add("sz-rv")');
+      expect(html, path).not.toContain('class="sz-rv');
+    }
   });
 });
