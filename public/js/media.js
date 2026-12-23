@@ -55,8 +55,20 @@
     try { return new File([blob], stem(name) + "." + ext, { type: blob.type }); }
     catch (e) { blob.name = stem(name) + "." + ext; return blob; }
   }
+  /** নড়াচড়া করা WebP? ক্যানভাসে আঁকলে শুধু প্রথম ফ্রেম থাকে, তাই এগুলো যেমন আছে তেমন আপলোড হবে।
+      WebP-এর VP8X হেডারের ২০ নম্বর বাইটে 0x02 = অ্যানিমেশন */
+  function isAnimated(file) {
+    if (file.type !== "image/webp") return Promise.resolve(false);
+    return new Response(file.slice(0, 21)).arrayBuffer().then(function (buf) {
+      var b = new Uint8Array(buf);
+      return b.length > 20 && String.fromCharCode(b[12], b[13], b[14], b[15]) === "VP8X" && (b[20] & 2) !== 0;
+    }).catch(function () { return false; });
+  }
   /** বড় ছবি ছোট করে WebP; ছোট ছবি যেমন আছে তেমন। ফেরত: { file, w, h } */
   function compress(file) {
+    return isAnimated(file).then(function (anim) { return anim ? { file: file, w: 0, h: 0 } : shrink(file); });
+  }
+  function shrink(file) {
     if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return Promise.resolve({ file: file, w: 0, h: 0 });
     var url = URL.createObjectURL(file);
     return loadImage(url).then(function (img) {
@@ -221,7 +233,18 @@
       input,
     ]);
     pane.appendChild(drop);
-    function take(file) { if (file) crop(file, opts, done); }
+    function take(file) {
+      if (!file) return;
+      isAnimated(file).then(function (anim) {
+        if (!anim) return crop(file, opts, done);
+        var name = drop.querySelector("strong");
+        name.textContent = "আপলোড হচ্ছে…"; // নড়াচড়া করা ছবি: ক্রপ ছাড়াই
+        return loadImage(URL.createObjectURL(file)).then(function (img) {
+          return upload(file, opts.folder, img.naturalWidth, img.naturalHeight);
+        }).then(function (d) { closeModal(); done(d.key, d.url); })
+          .catch(function (err) { name.textContent = (err && err.message) || "আপলোড হয়নি"; });
+      });
+    }
     input.addEventListener("change", function () { take(input.files[0]); });
     drop.addEventListener("dragover", function (e) { e.preventDefault(); drop.classList.add("over"); });
     drop.addEventListener("dragleave", function () { drop.classList.remove("over"); });
