@@ -108,6 +108,8 @@ export const SECTION_ROLES: Record<string, Role[]> = {
   account: ["owner", "manager", "orders"],
   "view-shop": ["owner", "manager", "orders"],
   customers: ["owner", "manager", "orders"],
+  buyers: ["owner", "manager", "orders"],
+  wholesale: ["owner", "manager"],
   incomplete: ["owner", "manager", "orders"],
   "fraud-check": ["owner", "manager", "orders"],
   "fraud-report": ["owner", "manager", "orders"],

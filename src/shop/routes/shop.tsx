@@ -42,6 +42,8 @@ import { productReviews, reviewableOrder } from "../lib/reviews";
 import { ReviewPage, ReviewsBlock, type ReviewFormState } from "../views/reviews";
 import { imageStorageKey } from "../env";
 import { pushToShop } from "../lib/push";
+import { isWholesale } from "../lib/wholesale";
+import { wholesale } from "./wholesale";
 
 export const shop = new Hono<AppEnv>();
 
@@ -68,6 +70,9 @@ shop.use("*", async (c, next) => {
   }
   await next();
 });
+
+/* পাইকারি সাইট (meta.wholesale): দাম-দেখানো সব পেজ আর কার্ট/অর্ডারের পথ এখানেই ধরা পড়ে — অন্য দোকানে কিছুই করে না */
+shop.route("/", wholesale);
 
 async function navCategories(db: D1Database) {
   const { results } = await db.prepare(
@@ -897,9 +902,12 @@ shop.get("/robots.txt", (c) => {
 shop.get("/sitemap.xml", async (c) => {
   const origin = publicOrigin(c);
   const { results } = await c.env.DB.prepare("SELECT slug, updated_at FROM products WHERE is_active = 1 ORDER BY id DESC LIMIT 5000").all<{ slug: string; updated_at: string }>();
+  // পাইকারি সাইটে পণ্যের পেজ /product/…, আর ক্যাটাগরির পেজও Google-এ
+  const b2b = isWholesale(c.var.settings);
   const esc = (x: string) => x.replace(/&/g, "&amp;").replace(/</g, "&lt;");
   const pg = (await c.env.DB.prepare("SELECT slug, kind FROM pages WHERE is_active = 1 LIMIT 500").all<{ slug: string; kind: string }>()).results;
-  const urls = [`<url><loc>${esc(origin)}/</loc></url>`, ...results.map((p) => `<url><loc>${esc(`${origin}/p/${encodeURIComponent(p.slug)}`)}</loc><lastmod>${p.updated_at.slice(0, 10)}</lastmod></url>`),
+  const urls = [`<url><loc>${esc(origin)}/</loc></url>`, ...results.map((p) => `<url><loc>${esc(`${origin}/${b2b ? "product" : "p"}/${encodeURIComponent(p.slug)}`)}</loc><lastmod>${p.updated_at.slice(0, 10)}</lastmod></url>`),
+    ...(b2b ? (await navCategories(c.env.DB)).map((x) => `<url><loc>${esc(origin)}/c/${x.id}</loc></url>`) : []),
     ...(pg.some((x) => x.kind === "post") ? [`<url><loc>${esc(origin)}/blog</loc></url>`] : []),
     ...pg.map((x) => `<url><loc>${esc(`${origin}/${x.kind === "post" ? "blog" : "page"}/${x.slug}`)}</loc></url>`)];
   return c.body(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.join("")}</urlset>`, 200,

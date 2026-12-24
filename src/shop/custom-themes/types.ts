@@ -9,6 +9,7 @@ import type { FormState } from "../views/shop";
 import type { Settings } from "../lib/settings";
 import type { Cfg } from "../lib/theme-config";
 import type { NavCat, NavPage } from "../views/pro";
+import type { Buyer, Rule } from "../lib/wholesale";
 import type { Order, OrderItem } from "../lib/orders";
 
 export type BaseTheme = "pro" | "classic" | "minimal" | "bold";
@@ -35,11 +36,16 @@ export type CustomThemeMeta = {
    * (/p/slug আর /product/slug দুটোই) = থিমের Landing, সাথে অন্য পণ্যগুলো (`siblings`)। নতুন পণ্য যোগ করলে নিজে আসে।
    */
   catalog?: boolean;
+  /**
+   * পাইকারি (B2B) সাইট: দাম আর অর্ডার শুধু নিবন্ধিত দোকানদারের জন্য; এক পণ্যের অনেক সাইজ-রং একসাথে,
+   * সর্বনিম্ন পিস আর দামের ধাপ। কোড: lib/wholesale.ts, routes/wholesale.tsx, views/wholesale.tsx।
+   */
+  wholesale?: boolean;
 };
 
 export type HeaderProps = { s: Settings; cfg: Cfg; cartCount: number; nav: NavCat[]; q?: string; pages?: NavPage[] };
 export type FooterProps = { s: Settings; cfg: Cfg; nav: NavCat[]; pages?: NavPage[] };
-export type HomeProps = { s: Settings; cfg: Cfg; sections: HomeSection[]; picked: Map<number, Product>; latest: Product[]; all?: Product[] };
+export type HomeProps = { s: Settings; cfg: Cfg; sections: HomeSection[]; picked: Map<number, Product>; latest: Product[]; all?: Product[]; buyer?: Buyer | null; rules?: Map<number, Rule> };
 /** ল্যান্ডিং পেজ (/p/slug, আর single থিমে হোম পেজ) — অর্ডার ফর্ম ভুল হলে এটাই আবার আসে */
 export type LandingProps = { p: Product; variants?: Variant[]; settings: Settings; form?: FormState; closed?: string; cfg?: Cfg; reviews?: unknown; siblings?: Product[] };
 export type CardProps = { p: Product; cfg?: Cfg };
