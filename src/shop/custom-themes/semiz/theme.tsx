@@ -389,9 +389,9 @@ const EndCta = ({ s }: { s: Settings }) => {
   );
 };
 
-/** পণ্যের পেজের "কাছ থেকে দেখুন" — মোবাইলে সোয়াইপ করা কার্ড, নম্বর আর ফোঁটা; বড় পর্দায় পাঁচ কলাম */
+/** পণ্যের পেজের "কাছ থেকে দেখুন" — নম্বরসহ কার্ড; মোবাইলে দুই কলাম (শেষেরটা পুরো চওড়া), বড় পর্দায় পাঁচ কলাম */
 const toBn = (n: number) => String(n).padStart(2, "0").replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[+d]);
-const CloseUpSwipe = () => (
+const CloseUpCards = () => (
   <section class="sz-sec sz-cs">
     <div class="sz-wrap">
       <div class="sz-cs-head">
@@ -410,14 +410,9 @@ const CloseUpSwipe = () => (
           </figure>
         ))}
       </div>
-      <div class="sz-cs-dots" aria-hidden="true">{T.close.map((_, i) => <i class={i === 0 ? "on" : ""} />)}</div>
-      <p class="sz-cs-hint">সোয়াইপ করে পরেরটা দেখুন →</p>
     </div>
   </section>
 );
-const CS_JS = `(function(){var t=document.querySelector("[data-sz-cs]");if(!t)return;var d=t.parentNode.querySelectorAll(".sz-cs-dots i"),h=t.parentNode.querySelector(".sz-cs-hint");
-t.addEventListener("scroll",function(){var c=t.children,best=0,bd=1e9,m=t.scrollLeft+t.clientWidth/2;for(var i=0;i<c.length;i++){var x=c[i].offsetLeft+c[i].offsetWidth/2-t.offsetLeft;var k=Math.abs(x-m);if(k<bd){bd=k;best=i}}
-d.forEach(function(e,i){e.classList.toggle("on",i===best)});if(h&&t.scrollLeft>20)h.classList.add("gone")},{passive:true})})();`;
 
 /* ---------- হোম পেজ: সব কম্বো/পণ্য, প্রতিটা নিজের অর্ডার পেজে যায় ---------- */
 const Home = ({ s, all = [] }: HomeProps) => {
@@ -532,7 +527,7 @@ const Landing = ({ p, variants = [], settings: s, form, closed, cfg, reviews }: 
       {p.details_html && <DetailCards html={sanitizeHtml(p.details_html)} />}
 
       {/* কাছ থেকে দেখুন — অর্ডার ফর্মের ঠিক আগে */}
-      <CloseUpSwipe />
+      <CloseUpCards />
 
       {/* রং — গ্যালারির ছবি থেকে */}
       {split && split.colors.length > 1 && (
@@ -607,7 +602,7 @@ const Landing = ({ p, variants = [], settings: s, form, closed, cfg, reviews }: 
       <Faq s={s} />
 
       <a href="#order" class="sz-sticky">অর্ডার করুন — {taka(p.price)}</a>
-      <script dangerouslySetInnerHTML={{ __html: PICKER_JS + CS_JS + REVEAL_JS }} />
+      <script dangerouslySetInnerHTML={{ __html: PICKER_JS + REVEAL_JS }} />
     </div>
   );
 };
