@@ -362,3 +362,32 @@ body.ct-semiz {
 .ct-semiz .sz-rv { opacity: 0; transform: translateY(28px); transition: opacity .6s ease, transform .6s cubic-bezier(.2,.7,.2,1); }
 .ct-semiz .sz-rv.in { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { .ct-semiz .sz-rv { opacity: 1; transform: none; transition: none; } }
+
+/* ---------- পণ্যের পেজ: কাছ থেকে দেখুন (নম্বরসহ কার্ড) ---------- */
+.ct-semiz .sz-cs { background: linear-gradient(180deg, #fff 0%, var(--sz-blush) 100%); overflow: hidden; }
+.ct-semiz .sz-cs-head { text-align: center; margin-bottom: 18px; }
+.ct-semiz .sz-cs-kick { display: inline-block; background: var(--sz-blush2); color: var(--sz-berry-d); font-weight: 700; font-size: .8rem; letter-spacing: .02em; padding: 4px 14px; border-radius: 999px; margin-bottom: 8px; }
+.ct-semiz .sz-cs-head .sz-h2 { margin-bottom: 6px; }
+.ct-semiz .sz-cs-head p { margin: 0; color: var(--sz-mute); }
+.ct-semiz .sz-cs-track { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
+.ct-semiz .sz-cs-card { margin: 0; background: #fff; border-radius: 22px; overflow: hidden; box-shadow: 0 14px 34px -20px rgba(110, 20, 60, .45); display: flex; flex-direction: column; }
+.ct-semiz .sz-cs-img { position: relative; overflow: hidden; }
+.ct-semiz .sz-cs-img img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; transition: transform .5s ease; }
+.ct-semiz .sz-cs-card:hover .sz-cs-img img { transform: scale(1.06); }
+.ct-semiz .sz-cs-img::after { content: ""; position: absolute; inset: auto 0 0 0; height: 40%; background: linear-gradient(0deg, rgba(40, 8, 24, .35), transparent); pointer-events: none; }
+.ct-semiz .sz-cs-no { position: absolute; top: 10px; left: 10px; background: var(--sz-berry); color: #fff; font-weight: 800; font-size: .85rem; padding: 4px 10px; border-radius: 999px; box-shadow: 0 4px 10px -4px rgba(0,0,0,.4); }
+.ct-semiz .sz-cs-card figcaption { padding: 12px 14px 16px; display: flex; flex-direction: column; gap: 4px; border-top: 3px solid var(--sz-blush2); }
+.ct-semiz .sz-cs-card b { color: var(--sz-berry-d); font-size: 1rem; }
+.ct-semiz .sz-cs-card figcaption span { color: var(--sz-mute); font-size: .88rem; line-height: 1.5; }
+@media (max-width: 860px) {
+  .ct-semiz .sz-cs-track { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .ct-semiz .sz-cs-card { border-radius: 18px; }
+  .ct-semiz .sz-cs-no { top: 8px; left: 8px; font-size: .78rem; padding: 3px 9px; }
+  .ct-semiz .sz-cs-card figcaption { padding: 10px 11px 12px; }
+  .ct-semiz .sz-cs-card b { font-size: .93rem; }
+  .ct-semiz .sz-cs-card figcaption span { font-size: .82rem; }
+  /* শেষ (৫ নম্বর) কার্ড পুরো চওড়া: বামে ছবি, ডানে লেখা */
+  .ct-semiz .sz-cs-card:last-child:nth-child(odd) { grid-column: 1 / -1; flex-direction: row; align-items: center; }
+  .ct-semiz .sz-cs-card:last-child:nth-child(odd) .sz-cs-img { flex: 0 0 46%; }
+  .ct-semiz .sz-cs-card:last-child:nth-child(odd) figcaption { border-top: 0; border-left: 3px solid var(--sz-blush2); }
+}
