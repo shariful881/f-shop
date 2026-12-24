@@ -899,7 +899,9 @@ shop.get("/sitemap.xml", async (c) => {
   const { results } = await c.env.DB.prepare("SELECT slug, updated_at FROM products WHERE is_active = 1 ORDER BY id DESC LIMIT 5000").all<{ slug: string; updated_at: string }>();
   const esc = (x: string) => x.replace(/&/g, "&amp;").replace(/</g, "&lt;");
   const pg = (await c.env.DB.prepare("SELECT slug, kind FROM pages WHERE is_active = 1 LIMIT 500").all<{ slug: string; kind: string }>()).results;
-  const urls = [`<url><loc>${esc(origin)}/</loc></url>`, ...results.map((p) => `<url><loc>${esc(`${origin}/p/${encodeURIComponent(p.slug)}`)}</loc><lastmod>${p.updated_at.slice(0, 10)}</lastmod></url>`),
+  // কাস্টম "catalog" সাইটে পণ্যের আসল ঠিকানা /slug (/p/slug সেখানে ৩০১)
+  const prodBase = customMetaOf(c.var.settings)?.catalog ? "/" : "/p/";
+  const urls = [`<url><loc>${esc(origin)}/</loc></url>`, ...results.map((p) => `<url><loc>${esc(`${origin}${prodBase}${encodeURIComponent(p.slug)}`)}</loc><lastmod>${p.updated_at.slice(0, 10)}</lastmod></url>`),
     ...(pg.some((x) => x.kind === "post") ? [`<url><loc>${esc(origin)}/blog</loc></url>`] : []),
     ...pg.map((x) => `<url><loc>${esc(`${origin}/${x.kind === "post" ? "blog" : "page"}/${x.slug}`)}</loc></url>`)];
   return c.body(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.join("")}</urlset>`, 200,

@@ -421,3 +421,24 @@ describe("কাস্টম ডিজাইনের সাইটে SellxBD-�
     expect(html).toContain("mb-badge");
   });
 });
+
+describe("semiz: দ্রুত লোড", () => {
+  it("কাস্টম দোকানে Pixel পরে লোড (ইভেন্টের সারি আগেই), ধন্যবাদ পেজে সাথে সাথে; device.js defer; sitemap-এ /slug", async () => {
+    await DB.prepare("UPDATE settings SET value='1234567890' WHERE key='fb_pixel_id'").run();
+    await project("semiz", "live");
+    const b = new Browser();
+    const home = await (await b.get("/")).text();
+    expect(home).toContain("fbevents.js");
+    expect(home).toMatch(/if\(1\)\{var ev=\['scroll'/);
+    expect(home).toContain("fbq('init'");
+    expect(home).toContain('device.js?v=');
+    expect(home).toMatch(/device\.js\?v=\d+" defer/);
+    await b.post("/order", { source: "landing", product_id: "2", name: "রহিমা", phone: "01812345678", address: "মিরপুর ১০, ঢাকা", area: "inside" });
+    const thanks = await (await b.get("/thanks")).text();
+    expect(thanks).toMatch(/if\(0\)\{var ev=/);
+    const sm = await (await b.get("/sitemap.xml")).text();
+    const slug = (await DB.prepare("SELECT slug FROM products WHERE id = 2").first<{ slug: string }>())!.slug;
+    expect(sm).toContain(`/${slug}</loc>`);
+    expect(sm).not.toContain("/p/");
+  });
+});

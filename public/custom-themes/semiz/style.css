@@ -33,9 +33,12 @@ body.ct-semiz {
 .ct-semiz .sz-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; border-radius: 22px; background: #f1f1f1; scrollbar-width: none; aspect-ratio: 4/5; }
 .ct-semiz .sz-track::-webkit-scrollbar { display: none; }
 .ct-semiz .sz-track img { flex: 0 0 100%; width: 100%; height: 100%; object-fit: cover; scroll-snap-align: center; }
-.ct-semiz .sz-dots { display: none; justify-content: center; gap: 6px; margin-top: 10px; }
-.ct-semiz .sz-dots button { width: 8px; height: 8px; border-radius: 50%; border: 0; padding: 0; background: var(--sz-line); cursor: pointer; }
-.ct-semiz .sz-dots button.on { background: var(--sz-berry); width: 20px; border-radius: 6px; }
+.ct-semiz .sz-dots { display: none; justify-content: center; gap: 0; margin-top: 4px; }
+/* চাপার জায়গা ২৪px (ছোঁয়ায় সহজ), দেখতে ছোট ফোঁটা */
+.ct-semiz .sz-dots button { width: 24px; height: 24px; border: 0; padding: 0; background: none; cursor: pointer; display: grid; place-items: center; }
+.ct-semiz .sz-dots button::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--sz-line); transition: width .2s; }
+.ct-semiz .sz-dots button.on { width: 32px; }
+.ct-semiz .sz-dots button.on::before { background: var(--sz-berry); width: 20px; border-radius: 6px; }
 .ct-semiz .sz-thumbs { display: flex; gap: 8px; margin-top: 12px; }
 .ct-semiz .sz-thumbs button { border: 2px solid transparent; border-radius: 12px; padding: 0; overflow: hidden; background: none; cursor: pointer; width: 64px; }
 .ct-semiz .sz-thumbs button:hover { border-color: var(--sz-berry); }
@@ -462,7 +465,7 @@ body.ct-semiz {
 .ct-semiz .sz-foot-links a { color: var(--sz-mute); padding: 2px 8px; }
 .ct-semiz .sz-foot-links a + a { border-left: 1px solid var(--sz-line); }
 .ct-semiz .sz-foot-links a:hover { color: var(--sz-berry-d); }
-.ct-semiz .sz-foot-bottom { background: var(--sz-blush); border-top: 1px solid var(--sz-line); padding: 9px 16px 10px; display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--sz-mute); font-size: .82rem; }
+.ct-semiz .sz-foot-bottom { background: var(--sz-blush); border-top: 1px solid var(--sz-line); padding: 9px 16px 10px; display: flex; flex-direction: column; align-items: center; gap: 4px; color: #6b5560; font-size: .82rem; }
 .ct-semiz .sz-foot-bottom .made-by { margin: 0; padding: 0; background: transparent; }
 @media (max-width: 480px) {
   .ct-semiz .sz-foot-trust { gap: 6px; }
@@ -470,3 +473,4 @@ body.ct-semiz {
   .ct-semiz .sz-foot-trust b { font-size: .8rem; }
   .ct-semiz .sz-foot-trust span { font-size: .72rem; }
 }
+.ct-semiz .made-by > span { opacity: 1; }
