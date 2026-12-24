@@ -6,7 +6,7 @@ import { GA4_RE, GTM_RE, themeCss, themeOf, TIKTOK_RE } from "../lib/settings";
 import { MadeBy, StoreFloating, StoreFooter, StoreHeader, type NavCat } from "./pro";
 import { cfgCss, cfgFontsHref, themeConfig } from "../lib/theme-config";
 
-export const ASSET_VERSION = "124";
+export const ASSET_VERSION = "127";
 
 export type LayoutProps = {
   title: string;
@@ -83,7 +83,7 @@ export const Layout = (p: LayoutProps) => {
       <script src={`/js/device.js?v=${ASSET_VERSION}`}></script>
       {p.head}
     </head>
-    <body class={`theme-${themeOf(p.settings)}${ct ? ` ct-${ct.key}` : ""}`} data-bare={p.bare ? "1" : undefined}>
+    <body class={`theme-${themeOf(p.settings)}${ct ? ` ct-site ct-${ct.key}` : ""}`} data-bare={p.bare ? "1" : undefined}>
       {s._ct_preview === "1" && ct && (
         <div class="ct-preview-bar">কাস্টম ডিজাইনের প্রিভিউ: <b>{ct.name}</b> — ক্রেতারা এখনো আগের ডিজাইন দেখছে। <a href="?__ct=off">প্রিভিউ বন্ধ</a></div>
       )}
