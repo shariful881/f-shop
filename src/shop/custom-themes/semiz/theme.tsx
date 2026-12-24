@@ -9,7 +9,7 @@ import { bn, discountPercent, imageUrl, taka } from "../../lib/format";
 import { parseGallery } from "../../lib/products";
 import { deliveryCharge } from "../../lib/settings";
 import { sanitizeHtml } from "../../lib/sanitize";
-import { MadeBy } from "../../views/pro";
+import { MadeBy, waHref } from "../../views/pro";
 import { ASSET_VERSION } from "../../views/layout";
 import { OrderForm, fillThanks } from "../../views/shop";
 import type { Product } from "../../lib/products";
@@ -116,25 +116,39 @@ const Header = ({ s }: HeaderProps) => {
   );
 };
 
-/* ---------- ফুটার: ছোট, দরকারি তথ্য ---------- */
+/* ---------- ফুটার: সাদামাটা, মাঝখানে সাজানো — ভরসার সারি, লোগো, যোগাযোগ, লিংক ---------- */
 const Footer = ({ s, pages = [] }: FooterProps) => {
   const phone = (s.contact_phone || "").replace(/[^\d+]/g, "");
+  const wa = waHref(s);
+  const name = s.site_name || "সেমিজ কালেকশন";
+  const tag = (s.seo_title || "").split(" — ")[1]?.trim() || "নারীদের প্রতিদিনের আরামের সঙ্গী";
   return (
     <footer class="sz-foot">
-      <div class="sz-wrap sz-foot-in">
-        <div>
-          <b class="sz-foot-name">{s.site_name || "জয় সেমিজ"}</b>
-          <p>ক্যাশ অন ডেলিভারি · সারা বাংলাদেশে হোম ডেলিভারি · গোপন প্যাকেট</p>
+      <div class="sz-wrap">
+        <ul class="sz-foot-trust">
+          <li><Ico n="cash" /><b>ক্যাশ অন ডেলিভারি</b><span>হাতে পেয়ে টাকা</span></li>
+          <li><Ico n="lock" /><b>গোপন প্যাকেট</b><span>বাইরে থেকে বোঝা যায় না</span></li>
+          <li><Ico n="truck" /><b>সারা দেশে ডেলিভারি</b><span>৬৪ জেলায়</span></li>
+        </ul>
+        <div class="sz-foot-brand">
+          {s.logo ? <img src={imageUrl(s.logo)} alt={name} height="52" loading="lazy" /> : <b class="sz-foot-name">{name}</b>}
+          {!s.logo && <p>{tag}</p>}
         </div>
-        <div class="sz-foot-links">
-          {phone && <a href={`tel:${phone}`}>📞 {s.contact_phone}</a>}
-          {s.facebook_page && <a href={s.facebook_page} target="_blank" rel="noopener">ফেসবুক পেজ</a>}
+        <div class="sz-foot-contact">
+          {phone && <a href={`tel:${phone}`} class="sz-foot-btn"><Ico n="phone" />{s.contact_phone}</a>}
+          {wa && <a href={wa} target="_blank" rel="noopener" class="sz-foot-btn sz-foot-wa">WhatsApp</a>}
+          {s.facebook_page && <a href={s.facebook_page} target="_blank" rel="noopener" class="sz-foot-btn">ফেসবুক পেজ</a>}
+        </div>
+        <nav class="sz-foot-links" aria-label="ফুটার লিংক">
+          <a href="/">হোম</a>
           <a href="/track">অর্ডার ট্র্যাক করুন</a>
           {pages.map((x) => <a href={x.href ?? `/page/${x.slug}`}>{x.title}</a>)}
-        </div>
+        </nav>
       </div>
-      <div class="sz-copy">© {new Date().getFullYear()} {s.site_name || ""}</div>
-      <MadeBy />
+      <div class="sz-foot-bottom">
+        <MadeBy />
+        <span>© {bn(new Date().getFullYear())} {name} · সর্বস্বত্ব সংরক্ষিত</span>
+      </div>
     </footer>
   );
 };
