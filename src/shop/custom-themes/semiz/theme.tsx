@@ -10,6 +10,7 @@ import { parseGallery } from "../../lib/products";
 import { deliveryCharge } from "../../lib/settings";
 import { sanitizeHtml } from "../../lib/sanitize";
 import { MadeBy } from "../../views/pro";
+import { ASSET_VERSION } from "../../views/layout";
 import { OrderForm } from "../../views/shop";
 import type { Product } from "../../lib/products";
 import type { CustomThemeViews, FooterProps, HeaderProps, HomeProps, LandingProps } from "../types";
@@ -180,9 +181,9 @@ var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isInter
 els.forEach(function(e){io.observe(e)})})();`;
 
 const VIEW_JS = `(function(){var v=document.querySelector("[data-sz-view]");if(!v)return;var img=v.querySelector("[data-sz-view-img]"),cap=v.querySelector("[data-sz-view-cap]"),c=v.dataset.c,d="f";
-function go(){img.src="/custom-themes/semiz/img/"+c+"-"+d+".webp";v.querySelectorAll("[data-c]").forEach(function(b){if(b!==v)b.classList.toggle("on",b.dataset.c===c)});v.querySelectorAll("[data-d]").forEach(function(b){b.classList.toggle("on",b.dataset.d===d)});var a=v.querySelector('[data-c="'+c+'"]:not([data-sz-view])'),e=v.querySelector('[data-d="'+d+'"]');if(cap&&a&&e)cap.textContent=a.dataset.n+" · "+e.textContent;img.alt=cap?cap.textContent:""}
+function go(){img.src="/custom-themes/semiz/img/"+c+"-"+d+".webp?v="+v.dataset.v;v.querySelectorAll("[data-c]").forEach(function(b){if(b!==v)b.classList.toggle("on",b.dataset.c===c)});v.querySelectorAll("[data-d]").forEach(function(b){b.classList.toggle("on",b.dataset.d===d)});var a=v.querySelector('[data-c="'+c+'"]:not([data-sz-view])'),e=v.querySelector('[data-d="'+d+'"]');if(cap&&a&&e)cap.textContent=a.dataset.n+" · "+e.textContent;img.alt=cap?cap.textContent:""}
 v.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;if(b.dataset.c)c=b.dataset.c;if(b.dataset.d)d=b.dataset.d;go()});
-v.querySelectorAll("[data-c]").forEach(function(b){if(b.dataset.c&&b!==v){var i=new Image();i.src="/custom-themes/semiz/img/"+b.dataset.c+"-f.webp"}})})();`;
+v.querySelectorAll("[data-c]").forEach(function(b){if(b.dataset.c&&b!==v){var i=new Image();i.src="/custom-themes/semiz/img/"+b.dataset.c+"-f.webp?v="+v.dataset.v}})})();`;
 
 /** সাইজ বোতামের ছোট ভেক্টর আইকন — সেমিজের আকার */
 const SizeIcon = () => raw('<svg class="sz-size-ic" viewBox="0 0 32 32" aria-hidden="true"><path d="M10 4v7c0 1.2-1.6 2-2.6 3.2C6.4 15.5 6 17.4 6 19.5V25c0 .8.6 1.4 1.4 1.4h17.2c.8 0 1.4-.6 1.4-1.4v-5.5c0-2.1-.4-4-1.4-5.3C23.6 13 22 12.2 22 11V4"/><path d="M10 11c2.2 3.6 9.8 3.6 12 0"/><path d="M6.2 21.5h19.6"/></svg>');
@@ -300,14 +301,14 @@ const DetailCards = ({ html }: { html: string }) => {
 };
 
 /* ---------- শুধু হোমের তথ্য অংশ ---------- */
-const IMG = (n: string) => `/custom-themes/semiz/img/${n}.webp`;
+const IMG = (n: string) => `/custom-themes/semiz/img/${n}.webp?v=${ASSET_VERSION}`;
 const ColorViewer = () => {
   const [c0, n0] = T.viewColors[0];
   return (
     <section class="sz-sec" id="colors">
       <div class="sz-wrap">
         <h2 class="sz-h2">{T.viewTitle}</h2>
-        <div class="sz-view" data-sz-view data-c={c0}>
+        <div class="sz-view" data-sz-view data-c={c0} data-v={ASSET_VERSION}>
           <figure class="sz-view-main">
             <img data-sz-view-img src={IMG(`${c0}-f`)} alt={`${n0} · সামনে`} width="600" height="1064" loading="lazy" />
             <figcaption data-sz-view-cap>{n0} · সামনে</figcaption>

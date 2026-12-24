@@ -351,7 +351,7 @@ describe("semiz: তথ্যসহ হোম পেজ", () => {
     expect(html).toContain("data-sz-view");
     for (const c of ["red", "black", "pink", "nude", "mustard"]) expect(html).toContain(`data-c="${c}"`);
     for (const d of ["f", "s", "b"]) expect(html).toContain(`data-d="${d}"`);
-    expect(html).toContain("/custom-themes/semiz/img/red-f.webp");
+    expect(html).toContain("/custom-themes/semiz/img/red-f.webp?v=");
     expect((html.match(/class="sz-close-card"/g) || []).length).toBe(5);
     expect(html).toContain("পেছনে কোনো হুক নেই");
     expect(html).toContain("কাদের জন্য সেমিজ");
@@ -386,7 +386,7 @@ describe("semiz: পণ্যের পেজে কাছ থেকে দে�
     const page = await (await new Browser().get(`/${slug}`)).text();
     expect((page.match(/class="sz-cs-card"/g) || []).length).toBe(5);
     expect(page).toContain(">০১<");
-    expect(page).toContain("/custom-themes/semiz/img/d-back.webp");
+    expect(page).toContain("/custom-themes/semiz/img/d-back.webp?v=");
     expect(page.indexOf("sz-dcard")).toBeLessThan(page.indexOf("sz-cs-card"));
     expect(page.indexOf("sz-cs-card")).toBeLessThan(page.indexOf('id="order"'));
   });
