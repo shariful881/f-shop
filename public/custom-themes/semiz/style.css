@@ -458,8 +458,7 @@ body.ct-semiz {
 .ct-semiz .sz-foot-btn .sz-ic { width: 17px; height: 17px; color: var(--sz-berry); }
 .ct-semiz .sz-foot-btn:hover { border-color: var(--sz-berry); color: var(--sz-berry-d); }
 .ct-semiz .sz-foot-wa { color: #15803d; border-color: #bbf7d0; }
-.ct-semiz .sz-foot-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px 4px; padding-bottom: 64px; }
-/* নিচের ফাঁকায় SellxBD-এর ছোট বার্তা (mb-tip) বসে — কিছু ঢাকে না */
+.ct-semiz .sz-foot-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px 4px; padding-bottom: 22px; }
 .ct-semiz .sz-foot-links a { color: var(--sz-mute); padding: 2px 8px; }
 .ct-semiz .sz-foot-links a + a { border-left: 1px solid var(--sz-line); }
 .ct-semiz .sz-foot-links a:hover { color: var(--sz-berry-d); }

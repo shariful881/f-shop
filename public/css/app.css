@@ -797,3 +797,5 @@ html body .px-bottom-cart i { display: inline-flex; align-items: center; justify
 .alert-actions .btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; border-radius: 10px; font-weight: 700; font-size: .92rem; text-decoration: none; border: 0; color: #fff; }
 .alert-actions .alert-call { background: #0f766e; }
 .alert-actions .alert-wa { background: #16a34a; }
+/* কাস্টম ডিজাইনের সাইটে শুধু "Powered by SellxBD" ব্যাজ — ওপরের প্রচারের বার্তা নয় */
+.ct-site .mb-tip { display: none !important; }

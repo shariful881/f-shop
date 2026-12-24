@@ -146,8 +146,8 @@ const Footer = ({ s, pages = [] }: FooterProps) => {
         </nav>
       </div>
       <div class="sz-foot-bottom">
-        <MadeBy />
         <span>© {bn(new Date().getFullYear())} {name} · সর্বস্বত্ব সংরক্ষিত</span>
+        <MadeBy />
       </div>
     </footer>
   );

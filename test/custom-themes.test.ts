@@ -56,7 +56,7 @@ describe("কাস্টম ডিজাইন", () => {
     const html = await (await new Browser().get("/")).text();
     expect(html).toContain("nm-hero");
     expect(html).toContain("nm-band");
-    expect(html).toContain('class="theme-pro ct-namuna"');
+    expect(html).toContain('class="theme-pro ct-site ct-namuna"');
     const a = await adminBrowser();
     const app = await (await a.get("/admin/settings/appearance")).text();
     expect(app).toContain("আপনার জন্য বানানো ডিজাইন");
@@ -163,7 +163,7 @@ describe("এক পণ্যের সাইট (semiz)", () => {
     // ঠিকানা মেলে না এমন এক শব্দের পথ → ৪০৪
     expect((await new Browser().get("/no-such-thing")).status).toBe(404);
     const html = await (await new Browser().get(`/${slug}`)).text();
-    expect(html).toContain('class="theme-pro ct-semiz"');
+    expect(html).toContain('class="theme-pro ct-site ct-semiz"');
     expect(html).toContain('id="order-form"');
     expect(html).toContain('name="product_id" value="1"');
     expect(html).toContain("sz-size");
@@ -407,5 +407,17 @@ describe("semiz: ধন্যবাদ পেজ", () => {
     expect(html).toContain("এরপর যা হবে");
     expect(html).toContain("মিরপুর ১০, ঢাকা");
     expect(html).toMatch(/class="sz-ty-items"><li><img src="[^"]+"/);
+  });
+});
+
+describe("কাস্টম ডিজাইনের সাইটে SellxBD-এর প্রচারের বার্তা নেই", () => {
+  it("কাস্টম থিমে body-তে ct-site (CSS বার্তা লুকায়), সাধারণ দোকানে নেই; ব্যাজ দুই জায়গাতেই", async () => {
+    const plain = await (await new Browser().get("/")).text();
+    expect(plain).not.toContain("ct-site");
+    expect(plain).toContain("mb-badge");
+    await project("semiz", "live");
+    const html = await (await new Browser().get("/")).text();
+    expect(html).toContain('class="theme-pro ct-site ct-semiz"');
+    expect(html).toContain("mb-badge");
   });
 });
