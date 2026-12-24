@@ -173,7 +173,7 @@ new IntersectionObserver(function(e){b.style.display=e[0].isIntersecting?"none":
 
 /** স্ক্রলে অংশগুলো একে একে ভেসে ওঠে — JS না চললে বা কম-নড়াচড়া চাইলে সব সাথে সাথে দেখা যায় */
 const REVEAL_JS = `(function(){if(!window.IntersectionObserver||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
-var sel=".sz-sec .sz-h2,.sz-pcard,.sz-view-main,.sz-view-ctl,.sz-close-card,.sz-feat,.sz-for li,.sz-size,.sz-ship>div,.sz-faq,.sz-endcta .sz-wrap,.sz-dcard,.sz-offer";
+var sel=".sz-sec .sz-h2,.sz-pcard,.sz-view-main,.sz-view-ctl,.sz-close-card,.sz-cs-head,.sz-feat,.sz-for li,.sz-size,.sz-ship>div,.sz-faq,.sz-endcta .sz-wrap,.sz-dcard,.sz-offer";
 var els=[].slice.call(document.querySelectorAll(sel)).filter(function(e){return !e.closest("#order")&&e.getBoundingClientRect().top>innerHeight*.9});
 els.forEach(function(e){var p=e.parentElement,i=[].indexOf.call(p.children,e);e.style.transitionDelay=Math.min(i,5)*90+"ms";e.classList.add("sz-rv")});
 var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add("in");io.unobserve(x.target)}})},{rootMargin:"0px 0px -8% 0px"});
@@ -389,6 +389,36 @@ const EndCta = ({ s }: { s: Settings }) => {
   );
 };
 
+/** পণ্যের পেজের "কাছ থেকে দেখুন" — মোবাইলে সোয়াইপ করা কার্ড, নম্বর আর ফোঁটা; বড় পর্দায় পাঁচ কলাম */
+const toBn = (n: number) => String(n).padStart(2, "0").replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[+d]);
+const CloseUpSwipe = () => (
+  <section class="sz-sec sz-cs">
+    <div class="sz-wrap">
+      <div class="sz-cs-head">
+        <span class="sz-cs-kick">খুঁটিনাটি</span>
+        <h2 class="sz-h2">{T.closeTitle}</h2>
+        <p>প্রতিটা অংশ কেমন, নিজের চোখে দেখে নিন</p>
+      </div>
+      <div class="sz-cs-track" data-sz-cs>
+        {T.close.map(([img, t, d], i) => (
+          <figure class="sz-cs-card">
+            <div class="sz-cs-img">
+              <img src={IMG(img)} alt={t} width="480" height="480" loading="lazy" />
+              <span class="sz-cs-no">{toBn(i + 1)}</span>
+            </div>
+            <figcaption><b>{t}</b><span>{d}</span></figcaption>
+          </figure>
+        ))}
+      </div>
+      <div class="sz-cs-dots" aria-hidden="true">{T.close.map((_, i) => <i class={i === 0 ? "on" : ""} />)}</div>
+      <p class="sz-cs-hint">সোয়াইপ করে পরেরটা দেখুন →</p>
+    </div>
+  </section>
+);
+const CS_JS = `(function(){var t=document.querySelector("[data-sz-cs]");if(!t)return;var d=t.parentNode.querySelectorAll(".sz-cs-dots i"),h=t.parentNode.querySelector(".sz-cs-hint");
+t.addEventListener("scroll",function(){var c=t.children,best=0,bd=1e9,m=t.scrollLeft+t.clientWidth/2;for(var i=0;i<c.length;i++){var x=c[i].offsetLeft+c[i].offsetWidth/2-t.offsetLeft;var k=Math.abs(x-m);if(k<bd){bd=k;best=i}}
+d.forEach(function(e,i){e.classList.toggle("on",i===best)});if(h&&t.scrollLeft>20)h.classList.add("gone")},{passive:true})})();`;
+
 /* ---------- হোম পেজ: সব কম্বো/পণ্য, প্রতিটা নিজের অর্ডার পেজে যায় ---------- */
 const Home = ({ s, all = [] }: HomeProps) => {
   const hero = all[0];
@@ -501,6 +531,9 @@ const Landing = ({ p, variants = [], settings: s, form, closed, cfg, reviews }: 
       {/* পণ্যের নিজের তথ্য (অ্যাডমিনের বিবরণ থেকে) — ছবির নিচে অ্যাপের মতো কার্ডে */}
       {p.details_html && <DetailCards html={sanitizeHtml(p.details_html)} />}
 
+      {/* কাছ থেকে দেখুন — অর্ডার ফর্মের ঠিক আগে */}
+      <CloseUpSwipe />
+
       {/* রং — গ্যালারির ছবি থেকে */}
       {split && split.colors.length > 1 && (
         <section class="sz-sec sz-soft">
@@ -574,7 +607,7 @@ const Landing = ({ p, variants = [], settings: s, form, closed, cfg, reviews }: 
       <Faq s={s} />
 
       <a href="#order" class="sz-sticky">অর্ডার করুন — {taka(p.price)}</a>
-      <script dangerouslySetInnerHTML={{ __html: PICKER_JS + REVEAL_JS }} />
+      <script dangerouslySetInnerHTML={{ __html: PICKER_JS + CS_JS + REVEAL_JS }} />
     </div>
   );
 };
