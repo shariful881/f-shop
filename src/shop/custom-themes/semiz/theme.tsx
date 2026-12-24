@@ -11,9 +11,10 @@ import { deliveryCharge } from "../../lib/settings";
 import { sanitizeHtml } from "../../lib/sanitize";
 import { MadeBy } from "../../views/pro";
 import { ASSET_VERSION } from "../../views/layout";
-import { OrderForm } from "../../views/shop";
+import { OrderForm, fillThanks } from "../../views/shop";
 import type { Product } from "../../lib/products";
-import type { CustomThemeViews, FooterProps, HeaderProps, HomeProps, LandingProps } from "../types";
+import type { CustomThemeViews, FooterProps, HeaderProps, HomeProps, LandingProps, ThanksProps } from "../types";
+import { AREA_LABEL } from "../../lib/orders";
 import type { Settings } from "../../lib/settings";
 
 /* ---------- লেখা (ক্লায়েন্ট বদলাতে চাইলে এখানেই) ---------- */
@@ -87,6 +88,10 @@ const ICON: Record<string, string> = {
   cash: '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>',
   phone: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>',
   check: '<path d="M20 6 9 17l-5-5"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  box: '<path d="m3 7 9-4 9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/>',
+  pin: '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
 };
 const Ico = ({ n }: { n: string }) => raw(`<svg class="sz-ic" viewBox="0 0 24 24" aria-hidden="true">${ICON[n] ?? ""}</svg>`);
 
@@ -618,5 +623,86 @@ function swatch(name: string): string {
   return map.find(([r]) => r.test(n))?.[1] ?? "linear-gradient(135deg,#f9a8d4,#9d174d)";
 }
 
-const views: CustomThemeViews = { Header, Footer, Home, Landing };
+/* ---------- ধন্যবাদ পেজ ---------- */
+const CALL_HOURS = { from: "সকাল ১০টা", to: "রাত ৮টা" };
+const Thanks = ({ order: o, items, settings: s, images = {} }: ThanksProps) => {
+  const first = (o.name || "").trim().split(/\s+/)[0] || "";
+  const phone = (s.contact_phone || "").replace(/[^\d+]/g, "");
+  const advance = o.pay_trx ? o.advance_amount ?? 0 : 0;
+  const due = Math.max(0, o.total - advance);
+  const inT = s.delivery_time_inside || "১–২ দিন";
+  const outT = s.delivery_time_outside || "২–৪ দিন";
+  return (
+    <div class="sz sz-ty">
+      <section class="sz-ty-top">
+        <div class="sz-ty-check" aria-hidden="true"><Ico n="check" /></div>
+        <h1>ধন্যবাদ{first ? `, ${first}` : ""}!</h1>
+        <p>আপনার অর্ডারটি আমরা পেয়েছি</p>
+        <span class="sz-ty-no">অর্ডার নং <b>#{o.order_no}</b></span>
+      </section>
+
+      <div class="sz-ty-wrap">
+        <section class="sz-ty-card">
+          <h2>অর্ডারের বিবরণ</h2>
+          <ul class="sz-ty-items">
+            {items.map((i) => {
+              const img = i.product_id ? images[i.product_id] : null;
+              return (
+                <li>
+                  <img src={imageUrl(img ?? null)} alt="" width="64" height="80" loading="lazy" />
+                  <div>
+                    <b>{i.product_name}</b>
+                    <small>{i.variant_label ? `সাইজ: ${i.variant_label}` : ""}{(i.qty || 1) > 1 ? `${i.variant_label ? " · " : ""}পরিমাণ: ${bn(i.qty)}` : ""}</small>
+                  </div>
+                  <strong>{taka(i.price * (i.qty || 1))}</strong>
+                </li>
+              );
+            })}
+          </ul>
+          <div class="sz-ty-sum">
+            <div><span>পণ্যের দাম</span><span>{taka(o.subtotal)}</span></div>
+            <div><span>ডেলিভারি চার্জ ({AREA_LABEL[o.area]})</span><span>{taka(o.delivery_charge)}</span></div>
+            {o.discount > 0 && <div><span>{o.coupon_code ? `কুপন ছাড় (${o.coupon_code})` : "ছাড়"}</span><span>-{taka(o.discount)}</span></div>}
+            {advance > 0 && <div><span>অগ্রিম পাঠিয়েছেন</span><span>-{taka(advance)}</span></div>}
+            <div class="sz-ty-total"><span>{advance > 0 ? "বাকি" : "মোট"}</span><span>{taka(due)}</span></div>
+          </div>
+          <p class="sz-ty-cod"><Ico n="cash" />পণ্য হাতে পেয়ে টাকা দেবেন — আগে কিছু দিতে হবে না</p>
+          <div class="sz-ty-who">
+            <div><Ico n="user" /><span>{o.name}</span></div>
+            <div><Ico n="phone" /><span>{o.phone}</span></div>
+            <div><Ico n="pin" /><span>{o.address}</span></div>
+          </div>
+        </section>
+
+        <section class="sz-ty-call">
+          <div class="sz-ty-ring" aria-hidden="true"><Ico n="phone" /></div>
+          <h2>আমরা আপনাকে কল করব</h2>
+          <p>{CALL_HOURS.from} থেকে {CALL_HOURS.to}র মধ্যে আমাদের প্রতিনিধি <b>{o.phone}</b> নম্বরে কল করে আপনার অর্ডারটি নিশ্চিত করবেন।</p>
+          <span class="sz-ty-hours"><Ico n="clock" />{CALL_HOURS.from} – {CALL_HOURS.to}</span>
+          <p class="sz-ty-tip">অনুগ্রহ করে ফোনটা কাছে রাখুন। কল ধরে নিশ্চিত করলেই আমরা পণ্যটি পাঠিয়ে দেব।</p>
+          <p class="sz-ty-small">{CALL_HOURS.to}র পরে অর্ডার করে থাকলে পরদিন সকালে কল পাবেন।</p>
+          {s.thanks_message && <p class="sz-ty-small">{fillThanks(s.thanks_message, o, s)}</p>}
+        </section>
+
+        <section class="sz-ty-card">
+          <h2>এরপর যা হবে</h2>
+          <ol class="sz-ty-steps">
+            <li class="done"><i><Ico n="check" /></i><div><b>অর্ডার পেয়েছি</b><span>আপনার অর্ডারটি আমাদের কাছে জমা হয়েছে।</span></div></li>
+            <li><i>২</i><div><b>কল করে নিশ্চিত করা</b><span>সাইজ আর ঠিকানা একবার মিলিয়ে নেব।</span></div></li>
+            <li><i>৩</i><div><b>পণ্য পাঠানো</b><span>গোপন প্যাকেটে কুরিয়ারে পাঠাব — ঢাকার ভিতরে {inT}, বাইরে {outT}।</span></div></li>
+            <li><i>৪</i><div><b>হাতে পেয়ে টাকা</b><span>পণ্য দেখে ডেলিভারিম্যানকে টাকা দেবেন।</span></div></li>
+          </ol>
+        </section>
+
+        <div class="sz-ty-end">
+          {phone && <a href={`tel:${phone}`} class="sz-btn sz-btn-lg"><Ico n="phone" />কোনো প্রশ্ন? কল করুন</a>}
+          {phone && <small>{s.contact_phone}</small>}
+          <a href="/" class="sz-ty-home">হোম পেজে ফিরে যান</a>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const views: CustomThemeViews = { Header, Footer, Home, Landing, Thanks };
 export default views;
