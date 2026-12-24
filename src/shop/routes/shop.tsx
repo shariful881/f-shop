@@ -943,9 +943,19 @@ shop.get("/thanks", async (c) => {
       currency: "BDT",
     },
   }]);
+  const CustomThanks = customThemeOf(s)?.Thanks;
+  let images: Record<number, string | null> | undefined;
+  if (CustomThanks) {
+    const ids = [...new Set(data.items.map((i) => i.product_id).filter((x): x is number => !!x))].slice(0, 20);
+    images = {};
+    if (ids.length) {
+      const rows = await c.env.DB.prepare(`SELECT id, image FROM products WHERE id IN (${ids.map(() => "?").join(",")})`).bind(...ids).all<{ id: number; image: string | null }>();
+      for (const r of rows.results ?? []) images[r.id] = r.image;
+    }
+  }
   return page(c,
     <Layout title="ধন্যবাদ" settings={s} cartCount={readCart(c).length} head={head} nav={c.var.navCats} pages={c.var.navPages}>
-      <ThanksPage order={data.order} items={data.items} settings={s} />
+      {CustomThanks ? <CustomThanks order={data.order} items={data.items} settings={s} images={images} /> : <ThanksPage order={data.order} items={data.items} settings={s} />}
     </Layout>,
   );
 });

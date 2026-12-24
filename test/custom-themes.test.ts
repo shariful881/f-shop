@@ -391,3 +391,21 @@ describe("semiz: পণ্যের পেজে কাছ থেকে দে�
     expect(page.indexOf("sz-cs-card")).toBeLessThan(page.indexOf('id="order"'));
   });
 });
+
+describe("semiz: ধন্যবাদ পেজ", () => {
+  it("অর্ডারের বিবরণ, পণ্যের ছবি, কল করার সময় (সকাল ১০টা – রাত ৮টা), এরপর যা হবে", async () => {
+    await project("semiz", "live");
+    const b = new Browser();
+    const res = await b.post("/order", { source: "landing", product_id: "2", name: "রহিমা খাতুন", phone: "01812345678", address: "মিরপুর ১০, ঢাকা", area: "inside" });
+    expect(res.status).toBe(303);
+    const html = await (await b.get("/thanks")).text();
+    expect(html).toContain("sz-ty");
+    expect(html).toContain("ধন্যবাদ, রহিমা!");
+    expect(html).toContain("অর্ডারের বিবরণ");
+    expect(html).toContain("সকাল ১০টা – রাত ৮টা");
+    expect(html).toContain("আমরা আপনাকে কল করব");
+    expect(html).toContain("এরপর যা হবে");
+    expect(html).toContain("মিরপুর ১০, ঢাকা");
+    expect(html).toMatch(/class="sz-ty-items"><li><img src="[^"]+"/);
+  });
+});

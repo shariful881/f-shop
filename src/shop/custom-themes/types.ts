@@ -9,6 +9,7 @@ import type { FormState } from "../views/shop";
 import type { Settings } from "../lib/settings";
 import type { Cfg } from "../lib/theme-config";
 import type { NavCat, NavPage } from "../views/pro";
+import type { Order, OrderItem } from "../lib/orders";
 
 export type BaseTheme = "pro" | "classic" | "minimal" | "bold";
 
@@ -42,6 +43,8 @@ export type HomeProps = { s: Settings; cfg: Cfg; sections: HomeSection[]; picked
 /** ল্যান্ডিং পেজ (/p/slug, আর single থিমে হোম পেজ) — অর্ডার ফর্ম ভুল হলে এটাই আবার আসে */
 export type LandingProps = { p: Product; variants?: Variant[]; settings: Settings; form?: FormState; closed?: string; cfg?: Cfg; reviews?: unknown; siblings?: Product[] };
 export type CardProps = { p: Product; cfg?: Cfg };
+/** ধন্যবাদ পেজ (/thanks) — images: পণ্যের id → ছবির চাবি (না থাকলে null) */
+export type ThanksProps = { order: Order; items: OrderItem[]; settings: Settings; images?: Record<number, string | null> };
 
 /** ভিউ — যেটা দেওয়া নেই সেটা মূল থিমের */
 export type CustomThemeViews = {
@@ -50,4 +53,5 @@ export type CustomThemeViews = {
   Home?: FC<HomeProps>;
   Card?: FC<CardProps>;
   Landing?: FC<LandingProps>;
+  Thanks?: FC<ThanksProps>;
 };
