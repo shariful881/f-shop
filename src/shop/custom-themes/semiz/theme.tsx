@@ -5,7 +5,7 @@
  * রিভিউ শুধু আসল (দোকানের রিভিউ সিস্টেম থেকে) — বানানো রিভিউ এখানে নেই।
  */
 import { raw } from "hono/html";
-import { bn, discountPercent, imageUrl, taka } from "../../lib/format";
+import { bn, discountPercent, imageUrl, taka, enNum } from "../../lib/format";
 import { parseGallery } from "../../lib/products";
 import { deliveryCharge } from "../../lib/settings";
 import { sanitizeHtml } from "../../lib/sanitize";
@@ -677,6 +677,7 @@ function swatch(name: string): string {
 }
 
 /* ---------- ধন্যবাদ পেজ ---------- */
+const WA_ICON = raw('<svg class="sz-ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2c0 1.3.9 2.5 1.1 2.7.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.6-.3z"/></svg>');
 const CALL_HOURS = { from: "সকাল ১০টা", to: "রাত ৮টা" };
 const Thanks = ({ order: o, items, settings: s, images = {} }: ThanksProps) => {
   const first = (o.name || "").trim().split(/\s+/)[0] || "";
@@ -685,6 +686,18 @@ const Thanks = ({ order: o, items, settings: s, images = {} }: ThanksProps) => {
   const due = Math.max(0, o.total - advance);
   const inT = s.delivery_time_inside || "১–২ দিন";
   const outT = s.delivery_time_outside || "২–৪ দিন";
+  // WhatsApp: প্রথম মেসেজে নাম আর অর্ডারের তথ্য আগে থেকে লেখা
+  const waNum = enNum(s.whatsapp || s.contact_phone || "").replace(/\D/g, "").replace(/^88/, "");
+  const waText = [
+    "আসসালামু আলাইকুম, আমি " + (o.name || "").trim() + "।",
+    "অর্ডার নং: #" + o.order_no,
+    ...items.map((i) => "পণ্য: " + i.product_name + (i.variant_label ? " (সাইজ " + i.variant_label + ")" : "") + ((i.qty || 1) > 1 ? " × " + i.qty : "")),
+    "মোট: " + taka(due),
+    "মোবাইল: " + o.phone,
+    "ঠিকানা: " + o.address,
+    "অর্ডারটি নিশ্চিত করতে চাই।",
+  ].join("\n");
+  const wa = waNum.length >= 10 ? `https://wa.me/88${waNum}?text=${encodeURIComponent(waText)}` : "";
   return (
     <div class="sz sz-ty">
       <section class="sz-ty-top">
@@ -695,6 +708,23 @@ const Thanks = ({ order: o, items, settings: s, images = {} }: ThanksProps) => {
       </section>
 
       <div class="sz-ty-wrap">
+        <section class="sz-ty-call">
+          <div class="sz-ty-ring" aria-hidden="true"><Ico n="phone" /></div>
+          <h2>আমরা আপনাকে কল করব</h2>
+          <p>{CALL_HOURS.from} থেকে {CALL_HOURS.to}র মধ্যে আমাদের প্রতিনিধি <b>{o.phone}</b> নম্বরে কল করে আপনার অর্ডারটি নিশ্চিত করবেন।</p>
+          <span class="sz-ty-hours"><Ico n="clock" />{CALL_HOURS.from} – {CALL_HOURS.to}</span>
+          <p class="sz-ty-tip">অনুগ্রহ করে ফোনটা কাছে রাখুন। কল ধরে নিশ্চিত করলেই আমরা পণ্যটি পাঠিয়ে দেব।</p>
+          <p class="sz-ty-small">{CALL_HOURS.to}র পরে অর্ডার করে থাকলে পরদিন সকালে কল পাবেন।</p>
+          {(phone || wa) && (
+            <div class="sz-ty-act">
+              {phone && <a href={`tel:${phone}`} class="sz-ty-btn sz-ty-tel"><Ico n="phone" />কল করুন</a>}
+              {wa && <a href={wa} target="_blank" rel="noopener" class="sz-ty-btn sz-ty-wa">{WA_ICON}WhatsApp</a>}
+            </div>
+          )}
+          {wa && <p class="sz-ty-small">WhatsApp-এ চাপলে আপনার নাম আর অর্ডারের তথ্য লেখা মেসেজ খুলবে — শুধু পাঠিয়ে দিন।</p>}
+          {s.thanks_message && <p class="sz-ty-small">{fillThanks(s.thanks_message, o, s)}</p>}
+        </section>
+
         <section class="sz-ty-card">
           <h2>অর্ডারের বিবরণ</h2>
           <ul class="sz-ty-items">
@@ -725,16 +755,6 @@ const Thanks = ({ order: o, items, settings: s, images = {} }: ThanksProps) => {
             <div><Ico n="phone" /><span>{o.phone}</span></div>
             <div><Ico n="pin" /><span>{o.address}</span></div>
           </div>
-        </section>
-
-        <section class="sz-ty-call">
-          <div class="sz-ty-ring" aria-hidden="true"><Ico n="phone" /></div>
-          <h2>আমরা আপনাকে কল করব</h2>
-          <p>{CALL_HOURS.from} থেকে {CALL_HOURS.to}র মধ্যে আমাদের প্রতিনিধি <b>{o.phone}</b> নম্বরে কল করে আপনার অর্ডারটি নিশ্চিত করবেন।</p>
-          <span class="sz-ty-hours"><Ico n="clock" />{CALL_HOURS.from} – {CALL_HOURS.to}</span>
-          <p class="sz-ty-tip">অনুগ্রহ করে ফোনটা কাছে রাখুন। কল ধরে নিশ্চিত করলেই আমরা পণ্যটি পাঠিয়ে দেব।</p>
-          <p class="sz-ty-small">{CALL_HOURS.to}র পরে অর্ডার করে থাকলে পরদিন সকালে কল পাবেন।</p>
-          {s.thanks_message && <p class="sz-ty-small">{fillThanks(s.thanks_message, o, s)}</p>}
         </section>
 
         <section class="sz-ty-card">

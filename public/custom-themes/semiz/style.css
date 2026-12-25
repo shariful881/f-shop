@@ -492,3 +492,13 @@ body.ct-semiz {
 /* PageSpeed: লোগো কখনো চ্যাপ্টা নয়; অর্ডার বোতাম ফর্মের ঘরের উপর ভাসে না (পেজের নিজের নিচের বোতাম আছে) */
 .ct-semiz .sz-foot-brand img { object-fit: contain; max-width: 100%; }
 .ct-semiz .sticky-submit [data-submit] { position: static; box-shadow: none; }
+
+/* ধন্যবাদ পেজ: কল আর WhatsApp বোতাম (কল করার অংশে, নামের ঠিক নিচে) */
+.ct-semiz .sz-ty-act { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 4px 0 10px; }
+.ct-semiz .sz-ty-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border-radius: 14px; font-weight: 700; font-size: 1rem; text-decoration: none; color: #fff; }
+.ct-semiz .sz-ty-btn .sz-ic { width: 20px; height: 20px; }
+.ct-semiz .sz-ty-tel { background: var(--sz-berry); }
+.ct-semiz .sz-ty-wa { background: #16a34a; }
+.ct-semiz .sz-ty-tel:hover { background: var(--sz-berry-d); }
+.ct-semiz .sz-ty-wa:hover { background: #15803d; }
+@media (max-width: 360px) { .ct-semiz .sz-ty-act { grid-template-columns: 1fr; } }
