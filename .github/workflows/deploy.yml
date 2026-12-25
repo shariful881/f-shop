@@ -62,6 +62,10 @@ jobs:
         if: env.CLOUDFLARE_API_TOKEN != ''
         run: node scripts/ensure-r2.mjs
 
+      - name: CSS/JS ছোট করা (শুধু ডিপ্লয়ের কপিতে, repo-র ফাইল বদলায় না)
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        run: node scripts/minify-assets.mjs
+
       - name: ডাটাবেস migrate + Cloudflare-এ ডিপ্লয়
         if: env.CLOUDFLARE_API_TOKEN != ''
         run: npm run deploy

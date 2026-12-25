@@ -192,7 +192,9 @@ export async function withR2Images(env: WorkerEnv, shop: ShopRow, request: Reque
   if (!base || request.method !== "GET" || res.status !== 200) return res;
   if (new URL(request.url).pathname.startsWith("/admin")) return res;
   if (!(res.headers.get("content-type") || "").includes("text/html")) return res;
-  const html = (await res.text()).replace(IMG_RE, `$1${base}`);
+  let html = (await res.text()).replace(IMG_RE, `$1${base}`);
+  // ছবির ডোমেইনে আগেভাগে সংযোগ — প্রথম বড় ছবি (LCP) দ্রুত আসে
+  if (html.includes(base)) html = html.replace('<meta charset="utf-8"/>', `<meta charset="utf-8"/><link rel="preconnect" href="${new URL(base).origin}"/>`);
   const headers = new Headers(res.headers);
   headers.delete("content-length");
   return new Response(html, { status: res.status, statusText: res.statusText, headers });

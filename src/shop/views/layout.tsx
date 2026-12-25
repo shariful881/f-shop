@@ -6,7 +6,7 @@ import { GA4_RE, GTM_RE, themeCss, themeOf, TIKTOK_RE } from "../lib/settings";
 import { MadeBy, StoreFloating, StoreFooter, StoreHeader, type NavCat } from "./pro";
 import { cfgCss, cfgFontsHref, themeConfig } from "../lib/theme-config";
 
-export const ASSET_VERSION = "128";
+export const ASSET_VERSION = "130";
 
 export type LayoutProps = {
   title: string;
@@ -80,7 +80,7 @@ export const Layout = (p: LayoutProps) => {
       {ct?.css && <link rel="stylesheet" href={`/custom-themes/${ct.key}/style.css?v=${ASSET_VERSION}`} />}
       <style dangerouslySetInnerHTML={{ __html: themeCss(p.settings) + cfgCss(cfg) }} />
       {fonts && <><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" /><link rel="stylesheet" href={fonts} /></>}
-      <script src={`/js/device.js?v=${ASSET_VERSION}`}></script>
+      <script src={`/js/device.js?v=${ASSET_VERSION}`} defer></script>
       {p.head}
     </head>
     <body class={`theme-${themeOf(p.settings)}${ct ? ` ct-site ct-${ct.key}` : ""}`} data-bare={p.bare ? "1" : undefined}>
