@@ -5,7 +5,7 @@
  * রিভিউ শুধু আসল (দোকানের রিভিউ সিস্টেম থেকে) — বানানো রিভিউ এখানে নেই।
  */
 import { raw } from "hono/html";
-import { bn, discountPercent, imageUrl, taka } from "../../lib/format";
+import { bn, discountPercent, imageUrl, taka, enNum } from "../../lib/format";
 import { parseGallery } from "../../lib/products";
 import { deliveryCharge } from "../../lib/settings";
 import { sanitizeHtml } from "../../lib/sanitize";
@@ -226,12 +226,12 @@ if(n>1&&!matchMedia("(prefers-reduced-motion: reduce)").matches){timer=setInterv
 new IntersectionObserver(function(e){b.style.display=e[0].isIntersecting?"none":""}).observe(o)})();`;
 
 /** স্ক্রলে অংশগুলো একে একে ভেসে ওঠে — JS না চললে বা কম-নড়াচড়া চাইলে সব সাথে সাথে দেখা যায় */
-const REVEAL_JS = `(function(){if(!window.IntersectionObserver||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+const REVEAL_JS = `(function(){if(!window.IntersectionObserver||matchMedia("(prefers-reduced-motion: reduce)").matches)return;requestAnimationFrame(function(){
 var sel=".sz-sec .sz-h2,.sz-pcard,.sz-view-main,.sz-view-ctl,.sz-close-card,.sz-cs-head,.sz-feat,.sz-for li,.sz-size,.sz-ship>div,.sz-faq,.sz-endcta .sz-wrap,.sz-dcard,.sz-offer";
 var els=[].slice.call(document.querySelectorAll(sel)).filter(function(e){return !e.closest("#order")&&e.getBoundingClientRect().top>innerHeight*.9});
 els.forEach(function(e){var p=e.parentElement,i=[].indexOf.call(p.children,e);e.style.transitionDelay=Math.min(i,5)*90+"ms";e.classList.add("sz-rv")});
 var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add("in");io.unobserve(x.target)}})},{rootMargin:"0px 0px -8% 0px"});
-els.forEach(function(e){io.observe(e)})})();`;
+els.forEach(function(e){io.observe(e)})})})();`;
 
 const VIEW_JS = `(function(){var v=document.querySelector("[data-sz-view]");if(!v)return;var img=v.querySelector("[data-sz-view-img]"),cap=v.querySelector("[data-sz-view-cap]"),c=v.dataset.c,d="f";
 function go(){img.src="/custom-themes/semiz/img/"+c+"-"+d+".webp?v="+v.dataset.v;v.querySelectorAll("[data-c]").forEach(function(b){if(b!==v)b.classList.toggle("on",b.dataset.c===c)});v.querySelectorAll("[data-d]").forEach(function(b){b.classList.toggle("on",b.dataset.d===d)});var a=v.querySelector('[data-c="'+c+'"]:not([data-sz-view])'),e=v.querySelector('[data-d="'+d+'"]');if(cap&&a&&e)cap.textContent=a.dataset.n+" · "+e.textContent;img.alt=cap?cap.textContent:""}
@@ -393,7 +393,7 @@ const CloseUp = () => (
       <div class="sz-close">
         {T.close.map(([img, t, d]) => (
           <figure class="sz-close-card">
-            <img src={IMG(img)} alt={t} width="480" height="480" loading="lazy" />
+            <img src={IMG(img)} alt={t} width="340" height="340" loading="lazy" decoding="async" />
             <figcaption><b>{t}</b><span>{d}</span></figcaption>
           </figure>
         ))}
@@ -457,7 +457,7 @@ const CloseUpCards = ({ items = T.close }: { items?: [string, string, string][] 
         {items.map(([img, t, d], i) => (
           <figure class="sz-cs-card">
             <div class="sz-cs-img">
-              <img src={IMG(img)} alt={t} width="480" height="480" loading="lazy" />
+              <img src={IMG(img)} alt={t} width="340" height="340" loading="lazy" decoding="async" />
               <span class="sz-cs-no">{toBn(i + 1)}</span>
             </div>
             <figcaption><b>{t}</b><span>{d}</span></figcaption>
@@ -677,6 +677,7 @@ function swatch(name: string): string {
 }
 
 /* ---------- ধন্যবাদ পেজ ---------- */
+const WA_ICON = raw('<svg class="sz-ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2c0 1.3.9 2.5 1.1 2.7.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.6-.3z"/></svg>');
 const CALL_HOURS = { from: "সকাল ১০টা", to: "রাত ৮টা" };
 const Thanks = ({ order: o, items, settings: s, images = {} }: ThanksProps) => {
   const first = (o.name || "").trim().split(/\s+/)[0] || "";
@@ -685,6 +686,18 @@ const Thanks = ({ order: o, items, settings: s, images = {} }: ThanksProps) => {
   const due = Math.max(0, o.total - advance);
   const inT = s.delivery_time_inside || "১–২ দিন";
   const outT = s.delivery_time_outside || "২–৪ দিন";
+  // WhatsApp: প্রথম মেসেজে নাম আর অর্ডারের তথ্য আগে থেকে লেখা
+  const waNum = enNum(s.whatsapp || s.contact_phone || "").replace(/\D/g, "").replace(/^88/, "");
+  const waText = [
+    "আসসালামু আলাইকুম, আমি " + (o.name || "").trim() + "।",
+    "অর্ডার নং: #" + o.order_no,
+    ...items.map((i) => "পণ্য: " + i.product_name + (i.variant_label ? " (সাইজ " + i.variant_label + ")" : "") + ((i.qty || 1) > 1 ? " × " + i.qty : "")),
+    "মোট: " + taka(due),
+    "মোবাইল: " + o.phone,
+    "ঠিকানা: " + o.address,
+    "অর্ডারটি কনফার্ম করে পণ্যটি পাঠিয়ে দিন।",
+  ].join("\n");
+  const wa = waNum.length >= 10 ? `https://wa.me/88${waNum}?text=${encodeURIComponent(waText)}` : "";
   return (
     <div class="sz sz-ty">
       <section class="sz-ty-top">
@@ -695,6 +708,21 @@ const Thanks = ({ order: o, items, settings: s, images = {} }: ThanksProps) => {
       </section>
 
       <div class="sz-ty-wrap">
+        <section class="sz-ty-call">
+          <h2><span class="sz-ty-ring" aria-hidden="true"><Ico n="phone" /></span>আমরা কল করে অর্ডার কনফার্ম করব</h2>
+          <p>{CALL_HOURS.from} – {CALL_HOURS.to}র মধ্যে আমাদের প্রতিনিধি <b>{o.phone}</b> নম্বরে কল করবেন। কনফার্ম হলেই পণ্যটি পাঠিয়ে দেওয়া হবে।</p>
+          {(phone || wa) && (
+            <div class="sz-ty-quick">
+              <b>অপেক্ষা না করে এখনই কনফার্ম করতে চান?</b>
+              {phone && <a href={`tel:${phone}`} class="sz-ty-btn sz-ty-tel"><Ico n="phone" />আমাদের সরাসরি কল করুন</a>}
+              {wa && <a href={wa} target="_blank" rel="noopener" class="sz-ty-btn sz-ty-wa">{WA_ICON}সরাসরি WhatsApp-এ মেসেজ দিন</a>}
+              {wa && <small>WhatsApp-এ আপনার নাম আর অর্ডারের তথ্য লেখা থাকবে — শুধু পাঠিয়ে দিন</small>}
+            </div>
+          )}
+          <p class="sz-ty-small">অনুগ্রহ করে ফোনটা কাছে রাখুন। {CALL_HOURS.to}র পরে অর্ডার করলে পরদিন সকালে কল পাবেন।</p>
+          {s.thanks_message && <p class="sz-ty-small">{fillThanks(s.thanks_message, o, s)}</p>}
+        </section>
+
         <section class="sz-ty-card">
           <h2>অর্ডারের বিবরণ</h2>
           <ul class="sz-ty-items">
@@ -727,21 +755,11 @@ const Thanks = ({ order: o, items, settings: s, images = {} }: ThanksProps) => {
           </div>
         </section>
 
-        <section class="sz-ty-call">
-          <div class="sz-ty-ring" aria-hidden="true"><Ico n="phone" /></div>
-          <h2>আমরা আপনাকে কল করব</h2>
-          <p>{CALL_HOURS.from} থেকে {CALL_HOURS.to}র মধ্যে আমাদের প্রতিনিধি <b>{o.phone}</b> নম্বরে কল করে আপনার অর্ডারটি নিশ্চিত করবেন।</p>
-          <span class="sz-ty-hours"><Ico n="clock" />{CALL_HOURS.from} – {CALL_HOURS.to}</span>
-          <p class="sz-ty-tip">অনুগ্রহ করে ফোনটা কাছে রাখুন। কল ধরে নিশ্চিত করলেই আমরা পণ্যটি পাঠিয়ে দেব।</p>
-          <p class="sz-ty-small">{CALL_HOURS.to}র পরে অর্ডার করে থাকলে পরদিন সকালে কল পাবেন।</p>
-          {s.thanks_message && <p class="sz-ty-small">{fillThanks(s.thanks_message, o, s)}</p>}
-        </section>
-
         <section class="sz-ty-card">
           <h2>এরপর যা হবে</h2>
           <ol class="sz-ty-steps">
             <li class="done"><i><Ico n="check" /></i><div><b>অর্ডার পেয়েছি</b><span>আপনার অর্ডারটি আমাদের কাছে জমা হয়েছে।</span></div></li>
-            <li><i>২</i><div><b>কল করে নিশ্চিত করা</b><span>সাইজ আর ঠিকানা একবার মিলিয়ে নেব।</span></div></li>
+            <li><i>২</i><div><b>কল করে অর্ডার কনফার্ম</b><span>সাইজ আর ঠিকানা একবার মিলিয়ে নেব।</span></div></li>
             <li><i>৩</i><div><b>পণ্য পাঠানো</b><span>গোপন প্যাকেটে কুরিয়ারে পাঠাব — ঢাকার ভিতরে {inT}, বাইরে {outT}।</span></div></li>
             <li><i>৪</i><div><b>হাতে পেয়ে টাকা</b><span>পণ্য দেখে ডেলিভারিম্যানকে টাকা দেবেন।</span></div></li>
           </ol>

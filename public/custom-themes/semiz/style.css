@@ -12,7 +12,7 @@ body.ct-semiz {
 .ct-semiz .sz-head { position: sticky; top: 0; z-index: 30; background: rgba(255,255,255,.94); backdrop-filter: blur(8px); border-bottom: 1px solid var(--sz-line); }
 .ct-semiz .sz-head-in { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; }
 .ct-semiz .sz-logo { font-weight: 800; font-size: 1.2rem; color: var(--sz-berry-d); text-decoration: none; }
-.ct-semiz .sz-logo img { max-height: 40px; width: auto; display: block; }
+.ct-semiz .sz-logo img { height: 40px; max-height: 40px; width: auto; max-width: none; object-fit: contain; display: block; }
 .ct-semiz .sz-head-btns { display: flex; align-items: center; gap: 10px; }
 .ct-semiz .sz-call { display: inline-flex; align-items: center; gap: 6px; color: var(--sz-ink); text-decoration: none; font-weight: 600; font-size: .92rem; }
 .ct-semiz .sz-call .sz-ic { color: var(--sz-berry); }
@@ -488,3 +488,36 @@ body.ct-semiz {
   .ct-semiz .sz-arrow { width: 36px; height: 36px; font-size: 1.5rem; }
   .ct-semiz .sz-prev { left: 8px; } .ct-semiz .sz-next { right: 8px; }
 }
+
+/* PageSpeed: লোগো কখনো চ্যাপ্টা নয়; অর্ডার বোতাম ফর্মের ঘরের উপর ভাসে না (পেজের নিজের নিচের বোতাম আছে) */
+.ct-semiz .sz-foot-brand img { object-fit: contain; max-width: 100%; }
+.ct-semiz .sticky-submit [data-submit] { position: static; box-shadow: none; }
+
+/* ধন্যবাদ পেজ: কল আর WhatsApp বোতাম (কল করার অংশে, নামের ঠিক নিচে) */
+.ct-semiz .sz-ty-act { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 4px 0 10px; }
+.ct-semiz .sz-ty-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border-radius: 14px; font-weight: 700; font-size: 1rem; text-decoration: none; color: #fff; }
+.ct-semiz .sz-ty-btn .sz-ic { width: 20px; height: 20px; }
+.ct-semiz .sz-ty-tel { background: var(--sz-berry); }
+.ct-semiz .sz-ty-wa { background: #16a34a; }
+.ct-semiz .sz-ty-tel:hover { background: var(--sz-berry-d); }
+.ct-semiz .sz-ty-wa:hover { background: #15803d; }
+@media (max-width: 360px) { .ct-semiz .sz-ty-act { grid-template-columns: 1fr; } }
+
+/* ধন্যবাদ পেজ — মোবাইলের প্রথম স্ক্রিনেই নাম, কল করার কথা আর দুই বোতাম (ঘন করে সাজানো) */
+.ct-semiz .sz-ty-top { padding: 18px 16px 50px; }
+.ct-semiz .sz-ty-check { width: 52px; height: 52px; margin-bottom: 8px; box-shadow: 0 0 0 6px rgba(255,255,255,.18); }
+.ct-semiz .sz-ty-check .sz-ic { width: 30px; height: 30px; }
+.ct-semiz .sz-ty-top h1 { font-size: 1.45rem; margin-bottom: 2px; }
+.ct-semiz .sz-ty-top p { margin-bottom: 8px; font-size: .98rem; }
+.ct-semiz .sz-ty-no { padding: 4px 14px; font-size: .88rem; }
+.ct-semiz .sz-ty-wrap { margin-top: -36px; }
+.ct-semiz .sz-ty-call { padding: 14px 14px 12px; }
+.ct-semiz .sz-ty-call h2 { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 1.08rem; margin: 0 0 6px; }
+.ct-semiz .sz-ty-call h2 .sz-ty-ring { width: 32px; height: 32px; margin: 0; flex: none; }
+.ct-semiz .sz-ty-call h2 .sz-ty-ring .sz-ic { width: 17px; height: 17px; }
+.ct-semiz .sz-ty-call > p { margin: 0 0 10px; font-size: .93rem; line-height: 1.55; }
+.ct-semiz .sz-ty-quick { display: grid; gap: 8px; background: #fff; border-radius: 14px; padding: 10px; margin-bottom: 8px; box-shadow: 0 2px 10px -6px rgba(110,20,60,.4); }
+.ct-semiz .sz-ty-quick > b { font-size: .92rem; color: var(--sz-ink); }
+.ct-semiz .sz-ty-quick .sz-ty-btn { min-height: 50px; font-size: 1rem; width: 100%; }
+.ct-semiz .sz-ty-quick small { font-size: .78rem; color: var(--sz-mute); }
+.ct-semiz .sz-ty-call .sz-ty-small { font-size: .8rem; margin: 0; }
