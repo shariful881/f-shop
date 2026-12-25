@@ -194,7 +194,13 @@ export async function withR2Images(env: WorkerEnv, shop: ShopRow, request: Reque
   if (!(res.headers.get("content-type") || "").includes("text/html")) return res;
   let html = (await res.text()).replace(IMG_RE, `$1${base}`);
   // ছবির ডোমেইনে আগেভাগে সংযোগ — প্রথম বড় ছবি (LCP) দ্রুত আসে
-  if (html.includes(base)) html = html.replace('<meta charset="utf-8"/>', `<meta charset="utf-8"/><link rel="preconnect" href="${new URL(base).origin}"/>`);
+  if (html.includes(base)) {
+    // পেজের প্রধান ছবি (fetchpriority="high") CSS-এর আগেই আনা শুরু — LCP কমে
+    const lcp = /<img\b[^>]*\bfetchpriority="high"[^>]*>/.exec(html)?.[0];
+    const src = lcp && /\bsrc="([^"]+)"/.exec(lcp)?.[1];
+    const pre = src && src.startsWith(base) ? `<link rel="preload" as="image" href="${src}" fetchpriority="high"/>` : "";
+    html = html.replace('<meta charset="utf-8"/>', `<meta charset="utf-8"/><link rel="preconnect" href="${new URL(base).origin}"/>${pre}`);
+  }
   const headers = new Headers(res.headers);
   headers.delete("content-length");
   return new Response(html, { status: res.status, statusText: res.statusText, headers });
