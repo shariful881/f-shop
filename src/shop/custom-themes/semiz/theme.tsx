@@ -226,12 +226,12 @@ if(n>1&&!matchMedia("(prefers-reduced-motion: reduce)").matches){timer=setInterv
 new IntersectionObserver(function(e){b.style.display=e[0].isIntersecting?"none":""}).observe(o)})();`;
 
 /** স্ক্রলে অংশগুলো একে একে ভেসে ওঠে — JS না চললে বা কম-নড়াচড়া চাইলে সব সাথে সাথে দেখা যায় */
-const REVEAL_JS = `(function(){if(!window.IntersectionObserver||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+const REVEAL_JS = `(function(){if(!window.IntersectionObserver||matchMedia("(prefers-reduced-motion: reduce)").matches)return;requestAnimationFrame(function(){
 var sel=".sz-sec .sz-h2,.sz-pcard,.sz-view-main,.sz-view-ctl,.sz-close-card,.sz-cs-head,.sz-feat,.sz-for li,.sz-size,.sz-ship>div,.sz-faq,.sz-endcta .sz-wrap,.sz-dcard,.sz-offer";
 var els=[].slice.call(document.querySelectorAll(sel)).filter(function(e){return !e.closest("#order")&&e.getBoundingClientRect().top>innerHeight*.9});
 els.forEach(function(e){var p=e.parentElement,i=[].indexOf.call(p.children,e);e.style.transitionDelay=Math.min(i,5)*90+"ms";e.classList.add("sz-rv")});
 var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add("in");io.unobserve(x.target)}})},{rootMargin:"0px 0px -8% 0px"});
-els.forEach(function(e){io.observe(e)})})();`;
+els.forEach(function(e){io.observe(e)})})})();`;
 
 const VIEW_JS = `(function(){var v=document.querySelector("[data-sz-view]");if(!v)return;var img=v.querySelector("[data-sz-view-img]"),cap=v.querySelector("[data-sz-view-cap]"),c=v.dataset.c,d="f";
 function go(){img.src="/custom-themes/semiz/img/"+c+"-"+d+".webp?v="+v.dataset.v;v.querySelectorAll("[data-c]").forEach(function(b){if(b!==v)b.classList.toggle("on",b.dataset.c===c)});v.querySelectorAll("[data-d]").forEach(function(b){b.classList.toggle("on",b.dataset.d===d)});var a=v.querySelector('[data-c="'+c+'"]:not([data-sz-view])'),e=v.querySelector('[data-d="'+d+'"]');if(cap&&a&&e)cap.textContent=a.dataset.n+" · "+e.textContent;img.alt=cap?cap.textContent:""}
@@ -393,7 +393,7 @@ const CloseUp = () => (
       <div class="sz-close">
         {T.close.map(([img, t, d]) => (
           <figure class="sz-close-card">
-            <img src={IMG(img)} alt={t} width="480" height="480" loading="lazy" />
+            <img src={IMG(img)} alt={t} width="340" height="340" loading="lazy" decoding="async" />
             <figcaption><b>{t}</b><span>{d}</span></figcaption>
           </figure>
         ))}
@@ -457,7 +457,7 @@ const CloseUpCards = ({ items = T.close }: { items?: [string, string, string][] 
         {items.map(([img, t, d], i) => (
           <figure class="sz-cs-card">
             <div class="sz-cs-img">
-              <img src={IMG(img)} alt={t} width="480" height="480" loading="lazy" />
+              <img src={IMG(img)} alt={t} width="340" height="340" loading="lazy" decoding="async" />
               <span class="sz-cs-no">{toBn(i + 1)}</span>
             </div>
             <figcaption><b>{t}</b><span>{d}</span></figcaption>

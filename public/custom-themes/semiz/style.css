@@ -12,7 +12,7 @@ body.ct-semiz {
 .ct-semiz .sz-head { position: sticky; top: 0; z-index: 30; background: rgba(255,255,255,.94); backdrop-filter: blur(8px); border-bottom: 1px solid var(--sz-line); }
 .ct-semiz .sz-head-in { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; }
 .ct-semiz .sz-logo { font-weight: 800; font-size: 1.2rem; color: var(--sz-berry-d); text-decoration: none; }
-.ct-semiz .sz-logo img { max-height: 40px; width: auto; display: block; }
+.ct-semiz .sz-logo img { height: 40px; max-height: 40px; width: auto; max-width: none; object-fit: contain; display: block; }
 .ct-semiz .sz-head-btns { display: flex; align-items: center; gap: 10px; }
 .ct-semiz .sz-call { display: inline-flex; align-items: center; gap: 6px; color: var(--sz-ink); text-decoration: none; font-weight: 600; font-size: .92rem; }
 .ct-semiz .sz-call .sz-ic { color: var(--sz-berry); }
@@ -488,3 +488,7 @@ body.ct-semiz {
   .ct-semiz .sz-arrow { width: 36px; height: 36px; font-size: 1.5rem; }
   .ct-semiz .sz-prev { left: 8px; } .ct-semiz .sz-next { right: 8px; }
 }
+
+/* PageSpeed: লোগো কখনো চ্যাপ্টা নয়; অর্ডার বোতাম ফর্মের ঘরের উপর ভাসে না (পেজের নিজের নিচের বোতাম আছে) */
+.ct-semiz .sz-foot-brand img { object-fit: contain; max-width: 100%; }
+.ct-semiz .sticky-submit [data-submit] { position: static; box-shadow: none; }
