@@ -2,6 +2,7 @@ import { env } from "cloudflare:test";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { adminBrowser, Browser, countOrders, DB, DEMO_SHOP_ID, lastOrder, resetDb, shopStub } from "./helpers";
 import { clearShopCache } from "../src/platform/resolve";
+import { syncVariants } from "../src/shop/lib/products";
 import { sheetBlocks, unitPrice } from "../src/shop/lib/wholesale";
 
 const live = async (status = "live") => {
@@ -22,6 +23,11 @@ beforeEach(async () => {
   await DB.prepare("DELETE FROM categories").run();
   admin = await adminBrowser();
   expect((await admin.post("/admin/wholesale/samples", {})).status).toBe(303);
+  // পুরনো টেস্টগুলো রং বেছে নেওয়ার পণ্যে: ব্রা-তে রং অপশন যোগ
+  const bra = (await DB.prepare("SELECT id FROM products WHERE slug = 'sample-cotton-bra'").first<{ id: number }>())!.id;
+  const options = [{ name: "রং", values: ["কালো", "স্কিন", "মেরুন"] }, { name: "সাইজ", values: ["34", "36"] }];
+  await DB.prepare("UPDATE products SET options_json = ? WHERE id = ?").bind(JSON.stringify(options), bra).run();
+  await syncVariants(DB as unknown as D1Database, bra, options);
   const { results } = await DB.prepare("SELECT v.id, v.label, p.id pid FROM product_variants v JOIN products p ON p.id = v.product_id WHERE p.slug = 'sample-cotton-bra'").all<{ id: number; label: string; pid: number }>();
   ids = Object.fromEntries(results.map((r) => [r.label, r.id]));
   ids.pid = results[0]!.pid;
@@ -128,7 +134,7 @@ describe("পাইকারি সাইট (femitex)", () => {
     await admin.post(`/admin/wholesale/${ids.pid}`, { moq: 24, min0: 50, price0: 150 }); // মূল দামের চেয়ে বেশি
     expect((await rule())!.moq).toBe(12);
     await admin.post(`/admin/wholesale/${ids.pid}`, { moq: "২৪", min0: 100, price0: 95, min1: 50, price1: 105 });
-    expect(await rule()).toEqual({ moq: 24, tiers_json: '[{"min":50,"price":105},{"min":100,"price":95}]' });
+    expect(await rule()).toMatchObject({ moq: 24, tiers_json: '[{"min":50,"price":105},{"min":100,"price":95}]' });
     const page = await (await admin.get("/admin/buyers")).text();
     expect(page).toContain("মা ফ্যাশন");
     const id = (await DB.prepare("SELECT id FROM buyers").first<{ id: number }>())!.id;
@@ -139,6 +145,41 @@ describe("পাইকারি সাইট (femitex)", () => {
     await admin.post(`/admin/buyers/${id}/status`, { status: "blocked" });
     expect((await b.get("/account")).status).toBe(303);
     expect((await b.post("/login", { phone: SHOP.phone, password: pass })).status).toBe(403);
+  });
+
+  it("র‍্যান্ডম রং: রং অপশন সরে সাইজে স্টক যোগ, সব জায়গায় লেখা, অর্ডারে থাকে; এক রং আর ভুল ঘর", async () => {
+    await DB.prepare("UPDATE products SET track_stock = 1, stock = 60 WHERE id = ?").bind(ids.pid).run();
+    await DB.prepare("UPDATE product_variants SET stock = 10 WHERE product_id = ?").bind(ids.pid).run();
+    const save = (x: Record<string, string>) => admin.post(`/admin/wholesale/${ids.pid}`, { moq: 12, ...x });
+    await save({ color_mode: "random", colors: "কালো, স্কিন, মেরুন" });
+    const vs = (await DB.prepare("SELECT id, label, stock FROM product_variants WHERE product_id = ? ORDER BY sort_order").bind(ids.pid).all<{ id: number; label: string; stock: number }>()).results;
+    expect(vs.map((v) => [v.label, v.stock])).toEqual([["34", 30], ["36", 30]]);
+    const guest = await (await new Browser().get("/product/sample-cotton-bra")).text();
+    expect(guest).toContain("রং র‍্যান্ডম");
+    expect(guest).toContain("মেরুন");
+    const b = await join();
+    expect((await b.post("/sheet", { product_id: ids.pid!, [`q_${vs[0]!.id}`]: 12 })).status).toBe(303);
+    for (const path of ["/cart", "/checkout"]) expect(await (await b.get(path)).text(), path).toContain("র‍্যান্ডম রং (কালো, স্কিন, মেরুন)");
+    expect((await b.post("/order", CHECKOUT)).headers.get("location")).toContain("/thanks");
+    const o = (await lastOrder())!;
+    expect((await DB.prepare("SELECT variant_label l FROM order_items WHERE order_id = ?").bind(o.id).first<{ l: string }>())!.l).toBe("34 / র‍্যান্ডম রং");
+    expect(await (await admin.get(`/admin/orders/${o.id}`)).text()).toContain("কটন ব্রা (নমুনা): কালো, স্কিন, মেরুন");
+    // ভুল: এক রঙে দুই নাম, রং অপশন ছাড়া "বেছে নেবে"
+    const mode = async () => (await DB.prepare("SELECT color_mode m FROM wholesale_rules WHERE product_id = ?").bind(ids.pid).first<{ m: string }>())!.m;
+    await save({ color_mode: "single", colors: "কালো, লাল" });
+    await save({ color_mode: "pick", colors: "" });
+    expect(await mode()).toBe("random");
+    await save({ color_mode: "single", colors: "কালো" });
+    expect(await mode()).toBe("single");
+    expect(await (await b.get("/product/sample-cotton-bra")).text()).not.toContain("র‍্যান্ডম");
+  });
+
+  it("সাইজ ছাড়া র‍্যান্ডম পণ্য (মাস্ক) শুধু মোট পিসে অর্ডার হয়", async () => {
+    const m = (await DB.prepare("SELECT id FROM products WHERE slug = 'sample-cloth-mask'").first<{ id: number }>())!.id;
+    const b = await join();
+    await b.post("/sheet", { product_id: m, q_0: 50 });
+    expect((await b.post("/order", CHECKOUT)).headers.get("location")).toContain("/thanks");
+    expect((await DB.prepare("SELECT variant_label l, qty FROM order_items").first())).toEqual({ l: "র‍্যান্ডম রং", qty: 50 });
   });
 
   it("ব্যাকআপে দোকানদার আছে, পাসওয়ার্ড নেই", async () => {

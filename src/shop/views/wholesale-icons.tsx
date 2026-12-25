@@ -13,7 +13,7 @@ const ART: Record<string, string> = {
 };
 const WORDS: [RegExp, string][] = [
   [/হাত\s*-?মোজা|হাতমোজা|গ্লাভস|gloves?/i, "glove"], [/মোজা|সকস|socks?/i, "sock"], [/ব্রা|bra|সেমিজ|সেমিস|শেমিজ/i, "bra"], [/পেন্টি|প্যান্টি|pant(y|ies)|আন্ডারওয়/i, "panty"],
-  [/মাস্ক|mask/i, "mask"], [/মেকআপ|মেক-আপ|কসমেটিক|লিপস্টিক|makeup|cosmetic/i, "makeup"], [/হিজাব|নিকাব|নেকাব|ওড়না|hijab|niqab/i, "hijab"],
+  [/মাস্ক|mask/i, "mask"], [/মেকআপ|মেক-আপ|কসমেটিক|লিপস্টিক|makeup|cosmetic/i, "makeup"], [/হিজাব|নিকাব|নিকাপ|নেকাব|ওড়না|hijab|niqab/i, "hijab"],
 ];
 export const artFor = (...names: (string | null | undefined)[]) => { for (const n of names) for (const [re, k] of WORDS) if (n && re.test(n)) return k; return "box"; };
 export const Art = ({ k, size = 64 }: { k: string; size?: number }) =>

@@ -6,8 +6,8 @@ import { bn, dhakaTime, enNum, imageUrl, taka } from "../lib/format";
 import { sanitizeHtml } from "../lib/sanitize";
 import { AREA_LABEL, type Order, type OrderItem } from "../lib/orders";
 import { deliveryCharge, type Settings } from "../lib/settings";
-import type { Category, Product } from "../lib/products";
-import { cartTotals, MAX_LINE_QTY, NO_RULE, SHOP_TYPES, unitPrice, type Buyer, type CartGroup, type Rule, type SheetBlock } from "../lib/wholesale";
+import { parseOptions, type Category, type Product } from "../lib/products";
+import { cartTotals, colorInfo, MAX_LINE_QTY, NO_RULE, SHOP_TYPES, unitPrice, type Buyer, type CartGroup, type Rule, type SheetBlock } from "../lib/wholesale";
 import { soldOut } from "../lib/stock";
 import { ASSET_VERSION } from "./layout";
 import { waHref } from "./pro";
@@ -24,12 +24,14 @@ const Pic = ({ p, cat, size = 320, eager }: { p: Pick<Product, "image" | "name">
 /* ---------- পণ্যের কার্ড ---------- */
 export const WholesaleCard = ({ p, rule = NO_RULE, buyer, cat }: { p: Product; rule?: Rule; buyer?: Buyer | null; cat?: string }) => {
   const low = rule.tiers.length ? Math.min(p.price, ...rule.tiers.map((t) => t.price)) : p.price;
+  const color = colorInfo(p, rule);
   return (
     <a href={`/product/${p.slug}`} class="fx-card">
       <span class="fx-card-pic"><Pic p={p} cat={cat} />{soldOut(p) && <i class="fx-out">স্টক শেষ</i>}</span>
       <span class="fx-card-body">
         <b class="fx-card-name">{p.name}</b>
-        <small class="fx-card-meta">{rule.moq > 1 ? `সর্বনিম্ন ${bn(rule.moq)} পিস` : "১ পিস থেকে"}{(p.variant_count ?? 0) > 1 ? ` · ${bn(p.variant_count!)} রকম` : ""}</small>
+        <small class="fx-card-meta">{rule.moq > 1 ? `সর্বনিম্ন ${bn(rule.moq)} পিস` : "১ পিস থেকে"}{(p.variant_count ?? 0) > 1 ? ` · ${bn(p.variant_count!)} ${color ? "সাইজ" : "রকম"}` : ""}</small>
+        {color && <small class="fx-card-meta">{color.random ? "র‍্যান্ডম রং" : `রং: ${color.short}`}</small>}
         {buyer
           ? <span class="fx-card-price"><b>{taka(low)}</b>{low < p.price && <> – {taka(p.price)}</>} <small>/পিস</small></span>
           : <span class="fx-card-lock"><Ui n="lock" size={15} /> দাম দেখতে লগইন</span>}
@@ -82,6 +84,10 @@ export const ProductView = (o: { p: Product; images: string[]; blocks: SheetBloc
   const plain = blocks.every((b) => !b.cells.length);
   const out = soldOut(p);
   const here = `/product/${p.slug}`;
+  const color = colorInfo(p, rule);
+  // এক অপশনের পণ্যে সেই অপশনের নাম (সাইজ, শেড…)
+  const opts = parseOptions(p.options_json);
+  const unit = opts.length === 1 ? opts[0]!.name : "সাইজ";
   const cell = (id: number, label: string, unitDelta: number, off: boolean) => (
     <label class={`fx-cell${off ? " off" : ""}`}>
       <span>{label}</span>
@@ -95,12 +101,20 @@ export const ProductView = (o: { p: Product; images: string[]; blocks: SheetBloc
       <div class="fx-product-in">
         <div class="fx-photos">
           <div class="fx-photo-main"><Pic p={{ image: o.images[0] ?? null, name: p.name }} cat={o.category?.name} size={640} eager /></div>
+          {color?.random && o.images.length > 0 && <p class="fx-photo-note">ছবির রং নমুনা। মাল র‍্যান্ডম রঙে যাবে।</p>}
           {o.images.length > 1 && <div class="fx-photo-more">{o.images.slice(1).map((k) => <a href={imageUrl(k)} target="_blank" rel="noopener"><img src={imageUrl(k)} alt="" width="160" height="160" loading="lazy" /></a>)}</div>}
         </div>
         <div class="fx-buy">
           <h1>{p.name}</h1>
           {p.short_desc && <p class="fx-lead">{p.short_desc}</p>}
-          <p class="fx-moq">সর্বনিম্ন অর্ডার <b>{bn(rule.moq)} পিস</b>{blocks.length > 1 || (blocks[0]?.cells.length ?? 0) > 1 ? ", সাইজ আর রং মিলিয়ে" : ""}</p>
+          <p class="fx-moq">সর্বনিম্ন অর্ডার <b>{bn(rule.moq)} পিস</b>{blocks.length > 1 || (blocks[0]?.cells.length ?? 0) > 1 ? (color || blocks[0]?.color == null ? `, সব ${unit} মিলিয়ে` : ", সাইজ আর রং মিলিয়ে") : ""}</p>
+          {color && (
+            <div class="fx-color">
+              <b>{color.random ? "রং র‍্যান্ডম" : "রং"}</b>
+              {color.names.length > 0 && <span class="fx-color-names">{color.names.map((n) => <em>{swatch(n) && <i style={`background:${swatch(n)}`}></i>}{n}</em>)}</span>}
+              {color.random && <p>{color.names.length ? "এই রংগুলো থেকে মিলিয়ে দেওয়া হবে।" : "যে রং স্টকে থাকবে, মিলিয়ে দেওয়া হবে।"} নির্দিষ্ট রং বেছে নেওয়া যাবে না।</p>}
+            </div>
+          )}
           {buyer ? <PriceLadder p={p} rule={rule} /> : (
             <div class="fx-gate">
               <Ui n="lock" size={24} />
@@ -113,11 +127,11 @@ export const ProductView = (o: { p: Product; images: string[]; blocks: SheetBloc
           {out ? <p class="fx-alert">এই পণ্য এখন স্টকে নেই।</p> : buyer ? (
             <form method="post" action="/sheet" class="fx-sheet" data-sheet data-base={String(p.price)} data-moq={String(rule.moq)} data-tiers={JSON.stringify(rule.tiers)}>
               <input type="hidden" name="product_id" value={String(p.id)} />
-              <h2>কোন সাইজ কয় পিস?</h2>
+              <h2>{plain ? "কয় পিস লাগবে?" : `কোন ${unit} কয় পিস?`}</h2>
               {plain ? <div class="fx-cells">{cell(0, "মোট পিস", 0, false)}</div> : blocks.map((b) => (
                 <fieldset class="fx-block" data-block>
-                  <legend>{b.color ? <>{swatch(b.color) && <i style={`background:${swatch(b.color)}`}></i>}{b.color}</> : "সাইজ"}</legend>
-                  <span class="fx-fill" data-fill hidden>সব সাইজে {[3, 6, 12].map((n) => <button type="button" data-n={String(n)}>{bn(n)}</button>)}<button type="button" data-n="0">মুছুন</button></span>
+                  <legend>{b.color ? <>{swatch(b.color) && <i style={`background:${swatch(b.color)}`}></i>}{b.color}</> : unit}</legend>
+                  <span class="fx-fill" data-fill hidden>সব ঘরে {[3, 6, 12].map((n) => <button type="button" data-n={String(n)}>{bn(n)}</button>)}<button type="button" data-n="0">মুছুন</button></span>
                   <div class="fx-cells">{b.cells.map(({ variant: v, size }) => cell(v.id, size, unitPrice(p, v, [], 0) - p.price, !v.active))}</div>
                 </fieldset>
               ))}
@@ -221,6 +235,10 @@ export const AccountView = ({ buyer: b, orders, notice }: { buyer: Buyer; orders
 );
 
 /* ---------- কার্ট, চেকআউট, ধন্যবাদ ---------- */
+const ColorLine = ({ g }: { g: CartGroup }) => {
+  const c = colorInfo(g.p, g.rule);
+  return c && <small>{c.random ? `র‍্যান্ডম রং${c.names.length ? ` (${c.names.join(", ")})` : ""}` : `রং: ${c.short}`}</small>;
+};
 const Lines = ({ g }: { g: CartGroup }) => (
   <ul class="fx-lines">{g.lines.map((l) => <li><span>{l.label ?? "পরিমাণ"}</span><span>{bn(l.qty)} × {taka(l.unit)}</span><b>{taka(l.qty * l.unit)}</b></li>)}</ul>
 );
@@ -238,7 +256,7 @@ export const CartView = ({ groups, minOrder }: { groups: CartGroup[]; minOrder: 
             <section class={`fx-item${g.problem ? " bad" : ""}`}>
               <div class="fx-item-head">
                 <span class="fx-item-pic"><Pic p={g.p} size={72} /></span>
-                <div><a href={`/product/${g.p.slug}`}><b>{g.p.name}</b></a><small>{bn(g.qty)} পিস</small></div>
+                <div><a href={`/product/${g.p.slug}`}><b>{g.p.name}</b></a><small>{bn(g.qty)} পিস</small><ColorLine g={g} /></div>
                 <strong>{taka(g.total)}</strong>
               </div>
               {g.problem && <p class="fx-alert">{g.problem}</p>}
@@ -273,10 +291,10 @@ export const CheckoutView = (o: FormProps & { buyer: Buyer; groups: CartGroup[];
           <Field name="phone" label="মোবাইল নম্বর" f={o} type="tel" mode="tel" auto="tel" max={20} />
           <Field name="address" label="কোথায় পাঠাব" f={o} auto="street-address" max={500} />
           <AreaField f={o} label="এলাকা" charge={charge} />
-          <label class="fx-field"><span>নোট (না দিলেও চলে)</span><textarea name="note" rows={2} maxlength={300}>{o.values.note ?? ""}</textarea></label>
+          <label class="fx-field"><span>নোট (না দিলেও চলে)</span><textarea placeholder="বিশেষ কোনো রং চাইলে লিখুন, স্টকে থাকলে চেষ্টা করা হবে" name="note" rows={2} maxlength={300}>{o.values.note ?? ""}</textarea></label>
         </div>
         <aside class="fx-total">
-          {o.groups.map((g) => <details><summary><span>{g.p.name}<small>{bn(g.qty)} পিস</small></span><b>{taka(g.total)}</b></summary><Lines g={g} /></details>)}
+          {o.groups.map((g) => <details><summary><span>{g.p.name}<small>{bn(g.qty)} পিস</small></span><b>{taka(g.total)}</b></summary><ColorLine g={g} /><Lines g={g} /></details>)}
           <div><span>মোট পিস</span><b>{bn(t.qty)}</b></div>
           <div><span>পণ্যের দাম</span><b>{taka(t.subtotal)}</b></div>
           <div class="fx-by-area" data-area="inside"><span>ডেলিভারিসহ মোট, ঢাকার ভিতরে</span><b>{taka(t.subtotal + charge.inside)}</b></div>
