@@ -403,6 +403,9 @@ export const SettingsGeneralPage = ({ s }: { s: Settings }) => (
         <F label="Facebook পেজের লিংক"><input type="url" name="facebook_page" value={s.facebook_page ?? ""} maxlength={200} placeholder="https://facebook.com/yourpage" /></F>
         <F label="ঠিকানা" wide><textarea name="store_address" rows={2} maxlength={300}>{s.store_address ?? ""}</textarea></F>
       </Section>
+      <Section title="নতুন অর্ডারের ইমেইল" desc="প্রতিটা নতুন অর্ডার এলে এই ঠিকানায় ইমেইল যাবে — ক্রেতার নাম, মোবাইল, ঠিকানা, পণ্য আর মোট টাকাসহ। ফাঁকা রাখলে ইমেইল যাবে না।">
+        <F label="ইমেইল ঠিকানা" hint="একাধিক হলে কমা দিয়ে লিখুন (৩টা পর্যন্ত)" wide><input type="text" name="order_email" value={s.order_email ?? ""} maxlength={300} placeholder="you@gmail.com" inputmode="email" autocomplete="email" /></F>
+      </Section>
       <Section title="লাইভ নোটিফিকেশন" desc="প্যানেল খোলা থাকলে নতুন অর্ডার এলেই পপআপ আর শব্দ, অর্ডার লিস্ট নিজে নতুন হয়। পুরো দোকানের জন্য — কোনো স্টাফ চাইলে নিজের ফোনে 🔔 বেল থেকে শুধু শব্দ বন্ধ রাখতে পারে।">
         <input type="hidden" name="live_form" value="1" />
         <F label="" wide><label class="check"><input type="checkbox" name="live_on" checked={s.live_on !== "0"} /> লাইভ নোটিফিকেশন চালু (বন্ধ করলে বেল, পপআপ, শব্দ কিছুই থাকবে না)</label></F>

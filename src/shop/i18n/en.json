@@ -4196,5 +4196,9 @@
  "অল্প সময়ে আবার অর্ডার": "Ordered again too soon",
  "আটকানো: {x}": "Blocked: {x}",
  "বাছাই করা অর্ডার বাতিল করবেন?": "Cancel the selected orders?",
- "অর্ডারটা বাতিল করবেন?": "Cancel this order?"
+ "অর্ডারটা বাতিল করবেন?": "Cancel this order?",
+ "নতুন অর্ডারের ইমেইল": "New order email",
+ "প্রতিটা নতুন অর্ডার এলে এই ঠিকানায় ইমেইল যাবে — ক্রেতার নাম, মোবাইল, ঠিকানা, পণ্য আর মোট টাকাসহ। ফাঁকা রাখলে ইমেইল যাবে না।": "Every new order sends an email to this address — with the customer's name, mobile, address, products and total. Leave empty to send none.",
+ "ইমেইল ঠিকানা": "Email address",
+ "একাধিক হলে কমা দিয়ে লিখুন (৩টা পর্যন্ত)": "Separate several with commas (up to 3)"
 }

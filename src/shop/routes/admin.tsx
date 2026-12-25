@@ -1,3 +1,4 @@
+import { orderEmailTargets } from "../lib/order-email";
 import { siteLang } from "../i18n";
 import { cookieVal, pxLater, pxReady, shopPxUser } from "../../platform/fb";
 import { liveOrder, recentActivity } from "../lib/live";
@@ -2195,6 +2196,8 @@ async function saveSettingsForm(c: Ctx, section: string) {
   for (const [k, max] of text) if (has(k)) v[k] = str(b[k], max);
   if (has("site_name")) v.site_name = str(b.site_name, 100) || c.var.settings.site_name || "আমার দোকান";
   if (has("facebook_page")) { const u = str(b.facebook_page, 200); v.facebook_page = /^https:\/\/[^\s]+$/.test(u) ? u : ""; }
+  // নতুন অর্ডারের ইমেইল — বৈধ ঠিকানাগুলোই রাখা হয় (৩টা পর্যন্ত)
+  if (has("order_email")) v.order_email = orderEmailTargets(str(b.order_email, 300)).join(", ");
   for (const k of ["delivery_inside", "delivery_outside", "free_delivery_min", "min_order"]) if (has(k)) v[k] = String(Math.max(0, toInt(b[k])));
   if (has("fb_pixel_id")) v.fb_pixel_id = str(b.fb_pixel_id, 30).replace(/\D/g, "");
   if (has("fb_graph_version")) v.fb_graph_version = /^v\d+\.\d+$/.test(str(b.fb_graph_version, 10)) ? str(b.fb_graph_version, 10) : "v26.0";

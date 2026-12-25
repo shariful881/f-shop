@@ -1,3 +1,4 @@
+import { orderEmailTargets, sendOrderEmail } from "../lib/order-email";
 import { liveOrder } from "../lib/live";
 import { enqueueOrderCall } from "../lib/autocall";
 import { Hono } from "hono";
@@ -21,7 +22,7 @@ import { activeProductBySlug, redirectedSlug, activeProductsByIds, cartLines, ho
 import { addToCart, clearCart, maxQty, readCart, readCartEntries, removeFromCart, setCartQty, upsertCart } from "../lib/cart";
 import { ProductPage } from "../views/product";
 import { landingChrome, parseLanding } from "../lib/landing";
-import { createOrder, getOrderByNo, orderPrefix } from "../lib/orders";
+import { AREA_LABEL, createOrder, getOrderByNo, orderPrefix } from "../lib/orders";
 import { checkCoupon, normalizeCode } from "../lib/coupons";
 import { deliveryCharge, minOrderAmount } from "../lib/settings";
 import { publicOrigin, clientIp, isHttps, publicUrl, str, toInt, wantsJson } from "../lib/http";
@@ -675,6 +676,16 @@ shop.post("/order", async (c) => {
         tag: order.order_no,
       }).catch(() => 0));
       jobs.push(liveOrder(c.env, order.id, "order_new"));
+      // নতুন অর্ডারের খবর দোকানদারের ইমেইলে (সেটিংসে ঠিকানা থাকলে)
+      if (orderEmailTargets(st.order_email).length) jobs.push((async () => {
+        const items = (await c.env.DB.prepare("SELECT product_name, variant_label, qty, price FROM order_items WHERE order_id = ? ORDER BY id").bind(order.id)
+          .all<{ product_name: string; variant_label: string | null; qty: number; price: number }>()).results ?? [];
+        await sendOrderEmail(c.env, st, {
+          orderNo: order.order_no, name: values.name || "", phone: v.phone, address: values.address || "", area: AREA_LABEL[v.area],
+          items: items.map((i) => ({ name: i.product_name, variant: i.variant_label, qty: i.qty, price: i.price })),
+          total, note: values.note || null, adminUrl: `${new URL(c.req.url).origin}/admin/orders/${order.id}`,
+        });
+      })().catch((e) => { console.error("order email", e); }));
       // অটো কল (চালু থাকলে): কাজ সাজিয়ে দোকানের alarm ঠিক করা
       jobs.push((async () => {
         if (st.call_on !== "1") return;

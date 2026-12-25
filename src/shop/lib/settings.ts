@@ -14,7 +14,7 @@ export const SETTING_KEYS = [
   "brand_color",
   "accent_color",
   "theme",
-  "store_email", "store_address", "whatsapp", "facebook_page", "favicon",
+  "store_email", "store_address", "whatsapp", "facebook_page", "favicon", "order_email",
   "seo_title", "seo_description", "seo_image", "seo_noindex",
   "ga4_id", "gtm_id", "tiktok_pixel_id",
   "free_delivery_min", "delivery_time_inside", "delivery_time_outside",
