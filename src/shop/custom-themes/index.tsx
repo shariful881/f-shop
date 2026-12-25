@@ -6,8 +6,9 @@ import { customMetaOf } from "./meta";
 import type { CustomThemeMeta, CustomThemeViews } from "./types";
 import namuna from "./namuna/theme";
 import semiz from "./semiz/theme";
+import femitex from "./femitex/theme";
 
-const VIEWS: Record<string, CustomThemeViews> = { namuna, semiz };
+const VIEWS: Record<string, CustomThemeViews> = { namuna, semiz, femitex };
 
 export type CustomTheme = CustomThemeMeta & CustomThemeViews;
 

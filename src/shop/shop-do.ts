@@ -44,6 +44,7 @@ import m0034 from "../../migrations/shop/0034_spam.sql";
 import m0035 from "../../migrations/shop/0035_order_geo.sql";
 import m0036 from "../../migrations/shop/0036_auto_call.sql";
 import m0037 from "../../migrations/shop/0037_blocked_orders.sql";
+import m0038 from "../../migrations/shop/0038_wholesale.sql";
 import { MirrorImageStore, QuotaImageStore, r2Key, R2_CACHE, SqlImageStore, type ImageStore } from "./lib/images";
 import { pushToShop } from "./lib/push";
 import { nextReminder } from "./lib/order-notes";
@@ -93,6 +94,7 @@ export const SHOP_MIGRATIONS: [string, string][] = [
   ["0035_order_geo", m0035],
   ["0036_auto_call", m0036],
   ["0037_blocked_orders", m0037],
+  ["0038_wholesale", m0038],
 ];
 
 export type SetupInput = {
@@ -118,7 +120,7 @@ export const INTERNAL_HEADERS = ["x-fshop-id", "x-fshop-slug", "x-fshop-seed", "
  * এক দোকানের কোড অন্য দোকানের ডাটাবেস দেখতে পারে না।
  */
 /** ব্যাকআপ থেকে ফেরানোর টেবিল — আগে যার উপর অন্যরা নির্ভর করে */
-export const RESTORE_TABLES = ["categories", "products", "product_variants", "orders", "order_items", "coupons", "pages", "settings", "blacklist_entries", "my_templates", "sms_logs", "stock_moves", "ad_spend", "reviews", "incomplete_orders", "order_changes", "slug_redirects", "order_notes"];
+export const RESTORE_TABLES = ["categories", "products", "product_variants", "orders", "order_items", "coupons", "pages", "settings", "blacklist_entries", "my_templates", "sms_logs", "stock_moves", "ad_spend", "reviews", "incomplete_orders", "order_changes", "slug_redirects", "order_notes", "wholesale_rules"];
 
 /** অনুরোধের দোকান-অবস্থা থেকে ছবির জায়গার সীমা (না থাকলে সীমা নেই — যেমন ভেতরের কাজ) */
 function quotaStore(plain: ImageStore, db: SqlDatabase, stateHeader: string | null) {
@@ -440,13 +442,15 @@ export class ShopDO extends DurableObject<WorkerEnv> {
   /** সুপার অ্যাডমিনের পুরো ব্যাকআপ (JSON) — পাসওয়ার্ড, সেশন আর ছবির বাইট বাদে */
   async exportData(shopId: string) {
     await this.ensureInit(shopId, false);
-    const tables = ["categories", "products", "product_variants", "orders", "order_items", "coupons", "pages", "settings", "blacklist_entries", "my_templates", "images", "sms_logs", "incomplete_orders", "stock_moves", "ad_spend", "reviews", "order_changes", "slug_redirects", "order_notes"];
+    const tables = ["categories", "products", "product_variants", "orders", "order_items", "coupons", "pages", "settings", "blacklist_entries", "my_templates", "images", "sms_logs", "incomplete_orders", "stock_moves", "ad_spend", "reviews", "order_changes", "slug_redirects", "order_notes", "wholesale_rules"];
     const out: Record<string, unknown[]> = {};
     for (const t of tables) {
       const r = await this.db.prepare(`SELECT * FROM ${t} LIMIT 50000`).all().catch(() => ({ results: [] }));
       out[t] = r.results;
     }
     out.users = (await this.db.prepare("SELECT id, email, name, role, is_admin, active, created_at FROM users").all().catch(() => ({ results: [] }))).results;
+    // পাইকারি দোকানের দোকানদার: তথ্য থাকে, পাসওয়ার্ড নয় (ব্যাকআপ ফেরালে buyers টেবিল যেমন আছে তেমন থাকে)
+    out.buyers = (await this.db.prepare("SELECT id, shop_name, owner_name, phone, shop_type, district, address, area, status, created_at FROM buyers").all().catch(() => ({ results: [] }))).results;
     return { shop_id: shopId, exported_at: new Date().toISOString(), tables: out };
   }
 

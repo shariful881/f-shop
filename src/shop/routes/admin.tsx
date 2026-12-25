@@ -60,6 +60,7 @@ import { CourierCard, CourierChip, FraudCheckPage, FraudDialog, FraudReport, typ
 import { CourierPage, SmsPage, type SmsLogRow } from "../views/admin";
 import { customSmsUrlError, notifyOrder, resendSms, SMS_PROVIDERS, testSms, type SmsEvent } from "../lib/sms";
 import { registerSupport } from "./support";
+import { registerWholesaleAdmin } from "./wholesale-admin";
 import { BackupPage, type StorageStats } from "../views/backup";
 import { UiKitPage } from "../views/ui";
 import { IncompletePage } from "../views/incomplete";
@@ -3370,5 +3371,6 @@ admin.get("/reports", async (c) => {
 
 /* ---------- সাপোর্ট (টিকেট + লাইভ চ্যাট) ---------- */
 registerSupport(admin, render, flash);
+registerWholesaleAdmin(admin, render, flash);
 
 registerPhone(admin);

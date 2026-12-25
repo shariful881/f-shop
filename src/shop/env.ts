@@ -33,6 +33,8 @@ export type Variables = {
   settings: Record<string, string>;
   admin?: { id: number; email: string; name: string; role: import("./lib/auth").Role };
   shopState: ShopState;
+  /** পাইকারি দোকানে লগইন করা দোকানদার */
+  buyer?: import("./lib/wholesale").Buyer | null;
   /** প্রো থিমের ক্যাটাগরি মেনু */
   navCats?: { id: number; name: string }[];
   /** নিজের পেজ (মেনুতে) */

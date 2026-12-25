@@ -20,15 +20,17 @@ import { MediaField } from "./media-field";
 import { PAY_NAME, PAY_TYPE, payMethods } from "../lib/payment";
 
 /* ---------- সাইডবার লেআউট ---------- */
-const NAV: { key: string; href: string; icon: IconName; label: string; group?: string; perm?: string }[] = [
+const NAV: { key: string; href: string; icon: IconName; label: string; group?: string; perm?: string; wholesale?: boolean }[] = [
   { key: "dashboard", href: "/admin", icon: "layout-dashboard", label: "ড্যাশবোর্ড" },
   { key: "orders", href: "/admin/orders", icon: "receipt", label: "অর্ডার", group: "বিক্রি" },
   { key: "incomplete", href: "/admin/incomplete", icon: "hourglass", label: "অসম্পূর্ণ অর্ডার" },
   { key: "customers", href: "/admin/customers", icon: "users", label: "কাস্টমার" },
+  { key: "buyers", href: "/admin/buyers", icon: "store", label: "দোকানদার", wholesale: true },
   { key: "reports", href: "/admin/reports", icon: "chart-column", label: "রিপোর্ট" },
   { key: "profit", href: "/admin/profit", icon: "wallet", label: "লাভের হিসাব" },
   { key: "products", href: "/admin/products", icon: "package", label: "পণ্য", group: "পণ্য" },
   { key: "inventory", href: "/admin/inventory", icon: "boxes", label: "ইনভেন্টরি" },
+  { key: "wholesale", href: "/admin/wholesale", icon: "tag", label: "পাইকারি দাম", wholesale: true },
   { key: "categories", href: "/admin/categories", icon: "folder", label: "ক্যাটাগরি" },
   { key: "reviews", href: "/admin/reviews", icon: "star", label: "রিভিউ" },
   { key: "theme", href: "/admin/design", icon: "palette", label: "থিম এডিটর", group: "অনলাইন স্টোর", perm: "settings" },
@@ -102,7 +104,7 @@ export const ShopShell = (p: {
             <span>{s.site_name || "আমার দোকান"}<small>অ্যাডমিন প্যানেল</small></span>
           </a>
           <nav class="sa-nav">
-            {NAV.filter((n) => n.key === "dashboard" || canAccess(p.role, n.perm ?? n.key)).map((n, i, arr) => (
+            {NAV.filter((n) => !n.wholesale || customMetaOf(s)?.wholesale).filter((n) => n.key === "dashboard" || canAccess(p.role, n.perm ?? n.key)).map((n, i, arr) => (
               <>
                 {n.group && (i === 0 || arr[i - 1]!.group !== n.group) && <div class="sa-nav-group">{n.group}</div>}
                 <a href={n.href} class={p.active === n.key ? "active" : ""}>
