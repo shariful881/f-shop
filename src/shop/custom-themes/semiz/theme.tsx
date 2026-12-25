@@ -695,7 +695,7 @@ const Thanks = ({ order: o, items, settings: s, images = {} }: ThanksProps) => {
     "মোট: " + taka(due),
     "মোবাইল: " + o.phone,
     "ঠিকানা: " + o.address,
-    "অর্ডারটি নিশ্চিত করতে চাই।",
+    "অর্ডারটি কনফার্ম করে পণ্যটি পাঠিয়ে দিন।",
   ].join("\n");
   const wa = waNum.length >= 10 ? `https://wa.me/88${waNum}?text=${encodeURIComponent(waText)}` : "";
   return (
@@ -709,19 +709,17 @@ const Thanks = ({ order: o, items, settings: s, images = {} }: ThanksProps) => {
 
       <div class="sz-ty-wrap">
         <section class="sz-ty-call">
-          <div class="sz-ty-ring" aria-hidden="true"><Ico n="phone" /></div>
-          <h2>আমরা আপনাকে কল করব</h2>
-          <p>{CALL_HOURS.from} থেকে {CALL_HOURS.to}র মধ্যে আমাদের প্রতিনিধি <b>{o.phone}</b> নম্বরে কল করে আপনার অর্ডারটি নিশ্চিত করবেন।</p>
-          <span class="sz-ty-hours"><Ico n="clock" />{CALL_HOURS.from} – {CALL_HOURS.to}</span>
-          <p class="sz-ty-tip">অনুগ্রহ করে ফোনটা কাছে রাখুন। কল ধরে নিশ্চিত করলেই আমরা পণ্যটি পাঠিয়ে দেব।</p>
-          <p class="sz-ty-small">{CALL_HOURS.to}র পরে অর্ডার করে থাকলে পরদিন সকালে কল পাবেন।</p>
+          <h2><span class="sz-ty-ring" aria-hidden="true"><Ico n="phone" /></span>আমরা কল করে অর্ডার কনফার্ম করব</h2>
+          <p>{CALL_HOURS.from} – {CALL_HOURS.to}র মধ্যে আমাদের প্রতিনিধি <b>{o.phone}</b> নম্বরে কল করবেন। কনফার্ম হলেই পণ্যটি পাঠিয়ে দেওয়া হবে।</p>
           {(phone || wa) && (
-            <div class="sz-ty-act">
-              {phone && <a href={`tel:${phone}`} class="sz-ty-btn sz-ty-tel"><Ico n="phone" />কল করুন</a>}
-              {wa && <a href={wa} target="_blank" rel="noopener" class="sz-ty-btn sz-ty-wa">{WA_ICON}WhatsApp</a>}
+            <div class="sz-ty-quick">
+              <b>অপেক্ষা না করে এখনই কনফার্ম করতে চান?</b>
+              {phone && <a href={`tel:${phone}`} class="sz-ty-btn sz-ty-tel"><Ico n="phone" />আমাদের সরাসরি কল করুন</a>}
+              {wa && <a href={wa} target="_blank" rel="noopener" class="sz-ty-btn sz-ty-wa">{WA_ICON}সরাসরি WhatsApp-এ মেসেজ দিন</a>}
+              {wa && <small>WhatsApp-এ আপনার নাম আর অর্ডারের তথ্য লেখা থাকবে — শুধু পাঠিয়ে দিন</small>}
             </div>
           )}
-          {wa && <p class="sz-ty-small">WhatsApp-এ চাপলে আপনার নাম আর অর্ডারের তথ্য লেখা মেসেজ খুলবে — শুধু পাঠিয়ে দিন।</p>}
+          <p class="sz-ty-small">অনুগ্রহ করে ফোনটা কাছে রাখুন। {CALL_HOURS.to}র পরে অর্ডার করলে পরদিন সকালে কল পাবেন।</p>
           {s.thanks_message && <p class="sz-ty-small">{fillThanks(s.thanks_message, o, s)}</p>}
         </section>
 
@@ -761,7 +759,7 @@ const Thanks = ({ order: o, items, settings: s, images = {} }: ThanksProps) => {
           <h2>এরপর যা হবে</h2>
           <ol class="sz-ty-steps">
             <li class="done"><i><Ico n="check" /></i><div><b>অর্ডার পেয়েছি</b><span>আপনার অর্ডারটি আমাদের কাছে জমা হয়েছে।</span></div></li>
-            <li><i>২</i><div><b>কল করে নিশ্চিত করা</b><span>সাইজ আর ঠিকানা একবার মিলিয়ে নেব।</span></div></li>
+            <li><i>২</i><div><b>কল করে অর্ডার কনফার্ম</b><span>সাইজ আর ঠিকানা একবার মিলিয়ে নেব।</span></div></li>
             <li><i>৩</i><div><b>পণ্য পাঠানো</b><span>গোপন প্যাকেটে কুরিয়ারে পাঠাব — ঢাকার ভিতরে {inT}, বাইরে {outT}।</span></div></li>
             <li><i>৪</i><div><b>হাতে পেয়ে টাকা</b><span>পণ্য দেখে ডেলিভারিম্যানকে টাকা দেবেন।</span></div></li>
           </ol>

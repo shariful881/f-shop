@@ -406,8 +406,8 @@ describe("semiz: ধন্যবাদ পেজ", () => {
     expect(html).toContain("sz-ty");
     expect(html).toContain("ধন্যবাদ, রহিমা!");
     expect(html).toContain("অর্ডারের বিবরণ");
-    expect(html).toContain("সকাল ১০টা – রাত ৮টা");
-    expect(html).toContain("আমরা আপনাকে কল করব");
+    expect(html).toContain("আমাদের সরাসরি কল করুন");
+    expect(html).toContain("আমরা কল করে অর্ডার কনফার্ম করব");
     expect(html).toContain("এরপর যা হবে");
     expect(html).toContain("মিরপুর ১০, ঢাকা");
     expect(html).toMatch(/class="sz-ty-items"><li><img src="[^"]+"/);
@@ -420,6 +420,7 @@ describe("semiz: ধন্যবাদ পেজ", () => {
     expect(text).toContain("রহিমা খাতুন");
     expect(text).toMatch(/অর্ডার নং: #/);
     expect(text).toContain("মিরপুর ১০, ঢাকা");
+    expect(text).toContain("অর্ডারটি কনফার্ম করে পণ্যটি পাঠিয়ে দিন।");
   });
 });
 

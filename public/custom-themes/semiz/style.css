@@ -502,3 +502,22 @@ body.ct-semiz {
 .ct-semiz .sz-ty-tel:hover { background: var(--sz-berry-d); }
 .ct-semiz .sz-ty-wa:hover { background: #15803d; }
 @media (max-width: 360px) { .ct-semiz .sz-ty-act { grid-template-columns: 1fr; } }
+
+/* ধন্যবাদ পেজ — মোবাইলের প্রথম স্ক্রিনেই নাম, কল করার কথা আর দুই বোতাম (ঘন করে সাজানো) */
+.ct-semiz .sz-ty-top { padding: 18px 16px 50px; }
+.ct-semiz .sz-ty-check { width: 52px; height: 52px; margin-bottom: 8px; box-shadow: 0 0 0 6px rgba(255,255,255,.18); }
+.ct-semiz .sz-ty-check .sz-ic { width: 30px; height: 30px; }
+.ct-semiz .sz-ty-top h1 { font-size: 1.45rem; margin-bottom: 2px; }
+.ct-semiz .sz-ty-top p { margin-bottom: 8px; font-size: .98rem; }
+.ct-semiz .sz-ty-no { padding: 4px 14px; font-size: .88rem; }
+.ct-semiz .sz-ty-wrap { margin-top: -36px; }
+.ct-semiz .sz-ty-call { padding: 14px 14px 12px; }
+.ct-semiz .sz-ty-call h2 { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 1.08rem; margin: 0 0 6px; }
+.ct-semiz .sz-ty-call h2 .sz-ty-ring { width: 32px; height: 32px; margin: 0; flex: none; }
+.ct-semiz .sz-ty-call h2 .sz-ty-ring .sz-ic { width: 17px; height: 17px; }
+.ct-semiz .sz-ty-call > p { margin: 0 0 10px; font-size: .93rem; line-height: 1.55; }
+.ct-semiz .sz-ty-quick { display: grid; gap: 8px; background: #fff; border-radius: 14px; padding: 10px; margin-bottom: 8px; box-shadow: 0 2px 10px -6px rgba(110,20,60,.4); }
+.ct-semiz .sz-ty-quick > b { font-size: .92rem; color: var(--sz-ink); }
+.ct-semiz .sz-ty-quick .sz-ty-btn { min-height: 50px; font-size: 1rem; width: 100%; }
+.ct-semiz .sz-ty-quick small { font-size: .78rem; color: var(--sz-mute); }
+.ct-semiz .sz-ty-call .sz-ty-small { font-size: .8rem; margin: 0; }
