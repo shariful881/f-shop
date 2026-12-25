@@ -210,12 +210,18 @@ document.querySelectorAll("[data-sz-color]").forEach(function(a){a.addEventListe
 var c=f.querySelector("input[name=variant_id]:checked");if(c){var p=c.dataset.label.split(" / ");if(one){sel.size=p[0]}else if(order==="cs"){sel.color=p[0];sel.size=p[1]}else{sel.size=p[0];sel.color=p[1]}apply()}
 f.addEventListener("submit",function(e){if(f.querySelector("input[name=variant_id]")&&!f.querySelector("input[name=variant_id]:checked")){e.preventDefault();e.stopImmediatePropagation();w.classList.add("sz-pick-err");w.scrollIntoView({behavior:"smooth",block:"center"});setTimeout(function(){w.classList.remove("sz-pick-err")},1600)}},true);
 })();
-(function(){var t=document.querySelector("[data-sz-track]");if(!t)return;var dots=document.querySelectorAll("[data-sz-dot]");
-var fit=t.closest(".sz-imgfirst")?function(i){var im=t.children[i];if(im&&im.offsetHeight)t.style.height=im.offsetHeight+"px"}:function(){};
-t.addEventListener("scroll",function(){var i=Math.round(t.scrollLeft/t.clientWidth);dots.forEach(function(d,j){d.classList.toggle("on",j===i)});fit(i)},{passive:true});
-[].forEach.call(t.children,function(im,j){if(j===0){im.complete?fit(0):im.addEventListener("load",function(){fit(0)})}});addEventListener("resize",function(){fit(Math.round(t.scrollLeft/t.clientWidth))});
-dots.forEach(function(d,j){d.addEventListener("click",function(){t.scrollTo({left:j*t.clientWidth,behavior:"smooth"})})});
-document.querySelectorAll("[data-sz-thumb]").forEach(function(b,j){b.addEventListener("click",function(){t.scrollTo({left:j*t.clientWidth,behavior:"smooth"})})});})();
+(function(){var t=document.querySelector("[data-sz-track]");if(!t)return;var g=t.closest(".sz-gal"),dots=g.querySelectorAll("[data-sz-dot]"),th=document.querySelectorAll("[data-sz-thumb]"),n=t.children.length,cur=0,timer=0,stop=false;
+// সব ছবি একই মাপে: প্রথম ছবির অনুপাতে ফ্রেম, বাকিগুলো সেই ফ্রেমে কেটে (cover)
+var f=t.children[0];function ratio(){if(f&&f.naturalWidth){t.style.aspectRatio=f.naturalWidth+"/"+f.naturalHeight;g.classList.add("sz-even")}}f&&(f.complete?ratio():f.addEventListener("load",ratio));
+function mark(i){cur=i;dots.forEach(function(d,j){d.classList.toggle("on",j===i)});th.forEach(function(b,j){b.classList.toggle("on",j===i)})}
+function go(i){i=(i+n)%n;t.scrollTo({left:i*t.clientWidth,behavior:"smooth"});mark(i)}
+t.addEventListener("scroll",function(){mark(Math.round(t.scrollLeft/t.clientWidth))},{passive:true});
+dots.forEach(function(d,j){d.addEventListener("click",function(){halt();go(j)})});th.forEach(function(b,j){b.addEventListener("click",function(){halt();go(j)})});
+var pv=g.querySelector("[data-sz-prev]"),nx=g.querySelector("[data-sz-next]");pv&&pv.addEventListener("click",function(){halt();go(cur-1)});nx&&nx.addEventListener("click",function(){halt();go(cur+1)});
+// নিজে থেকে স্লাইড — ক্রেতা ছুঁলে/চাপলে থামে; কম-নড়াচড়া সেটিংয়ে বা পেজ লুকানো থাকলে চলে না
+function halt(){stop=true;clearInterval(timer)}
+if(n>1&&!matchMedia("(prefers-reduced-motion: reduce)").matches){timer=setInterval(function(){if(!stop&&!document.hidden&&t.getBoundingClientRect().bottom>0)go(cur+1)},3500);
+["touchstart","pointerdown","wheel"].forEach(function(e){t.addEventListener(e,halt,{passive:true})})}})();
 (function(){var b=document.querySelector(".sz-sticky"),o=document.getElementById("order");if(!b||!o||!window.IntersectionObserver)return;
 new IntersectionObserver(function(e){b.style.display=e[0].isIntersecting?"none":""}).observe(o)})();`;
 
@@ -557,10 +563,14 @@ const Landing = ({ p, variants = [], settings: s, form, closed, cfg, reviews }: 
         <h1 class="sr-only">{p.headline || p.name}</h1>
         <div class="sz-wrap">
           <div class="sz-gal">
+            <div class="sz-stage">
             <div class="sz-track" data-sz-track>
               {(imgs.length ? imgs : [""]).map((k, i) => (
                 <img src={imageUrl(k)} alt={p.name} width="800" height="1000" loading={i ? "lazy" : "eager"} fetchpriority={i ? undefined : "high"} />
               ))}
+            </div>
+            {imgs.length > 1 && <button type="button" class="sz-arrow sz-prev" data-sz-prev aria-label="আগের ছবি">‹</button>}
+            {imgs.length > 1 && <button type="button" class="sz-arrow sz-next" data-sz-next aria-label="পরের ছবি">›</button>}
             </div>
             {imgs.length > 1 && (
               <>

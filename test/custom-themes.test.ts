@@ -463,3 +463,20 @@ describe("semiz: ৪ পিস লেস ব্রার পেজে নিজ�
     expect(semiz).not.toContain("lc-hook.webp");
   });
 });
+
+describe("semiz: পণ্যের ছবির স্লাইডার", () => {
+  it("একাধিক ছবিতে দুই পাশে তীর আর নিজে স্লাইডের স্ক্রিপ্ট; এক ছবিতে তীর নেই", async () => {
+    await project("semiz", "live");
+    await DB.prepare(`UPDATE products SET image = 'p/a.jpg', gallery_json = '["p/b.jpg","p/c.jpg"]' WHERE id = 1`).run();
+    const slug1 = (await DB.prepare("SELECT slug FROM products WHERE id = 1").first<{ slug: string }>())!.slug;
+    const many = await (await new Browser().get(`/${slug1}`)).text();
+    expect(many).toContain('class="sz-stage"');
+    expect(many).toContain(`class="sz-arrow sz-prev"`);
+    expect(many).toContain("data-sz-next");
+    expect(many).toContain("setInterval(");
+    await DB.prepare("UPDATE products SET image = 'p/a.jpg', gallery_json = '[]' WHERE id = 2").run();
+    const slug2 = (await DB.prepare("SELECT slug FROM products WHERE id = 2").first<{ slug: string }>())!.slug;
+    const one = await (await new Browser().get(`/${slug2}`)).text();
+    expect(one).not.toContain(`class="sz-arrow sz-prev"`);
+  });
+});
