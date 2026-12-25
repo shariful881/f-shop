@@ -16,8 +16,8 @@ describe("নতুন অর্ডারের ইমেইল", () => {
       orderNo: "ORD-1001", name: "রহিমা", phone: "01812345678", address: "মিরপুর ১০", area: "ঢাকার ভিতরে",
       items: [{ name: "৩ পিস কম্বো", variant: "M", qty: 1, price: 999 }], total: 1079, adminUrl: "https://shop.test/admin/orders/1",
     }, "01300901666", "https://sellxbd.com");
-    expect(m.subject).toBe("নতুন অর্ডার ORD-1001 — রহিমা, ৳1,079");
-    for (const x of ["ORD-1001", "রহিমা", "01812345678", "মিরপুর ১০", "৩ পিস কম্বো (M) × 1", "৳1,079", "https://shop.test/admin/orders/1"]) expect(m.html).toContain(x);
+    expect(m.subject).toBe("🛍️ নতুন অর্ডার ORD-1001 — রহিমা, ৳1,079");
+    for (const x of ["ORD-1001", "রহিমা", "01812345678", "মিরপুর ১০", "৩ পিস কম্বো", "৳1,079", "https://shop.test/admin/orders/1", "tel:01812345678", "https://wa.me/8801812345678"]) expect(m.html).toContain(x);
     expect(m.text).toContain("ORD-1001");
   });
 

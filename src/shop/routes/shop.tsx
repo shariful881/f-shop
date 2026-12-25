@@ -683,7 +683,7 @@ shop.post("/order", async (c) => {
         await sendOrderEmail(c.env, st, {
           orderNo: order.order_no, name: values.name || "", phone: v.phone, address: values.address || "", area: AREA_LABEL[v.area],
           items: items.map((i) => ({ name: i.product_name, variant: i.variant_label, qty: i.qty, price: i.price })),
-          total, note: values.note || null, adminUrl: `${new URL(c.req.url).origin}/admin/orders/${order.id}`,
+          total, subtotal, delivery, discount: coupon?.discount ?? 0, note: values.note || null, adminUrl: `${new URL(c.req.url).origin}/admin/orders/${order.id}`,
         });
       })().catch((e) => { console.error("order email", e); }));
       // অটো কল (চালু থাকলে): কাজ সাজিয়ে দোকানের alarm ঠিক করা
