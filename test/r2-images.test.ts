@@ -62,6 +62,8 @@ describe("দোকানের ছবি R2-তে", () => {
     expect(html).not.toContain('"/img/p/old.jpg"');
     // ছবির ডোমেইনে আগেভাগে সংযোগ (preconnect) — head-এর একদম শুরুতে
     expect(html).toContain(`<meta charset="utf-8"/><link rel="preconnect" href="${new URL(env.IMG_PUBLIC_URL!).origin}"/>`);
+    // পণ্যের প্রধান ছবি আগেভাগে (preload) — head-এ, R2 ঠিকানায়
+    expect(html).toContain(`<link rel="preload" as="image" href="${env.IMG_PUBLIC_URL}/shops/${DEMO_SHOP_ID}/p/old.jpg" fetchpriority="high"/>`);
 
     const img = await SELF.fetch(`${BASE}/img/p/old.jpg`, { redirect: "manual" });
     expect(img.status).toBe(301);
