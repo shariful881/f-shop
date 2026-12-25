@@ -665,7 +665,7 @@ shop.post("/order", async (c) => {
     // অর্ডার "নতুন" তালিকায় এলে যা যা হয়: Lead, (গার্ড বন্ধ থাকলে) Purchase, ফোনে নোটিফিকেশন, প্যানেলে পপআপ
     // Lead: সার্ভার থেকে (রেসপন্সের পরে), ব্রাউজার ধন্যবাদ পেজে — দুই জায়গায় একই event_id
     // Purchase: গার্ড চালু (ডিফল্ট) থাকলে এখানে যায় না — শুধু দোকানদার কনফার্ম করলে।
-    const announce = async () => {
+    const announce = async (reportP?: Promise<CourierSummary | { error: string } | null>) => {
       trackServer(c, "Lead", `lead_${order.order_no}`, { ...productData(products), value: total });
       const jobs: Promise<unknown>[] = [];
       if (!purchaseGuardOn(st)) jobs.push(sendPurchase(c.env.DB, order.id, st, { atOrder: true }).catch((e) => { console.error("purchase at order", e); }));
@@ -680,10 +680,14 @@ shop.post("/order", async (c) => {
       if (orderEmailTargets(st.order_email).length) jobs.push((async () => {
         const items = (await c.env.DB.prepare("SELECT product_name, variant_label, qty, price FROM order_items WHERE order_id = ? ORDER BY id").bind(order.id)
           .all<{ product_name: string; variant_label: string | null; qty: number; price: number }>()).results ?? [];
+        // কুরিয়ার রেকর্ড আসা পর্যন্ত অপেক্ষা (সর্বোচ্চ ৮ সেকেন্ড) — null মানে কুরিয়ার চাবি বসানো নেই
+        const rep = reportP ? await withTimeout(reportP.catch((e) => ({ error: String(e) })), 8000, { error: "সময় শেষ" }) : undefined;
+        const own = (await ownRecords(c.env.DB, [v.phone], order.id).catch(() => ({} as Record<string, never>)))[v.phone] ?? null;
         await sendOrderEmail(c.env, st, {
           orderNo: order.order_no, name: values.name || "", phone: v.phone, address: values.address || "", area: AREA_LABEL[v.area],
           items: items.map((i) => ({ name: i.product_name, variant: i.variant_label, qty: i.qty, price: i.price })),
-          total, subtotal, delivery, discount: coupon?.discount ?? 0, note: values.note || null, adminUrl: `${new URL(c.req.url).origin}/admin/orders/${order.id}`,
+          total, subtotal, delivery, discount: coupon?.discount ?? 0, note: values.note || null,
+          courier: rep === null ? "off" : rep, own, adminUrl: `${new URL(c.req.url).origin}/admin/orders/${order.id}`,
         });
       })().catch((e) => { console.error("order email", e); }));
       // অটো কল (চালু থাকলে): কাজ সাজিয়ে দোকানের alarm ঠিক করা
@@ -715,7 +719,7 @@ shop.post("/order", async (c) => {
         const d = decide(spamLevel(st), signals);
         if (!(await saveDecision(c.env.DB, order.id, d.spam, d.score, signals))) return; // এর মধ্যে দোকানদার নিজে কিছু করেছেন
         if (d.spam) await spamDailyNotice(c);
-        else await announce();
+        else await announce(Promise.resolve(report));
       })().catch(async (e) => {
         // যাচাইয়ে সমস্যা হলে অর্ডার আটকে রাখা হয় না — নতুন তালিকায়
         console.error("spam screen", e);
@@ -724,7 +728,8 @@ shop.post("/order", async (c) => {
         if (r?.meta.changes) await announce().catch(() => {});
       });
     } else {
-      job = Promise.all([courierReport().catch((e) => { console.error("courier report at order", e); }), announce()]);
+      const rp = courierReport().catch((e) => { console.error("courier report at order", e); return { error: String(e) }; });
+      job = Promise.all([rp, announce(rp)]);
     }
     try { c.executionCtx.waitUntil(job); } catch { await job; }
     if (source === "cart") clearCart(c);

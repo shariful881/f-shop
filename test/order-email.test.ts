@@ -21,6 +21,16 @@ describe("নতুন অর্ডারের ইমেইল", () => {
     expect(m.text).toContain("ORD-1001");
   });
 
+  it("কুরিয়ার রেকর্ড: সফলতা, নতুন ক্রেতা, চাবি নেই", () => {
+    const base = { orderNo: "ORD-1", name: "ক", phone: "01812345678", address: "ঠ", area: "এ", items: [{ name: "প", qty: 1, price: 100 }], total: 100, adminUrl: "https://x/a" };
+    const good = orderMail("দোকান", { ...base, courier: { total: 10, success: 9, cancelled: 1, ratio: 90, source: "bdcourier", couriers: [{ key: "sf", name: "Steadfast", total: 10, success: 9, cancelled: 1, ratio: 90 }] } }, undefined, "https://sellxbd.com");
+    for (const x of ["কুরিয়ার রেকর্ড", "ভালো ক্রেতা", "সফলতা 90%", "Steadfast", "9/10 সফল"]) expect(good.html).toContain(x);
+    expect(orderMail("দোকান", { ...base, courier: { total: 0, success: 0, cancelled: 0, ratio: null, source: "x" } }, undefined, "u").html).toContain("নতুন ক্রেতা");
+    expect(orderMail("দোকান", { ...base, courier: { total: 4, success: 1, cancelled: 3, ratio: 25, source: "x" } }, undefined, "u").html).toContain("ঝুঁকি বেশি");
+    expect(orderMail("দোকান", { ...base, courier: "off" }, undefined, "u").html).toContain("API চাবি বসান");
+    expect(orderMail("দোকান", { ...base, own: { delivered: 2, returned: 1, cancelled: 0, fake: 0, open: 0 } }, undefined, "u").html).toContain("আগে 2টা ডেলিভারি, 1টা ফেরত");
+  });
+
   it("সেটিংসে ঠিকানা সেভ (অবৈধ বাদ); ঠিকানা থাকলেও অর্ডার ঠিকমতো হয়", async () => {
     const a = await adminBrowser();
     const page = await (await a.fetch("/admin/settings")).text();
