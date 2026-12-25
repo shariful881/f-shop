@@ -7,7 +7,7 @@
 import type { Ctx } from "../env";
 import { customMetaOf } from "../custom-themes/meta";
 import { sha256Hex } from "./auth";
-import type { Product, Variant } from "./products";
+import { parseOptions, syncVariants, type Product, type ProductOption, type Variant } from "./products";
 import { clearSession, readSession, type CookiePair } from "./session-cookie";
 import { isHttps } from "./http";
 import { setCookie } from "hono/cookie";
@@ -53,7 +53,9 @@ export async function buyerLogout(c: Ctx) {
 
 /* ---------- সর্বনিম্ন পিস আর দামের ধাপ ---------- */
 export type Tier = { min: number; price: number };
-export type Rule = { moq: number; tiers: Tier[] };
+export type ColorMode = "random" | "single" | "pick" | "none";
+export const COLOR_MODES: ColorMode[] = ["random", "single", "pick", "none"];
+export type Rule = { moq: number; tiers: Tier[]; color: ColorMode; colors: string[] };
 export const MAX_TIERS = 4;
 /** এক সাইজ-রঙে সর্বোচ্চ (অ্যাডমিনের অর্ডার এডিটও ৯৯৯ পর্যন্ত মানে) */
 export const MAX_LINE_QTY = 999;
@@ -70,16 +72,58 @@ export function parseTiers(json: string | null | undefined): Tier[] {
     return [];
   }
 }
-const toRule = (r?: { moq: number | null; tiers_json: string | null } | null): Rule => ({ moq: Math.max(1, r?.moq ?? 1), tiers: parseTiers(r?.tiers_json) });
+type RuleRow = { moq: number | null; tiers_json: string | null; color_mode: string | null; colors: string | null };
+const toRule = (r?: RuleRow | null): Rule => ({
+  moq: Math.max(1, r?.moq ?? 1), tiers: parseTiers(r?.tiers_json),
+  color: COLOR_MODES.find((m) => m === r?.color_mode) ?? "random", colors: parseColors(r?.colors),
+});
+/** কমা দিয়ে লেখা রঙের নাম */
+export const parseColors = (v: string | null | undefined) => [...new Set((v ?? "").split(/[,،;\n]/).map((x) => x.trim().slice(0, 30)).filter(Boolean))].slice(0, 20);
 
 export async function ruleOf(db: D1Database, productId: number): Promise<Rule> {
-  return toRule(await db.prepare("SELECT moq, tiers_json FROM wholesale_rules WHERE product_id = ?").bind(productId).first<{ moq: number; tiers_json: string | null }>());
+  return toRule(await db.prepare("SELECT moq, tiers_json, color_mode, colors FROM wholesale_rules WHERE product_id = ?").bind(productId).first<RuleRow>());
 }
 export async function allRules(db: D1Database): Promise<Map<number, Rule>> {
-  const { results } = await db.prepare("SELECT product_id, moq, tiers_json FROM wholesale_rules").all<{ product_id: number; moq: number; tiers_json: string | null }>();
+  const { results } = await db.prepare("SELECT product_id, moq, tiers_json, color_mode, colors FROM wholesale_rules").all<RuleRow & { product_id: number }>();
   return new Map(results.map((r) => [r.product_id, toRule(r)]));
 }
-export const NO_RULE: Rule = { moq: 1, tiers: [] };
+export const NO_RULE: Rule = { moq: 1, tiers: [], color: "random", colors: [] };
+
+/* ---------- রঙের ধরন ---------- */
+const COLOR_NAME = /রং|রঙ|কালার|colou?r|শেড|shade/i;
+/** পণ্যের অপশনে রং থাকলে তার জায়গা (0/1), না থাকলে -1 */
+export const colorOption = (options: ProductOption[]) => options.findIndex((o) => COLOR_NAME.test(o.name));
+/** দোকানদারকে দেখানোর রঙের তথ্য; রং বেছে নেওয়ার পণ্যে (অপশনে রং আছে) বা রং না লাগলে null */
+export function colorInfo(p: Pick<Product, "options_json">, rule: Rule): { random: boolean; names: string[]; short: string } | null {
+  if (rule.color === "none" || rule.color === "pick" || colorOption(parseOptions(p.options_json)) >= 0) return null;
+  if (rule.color === "single") return rule.colors.length ? { random: false, names: rule.colors, short: rule.colors.join(", ") } : null;
+  return { random: true, names: rule.colors, short: "র‍্যান্ডম রং" };
+}
+/**
+ * পণ্যের অপশন থেকে রং সরিয়ে শুধু সাইজ রাখে (র‍্যান্ডম বা এক রং করলে)। একই সাইজের সব রঙের স্টক যোগ হয়;
+ * নিজের দাম থাকে যদি সব রঙে একই হয়; সব রং বন্ধ থাকলে তবেই সাইজটা বন্ধ থাকে।
+ */
+export async function dropColorOption(db: D1Database, productId: number, options: ProductOption[]) {
+  const ci = colorOption(options);
+  if (ci < 0) return;
+  const rest = options.filter((_, i) => i !== ci);
+  const { results } = await db.prepare("SELECT label, price, stock, active FROM product_variants WHERE product_id = ?").bind(productId).all<{ label: string; price: number | null; stock: number | null; active: number }>();
+  const merged = new Map<string, { prices: Set<number | null>; stock: number; active: number }>();
+  for (const v of results) {
+    const size = v.label.split(" / ").filter((_, i) => i !== ci).join(" / ");
+    const m = merged.get(size) ?? { prices: new Set(), stock: 0, active: 0 };
+    m.prices.add(v.price); m.stock += v.stock ?? 0; m.active = Math.max(m.active, v.active);
+    merged.set(size, m);
+  }
+  await db.prepare("UPDATE products SET options_json = ? WHERE id = ?").bind(rest.length ? JSON.stringify(rest) : null, productId).run();
+  await syncVariants(db, productId, rest);
+  await db.batch([
+    ...[...merged].filter(([size]) => size).map(([size, m]) =>
+      db.prepare("UPDATE product_variants SET price = ?, stock = ?, active = ? WHERE product_id = ? AND label = ?").bind(m.prices.size === 1 ? [...m.prices][0]! : null, m.stock, m.active, productId, size)),
+    // মোট স্টক: সাইজ না থাকলে পণ্যের স্টকেই সব
+    db.prepare("UPDATE products SET stock = ? WHERE id = ? AND track_stock = 1").bind([...merged.values()].reduce((n, m) => n + m.stock, 0), productId),
+  ]);
+}
 
 /** মোট পিস অনুযায়ী পণ্যের প্রতি পিস দাম */
 export const tierPrice = (base: number, tiers: Tier[], qty: number) => tiers.reduce((p, t) => (qty >= t.min ? t.price : p), base);
@@ -100,12 +144,12 @@ export async function setCartProduct(db: D1Database, buyerId: number, productId:
   ]);
 }
 
-type Row = Product & { c_variant: number; c_qty: number; v_label: string | null; v_price: number | null; v_stock: number | null; v_active: number | null; n_variants: number; moq: number | null; tiers_json: string | null };
+type Row = Product & { c_variant: number; c_qty: number; v_label: string | null; v_price: number | null; v_stock: number | null; v_active: number | null; n_variants: number; moq: number | null; tiers_json: string | null; color_mode: string | null; colors: string | null };
 
 /** কার্ট পণ্য ধরে সাজানো, দামের ধাপ বসিয়ে। বন্ধ পণ্য আর বন্ধ/মোছা সাইজ-রং বাদ যায়। */
 export async function buyerCart(db: D1Database, buyerId: number): Promise<CartGroup[]> {
   const { results } = await db.prepare(
-    `SELECT p.*, x.variant_id c_variant, x.qty c_qty, v.label v_label, v.price v_price, v.stock v_stock, v.active v_active, r.moq, r.tiers_json,
+    `SELECT p.*, x.variant_id c_variant, x.qty c_qty, v.label v_label, v.price v_price, v.stock v_stock, v.active v_active, r.moq, r.tiers_json, r.color_mode, r.colors,
             (SELECT COUNT(*) FROM product_variants y WHERE y.product_id = p.id) n_variants
      FROM buyer_cart x JOIN products p ON p.id = x.product_id AND p.is_active = 1
      LEFT JOIN product_variants v ON v.id = x.variant_id AND v.product_id = p.id
@@ -143,14 +187,20 @@ function cartProblem(p: Product, rule: Rule, lines: CartLine[], qty: number): st
 
 /** অর্ডারে সেভ করার লাইন (createOrder-এর Product ধরনে) */
 export const orderLines = (groups: CartGroup[]): Product[] =>
-  groups.flatMap((g) => g.lines.map((l) => ({ ...g.p, price: l.unit, variant_id: l.variantId, variant_label: l.label, qty: l.qty })));
+  groups.flatMap((g) => g.lines.map((l) => ({
+    ...g.p, price: l.unit, variant_id: l.variantId, qty: l.qty,
+    // অর্ডার, চালান আর স্টিকারেও রঙের কথাটা থাকে, যাতে পরে ভুল বোঝাবুঝি না হয়
+    variant_label: [l.label, colorInfo(g.p, g.rule)?.short].filter(Boolean).join(" / ") || null,
+  })));
+/** অর্ডারের বাড়তি তথ্যে: র‍্যান্ডম পণ্যে কোন কোন রং থেকে যাবে */
+export const colorNote = (groups: CartGroup[]) =>
+  groups.map((g) => ({ g, c: colorInfo(g.p, g.rule) })).filter((x) => x.c?.random && x.c.names.length).map((x) => `${x.g.p.name}: ${x.c!.names.join(", ")}`).join("; ").slice(0, 600);
 
 export const cartTotals = (groups: CartGroup[]) => ({ qty: groups.reduce((n, g) => n + g.qty, 0), subtotal: groups.reduce((n, g) => n + g.total, 0) });
 
 /* ---------- অর্ডার শিট: রং ধরে ভাগ, ভেতরে সাইজ ---------- */
 export type SheetCell = { variant: Variant; size: string };
 export type SheetBlock = { color: string | null; cells: SheetCell[] };
-const COLOR_NAME = /রং|রঙ|কালার|colou?r|শেড|shade/i;
 /** দুই অপশন হলে রং ধরে ভাগ (রঙের নাম না চিনলে দ্বিতীয় অপশন ধরে); এক অপশন হলে এক ভাগ */
 export function sheetBlocks(options: { name: string; values: string[] }[], variants: Variant[]): SheetBlock[] {
   const parts = variants.map((v) => ({ v, x: v.label.split(" / ") }));

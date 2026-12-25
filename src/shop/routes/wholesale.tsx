@@ -30,7 +30,7 @@ import { enqueueOrderCall } from "../lib/autocall";
 import { liveOrder } from "../lib/live";
 import { pushToShop } from "../lib/push";
 import {
-  allRules, buyerCart, buyerLogin, buyerLogout, cartTotals, currentBuyer, isWholesale, MAX_LINE_QTY, orderLines, ruleOf, setCartProduct, sheetBlocks, SHOP_TYPES, type Buyer,
+  allRules, buyerCart, buyerLogin, buyerLogout, cartTotals, colorNote, currentBuyer, isWholesale, MAX_LINE_QTY, orderLines, ruleOf, setCartProduct, sheetBlocks, SHOP_TYPES, type Buyer,
 } from "../lib/wholesale";
 import { AccountView, CartView, CheckoutView, ListView, LoginView, ProductView, RegisterView, ThanksView, type BuyerOrder, type FormProps } from "../views/wholesale";
 import { notFound, ordersClosedMessage } from "./shop";
@@ -300,7 +300,7 @@ wholesale.post("/order", on(async (c) => {
       name: values.name, phone: v.phone, address: values.address, area: v.area, note: values.note, deliveryCharge: delivery,
       deviceId: c.var.deviceId ?? null, ip: clientIp(c), userAgent: (c.req.header("user-agent") || "").slice(0, 500), fbp: c.var.fbp ?? null, fbc: c.var.fbc ?? null,
       sourceUrl: publicUrl(c).slice(0, 1000), prefix: orderPrefix(s),
-      extras: [["দোকান", buyer.shop_name], ["দোকানের ধরন", buyer.shop_type || "—"], ["জেলা", buyer.district || "—"], ["মোট পিস", String(qty)]],
+      extras: [["দোকান", buyer.shop_name], ["দোকানের ধরন", buyer.shop_type || "—"], ["জেলা", buyer.district || "—"], ["মোট পিস", String(qty)], ...(colorNote(groups) ? [["র‍্যান্ডম রং", colorNote(groups)] as [string, string]] : [])],
     }, lines);
     await db.batch([
       db.prepare("UPDATE orders SET buyer_id = ? WHERE id = ?").bind(buyer.id, order.id),

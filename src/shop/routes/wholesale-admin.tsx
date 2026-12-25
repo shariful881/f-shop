@@ -7,26 +7,27 @@ import type { AppEnv, Ctx } from "../env";
 import { bn, dhakaTime, taka } from "../lib/format";
 import { str, toInt } from "../lib/http";
 import { hashPassword } from "../lib/auth";
-import { syncVariants } from "../lib/products";
-import { allRules, isWholesale, MAX_TIERS, NO_RULE, type Buyer, type Tier } from "../lib/wholesale";
+import { parseOptions, syncVariants } from "../lib/products";
+import { allRules, COLOR_MODES, colorOption, dropColorOption, isWholesale, parseColors, MAX_TIERS, NO_RULE, type Buyer, type ColorMode, type Tier } from "../lib/wholesale";
 import { Icon } from "../views/icons";
 import { Badge, EmptyState, PageHead } from "../views/ui";
 
 type Render = (c: Ctx, title: string, active: string, body: unknown, status?: 200 | 404 | 422) => Promise<Response>;
 type Flash = (c: Ctx, type: "ok" | "error", text: string) => void;
 type BuyerRow = Buyer & { orders: number; spent: number; last_order: string | null };
-type RuleRow = { id: number; name: string; price: number; is_active: number };
+type RuleRow = { id: number; name: string; price: number; is_active: number; options_json: string | null };
+const MODE_LABEL: Record<ColorMode, string> = { random: "র‍্যান্ডম রং", single: "এক রং", pick: "দোকানদার রং বেছে নেবে", none: "রং লেখা লাগবে না" };
 const PER = 50;
 const digits = (v: unknown) => toInt(String(v ?? "").replace(/[০-৯]/g, (d) => String("০১২৩৪৫৬৭৮৯".indexOf(d))).replace(/[,\s]/g, ""));
 
 /** শুরুর ক্যাটাগরি আর নমুনা পণ্য (ক্লায়েন্টকে দেখানোর জন্য) — নাম আর দাম পরে বদলাতে হবে */
-const SAMPLES: { cat: string; name: string; slug: string; price: number; moq: number; tiers: Tier[]; options: { name: string; values: string[] }[] }[] = [
-  { cat: "ব্রা", name: "কটন ব্রা (নমুনা)", slug: "sample-cotton-bra", price: 120, moq: 12, tiers: [{ min: 60, price: 110 }, { min: 120, price: 100 }], options: [{ name: "রং", values: ["কালো", "স্কিন", "মেরুন"] }, { name: "সাইজ", values: ["30", "32", "34", "36", "38", "40"] }] },
-  { cat: "পেন্টি", name: "কটন পেন্টি (নমুনা)", slug: "sample-cotton-panty", price: 60, moq: 24, tiers: [{ min: 72, price: 55 }, { min: 144, price: 50 }], options: [{ name: "রং", values: ["কালো", "গোলাপি", "সাদা"] }, { name: "সাইজ", values: ["M", "L", "XL", "XXL"] }] },
-  { cat: "মেকআপ", name: "ম্যাট লিপস্টিক (নমুনা)", slug: "sample-matte-lipstick", price: 90, moq: 12, tiers: [{ min: 48, price: 80 }], options: [{ name: "শেড", values: ["লাল", "নুড", "গোলাপি", "মেরুন"] }] },
-  { cat: "মাস্ক", name: "কাপড়ের মাস্ক (নমুনা)", slug: "sample-cloth-mask", price: 25, moq: 50, tiers: [{ min: 200, price: 22 }, { min: 500, price: 20 }], options: [{ name: "রং", values: ["কালো", "সাদা", "নেভি"] }] },
-  { cat: "হাত মোজা", name: "হাত মোজা (নমুনা)", slug: "sample-hand-socks", price: 45, moq: 24, tiers: [{ min: 120, price: 40 }], options: [{ name: "রং", values: ["কালো", "স্কিন"] }, { name: "সাইজ", values: ["ছোট", "মাঝারি", "বড়"] }] },
-  { cat: "পা মোজা", name: "পা মোজা (নমুনা)", slug: "sample-foot-socks", price: 35, moq: 24, tiers: [{ min: 120, price: 30 }], options: [{ name: "রং", values: ["কালো", "স্কিন", "সাদা"] }] },
+const SAMPLES: { cat: string; name: string; slug: string; price: number; moq: number; tiers: Tier[]; colors?: string; options: { name: string; values: string[] }[] }[] = [
+  { cat: "ব্রা", name: "কটন ব্রা (নমুনা)", slug: "sample-cotton-bra", price: 120, moq: 12, tiers: [{ min: 60, price: 110 }, { min: 120, price: 100 }], colors: "কালো, স্কিন, মেরুন", options: [{ name: "সাইজ", values: ["30", "32", "34", "36", "38", "40"] }] },
+  { cat: "পেন্টি", name: "কটন পেন্টি (নমুনা)", slug: "sample-cotton-panty", price: 60, moq: 24, tiers: [{ min: 72, price: 55 }, { min: 144, price: 50 }], colors: "কালো, গোলাপি, সাদা", options: [{ name: "সাইজ", values: ["M", "L", "XL", "XXL"] }] },
+  { cat: "নিকাব", name: "নিকাব (নমুনা)", slug: "sample-niqab", price: 90, moq: 12, tiers: [{ min: 48, price: 80 }], colors: "কালো, নেভি, কফি", options: [] },
+  { cat: "মাস্ক", name: "কাপড়ের মাস্ক (নমুনা)", slug: "sample-cloth-mask", price: 25, moq: 50, tiers: [{ min: 200, price: 22 }, { min: 500, price: 20 }], colors: "কালো, সাদা, নেভি", options: [] },
+  { cat: "হাত মোজা", name: "হাত মোজা (নমুনা)", slug: "sample-hand-socks", price: 45, moq: 24, tiers: [{ min: 120, price: 40 }], colors: "কালো, স্কিন", options: [{ name: "সাইজ", values: ["ছোট", "মাঝারি", "বড়"] }] },
+  { cat: "পা মোজা", name: "পা মোজা (নমুনা)", slug: "sample-foot-socks", price: 35, moq: 24, tiers: [{ min: 120, price: 30 }], colors: "কালো, স্কিন, সাদা", options: [] },
 ];
 
 export function registerWholesaleAdmin(admin: Hono<AppEnv>, render: Render, flash: Flash) {
@@ -100,14 +101,16 @@ export function registerWholesaleAdmin(admin: Hono<AppEnv>, render: Render, flas
   }));
 
   admin.get("/wholesale", guard(async (c) => {
-    const [{ results }, rules] = await Promise.all([c.env.DB.prepare("SELECT id, name, price, is_active FROM products ORDER BY sort_order, id LIMIT 500").all<RuleRow>(), allRules(c.env.DB)]);
+    const [{ results }, rules] = await Promise.all([c.env.DB.prepare("SELECT id, name, price, is_active, options_json FROM products ORDER BY sort_order, id LIMIT 500").all<RuleRow>(), allRules(c.env.DB)]);
     return render(c, "পাইকারি দাম", "wholesale", <>
-      <PageHead title="পাইকারি দাম" desc="প্রতিটা পণ্যের সর্বনিম্ন পিস আর দামের ধাপ। মূল দাম, সাইজ আর রং পণ্যের পেজ থেকে বদলান।" actions={<a class="btn btn-primary" href="/admin/products/new">নতুন পণ্য</a>} />
+      <PageHead title="পাইকারি দাম" desc="প্রতিটা পণ্যের সর্বনিম্ন পিস, দামের ধাপ আর রঙের ধরন। মূল দাম আর সাইজ পণ্যের পেজ থেকে বদলান।" actions={<a class="btn btn-primary" href="/admin/products/new">নতুন পণ্য</a>} />
       {!results.length ? (
-        <div class="sa-card"><EmptyState icon="tag" title="এখনো কোনো পণ্য নেই" text="ব্রা, পেন্টি, মেকআপ, মাস্ক, হাত মোজা, পা মোজা: ৬টা ক্যাটাগরি আর প্রতিটায় একটা নমুনা পণ্য বসিয়ে শুরু করতে পারেন। নমুনার দাম আসল নয়, পরে বদলে নিন।"
+        <div class="sa-card"><EmptyState icon="tag" title="এখনো কোনো পণ্য নেই" text="ব্রা, পেন্টি, নিকাব, মাস্ক, হাত মোজা, পা মোজা: ৬টা ক্যাটাগরি আর প্রতিটায় একটা নমুনা পণ্য বসিয়ে শুরু করতে পারেন। নমুনার দাম আসল নয়, পরে বদলে নিন।"
           action={<form method="post" action="/admin/wholesale/samples"><button class="btn btn-primary">নমুনা পণ্য বসান</button></form>} /></div>
       ) : results.map((p) => {
         const r = rules.get(p.id) ?? NO_RULE;
+        const opts = parseOptions(p.options_json), ci = colorOption(opts);
+        const mode: ColorMode = ci >= 0 ? "pick" : r.color;
         return (
           <form method="post" action={`/admin/wholesale/${p.id}`} class="sa-card" id={`p${p.id}`}>
             <div class="sa-card-head"><h2>{p.name} {!p.is_active && <Badge>বন্ধ</Badge>}</h2><a href={`/admin/products/${p.id}/edit`}>মূল দাম {taka(p.price)}</a></div>
@@ -118,7 +121,10 @@ export function registerWholesaleAdmin(admin: Hono<AppEnv>, render: Render, flas
                   <div class="inline-actions"><input type="text" inputmode="numeric" name={`min${i}`} value={r.tiers[i] ? String(r.tiers[i]!.min) : ""} placeholder="পিস" aria-label="কত পিস থেকে" style="width:45%" /><input type="text" inputmode="numeric" name={`price${i}`} value={r.tiers[i] ? String(r.tiers[i]!.price) : ""} placeholder="৳" aria-label="প্রতি পিস দাম" style="width:45%" /></div>
                 </div>
               ))}
+              <label class="field"><span>রঙের ধরন</span><select name="color_mode">{COLOR_MODES.map((m) => <option value={m} selected={m === mode}>{MODE_LABEL[m]}</option>)}</select></label>
+              <label class="field"><span>রঙের নাম, কমা দিয়ে</span><input type="text" name="colors" maxlength={400} value={(ci >= 0 ? opts[ci]!.values : r.colors).join(", ")} placeholder="কালো, স্কিন, মেরুন" /></label>
             </div>
+            {ci >= 0 && <p class="muted small">এখন দোকানদার রং বেছে নেয়। র‍্যান্ডম বা এক রং করলে পণ্যে শুধু সাইজ থাকবে, আর সব রঙের স্টক সাইজ ধরে যোগ হবে।</p>}
             <button class="btn btn-primary">সেভ করুন</button>
           </form>
         );
@@ -129,7 +135,7 @@ export function registerWholesaleAdmin(admin: Hono<AppEnv>, render: Render, flas
   admin.post("/wholesale/:id{[0-9]+}", guard(async (c) => {
     const id = toInt(c.req.param("id"));
     const back = `/admin/wholesale#p${id}`;
-    const p = await c.env.DB.prepare("SELECT name, price FROM products WHERE id = ?").bind(id).first<{ name: string; price: number }>();
+    const p = await c.env.DB.prepare("SELECT name, price, options_json FROM products WHERE id = ?").bind(id).first<{ name: string; price: number; options_json: string | null }>();
     if (!p) return c.redirect("/admin/wholesale", 303);
     const b = await c.req.parseBody();
     const fail = (t: string) => { flash(c, "error", `${p.name}: ${t}`); return c.redirect(back, 303); };
@@ -148,8 +154,15 @@ export function registerWholesaleAdmin(admin: Hono<AppEnv>, render: Render, flas
       if (i && tiers[i]!.min === tiers[i - 1]!.min) return fail(`${bn(tiers[i]!.min)} পিসের ধাপ দুবার আছে।`);
       if (tiers[i]!.price >= (i ? tiers[i - 1]!.price : p.price)) return fail(`${bn(tiers[i]!.min)} পিসের দাম (${taka(tiers[i]!.price)}) আগের ধাপের চেয়ে কম হতে হবে।`);
     }
-    await c.env.DB.prepare("INSERT INTO wholesale_rules (product_id, moq, tiers_json) VALUES (?, ?, ?) ON CONFLICT(product_id) DO UPDATE SET moq = excluded.moq, tiers_json = excluded.tiers_json")
-      .bind(id, moq, JSON.stringify(tiers)).run();
+    const opts = parseOptions(p.options_json), hasColor = colorOption(opts) >= 0;
+    const mode = COLOR_MODES.find((m) => m === b.color_mode) ?? (hasColor ? "pick" : "random");
+    const colors = parseColors(str(b.colors, 400));
+    if (mode === "single" && colors.length !== 1) return fail("এক রঙের পণ্যে একটা রঙের নাম লিখুন।");
+    if (mode === "pick" && !hasColor) return fail("রং বেছে নেওয়ার জন্য আগে পণ্যের পেজে \"রং\" নামে একটা অপশন যোগ করুন।");
+    if (mode !== "pick" && hasColor) await dropColorOption(c.env.DB, id, opts);
+    await c.env.DB.prepare(`INSERT INTO wholesale_rules (product_id, moq, tiers_json, color_mode, colors) VALUES (?, ?, ?, ?, ?)
+      ON CONFLICT(product_id) DO UPDATE SET moq = excluded.moq, tiers_json = excluded.tiers_json, color_mode = excluded.color_mode, colors = excluded.colors`)
+      .bind(id, moq, JSON.stringify(tiers), mode, colors.join(", ")).run();
     flash(c, "ok", `${p.name}: সেভ হয়েছে।`);
     return c.redirect(back, 303);
   }));
@@ -163,7 +176,7 @@ export function registerWholesaleAdmin(admin: Hono<AppEnv>, render: Render, flas
       const p = await db.prepare("INSERT INTO products (category_id, name, slug, price, options_json, sort_order) VALUES (?, ?, ?, ?, ?, ?) RETURNING id")
         .bind(cat!.id, x.name, x.slug, x.price, JSON.stringify(x.options), i + 1).first<{ id: number }>();
       await syncVariants(db, p!.id, x.options);
-      await db.prepare("INSERT OR REPLACE INTO wholesale_rules (product_id, moq, tiers_json) VALUES (?, ?, ?)").bind(p!.id, x.moq, JSON.stringify(x.tiers)).run();
+      await db.prepare("INSERT OR REPLACE INTO wholesale_rules (product_id, moq, tiers_json, color_mode, colors) VALUES (?, ?, ?, ?, ?)").bind(p!.id, x.moq, JSON.stringify(x.tiers), x.colors ? "random" : "pick", x.colors ?? null).run();
     }
     flash(c, "ok", "৬টা ক্যাটাগরি আর ৬টা নমুনা পণ্য বসানো হয়েছে। আসল নাম, ছবি আর দাম বসিয়ে নিন।");
     return c.redirect("/admin/wholesale", 303);

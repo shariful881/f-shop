@@ -49,12 +49,13 @@ body.ct-femitex main { padding-bottom: 56px; }
 .fx-sample-top { display: flex; align-items: center; gap: 12px; color: var(--fx); font-weight: 700; }
 .fx-sample-top span { display: flex; justify-content: space-between; flex: 1; align-items: baseline; }
 .fx-sample-top small { color: var(--mute); font-weight: 500; }
-.fx-sample-grid { display: grid; grid-template-columns: 1.5fr repeat(4, 1fr); gap: 6px; margin: 14px 0; align-items: center; }
-.fx-sample-grid i { font-style: normal; text-align: center; font-size: .86rem; color: var(--mute); }
-.fx-sample-grid b { display: flex; align-items: center; gap: 7px; font-weight: 600; font-size: .95rem; }
-.fx-sample-grid em, .fx-block legend i, .fx-avail i { width: 16px; height: 16px; border-radius: 50%; border: 1px solid #0003; flex: none; display: inline-block; }
-.fx-sample-grid span { text-align: center; border: 1px solid var(--rule); border-radius: 6px; padding: 6px 0; color: #b9acb3; }
-.fx-sample-grid span.on { background: var(--fx-soft); border-color: var(--fx); color: var(--fx); font-weight: 700; }
+.fx-sample-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0; }
+.fx-sample-grid div { border: 1px solid var(--fx); border-radius: 8px; overflow: hidden; text-align: center; display: grid; }
+.fx-sample-grid i { font-style: normal; font-size: .88rem; font-weight: 600; background: var(--fx); color: #fff; padding: 3px 0; }
+.fx-sample-grid b { padding: 7px 0; font-size: 1.15rem; color: var(--fx); }
+.fx-hero .fx-sample p { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0 0 12px; font-size: .95rem; color: var(--ink); }
+.fx-sample p span { display: inline-flex; align-items: center; gap: 6px; color: var(--mute); }
+.fx-sample em, .fx-block legend i, .fx-avail i, .fx-color i { width: 16px; height: 16px; border-radius: 50%; border: 1px solid #0003; flex: none; display: inline-block; }
 .fx-sample-end { display: flex; justify-content: space-between; border-top: 1px solid var(--rule); padding-top: 12px; }
 
 /* ক্যাটাগরি, কার্ড */
@@ -110,6 +111,10 @@ body.ct-femitex main { padding-bottom: 56px; }
 .fx-photo-more { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; }
 .fx-photo-more img { aspect-ratio: 1; object-fit: cover; border-radius: 8px; width: 100%; }
 .fx-moq { margin: 14px 0; }
+.fx-color { border-left: 4px solid var(--gold); padding: 2px 0 2px 14px; margin: 0 0 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+.fx-color-names { display: flex; flex-wrap: wrap; gap: 6px 14px; } .fx-color em { font-style: normal; display: inline-flex; align-items: center; gap: 6px; }
+.fx-color p { flex-basis: 100%; margin: 0; color: var(--mute); }
+.fx-photo-note { margin: 8px 0 0; color: var(--mute); font-size: .92rem; }
 .fx-ladder { list-style: none; margin: 0 0 22px; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; }
 .fx-ladder li { padding: 10px 14px; display: grid; box-shadow: 1px 0 0 var(--rule), 0 1px 0 var(--rule); }
 .fx-ladder span { color: var(--mute); font-size: .92rem; }
