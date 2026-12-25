@@ -442,3 +442,20 @@ describe("semiz: দ্রুত লোড", () => {
     expect(sm).not.toContain("/p/");
   });
 });
+
+describe("semiz: ৪ পিস লেস ব্রার পেজে নিজের তথ্য", () => {
+  it("slug semiz-4-piece-combo-offer হলে লেসের কাছ থেকে দেখুন আর প্রশ্নোত্তর; 'হুক নেই' নয়; অন্য পণ্যে সেমিজের", async () => {
+    await project("semiz", "live");
+    await DB.prepare("UPDATE products SET slug = 'semiz-4-piece-combo-offer', is_active = 1 WHERE id = 1").run();
+    const lace = await (await new Browser().get("/semiz-4-piece-combo-offer")).text();
+    expect(lace).toContain("পেছনে ৩ ধাপের হুক");
+    expect(lace).toContain("/custom-themes/semiz/img/lc-hook.webp");
+    expect(lace).toContain("প্যাকেটে কোন কোন রং থাকে?");
+    expect(lace).not.toContain("পেছনে কোনো হুক নেই");
+    expect(lace).not.toContain("নরম গেঞ্জি কাপড়, তার বা প্যাড নেই");
+    const slug2 = (await DB.prepare("SELECT slug FROM products WHERE id = 2").first<{ slug: string }>())!.slug;
+    const semiz = await (await new Browser().get(`/${slug2}`)).text();
+    expect(semiz).toContain("পেছনে কোনো হুক নেই");
+    expect(semiz).not.toContain("lc-hook.webp");
+  });
+});

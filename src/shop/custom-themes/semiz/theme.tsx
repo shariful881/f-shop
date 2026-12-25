@@ -35,7 +35,7 @@ const T = {
   ] as [string, string, string][],
   colorTitle: "পছন্দের রংটা বেছে নিন",
   /** হোমের রং দেখার অংশ — ছবি public/custom-themes/semiz/img/<key>-<f|s|b>.webp */
-  viewTitle: "যেসব রঙে পাওয়া যায় — সামনে, পাশে, পেছনে দেখুন",
+  viewTitle: "জয় সেমিজ — যেসব রঙে পাওয়া যায়, সামনে-পাশে-পেছনে দেখুন",
   viewColors: [["red", "লাল", "#c8102e"], ["black", "কালো", "#111111"], ["pink", "গোলাপি", "#e8336f"], ["nude", "স্কিন", "#e8bc96"], ["mustard", "মাস্টার্ড", "#d9a21b"]] as [string, string, string][],
   viewSides: [["f", "সামনে"], ["s", "পাশে"], ["b", "পেছনে"]] as [string, string][],
   closeTitle: "কাছ থেকে দেখুন",
@@ -69,11 +69,37 @@ const T = {
   faqs: [
     ["আগে কি টাকা দিতে হবে?", "না। পণ্য হাতে পেয়ে ডেলিভারিম্যানকে টাকা দেবেন (ক্যাশ অন ডেলিভারি)।"],
     ["প্যাকেট দেখে কি বোঝা যাবে ভেতরে কী আছে?", "না। সাধারণ সাদামাটা প্যাকেটে পাঠানো হয়, বাইরে পণ্যের নাম বা ছবি থাকে না।"],
-    ["আমার সাইজ কোনটা বুঝব কীভাবে?", "উপরের সাইজ চার্ট দেখুন — ৩০–৩৪ হলে M, ৩৬–৪০ হলে L, ৪২–৪৪ হলে XL। দ্বিধা থাকলে নোটে লিখুন বা কল করুন।"],
+    ["আমার সাইজ কোনটা বুঝব কীভাবে?", "বুকের মাপ ৩০–৩৪ ইঞ্চি হলে M, ৩৬–৪০ হলে L, ৪২–৪৪ হলে XL। দ্বিধা থাকলে নোটে লিখুন বা কল করুন।"],
     ["এটা কি গরমে পরা যায়?", "হ্যাঁ। নরম গেঞ্জি কাপড়, তার বা প্যাড নেই — তাই গরমেও আরামে পরা যায়।"],
     ["ধুলে কি নষ্ট হয়?", "হাতে ঠান্ডা পানিতে ধুয়ে ছায়ায় শুকালে অনেকদিন ভালো থাকে। নিংড়াবেন না, ইস্ত্রি করবেন না।"],
   ] as [string, string][],
 };
+
+/**
+ * পণ্যভেদে আলাদা "কাছ থেকে দেখুন" আর প্রশ্নোত্তর — পণ্যের slug দিয়ে বাছা হয়, না মিললে সেমিজের (T.close, T.faqs)।
+ * ৪ পিসের লেস ব্রা: পেছনে হুক আছে, তাই সেমিজের "হুক নেই"/"গেঞ্জি কাপড়" লেখা সেখানে দেখানো যাবে না।
+ */
+type Kit = { close: [string, string, string][]; faqs: [string, string][] };
+const KITS: Record<string, Kit> = {
+  lace: {
+    close: [
+      ["lc-lace", "নকশাদার লেসের কাপ", "দুই পাশে ফুলেল লেস — দেখতে সুন্দর, গায়ে নরম।"],
+      ["lc-charm", "সামনে সোনালি ফুলের দুল", "ছোট্ট সোনালি নকশা — সাধারণ ব্রা থেকে আলাদা লুক।"],
+      ["lc-strap", "চওড়া ফিতা", "কাঁধে কেটে বসে না, দাগ পড়ে না।"],
+      ["lc-hook", "পেছনে ৩ ধাপের হুক", "নিজের মাপমতো টাইট বা ঢিলা করে নিন।"],
+      ["lc-band", "নিচে চওড়া বেল্ট", "ঠিক জায়গায় ধরে রাখে, ওপরে উঠে যায় না।"],
+    ],
+    faqs: [
+      ["আগে কি টাকা দিতে হবে?", "না। পণ্য হাতে পেয়ে ডেলিভারিম্যানকে টাকা দেবেন (ক্যাশ অন ডেলিভারি)।"],
+      ["প্যাকেটে কোন কোন রং থাকে?", "৪টা রং — কালো, লাল, মেরুন আর পিচ। প্রতি রঙের একটা করে।"],
+      ["প্যাকেট দেখে কি বোঝা যাবে ভেতরে কী আছে?", "না। সাধারণ সাদামাটা প্যাকেটে পাঠানো হয়, বাইরে পণ্যের নাম বা ছবি থাকে না।"],
+      ["আমার সাইজ কোনটা বুঝব কীভাবে?", "বুকের মাপ ৩০–৩৪ ইঞ্চি হলে M, ৩৬–৪০ হলে L, ৪২–৪৪ হলে XL। পেছনের ৩ ধাপের হুকে একটু টাইট-ঢিলাও করা যায়। দ্বিধা থাকলে নোটে লিখুন বা কল করুন।"],
+      ["ধুলে কি নষ্ট হয়?", "হাতে ঠান্ডা পানিতে ধুয়ে ছায়ায় শুকালে অনেকদিন ভালো থাকে। নিংড়াবেন না, ইস্ত্রি করবেন না।"],
+    ],
+  },
+};
+const KIT_BY_SLUG: Record<string, keyof typeof KITS> = { "semiz-4-piece-combo-offer": "lace" };
+const kitFor = (slug?: string): Kit => KITS[KIT_BY_SLUG[slug ?? ""] ?? ""] ?? { close: T.close, faqs: T.faqs };
 
 /* ---------- ছোট আইকন (লাইন) ---------- */
 const ICON: Record<string, string> = {
@@ -235,11 +261,11 @@ const SizeChart = () => (
     </div>
   </section>
 );
-const Faq = ({ s }: { s: Settings }) => (
+const Faq = ({ s, faqs = T.faqs }: { s: Settings; faqs?: [string, string][] }) => (
   <section class="sz-sec sz-soft">
     <div class="sz-wrap sz-narrow">
       <h2 class="sz-h2">{T.faqTitle}</h2>
-      {[...T.faqs, ["কতদিনে পাব?", `ঢাকার ভিতরে ${s.delivery_time_inside || "সাধারণত ১–২ দিন"}, ঢাকার বাইরে ${s.delivery_time_outside || "সাধারণত ২–৪ দিন"}।`]].map(([q, a]) => <details class="sz-faq"><summary>{q}</summary><p>{a}</p></details>)}
+      {[...faqs, ["কতদিনে পাব?", `ঢাকার ভিতরে ${s.delivery_time_inside || "সাধারণত ১–২ দিন"}, ঢাকার বাইরে ${s.delivery_time_outside || "সাধারণত ২–৪ দিন"}।`]].map(([q, a]) => <details class="sz-faq"><summary>{q}</summary><p>{a}</p></details>)}
     </div>
   </section>
 );
@@ -355,7 +381,7 @@ const ColorViewer = () => {
 const CloseUp = () => (
   <section class="sz-sec sz-soft">
     <div class="sz-wrap">
-      <h2 class="sz-h2">{T.closeTitle}</h2>
+      <h2 class="sz-h2">জয় সেমিজ — {T.closeTitle}</h2>
       <div class="sz-close">
         {T.close.map(([img, t, d]) => (
           <figure class="sz-close-card">
@@ -411,7 +437,7 @@ const EndCta = ({ s }: { s: Settings }) => {
 
 /** পণ্যের পেজের "কাছ থেকে দেখুন" — নম্বরসহ কার্ড; মোবাইলে দুই কলাম (শেষেরটা পুরো চওড়া), বড় পর্দায় পাঁচ কলাম */
 const toBn = (n: number) => String(n).padStart(2, "0").replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[+d]);
-const CloseUpCards = () => (
+const CloseUpCards = ({ items = T.close }: { items?: [string, string, string][] }) => (
   <section class="sz-sec sz-cs">
     <div class="sz-wrap">
       <div class="sz-cs-head">
@@ -420,7 +446,7 @@ const CloseUpCards = () => (
         <p>প্রতিটা অংশ কেমন, নিজের চোখে দেখে নিন</p>
       </div>
       <div class="sz-cs-track" data-sz-cs>
-        {T.close.map(([img, t, d], i) => (
+        {items.map(([img, t, d], i) => (
           <figure class="sz-cs-card">
             <div class="sz-cs-img">
               <img src={IMG(img)} alt={t} width="480" height="480" loading="lazy" />
@@ -513,6 +539,7 @@ const Landing = ({ p, variants = [], settings: s, form, closed, cfg, reviews }: 
   const order = split && variants[0] && split.colors.includes(variants[0].label.split(" / ")[0]!.trim()) ? "cs" : "sc";
   const inside = deliveryCharge(s, "inside");
   const outside = deliveryCharge(s, "outside");
+  const kit = kitFor(p.slug);
   const Price = () => (
     <div class="sz-price">
       <b>{taka(p.price)}</b>
@@ -547,7 +574,7 @@ const Landing = ({ p, variants = [], settings: s, form, closed, cfg, reviews }: 
       {p.details_html && <DetailCards html={sanitizeHtml(p.details_html)} />}
 
       {/* কাছ থেকে দেখুন — অর্ডার ফর্মের ঠিক আগে */}
-      <CloseUpCards />
+      <CloseUpCards items={kit.close} />
 
       {/* রং — গ্যালারির ছবি থেকে */}
       {split && split.colors.length > 1 && (
@@ -619,7 +646,7 @@ const Landing = ({ p, variants = [], settings: s, form, closed, cfg, reviews }: 
       {reviews ? <section class="sz-sec"><div class="sz-wrap sz-narrow">{reviews}</div></section> : null}
 
       {/* প্রশ্নোত্তর */}
-      <Faq s={s} />
+      <Faq s={s} faqs={kit.faqs} />
 
       <a href="#order" class="sz-sticky">অর্ডার করুন — {taka(p.price)}</a>
       <script dangerouslySetInnerHTML={{ __html: PICKER_JS + REVEAL_JS }} />
