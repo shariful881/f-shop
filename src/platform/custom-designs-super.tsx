@@ -9,6 +9,7 @@ import { bn, taka } from "../shop/lib/format";
 import { str, toInt } from "../shop/lib/http";
 import { CUSTOM_KEY_RE, CUSTOM_META } from "../shop/custom-themes/meta";
 import { clearShopCache } from "./resolve";
+import { managedUntil } from "./billing";
 import { shopUrl, slugTaken, validateSlug, type PCtx, type PEnv } from "./lib";
 import { hashPassword } from "../shop/lib/auth";
 import { normalizePhone } from "../shop/lib/phone";
@@ -28,7 +29,7 @@ export type CustomProject = {
   package: string; price: number; paid: number; status: "design" | "review" | "live" | "paused";
   due_date: string | null; notes: string; preview_token: string; created_at: string; updated_at: string;
   shop_slug?: string | null; shop_name?: string | null;
-  shop_status?: string | null; shop_plan?: string | null; shop_trial_ends?: string | null; shop_trial_left?: number | null;
+  shop_status?: string | null; shop_plan?: string | null; shop_trial_ends?: string | null; shop_trial_left?: number | null; shop_managed?: number | null; shop_managed_until?: string | null;
 };
 
 export const CT_STATUS: Record<CustomProject["status"], string> = { design: "বানানো চলছে", review: "ক্লায়েন্ট দেখছে", live: "লাইভ", paused: "বন্ধ" };
@@ -62,7 +63,7 @@ const NewShopFields = ({ keyHint, open }: { keyHint?: string; open: boolean }) =
     <label>দোকানের নাম</label><input type="text" name="new_name" maxlength={60} placeholder="খালি রাখলে ক্লায়েন্টের নাম" />
     <label>প্যানেলে লগইনের ইমেইল (ঐচ্ছিক — খালি রাখলে একটা ঠিকানা বানানো হবে, পরে বদলানো যায়)</label>
     <input type="email" name="new_email" maxlength={120} placeholder="client@gmail.com" />
-    <small class="sa-muted">পাসওয়ার্ড নিজে তৈরি হয়ে একবার দেখাবে। টেস্ট অর্ডারের জন্য {TEST_TRIAL_DAYS} দিন / {TEST_TRIAL_ORDERS}টা কনফার্ম অর্ডারের ট্রায়াল চালু থাকে; তারপর সাধারণ নিয়মে (প্যাকেজ রিচার্জ হলে অর্ডার চালু)।</small>
+    <small class="sa-muted">পাসওয়ার্ড নিজে তৈরি হয়ে একবার দেখাবে। দোকান কাস্টম সার্ভিসে চালু হয় — ট্রায়াল, প্যাকেজ বা বিল নেই, মেয়াদ আনলিমিটেড (পরে প্রজেক্টের পাতায় মেয়াদের তারিখ দেওয়া যায়)।</small>
   </fieldset>
 );
 
@@ -136,13 +137,26 @@ const DetailPage = ({ p, preview, siteUrl, canEnter }: { p: CustomProject; previ
           {siteUrl && <a class="sa-btn" href={siteUrl} target="_blank" rel="noopener">সাইট দেখুন ↗</a>}
           {siteUrl && <a class="sa-btn" href={`${siteUrl.replace(/\/$/, "")}/admin/login`} target="_blank" rel="noopener">প্যানেলের লগইন পেজ ↗</a>}
           {canEnter && <form method="post" action={`/super/shops/${p.shop_id}/impersonate`} target="_blank"><button class="sa-btn sa-btn-accent">পাসওয়ার্ড ছাড়া প্যানেলে ঢুকুন ↗</button></form>}
-          <p class="sa-muted" style="margin:4px 0 0">অর্ডার: {p.shop_status === "trial"
-            ? <>টেস্ট ট্রায়াল চলছে — {p.shop_trial_ends ? `${p.shop_trial_ends.slice(0, 10)} পর্যন্ত` : ""}, আর {bn(p.shop_trial_left ?? 0)}টা কনফার্ম অর্ডার</>
-            : p.shop_plan === "free" ? "বন্ধ — প্যাকেজ রিচার্জ হয়নি" : "চালু (প্যাকেজ আছে)"}</p>
-          {p.shop_status === "active" && p.shop_plan === "free" && (
-            <form method="post" action={`/super/custom-designs/${p.id}/test-trial`}>
-              <button class="sa-btn">টেস্ট অর্ডার চালু করুন ({bn(TEST_TRIAL_DAYS)} দিন / {bn(TEST_TRIAL_ORDERS)}টা অর্ডার)</button>
+          {p.shop_managed ? (
+            <form method="post" action={`/super/custom-designs/${p.id}/managed`} class="sa-form" style="border-top:1px solid #e5e7eb;padding-top:10px">
+              <p style="margin:0"><b>কাস্টম সার্ভিস চালু</b> — ট্রায়াল, প্যাকেজ বা বিল নেই, "বাড়ন্ত" প্ল্যানের সব সুবিধা। এখন: {p.shop_managed_until ? `${p.shop_managed_until} পর্যন্ত` : "আনলিমিটেড"}{p.shop_status === "suspended" ? " (দোকান স্থগিত)" : ""}</p>
+              <label>মেয়াদ শেষের তারিখ <small class="sa-muted">(খালি রাখলে আনলিমিটেড; এই দিন শেষে নতুন অর্ডার বন্ধ হয়)</small></label>
+              <input type="date" name="managed_until" value={p.shop_managed_until ?? ""} />
+              <input type="hidden" name="managed" value="1" />
+              <button class="sa-btn sa-btn-primary">মেয়াদ সেভ করুন</button>
             </form>
+          ) : (
+            <>
+              <p class="sa-muted" style="margin:4px 0 0">অর্ডার: {p.shop_status === "trial"
+                ? <>টেস্ট ট্রায়াল চলছে — {p.shop_trial_ends ? `${p.shop_trial_ends.slice(0, 10)} পর্যন্ত` : ""}, আর {bn(p.shop_trial_left ?? 0)}টা কনফার্ম অর্ডার</>
+                : p.shop_plan === "free" ? "বন্ধ — প্যাকেজ রিচার্জ হয়নি" : "চালু (প্যাকেজ আছে)"}</p>
+              <form method="post" action={`/super/custom-designs/${p.id}/managed`} class="sa-form" onsubmit="return confirm('এই দোকান কাস্টম সার্ভিসে যাবে: ট্রায়াল/প্যাকেজের বিল বন্ধ, সব সুবিধা চালু। চালাবেন?')">
+                <input type="hidden" name="managed" value="1" />
+                <label>মেয়াদ শেষের তারিখ <small class="sa-muted">(খালি = আনলিমিটেড)</small></label>
+                <input type="date" name="managed_until" />
+                <button class="sa-btn sa-btn-accent">কাস্টম সার্ভিস চালু করুন (বিল ছাড়া)</button>
+              </form>
+            </>
           )}
           <a class="sa-btn sa-btn-ghost" href={`/super/shops/${p.shop_id}`}>দোকানের বিস্তারিত (ডোমেইন, পাসওয়ার্ড রিসেট)</a>
           <small class="sa-muted">ডোমেইন কেনার আগে এই সাবডোমেইনেই ক্লায়েন্টকে সাইট আর প্যানেল দেখান। পরে দোকানের প্যানেল → ডোমেইন থেকে ডোমেইন লাগালে সব লিংক সেখানে চলে যায়।</small>
@@ -217,8 +231,10 @@ async function createProjectShop(c: PCtx, h: Helpers, f: NewShop): Promise<{ id:
   const id = crypto.randomUUID();
   await db.prepare(
     `INSERT INTO shops (id, slug, name, owner_name, owner_phone, owner_email, status, trial_ends_at, trial_orders_left, plan, email_verified, phone_verified)
-     VALUES (?, ?, ?, ?, ?, ?, 'trial', datetime('now', '+' || ? || ' days'), ?, 'free', 1, 1)`,
-  ).bind(id, f.slug, f.name, f.name, phone || null, email, TEST_TRIAL_DAYS, TEST_TRIAL_ORDERS).run();
+     VALUES (?, ?, ?, ?, ?, ?, 'active', NULL, 0, 'grow', 1, 1)`,
+  ).bind(id, f.slug, f.name, f.name, phone || null, email).run();
+  // কাস্টম ডেভেলপমেন্ট: ট্রায়াল/বিল নেই, মেয়াদ না দেওয়া পর্যন্ত আনলিমিটেড
+  await db.prepare("UPDATE shops SET managed = 1, managed_until = NULL WHERE id = ?").bind(id).run();
   const password = h.readablePassword();
   await c.env.SHOP.getByName(id).setupShop({
     shopId: id, shopName: f.name, ownerName: f.name, ownerEmail: email, ownerPhone: phone, passwordHash: await hashPassword(password), seedDemo: false,
@@ -227,7 +243,7 @@ async function createProjectShop(c: PCtx, h: Helpers, f: NewShop): Promise<{ id:
   return { id, slug: f.slug, email, password };
 }
 
-const LIST_SQL = "SELECT p.*, s.slug AS shop_slug, s.name AS shop_name, s.status AS shop_status, s.plan AS shop_plan, s.trial_ends_at AS shop_trial_ends, s.trial_orders_left AS shop_trial_left FROM custom_projects p LEFT JOIN shops s ON s.id = p.shop_id";
+const LIST_SQL = "SELECT p.*, s.slug AS shop_slug, s.name AS shop_name, s.status AS shop_status, s.plan AS shop_plan, s.trial_ends_at AS shop_trial_ends, s.trial_orders_left AS shop_trial_left, s.managed AS shop_managed, s.managed_until AS shop_managed_until FROM custom_projects p LEFT JOIN shops s ON s.id = p.shop_id";
 
 /** দোকান তৈরির পর একবারই — সাইট, প্যানেলের লগইন, পাসওয়ার্ড আর ক্লায়েন্টকে পাঠানোর মেসেজ */
 const ShopReady = ({ projectId, keyName, client, phone, site, login, email, password, live }: {
@@ -370,6 +386,28 @@ export function registerSuperCustomDesigns(app: Hono<PEnv>, h: Helpers) {
     clearShopCache();
     await h.audit(c, "custom_design.test_trial", "shop", p.shop_id, `${TEST_TRIAL_DAYS} দিন / ${TEST_TRIAL_ORDERS} অর্ডার`);
     h.flash(c, "ok", `টেস্ট অর্ডার চালু — ${TEST_TRIAL_DAYS} দিন বা ${TEST_TRIAL_ORDERS}টা কনফার্ম অর্ডার পর্যন্ত। তারপর প্যাকেজ রিচার্জ হলে অর্ডার চলবে।`);
+    return c.redirect(back, 303);
+  });
+
+  // কাস্টম সার্ভিস: চালু করা আর মেয়াদের তারিখ (খালি = আনলিমিটেড)
+  app.post("/custom-designs/:id{[0-9]+}/managed", async (c) => {
+    if (!h.allowed(c, "settings")) return h.forbidden(c);
+    const id = toInt(c.req.param("id"));
+    const back = `/super/custom-designs/${id}`;
+    const p = await c.env.PLATFORM_DB.prepare("SELECT shop_id FROM custom_projects WHERE id = ?").bind(id).first<{ shop_id: string | null }>();
+    if (!p?.shop_id) { h.flash(c, "error", "আগে প্রজেক্টের দোকান বানান।"); return c.redirect(back, 303); }
+    const raw = str((await c.req.parseBody()).managed_until, 10).trim();
+    const until = managedUntil(raw);
+    if (raw && !until) { h.flash(c, "error", "তারিখ ঠিক নেই।"); return c.redirect(back, 303); }
+    await c.env.PLATFORM_DB.prepare(
+      `UPDATE shops SET managed = 1, managed_until = ?, plan = 'grow', trial_ends_at = NULL, trial_orders_left = 0,
+         next_bill_at = NULL, usage_reset_at = NULL, unpaid_until = NULL, low_balance_since = NULL, plan_next = NULL, cycle_next = NULL,
+         status = CASE WHEN status = 'trial' THEN 'active' ELSE status END
+       WHERE id = ? AND deleted_at IS NULL`,
+    ).bind(until, p.shop_id).run();
+    clearShopCache();
+    await h.audit(c, "custom_design.managed", "shop", p.shop_id, until ? `মেয়াদ ${until}` : "আনলিমিটেড");
+    h.flash(c, "ok", until ? `কাস্টম সার্ভিস চালু — ${until} পর্যন্ত।` : "কাস্টম সার্ভিস চালু — আনলিমিটেড।");
     return c.redirect(back, 303);
   });
 

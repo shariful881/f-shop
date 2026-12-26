@@ -38,7 +38,7 @@ import { loadTemplate, MAX_MY_TEMPLATES, myTemplates, platformTemplates, thumbBl
 import { Layout } from "../views/layout";
 import { BuiltLanding } from "../views/landing";
 import { normalizeCode } from "../lib/coupons";
-import { BillingPage, DnsPage, DomainPage, StaffPage, type DnsView, type LedgerRow, type StaffRow, type TopupRow } from "../views/admin";
+import { BillingPage, ManagedServicePage, DnsPage, DomainPage, StaffPage, type DnsView, type LedgerRow, type StaffRow, type TopupRow } from "../views/admin";
 import { addDomain, cfFromEnv, checkDomain, isProtected, normalizeDomain, removeDomain, shopDomains, validateDnsInput } from "../../platform/domains";
 import { bdtPrice, buyDomain, candidates, offerOf, variants, pushNameservers, renewDomain, saleConfig, shopReg, type Offer } from "../../platform/domain-sale";
 import { pbError, porkbunFromEnv, type PbCheck } from "../../platform/porkbun";
@@ -2370,6 +2370,8 @@ async function renderBilling(c: Ctx, form?: { errors: Record<string, string>; va
   const pdb = c.env.PLATFORM_DB;
   const shopId = c.env.SHOP_ID;
   const [fees, shop] = await Promise.all([platformSettings(pdb), billingShop(pdb, shopId)]);
+  // কাস্টম ডেভেলপমেন্ট: প্যাকেজ/রিচার্জ নেই — শুধু সার্ভিসের মেয়াদ
+  if (shop?.managed) return render(c, "সার্ভিসের মেয়াদ", "billing", <ManagedServicePage state={c.var.shopState} support={fees.support_phone || undefined} />);
   const [ledger, topups] = await pdb.batch([
     pdb.prepare("SELECT id, type, amount, balance_after, ref, note, created_at FROM ledger WHERE shop_id = ? AND applied = 1 AND type != 'plan_order' ORDER BY id DESC LIMIT 200").bind(shopId),
     pdb.prepare("SELECT id, amount, method, sender, trx_id, status, created_at FROM topups WHERE shop_id = ? ORDER BY id DESC LIMIT 20").bind(shopId),
@@ -2461,6 +2463,7 @@ admin.get("/billing", async (c) => {
 });
 
 admin.post("/billing/plan", async (c) => {
+  if (c.var.shopState.reason === "managed" || c.var.shopState.reason === "managed_expired") return c.redirect("/admin/billing", 303);
   const b = await c.req.parseBody();
   const key = String(b.plan ?? "");
   const months = toInt(b.months, 1);
@@ -2475,6 +2478,7 @@ admin.post("/billing/plan", async (c) => {
 });
 
 admin.post("/billing/topup", async (c) => {
+  if (c.var.shopState.reason === "managed" || c.var.shopState.reason === "managed_expired") return c.redirect("/admin/billing", 303);
   const b = await c.req.parseBody();
   const fees = await platformSettings(c.env.PLATFORM_DB);
   const values = { method: str(b.method, 10), amount: str(b.amount, 10), sender: str(b.sender, 30), trx_id: str(b.trx_id, 30).toUpperCase() };
@@ -2538,7 +2542,8 @@ admin.post("/staff", async (c) => {
   const bshop = await billingShop(c.env.PLATFORM_DB, c.env.SHOP_ID);
   const fees = await platformSettings(c.env.PLATFORM_DB);
   const beyond = bshop ? extraStaff(planForShop(fees, bshop.created_at, bshop.plan), bshop.staff_count) > 0 : false;
-  if (c.var.shopState.status !== "trial" && beyond) {
+  const managed = c.var.shopState.reason === "managed" || c.var.shopState.reason === "managed_expired";
+  if (c.var.shopState.status !== "trial" && !managed && beyond) {
     const fee = toInt(fees.staff_fee, 49);
     if (fee > 0) {
       await applyLedger(c.env.PLATFORM_DB, c.env.SHOP_ID, "monthly", -fee, `staff-add:${r!.id}:${new Date().toISOString().slice(0, 7)}`, `নতুন স্টাফ: ${values.name}`);

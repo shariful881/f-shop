@@ -218,7 +218,8 @@ describe("প্রজেক্টের নিজের দোকান (সা
     expect(r.headers.get("cache-control")).toContain("no-store");
 
     const shop = await env.PLATFORM_DB.prepare("SELECT id, name, owner_email, plan, email_verified, status, trial_orders_left FROM shops WHERE slug = 'joysemiz'").first<any>();
-    expect(shop).toMatchObject({ name: "জয় সেমিজ", owner_email: "joy@client.test", plan: "free", email_verified: 1, status: "trial", trial_orders_left: 20 });
+    expect(shop).toMatchObject({ name: "জয় সেমিজ", owner_email: "joy@client.test", plan: "grow", email_verified: 1, status: "active", trial_orders_left: 0 });
+    expect(await env.PLATFORM_DB.prepare("SELECT managed FROM shops WHERE id = ?").bind(shop.id).first("managed")).toBe(1);
     const proj = await env.PLATFORM_DB.prepare("SELECT status, shop_id FROM custom_projects WHERE key = 'semiz'").first<any>();
     expect(proj).toEqual({ status: "live", shop_id: shop.id });
 
@@ -286,28 +287,56 @@ describe("semiz: দুই রকম কম্বো আর শুধু সা�
 });
 
 
-describe("প্রজেক্টের দোকানে টেস্ট অর্ডার", () => {
+describe("কাস্টম সার্ভিস (ট্রায়াল/বিল ছাড়া, মেয়াদ বা আনলিমিটেড)", () => {
   afterEach(async () => {
     await env.PLATFORM_DB.prepare("DELETE FROM shops WHERE slug = 'tt-shop'").run();
+    await env.PLATFORM_DB.prepare("UPDATE shops SET managed = 0, managed_until = NULL, status = 'trial', trial_ends_at = datetime('now', '+10 days'), trial_orders_left = 20 WHERE id = ?").bind(DEMO_SHOP_ID).run();
     clearShopCache();
   });
-  it("প্যাকেজ ছাড়া দোকানে টেস্ট ট্রায়াল চালু হয়, অর্ডার নেওয়া চালু; প্যাকেজওয়ালা দোকানে হাত দেয় না", async () => {
+  const day = (n: number) => new Date(Date.now() + 6 * 3600_000 + n * 86400_000).toISOString().slice(0, 10);
+  const setManaged = async (until: string | null) => {
+    await env.PLATFORM_DB.prepare("UPDATE shops SET managed = 1, managed_until = ?, status = 'active', plan = 'grow', trial_ends_at = NULL WHERE id = ?").bind(until, DEMO_SHOP_ID).run();
+    clearShopCache();
+  };
+
+  it("প্রজেক্টের পাতা থেকে মেয়াদ সেভ; খালি দিলে আনলিমিটেড", async () => {
     const sb = await superBrowser();
     const post = (path: string, data: Record<string, string>) => sb.fetch(path, { method: "POST", base: P, body: new URLSearchParams(data) } as RequestInit);
     await post("/super/custom-designs", { key: "semiz", client_name: "জয়", new_shop: "1", new_slug: "tt-shop" });
     const shopId = (await env.PLATFORM_DB.prepare("SELECT id FROM shops WHERE slug = 'tt-shop'").first<{ id: string }>())!.id;
     const pid = (await env.PLATFORM_DB.prepare("SELECT id FROM custom_projects WHERE key = 'semiz'").first<{ id: number }>())!.id;
-    // ট্রায়াল শেষ ধরে নিই → প্যাকেজ ছাড়া
-    await env.PLATFORM_DB.prepare("UPDATE shops SET status = 'active', trial_ends_at = NULL, trial_orders_left = 0 WHERE id = ?").bind(shopId).run();
-    clearShopCache();
     const page = await (await sb.fetch(`/super/custom-designs/${pid}`, { base: P } as RequestInit)).text();
-    expect(page).toContain("টেস্ট অর্ডার চালু করুন");
-    await post(`/super/custom-designs/${pid}/test-trial`, {});
-    expect(await env.PLATFORM_DB.prepare("SELECT status || ':' || trial_orders_left FROM shops WHERE id = ?").bind(shopId).first("status || ':' || trial_orders_left")).toBe("trial:20");
-    // প্যাকেজ আছে → বদলায় না
-    await env.PLATFORM_DB.prepare("UPDATE shops SET status = 'active', plan = 'grow' WHERE id = ?").bind(shopId).run();
-    await post(`/super/custom-designs/${pid}/test-trial`, {});
-    expect(await env.PLATFORM_DB.prepare("SELECT status FROM shops WHERE id = ?").bind(shopId).first("status")).toBe("active");
+    expect(page).toContain("কাস্টম সার্ভিস চালু");
+    expect(page).toContain("আনলিমিটেড");
+    await post(`/super/custom-designs/${pid}/managed`, { managed: "1", managed_until: "2027-12-31" });
+    expect(await env.PLATFORM_DB.prepare("SELECT managed_until FROM shops WHERE id = ?").bind(shopId).first("managed_until")).toBe("2027-12-31");
+    await post(`/super/custom-designs/${pid}/managed`, { managed: "1", managed_until: "" });
+    expect(await env.PLATFORM_DB.prepare("SELECT managed_until FROM shops WHERE id = ?").bind(shopId).first("managed_until")).toBeNull();
+  });
+
+  it("প্যানেলে ট্রায়ালের নোটিশ নেই, বিলিংয়ের জায়গায় সার্ভিসের মেয়াদ; অর্ডার চলে", async () => {
+    await setManaged(null);
+    const a = await adminBrowser();
+    const dash = await (await a.fetch("/admin")).text();
+    expect(dash).not.toContain("ফ্রি ট্রায়াল চলছে");
+    expect(dash).not.toContain("সার্ভিসের মেয়াদ শেষ");
+    const bill = await (await a.fetch("/admin/billing")).text();
+    expect(bill).toContain("কাস্টম ডেভেলপমেন্ট সার্ভিস");
+    expect(bill).toContain("আনলিমিটেড");
+    expect(bill).not.toContain("রিচার্জ করুন");
+    expect((await new Browser().order()).status).toBe(303);
+  });
+
+  it("মেয়াদের ১৫ দিন আগে মনে করায়; মেয়াদ শেষে অর্ডার বন্ধ", async () => {
+    await setManaged(day(5));
+    const a = await adminBrowser();
+    expect(await (await a.fetch("/admin")).text()).toContain("আর ৫ দিন");
+    await setManaged(day(40));
+    expect(await (await a.fetch("/admin")).text()).not.toContain("নবায়নের জন্য");
+    await setManaged(day(-1));
+    expect(await (await a.fetch("/admin")).text()).toContain("তারিখে শেষ হয়েছে");
+    const r = await new Browser().order();
+    expect(r.status).not.toBe(303);
   });
 });
 

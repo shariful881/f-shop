@@ -36,6 +36,11 @@ import { parseReasons, SPAM_LEVELS, type SpamLevel } from "../lib/spam";
 export type Flash = { type: "ok" | "error"; text: string } | null;
 
 /* ---------- লেআউট ---------- */
+/** YYYY-MM-DD → ২৬/১২/২০২৬ ধাঁচ (DD/MM/YYYY) */
+const fmtDate = (d: string) => d.slice(0, 10).split("-").reverse().join("/");
+/** ঢাকার আজ থেকে তারিখ পর্যন্ত কত দিন */
+const daysUntil = (d: string) => Math.round((Date.parse(`${d.slice(0, 10)}T00:00:00Z`) - Date.parse(`${new Date(Date.now() + 6 * 3600_000).toISOString().slice(0, 10)}T00:00:00Z`)) / 86400_000);
+
 /** ট্রায়াল / কম ব্যালেন্স / অর্ডার বন্ধ — ড্যাশবোর্ডের উপরে */
 export const StateBanner = ({ state }: { state?: ShopState }) => {
   if (!state) return null;
@@ -55,6 +60,14 @@ export const StateBanner = ({ state }: { state?: ShopState }) => {
       return <div class="banner banner-bad"><Icon name="package" size="sm" /> কোনো প্যাকেজ চালু নেই — তাই দোকানে অর্ডার নেওয়া বন্ধ। রিচার্জ করলেই প্যাকেজ চালু হবে, আর দোকান সাজানো SellxBD টিম করে দেবে। <a href="/admin/billing">প্যাকেজ চালু করুন</a></div>;
     case "payment_due":
       return <div class="banner banner-warn"><Icon name="triangle-alert" size="sm" /> প্যাকেজের টাকা বাকি — {dhakaTime(state.grace_ends_at)} এর মধ্যে রিচার্জ না করলে দোকানে নতুন অর্ডার নেওয়া বন্ধ হবে। (ফ্রি প্ল্যান আর নেই।) <a href="/admin/billing">রিচার্জ করুন</a></div>;
+    case "managed": {
+      // কাস্টম ডেভেলপমেন্ট: কোনো নোটিশ নয় — শুধু মেয়াদ শেষের ১৫ দিন আগে থেকে মনে করিয়ে দেওয়া
+      const left = state.managed_until ? daysUntil(state.managed_until) : null;
+      if (left === null || left > 15) return null;
+      return <div class="banner banner-warn"><Icon name="clock" size="sm" /> সার্ভিসের মেয়াদ {fmtDate(state.managed_until!)} পর্যন্ত{left === 0 ? " (আজ শেষ দিন)" : ` (আর ${bn(left)} দিন)`}। নবায়নের জন্য SellxBD টিমের সাথে যোগাযোগ করুন। <a href="/admin/support">যোগাযোগ</a></div>;
+    }
+    case "managed_expired":
+      return <div class="banner banner-bad"><Icon name="triangle-alert" size="sm" /> সার্ভিসের মেয়াদ {fmtDate(state.managed_until!)} তারিখে শেষ হয়েছে — তাই দোকানে নতুন অর্ডার নেওয়া বন্ধ। নবায়নের জন্য SellxBD টিমের সাথে যোগাযোগ করুন। <a href="/admin/support">যোগাযোগ</a></div>;
     case "suspended":
       return <div class="banner banner-bad"><Icon name="triangle-alert" size="sm" /> দোকানটি সাময়িকভাবে স্থগিত করা হয়েছে। বিস্তারিত জানতে যোগাযোগ করুন।</div>;
     default: {
@@ -70,7 +83,7 @@ export const StateBanner = ({ state }: { state?: ShopState }) => {
 export const AdminLayout = (p: { title: string; settings: Settings; active?: string; flash?: Flash; email?: string; role?: Role; state?: ShopState; announcements?: { id: number; title: string; body: string | null; level: string }[]; support?: boolean; newOrders?: number; children?: Child }) => {
   if (p.email) {
     return (
-      <ShopShell title={p.title} settings={p.settings} active={p.active} email={p.email} role={p.role ?? "owner"} newOrders={p.newOrders}
+      <ShopShell title={p.title} settings={p.settings} active={p.active} email={p.email} role={p.role ?? "owner"} newOrders={p.newOrders} managed={p.state?.reason === "managed" || p.state?.reason === "managed_expired"}
         top={<>
           {p.support && (
             <div class="banner banner-support">
@@ -1048,6 +1061,23 @@ const PayRow = ({ label, value, strong }: { label: string; value: string; strong
     <button type="button" class="pay-copy" data-copy-text={value} aria-label={`${label} কপি করুন`}><Icon name="copy" size="sm" /> <span>কপি</span></button>
   </div>
 );
+
+/** কাস্টম ডেভেলপমেন্টের দোকান: বিলিংয়ের বদলে শুধু সার্ভিসের মেয়াদ */
+export const ManagedServicePage = (p: { state: ShopState; support?: string }) => {
+  const until = p.state.managed_until;
+  const expired = p.state.reason === "managed_expired";
+  return (
+    <div class="panels">
+      <section class="panel" style="text-align:center">
+        <h2>কাস্টম ডেভেলপমেন্ট সার্ভিস</h2>
+        <p class="muted">আপনার ওয়েবসাইটটি SellxBD টিম আলাদা করে বানিয়েছে। এখানে কোনো প্যাকেজ, রিচার্জ বা মাসিক বিল নেই।</p>
+        <div class={`balance-big ${expired ? "neg" : ""}`} style="font-size:1.4rem">{until ? `${fmtDate(until)} পর্যন্ত` : "মেয়াদ: আনলিমিটেড"}</div>
+        <p>{expired ? "মেয়াদ শেষ — নতুন অর্ডার নেওয়া বন্ধ। নবায়ন করলেই আবার চালু হবে।" : "দোকান চালু আছে, সব সুবিধাসহ।"}</p>
+        {until && <p class="muted">মেয়াদ নবায়ন বা কোনো প্রশ্নে SellxBD টিমের সাথে যোগাযোগ করুন{p.support ? <>: <a href={`tel:${p.support}`}>{p.support}</a></> : ""}।</p>}
+      </section>
+    </div>
+  );
+};
 
 export const BillingPage = (p: { state: ShopState; fees: Record<string, string>; ledger: LedgerRow[]; topups: TopupRow[]; plan: Child; usage?: Child; errors?: Record<string, string>; values?: Record<string, string> }) => {
   const e = p.errors ?? {};

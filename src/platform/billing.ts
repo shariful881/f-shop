@@ -35,6 +35,9 @@ export type BillingShop = {
   /** 0 = যাচাই বাকি (না থাকলে যাচাই করা ধরা হয়) */
   email_verified?: number;
   phone_verified?: number;
+  /** 1 = কাস্টম ডেভেলপমেন্টের দোকান: ট্রায়াল/প্যাকেজ/বিল নেই, managed_until পর্যন্ত চলে (না থাকলে আনলিমিটেড) */
+  managed?: number;
+  managed_until?: string | null;
 };
 
 let settingsCache: { at: number; value: PlatformSettings } | null = null;
@@ -55,7 +58,7 @@ export const num = (s: PlatformSettings, key: string, def: number) => {
   return Number.isFinite(n) && n >= 0 ? n : def;
 };
 
-const SHOP_COLS = "id, status, balance, trial_ends_at, trial_orders_left, next_bill_at, low_balance_since, staff_count, plan, plan_next, cycle_next, cycle_months, period_orders, usage_reset_at, created_at, unpaid_until";
+const SHOP_COLS = "id, status, balance, trial_ends_at, trial_orders_left, next_bill_at, low_balance_since, staff_count, plan, plan_next, cycle_next, cycle_months, period_orders, usage_reset_at, created_at, unpaid_until, managed, managed_until";
 
 export async function billingShop(db: D1Database, shopId: string) {
   return db.prepare(`SELECT ${SHOP_COLS} FROM shops WHERE id = ?`).bind(shopId).first<BillingShop>();
@@ -231,12 +234,12 @@ export async function runDailyBilling(db: D1Database): Promise<{ trialsEnded: nu
   let monthsCharged = 0;
 
   const { results: trials } = await db.prepare(
-    `SELECT ${SHOP_COLS} FROM shops WHERE status = 'trial' AND (trial_orders_left <= 0 OR trial_ends_at <= datetime('now'))`,
+    `SELECT ${SHOP_COLS} FROM shops WHERE status = 'trial' AND managed = 0 AND (trial_orders_left <= 0 OR trial_ends_at <= datetime('now'))`,
   ).all<BillingShop>();
   for (const t of trials) if (await endTrial(db, t.id, s)) trialsEnded++;
 
   const { results: due } = await db.prepare(
-    `SELECT ${SHOP_COLS} FROM shops WHERE status = 'active' AND next_bill_at IS NOT NULL AND next_bill_at <= datetime('now')`,
+    `SELECT ${SHOP_COLS} FROM shops WHERE status = 'active' AND managed = 0 AND next_bill_at IS NOT NULL AND next_bill_at <= datetime('now')`,
   ).all<BillingShop>();
   for (const shop of due) {
     // যত বিল বাকি, এক এক করে (সাধারণত একটাই)
@@ -255,7 +258,7 @@ export async function runDailyBilling(db: D1Database): Promise<{ trialsEnded: nu
 
   // মাস শেষ: সীমার বেশি অর্ডারের চার্জ, তারপর গোনা শূন্য থেকে
   const { results: usage } = await db.prepare(
-    `SELECT ${SHOP_COLS} FROM shops WHERE status IN ('active', 'suspended') AND usage_reset_at IS NOT NULL AND usage_reset_at <= datetime('now')`,
+    `SELECT ${SHOP_COLS} FROM shops WHERE status IN ('active', 'suspended') AND managed = 0 AND usage_reset_at IS NOT NULL AND usage_reset_at <= datetime('now')`,
   ).all<BillingShop>();
   for (const shop of usage) {
     // মাসটা যেদিন শুরু হয়েছিল সেদিনের দাম (আগের দামের সময়ে শুরু হওয়া মাস আগের দামেই)
@@ -281,7 +284,9 @@ function sqlNow(): string {
 export type ShopState = {
   status: string;
   accepting: boolean;
-  reason: "ok" | "trial" | "low_balance" | "blocked_balance" | "suspended" | "unverified" | "unpaid" | "payment_due";
+  reason: "ok" | "trial" | "low_balance" | "blocked_balance" | "suspended" | "unverified" | "unpaid" | "payment_due" | "managed" | "managed_expired";
+  /** কাস্টম সার্ভিসের মেয়াদ (YYYY-MM-DD); null = আনলিমিটেড */
+  managed_until?: string | null;
   /** যাচাই বাকি থাকলে কোনটা বাকি (reason "unverified") */
   verify?: { email: boolean; phone: boolean };
   balance: number;
@@ -293,6 +298,11 @@ export type ShopState = {
   /** ছবির জায়গার সীমা, MB (ট্রায়ালে ট্রায়ালের প্ল্যানের) */
   storage_mb?: number;
 };
+
+/** মেয়াদের তারিখ — শুধু বৈধ YYYY-MM-DD */
+export const managedUntil = (v: string | null | undefined): string | null => (v && /^\d{4}-\d{2}-\d{2}$/.test(v.slice(0, 10)) ? v.slice(0, 10) : null);
+/** আজকের তারিখ, ঢাকার সময়ে */
+export const dhakaDate = (now = Date.now()) => new Date(now + 6 * 3600_000).toISOString().slice(0, 10);
 
 export function computeState(shop: BillingShop, s: PlatformSettings): ShopState {
   const base = {
@@ -309,6 +319,13 @@ export function computeState(shop: BillingShop, s: PlatformSettings): ShopState 
     base.usage = { used: shop.period_orders ?? 0, limit: p.orders, extra: p.extra, plan: p.name };
   }
   if (shop.status === "suspended") return { ...base, accepting: false, reason: "suspended" };
+  // কাস্টম ডেভেলপমেন্ট: বিল/ট্রায়াল নেই — মেয়াদের দিন (ঢাকা) শেষ হওয়া পর্যন্ত চলে, তারিখ না থাকলে সবসময়
+  if (shop.managed) {
+    const until = managedUntil(shop.managed_until);
+    const m = { ...base, trial_ends_at: null, trial_orders_left: 0, usage: undefined, managed_until: until, storage_mb: planForShop(s, shop.created_at, TRIAL_PLAN).storage };
+    if (until && dhakaDate() > until) return { ...m, accepting: false, reason: "managed_expired" };
+    return { ...m, accepting: true, reason: "managed" };
+  }
   // নতুন দোকানের ইমেইল/ফোন যাচাই বাকি: দোকান চলে, কিন্তু অর্ডার নেয় না আর Google-এ যায় না
   if (shop.email_verified === 0 || shop.phone_verified === 0) {
     return { ...base, accepting: false, reason: "unverified", verify: { email: shop.email_verified !== 0, phone: shop.phone_verified !== 0 } };

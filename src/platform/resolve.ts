@@ -8,7 +8,7 @@ export type ShopRow = BillingShop & { slug: string; name: string; seed_demo: num
   /** চালু কাস্টম ডিজাইন (src/shop/custom-themes/<key>) — সুপার অ্যাডমিন → কাস্টম ডিজাইন */
   custom_theme?: string | null };
 
-const COLS = `s.id, s.slug, s.name, s.status, s.seed_demo, s.balance, s.trial_ends_at, s.trial_orders_left, s.next_bill_at, s.low_balance_since, s.staff_count, s.plan, s.period_orders, s.created_at, s.unpaid_until, s.images_r2, s.email_verified, s.phone_verified,
+const COLS = `s.id, s.slug, s.name, s.status, s.seed_demo, s.balance, s.trial_ends_at, s.trial_orders_left, s.next_bill_at, s.low_balance_since, s.staff_count, s.plan, s.period_orders, s.created_at, s.unpaid_until, s.images_r2, s.email_verified, s.phone_verified, s.managed, s.managed_until,
   (SELECT d2.root FROM domains d2 WHERE d2.shop_id = s.id AND d2.status = 'active' AND d2.zone_id IS NOT NULL AND d2.hostname = d2.root ORDER BY d2.created_at LIMIT 1) AS custom_root,
   (SELECT cp.key FROM custom_projects cp WHERE cp.shop_id = s.id AND cp.status = 'live' ORDER BY cp.id DESC LIMIT 1) AS custom_theme`;
 

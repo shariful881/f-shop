@@ -71,6 +71,8 @@ export const ShopShell = (p: {
   email: string;
   role: Role;
   newOrders?: number;
+  /** কাস্টম ডেভেলপমেন্টের দোকান — বিলিংয়ের জায়গায় "সার্ভিসের মেয়াদ" */
+  managed?: boolean;
   top?: Child;
   children?: Child;
 }) => {
@@ -108,7 +110,7 @@ export const ShopShell = (p: {
               <>
                 {n.group && (i === 0 || arr[i - 1]!.group !== n.group) && <div class="sa-nav-group">{n.group}</div>}
                 <a href={n.href} class={p.active === n.key ? "active" : ""}>
-                  <Icon name={n.icon} />{n.label}
+                  <Icon name={n.icon} />{p.managed && n.key === "billing" ? "সার্ভিসের মেয়াদ" : n.label}
                   {n.key === "orders" && <span class="sa-badge" data-live-new hidden={!(p.newOrders ?? 0)}>{bn(p.newOrders ?? 0)}</span>}
                   {n.key === "support" && <span class="sa-badge" data-sx-nav-badge hidden></span>}
                 </a>
