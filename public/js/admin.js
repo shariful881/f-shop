@@ -636,3 +636,10 @@ document.addEventListener("click", function (e) {
   f.addEventListener("change", syncCustom);
   syncCustom();
 })();
+
+// পণ্য তালিকা: নাম দিয়ে খোঁজা
+document.addEventListener("input", (e) => {
+  if (!e.target.matches || !e.target.matches("[data-plist-q]")) return;
+  const v = e.target.value.trim().toLowerCase();
+  document.querySelectorAll(".plist-item").forEach((li) => { li.hidden = !!v && (li.getAttribute("data-name") || "").indexOf(v) < 0; });
+});

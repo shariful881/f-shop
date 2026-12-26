@@ -252,3 +252,15 @@ describe("সময় Asia/Dhaka টাইমজোনে", () => {
     expect(dhakaTime("2026-11-14 03:30:00")).toBe("14/11/2026, 09:30 am");
   });
 });
+
+describe("পণ্য তালিকা (কার্ড)", () => {
+  it("ছবি, দাম, অবস্থা আর দোকানের লিংকসহ কার্ড", async () => {
+    const a = await adminBrowser();
+    const html = await (await a.fetch("/admin/products")).text();
+    expect(html).toContain('class="plist"');
+    expect(html).toContain("plist-img");
+    const act = html.slice(html.indexOf('class="plist-act"'), html.indexOf('class="plist-act"') + 900);
+    expect(act).toContain("/landing");
+    expect(act).toMatch(/\/p\//);
+  });
+});

@@ -1,3 +1,5 @@
+import { isWholesale } from "../lib/wholesale";
+import { customMetaOf } from "../custom-themes/meta";
 import { orderEmailTargets } from "../lib/order-email";
 import { siteLang } from "../i18n";
 import { cookieVal, pxLater, pxReady, shopPxUser } from "../../platform/fb";
@@ -1625,7 +1627,8 @@ async function allCategories(db: D1Database) {
 admin.get("/products", async (c) => {
   const { results } = await c.env.DB.prepare("SELECT * FROM products ORDER BY is_active DESC, category_id, sort_order, id").all<Product>();
   const sample = await c.env.DB.prepare(`SELECT COUNT(*) n FROM products WHERE ${SAMPLE_SLUG_SQL}`).first<{ n: number }>();
-  return render(c, "পণ্য", "products", <ProductsPage products={results} categories={await allCategories(c.env.DB)} samples={{ count: sample?.n ?? 0, own: results.length - (sample?.n ?? 0) }} />);
+  return render(c, "পণ্য", "products", <ProductsPage products={results} categories={await allCategories(c.env.DB)} samples={{ count: sample?.n ?? 0, own: results.length - (sample?.n ?? 0) }}
+    prodBase={isWholesale(c.var.settings) ? "/product/" : customMetaOf(c.var.settings)?.catalog ? "/" : "/p/"} />);
 });
 
 /** নমুনা পণ্য সব একসাথে মোছা — অর্ডার হওয়া নমুনা থাকে (বন্ধ করা হয়), দোকানদারের নিজের পণ্যে হাত দেয় না */

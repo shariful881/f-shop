@@ -739,7 +739,7 @@ export const OrderDetailPage = (p: { blockCancelled?: boolean; notes?: OrderNote
 };
 
 /* ---------- পণ্য ---------- */
-export const ProductsPage = ({ products, categories, samples }: { products: Product[]; categories: Category[]; samples?: { count: number; own: number } }) => (
+export const ProductsPage = ({ products, categories, samples, prodBase = "/p/" }: { products: Product[]; categories: Category[]; samples?: { count: number; own: number }; prodBase?: string }) => (
   <>
     <div class="detail-head"><h1>পণ্য</h1><div class="inline-actions"><a href="/admin/products/images" class="btn"><Icon name="image" size="sm" /> একসাথে ছবি</a> <a href="/admin/products/new" class="btn btn-primary">+ নতুন পণ্য</a></div></div>
     {samples && samples.count > 0 && (
@@ -752,35 +752,47 @@ export const ProductsPage = ({ products, categories, samples }: { products: Prod
         </form>
       </div>
     )}
-    <div class="table-wrap">
-      <table class="table">
-        <thead><tr><th></th><th>নাম</th><th>দাম</th><th>স্টক</th><th>ক্যাটাগরি</th><th>অবস্থা</th><th></th></tr></thead>
-        <tbody>
-          {products.map((p) => (
-            <tr class={p.is_active ? "" : "dim"}>
-              <td><img src={imageUrl(p.image)} width="48" height="48" class="thumb" alt="" /></td>
-              <td><strong>{p.name}</strong><br /><a href={shopLink(`/p/${p.slug}`)} target="_blank" rel="noopener"><small>/p/{p.slug}</small></a></td>
-              <td>{taka(p.price)}{p.compare_price ? <><br /><del class="muted">{taka(p.compare_price)}</del></> : null}</td>
-              <td>{p.track_stock === 1
-                ? (p.stock ?? 0) <= 0 ? <span class="pill pill-bad">শেষ</span> : <span class={(p.stock ?? 0) <= (p.low_stock ?? 5) ? "pill pill-warn" : ""}>{bn(p.stock ?? 0)}টা</span>
-                : <small class="muted">গোনা হয় না</small>}</td>
-              <td>{(() => { const k = categories.find((c) => c.id === p.category_id); return k ? categoryLabel(categories, k) : "—"; })()}</td>
-              <td>
+    {products.length > 6 && (
+      <div class="plist-tools">
+        <input type="search" placeholder="পণ্যের নাম দিয়ে খুঁজুন" data-plist-q aria-label="পণ্য খুঁজুন" />
+        <span class="muted">{bn(products.filter((x) => x.is_active).length)}টা চালু · {bn(products.length)}টা মোট</span>
+      </div>
+    )}
+    <ul class="plist">
+      {products.map((p) => {
+        const cat = categories.find((c) => c.id === p.category_id);
+        const path = `${prodBase}${p.slug}`;
+        const off = p.compare_price && p.compare_price > p.price ? Math.round((1 - p.price / p.compare_price) * 100) : 0;
+        return (
+          <li class={`plist-item${p.is_active ? "" : " off"}`} data-name={p.name.toLowerCase()}>
+            <a href={`/admin/products/${p.id}/edit`} class="plist-img" aria-label={`${p.name} এডিট`}>
+              {p.image ? <img src={imageUrl(p.image)} width="88" height="88" alt="" loading="lazy" /> : <Icon name="package" />}
+              {!p.is_active && <span class="plist-off">বন্ধ</span>}
+            </a>
+            <div class="plist-body">
+              <a href={`/admin/products/${p.id}/edit`} class="plist-name">{p.name}</a>
+              <div class="plist-price"><b>{taka(p.price)}</b>{off > 0 && <><del>{taka(p.compare_price!)}</del><span class="plist-offp">-{bn(off)}%</span></>}</div>
+              <div class="plist-meta">
                 {p.is_active ? <span class="pill pill-ok">চালু</span> : <span class="pill pill-bad">বন্ধ</span>}
+                {p.track_stock === 1
+                  ? (p.stock ?? 0) <= 0 ? <span class="pill pill-bad">স্টক শেষ</span> : <span class={`pill ${(p.stock ?? 0) <= (p.low_stock ?? 5) ? "pill-warn" : ""}`}>স্টক {bn(p.stock ?? 0)}</span>
+                  : null}
                 {p.show_on_home ? <span class="pill">হোমে</span> : null}
-              </td>
-              <td class="nowrap">
-                <a href={`/admin/products/${p.id}/edit`} class="btn btn-outline btn-sm">এডিট</a>
-                <a href={`/admin/products/${p.id}/landing`} class="btn btn-outline btn-sm">ল্যান্ডিং পেজ</a>
-                <form method="post" action={`/admin/products/${p.id}/toggle`} class="inline">
-                  <button class="btn-link">{p.is_active ? "বন্ধ করুন" : "চালু করুন"}</button>
-                </form>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+                {cat && <span class="plist-cat">{categoryLabel(categories, cat)}</span>}
+              </div>
+            </div>
+            <div class="plist-act">
+              <a href={`/admin/products/${p.id}/edit`} class="btn btn-outline btn-sm"><Icon name="pencil" size="sm" /> এডিট</a>
+              <a href={`/admin/products/${p.id}/landing`} class="btn btn-outline btn-sm">ল্যান্ডিং পেজ</a>
+              <a href={shopLink(path)} target="_blank" rel="noopener" class="btn btn-outline btn-sm" aria-label="দোকানে দেখুন" title={path}><Icon name="external-link" size="sm" /> দেখুন</a>
+              <form method="post" action={`/admin/products/${p.id}/toggle`} class="inline">
+                <button class="btn-link">{p.is_active ? "বন্ধ করুন" : "চালু করুন"}</button>
+              </form>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
     <p class="muted">পণ্য মোছা যায় না (পুরনো অর্ডারের জন্য), শুধু বন্ধ করা যায়।</p>
   </>
 );
