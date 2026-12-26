@@ -108,6 +108,8 @@ function takeFlash(c: Ctx): Flash {
 type Announcement = { id: number; title: string; body: string | null; level: string };
 let annCache: { at: number; list: Announcement[] } | null = null;
 async function announcements(c: Ctx): Promise<Announcement[]> {
+  // কাস্টম ডেভেলপমেন্টের দোকানে প্ল্যাটফর্মের ঘোষণা (দাম, প্যাকেজ) দেখানো হয় না
+  if (c.var.shopState.reason === "managed" || c.var.shopState.reason === "managed_expired") return [];
   if (annCache && Date.now() - annCache.at < 60_000) return annCache.list;
   try {
     const { results } = await c.env.PLATFORM_DB.prepare(

@@ -315,11 +315,14 @@ describe("কাস্টম সার্ভিস (ট্রায়াল/ব
   });
 
   it("প্যানেলে ট্রায়ালের নোটিশ নেই, বিলিংয়ের জায়গায় সার্ভিসের মেয়াদ; অর্ডার চলে", async () => {
+    await env.PLATFORM_DB.prepare("INSERT INTO announcements (title, body, level, active) VALUES ('নতুন দাম ঘোষণা', 'ছোট দোকান', 'info', 1)").run();
     await setManaged(null);
     const a = await adminBrowser();
     const dash = await (await a.fetch("/admin")).text();
     expect(dash).not.toContain("ফ্রি ট্রায়াল চলছে");
     expect(dash).not.toContain("সার্ভিসের মেয়াদ শেষ");
+    expect(dash).not.toContain("নতুন দাম ঘোষণা");
+    await env.PLATFORM_DB.prepare("DELETE FROM announcements WHERE title = 'নতুন দাম ঘোষণা'").run();
     const bill = await (await a.fetch("/admin/billing")).text();
     expect(bill).toContain("কাস্টম ডেভেলপমেন্ট সার্ভিস");
     expect(bill).toContain("আনলিমিটেড");
