@@ -981,3 +981,11 @@ body.admin .pill-info { background: #eff6ff; color: #1e40af; }
 .ph-badge.ph-warn { background: #fffbeb; color: #92400e; border-color: #fcd34d; }
 .inc-block { display: flex; width: fit-content; align-items: center; gap: 4px; margin-bottom: 4px; padding: 2px 9px; border-radius: 999px; background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; font-size: .74rem; font-weight: 700; }
 .inc-block svg { width: 12px; height: 12px; }
+/* শিপড: পাঠানোর সময়, প্রিন্ট বাকি; এইমাত্র পাঠানোগুলোর প্রিন্ট বার */
+body.admin .orders-table .ot-sent { display: block; font-size: .85rem; font-weight: 700; color: #1d4ed8; margin-bottom: 3px; white-space: nowrap; }
+body.admin .orders-table .ot-noprint { display: inline-block; width: fit-content; max-width: max-content; margin-bottom: 4px; }
+body.admin .sent-print { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 12px; padding: 12px 14px; margin: 0 0 12px; }
+body.admin .sent-print b { display: flex; align-items: center; gap: 6px; color: #065f46; }
+body.admin .sent-print-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+body.admin .print-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 12px; }
+@media (max-width: 640px) { body.admin .sent-print { justify-content: center; text-align: center; } body.admin .sent-print b { justify-content: center; } }

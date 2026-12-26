@@ -183,6 +183,11 @@ export const OrdersPage = (p: { blockCancelled?: boolean; itemsText?: Record<num
   spamTab?: boolean;
   spamWeek?: { caught: number; released: number };
   spamLevel?: SpamLevel;
+  /** শিপড ট্যাবে শুধু "প্রিন্ট বাকি" দেখাচ্ছে কি না, আর কয়টা বাকি */
+  printPending?: boolean;
+  printCount?: number;
+  /** এইমাত্র কুরিয়ারে পাঠানো অর্ডার — সাথে সাথে প্রিন্টের বোতাম */
+  sentIds?: number[];
 }) => {
   const range = p.range ?? "all";
   const tabKey = p.spamTab ? "spam" : p.status;
@@ -192,6 +197,7 @@ export const OrdersPage = (p: { blockCancelled?: boolean; itemsText?: Record<num
   const crCol = !!p.crReady || p.orders.some((o) => p.courier?.[o.id]);
   const qs = (extra: Record<string, string | number>) => {
     const u = new URLSearchParams(p.follow ? { follow: "1" } : { status: tabKey, range, ...(p.q ? { q: p.q } : {}) });
+    if (p.printPending) u.set("print", "pending");
     for (const [k, v] of Object.entries(extra)) u.set(k, String(v));
     return `/admin/orders?${u}`;
   };
@@ -248,6 +254,26 @@ export const OrdersPage = (p: { blockCancelled?: boolean; itemsText?: Record<num
     </div>
     {p.q && <p class="muted">"{p.q}" — সব স্ট্যাটাসে খোঁজা হয়েছে</p>}
     {p.spamTab && <SpamIntro week={p.spamWeek} level={p.spamLevel ?? "medium"} />}
+    {(p.sentIds?.length ?? 0) > 0 && (() => {
+      const ids = p.sentIds!.map((id) => `ids=${id}`).join("&");
+      return (
+        <div class="sent-print">
+          <b><Icon name="truck" size="sm" /> এইমাত্র {bn(p.sentIds!.length)}টা অর্ডার কুরিয়ারে গেছে — এখনই এগুলোর প্রিন্ট নিন</b>
+          <span class="sent-print-btns">
+            <a class="btn btn-sm btn-primary" href={`/admin/orders/invoices?${ids}&size=sticker`} target="_blank"><Icon name="tag" size="sm" /> স্টিকার প্রিন্ট</a>
+            <a class="btn btn-sm btn-outline" href={`/admin/orders/invoices?${ids}`} target="_blank"><Icon name="printer" size="sm" /> ইনভয়েস প্রিন্ট</a>
+          </span>
+        </div>
+      );
+    })()}
+    {!p.q && !p.payPending && !p.follow && !p.spamTab && p.status === "shipped" && ((p.printCount ?? 0) > 0 || p.printPending) && (
+      <div class="print-filter">
+        <a href={`/admin/orders?status=shipped&range=${range}${p.printPending ? "" : "&print=pending"}`} class={`btn btn-sm ${p.printPending ? "btn-primary" : "btn-outline"}`}>
+          <Icon name="printer" size="sm" /> প্রিন্ট বাকি ({bn(p.printCount ?? 0)})
+        </a>
+        <span class="muted">{p.printPending ? "শুধু যেগুলোর ইনভয়েস/স্টিকার এখনো প্রিন্ট হয়নি · " : "শেষে পাঠানো অর্ডার সবার উপরে"}{p.printPending && <a href={`/admin/orders?status=shipped&range=${range}`}>সব শিপড দেখুন</a>}</span>
+      </div>
+    )}
     {p.orders.length === 0 ? (
       <div class="sa-card"><EmptyState icon="receipt" title="এই তালিকায় কোনো অর্ডার নেই" text={range === "all" ? "নতুন অর্ডার এলে এখানে দেখাবে। দোকান বা ল্যান্ডিং পেজের লিংক ফেসবুকে শেয়ার করুন।" : `${RANGE_LABEL[range]}-এ এই তালিকায় কিছু নেই — উপরে "সব সময়" বেছে দেখুন।`} /></div>
     ) : (
@@ -305,7 +331,9 @@ export const OrdersPage = (p: { blockCancelled?: boolean; itemsText?: Record<num
                   {o.outcome && <><br /><span class={`pill ${o.outcome === "delivered" ? "pill-ok" : "pill-bad"}`}>{o.outcome === "delivered" ? "ডেলিভারি হয়েছে" : "ফেরত এসেছে"}</span></>}
                   {o.pay_trx && <><br /><span class={`pill ${o.pay_status === "verified" ? "pill-ok" : o.pay_status === "rejected" ? "pill-bad" : "pill-warn"}`}>অগ্রিম {taka(o.advance_amount ?? 0)} · {PAY_STATUS[o.pay_status ?? "pending"]}</span></>}
                 </td>
-                <td class="ot-time"><span class={`ot-ago${o.status === "new" && !o.spam && Date.now() - Date.parse(o.created_at.replace(" ", "T") + "Z") > 3 * 36e5 ? " late" : ""}`}><Icon name="clock" size="sm" /> {agoBn(o.created_at)}</span><small>{dhakaTime(o.created_at)}</small></td>
+                <td class="ot-time">{o.status === "shipped" && (o.shipped_at || o.courier_sent_at) && <span class="ot-sent" title="কুরিয়ারে/শিপড করার সময়">পাঠানো: {agoBn((o.shipped_at || o.courier_sent_at)!)}</span>}
+                  {o.status === "shipped" && !o.printed_at && <span class="pill pill-warn ot-noprint">প্রিন্ট বাকি</span>}
+                  <span class={`ot-ago${o.status === "new" && !o.spam && Date.now() - Date.parse(o.created_at.replace(" ", "T") + "Z") > 3 * 36e5 ? " late" : ""}`}><Icon name="clock" size="sm" /> {agoBn(o.created_at)}</span><small>{dhakaTime(o.created_at)}</small></td>
                 {crCol && <td class="ot-cr">{p.courier?.[o.id] || p.crReady ? <CourierCard phone={o.phone} orderId={o.id} sum={p.courier?.[o.id]} ready={!!p.crReady} /> : null}</td>}
               </tr>
             ))}

@@ -173,6 +173,32 @@ describe("Steadfast", () => {
     expect((await order(ids[1]!)).status).toBe("shipped");
     expect((await order(ids[2]!)).status).toBe("confirmed");
   });
+
+  it("পাঠানোর পর প্রিন্টের বোতাম; শিপড তালিকায় শেষে পাঠানো উপরে, প্রিন্ট বাকি ফিল্টার", async () => {
+    const a = await setup(STEADFAST);
+    const old = await confirmedOrder(a, "01712345681");
+    const neu = await confirmedOrder(a, "01712345682");
+    // নতুন অর্ডারটা আগে পাঠানো (পুরোনো সময়ে), পুরোনোটা পরে
+    await a.post("/admin/orders/bulk-courier", { courier: "steadfast", ids: String(neu) });
+    await DB.prepare("UPDATE orders SET shipped_at = datetime('now', '-1 hour') WHERE id = ?").bind(neu).run();
+    const r = await a.fetch("/admin/orders/bulk-courier", { method: "POST", body: new URLSearchParams({ courier: "steadfast", ids: String(old) }) });
+    expect(r.headers.get("location")).toBe(`/admin/orders?status=confirmed&sent=${old}`);
+    const after = await (await a.get(r.headers.get("location")!)).text();
+    expect(after).toContain("এইমাত্র ১টা অর্ডার কুরিয়ারে গেছে");
+    expect(after).toContain(`/admin/orders/invoices?ids=${old}&amp;size=sticker`);
+    const no = async (id: number) => (await order(id)).order_no as string;
+    let shipped = await (await a.get("/admin/orders?status=shipped")).text();
+    expect(shipped.indexOf(await no(old))).toBeLessThan(shipped.indexOf(await no(neu)));
+    expect(shipped).toContain("প্রিন্ট বাকি (২)");
+    expect(shipped).toContain("পাঠানো:");
+    // স্টিকার প্রিন্ট করলে তালিকা থেকে সরে যায়
+    await a.get(`/admin/orders/invoices?ids=${old}&size=sticker`);
+    expect((await order(old)).printed_at).toBeTruthy();
+    shipped = await (await a.get("/admin/orders?status=shipped&print=pending")).text();
+    expect(shipped).toContain("প্রিন্ট বাকি (১)");
+    expect(shipped).toContain(await no(neu));
+    expect(shipped).not.toContain(await no(old));
+  });
 });
 
 describe("Pathao", () => {

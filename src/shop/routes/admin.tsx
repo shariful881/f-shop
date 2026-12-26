@@ -493,6 +493,9 @@ admin.get("/orders", async (c) => {
   const FOLLOW = "SELECT order_id FROM order_notes WHERE remind_at IS NOT NULL AND done_at IS NULL AND remind_at <= ?";
   const follow = !payPending && c.req.query("follow") === "1";
   if (follow) { where = `o.id IN (${FOLLOW})`; binds = [eod]; }
+  // শিপড ট্যাবে "প্রিন্ট বাকি": ইনভয়েস/স্টিকার এখনো প্রিন্ট হয়নি
+  const printPending = !payPending && !follow && status === "shipped" && c.req.query("print") === "pending";
+  if (printPending) where += " AND o.printed_at IS NULL";
   if (q) {
     const phone = normalizePhone(q);
     where = "(o.phone LIKE ? OR o.name LIKE ? OR o.order_no LIKE ?" + (phone ? " OR o.phone = ?" : "") + ")";
@@ -503,7 +506,7 @@ admin.get("/orders", async (c) => {
     .prepare(
       `SELECT o.*, (SELECT COALESCE(SUM(qty), 0) FROM order_items i WHERE i.order_id = o.id) AS item_count
        FROM orders o WHERE ${where} AND ${follow ? "1" : dateCond}
-       ORDER BY ${follow ? "(SELECT MIN(remind_at) FROM order_notes n WHERE n.order_id = o.id AND n.done_at IS NULL AND n.remind_at IS NOT NULL)," : ""} o.id DESC LIMIT ? OFFSET ?`,
+       ORDER BY ${follow ? "(SELECT MIN(remind_at) FROM order_notes n WHERE n.order_id = o.id AND n.done_at IS NULL AND n.remind_at IS NOT NULL)," : ""}${status === "shipped" && !follow && !payPending && !q && !spamTab ? " COALESCE(o.shipped_at, o.courier_sent_at, o.created_at) DESC," : ""} o.id DESC LIMIT ? OFFSET ?`,
     )
     .bind(...binds, PER_PAGE + 1, (page - 1) * PER_PAGE)
     .all<Order & { item_count: number }>();
@@ -549,7 +552,9 @@ admin.get("/orders", async (c) => {
   return render(c, "অর্ডার", "orders",
     <OrdersPage blockCancelled={guardConfig(c.var.settings).blockCancelled} itemsText={itemsText} itemImg={itemImg} notes={notes} follow={follow} followCount={followCount} orders={orders} counts={counts} status={status} spamTab={spamTab && !q && !payPending && !follow} spamWeek={spamTab ? await spamWeek(db) : undefined} spamLevel={spamLevel(c.var.settings)} q={q} page={page} range={range} history={history} risk={risk} payPending={payPending} courier={courierSums} crReady={crReady}
       payCount={(await db.prepare("SELECT COUNT(*) n FROM orders WHERE pay_status = 'pending' AND status IN ('new', 'confirmed')").first<{ n: number }>())?.n ?? 0}
-      hasMore={results.length > PER_PAGE} couriers={configuredCouriers(c.var.settings)} />);
+      hasMore={results.length > PER_PAGE} couriers={configuredCouriers(c.var.settings)}
+      printPending={printPending} printCount={(await db.prepare(`SELECT COUNT(*) n FROM orders o WHERE o.status = 'shipped' AND o.printed_at IS NULL AND ${dateCond}`).first<{ n: number }>())?.n ?? 0}
+      sentIds={(c.req.query("sent") || "").split(",").map((x) => toInt(x)).filter((n) => n > 0).slice(0, 20)} />);
 });
 
 /* ---------- নতুন অর্ডার নিজে লেখা (ফোন/ইনবক্স/দোকানে) ---------- */
@@ -1383,12 +1388,16 @@ admin.post("/orders/bulk-courier", async (c) => {
   } else {
     const done: string[] = [];
     const failed: string[] = [];
+    const sent: number[] = [];
     for (const id of ids) {
       const r = await bookOrder(c, id, courier, {});
       (r.ok ? done : failed).push(r.message);
+      if (r.ok) sent.push(id);
     }
     const text = `${done.length}টা অর্ডার ${COURIER_NAME[courier]}-এ গেছে।` + (failed.length ? ` ${failed.length}টা যায়নি — ${failed.join("; ")}` : "");
     flash(c, failed.length ? "error" : "ok", text.slice(0, 1500));
+    // এইমাত্র পাঠানোগুলোর প্রিন্ট বোতাম দেখাতে
+    if (sent.length) return c.redirect(`/admin/orders?status=confirmed&sent=${sent.join(",")}`, 303);
   }
   return c.redirect("/admin/orders?status=confirmed", 303);
 });
@@ -2916,6 +2925,9 @@ const invoiceSize = (c: Ctx): "a4" | "sticker" => {
 };
 function renderInvoices(c: Ctx, list: InvoiceData[]) {
   if (!list.length) return c.text("কোনো অর্ডার বাছাই করা হয়নি", 400);
+  // প্রিন্টের পাতা খুললেই "প্রিন্ট হয়েছে" — শিপড তালিকার "প্রিন্ট বাকি" থেকে সরে যায়
+  const ids = list.map((x) => x.order.id).filter((id) => !list.find((x) => x.order.id === id)!.order.printed_at);
+  if (ids.length) later(c, c.env.DB.prepare(`UPDATE orders SET printed_at = datetime('now') WHERE printed_at IS NULL AND id IN (${ids.map(() => "?").join(",")})`).bind(...ids).run());
   c.header("Cache-Control", "no-store");
   return c.html("<!DOCTYPE html>" + String(<InvoicePage list={list} s={c.var.settings} size={invoiceSize(c)} autoPrint={c.req.query("print") === "1"} />));
 }

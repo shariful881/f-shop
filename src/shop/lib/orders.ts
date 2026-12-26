@@ -44,6 +44,8 @@ export type Order = {
   tracking_code: string | null;
   courier_status: string | null;
   courier_sent_at: string | null;
+  shipped_at?: string | null;
+  printed_at?: string | null;
   courier_checked_at: string | null;
   courier_response: string | null;
   outcome?: "delivered" | "returned" | null;
