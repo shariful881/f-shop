@@ -830,15 +830,12 @@ export const ProductsPage = ({ products, categories, samples, prodBase = "/p/", 
                 </td>
                 <td class="pt-muted pt-date">{dateBn(p.created_at)}</td>
                 <td class="pt-act">
-                  <a href={`/admin/products/${p.id}/edit`} class="pt-icon" title="এডিট" aria-label="এডিট"><Icon name="pencil" size="sm" /></a>
-                  <button type="submit" formaction={`/admin/products/${p.id}/duplicate`} class="pt-icon" title="কপি বানান" aria-label="কপি বানান" data-confirm="এই পণ্যের একটা কপি বানাবেন? কপিটা বন্ধ অবস্থায় থাকবে।"><Icon name="copy" size="sm" /></button>
-                  <details class="pt-more">
-                    <summary class="pt-icon" title="আরও" aria-label="আরও"><Icon name="more-horizontal" size="sm" /></summary>
-                    <div class="pt-menu">
-                      <a href={`/admin/products/${p.id}/landing`}>ল্যান্ডিং পেজ</a>
-                      <a href={shopLink(`${prodBase}${p.slug}`)} target="_blank" rel="noopener">দোকানে দেখুন</a>
-                    </div>
-                  </details>
+                  <div class="pt-btns">
+                    <a href={`/admin/products/${p.id}/edit`} class="btn btn-outline btn-sm"><Icon name="pencil" size="sm" /> এডিট</a>
+                    <a href={`/admin/products/${p.id}/landing`} class="btn btn-outline btn-sm">ল্যান্ডিং পেজ</a>
+                    <a href={shopLink(`${prodBase}${p.slug}`)} target="_blank" rel="noopener" class="btn btn-outline btn-sm"><Icon name="external-link" size="sm" /> দেখুন</a>
+                    <button type="submit" formaction={`/admin/products/${p.id}/duplicate`} class="btn btn-outline btn-sm" data-confirm="এই পণ্যের একটা কপি বানাবেন? কপিটা বন্ধ অবস্থায় থাকবে।"><Icon name="copy" size="sm" /> কপি</button>
+                  </div>
                 </td>
               </tr>
             );

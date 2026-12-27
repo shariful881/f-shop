@@ -1073,3 +1073,6 @@ body.admin .pt-more { position: relative; display: inline-block; }
 body.admin .pt-menu { position: absolute; right: 0; top: 36px; z-index: 20; background: #fff; border: 1px solid var(--line, #e5e7eb); border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.08); min-width: 160px; padding: 6px; text-align: left; }
 body.admin .pt-menu a { display: block; padding: 8px 10px; border-radius: 6px; color: #111827; text-decoration: none; font-size: .9rem; }
 body.admin .pt-menu a:hover { background: #f3f4f6; }
+body.admin .ptable .pt-btns { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; max-width: 330px; margin-left: auto; }
+body.admin .ptable .pt-act { white-space: normal; }
+body.admin .ptable .pt-prod { min-width: 220px; }
