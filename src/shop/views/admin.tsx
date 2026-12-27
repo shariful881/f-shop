@@ -36,6 +36,17 @@ import { parseReasons, SPAM_LEVELS, type SpamLevel } from "../lib/spam";
 export type Flash = { type: "ok" | "error"; text: string } | null;
 
 /* ---------- লেআউট ---------- */
+/** তারিখ: ২৪ সেপ্টেম্বর ২০২৫ */
+const BN_MONTHS = ["জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"];
+const dateBn = (d?: string | null) => { if (!d) return ""; const [y, m, day] = d.slice(0, 10).split("-").map(Number); return y && m && day ? `${bn(day)} ${BN_MONTHS[m - 1]} ${bn(y)}` : ""; };
+/** টেবিলের কলাম সাজানোর লিংক: একবার চাপলে কম→বেশি/নতুন আগে, আবার চাপলে উল্টো */
+const SortLink = ({ label, k, sort }: { label: string; k: "price" | "stock" | "date"; sort: string }) => {
+  const [a, b] = k === "date" ? ["new", "old"] : [`${k}_asc`, `${k}_desc`];
+  const next = sort === a ? b : a;
+  const on = sort === a || sort === b;
+  return <a href={`/admin/products?sort=${next}`} class={`pt-sort${on ? " on" : ""}`}>{label} <span aria-hidden="true">{sort === b ? "↑" : "↓"}</span></a>;
+};
+
 /** YYYY-MM-DD → ২৬/১২/২০২৬ ধাঁচ (DD/MM/YYYY) */
 const fmtDate = (d: string) => d.slice(0, 10).split("-").reverse().join("/");
 /** ঢাকার আজ থেকে তারিখ পর্যন্ত কত দিন */
@@ -739,7 +750,7 @@ export const OrderDetailPage = (p: { blockCancelled?: boolean; notes?: OrderNote
 };
 
 /* ---------- পণ্য ---------- */
-export const ProductsPage = ({ products, categories, samples, prodBase = "/p/" }: { products: Product[]; categories: Category[]; samples?: { count: number; own: number }; prodBase?: string }) => (
+export const ProductsPage = ({ products, categories, samples, prodBase = "/p/", sort = "" }: { products: (Product & { variant_count?: number })[]; categories: Category[]; samples?: { count: number; own: number }; prodBase?: string; sort?: string }) => (
   <>
     <div class="detail-head"><h1>পণ্য</h1><div class="inline-actions"><a href="/admin/products/images" class="btn"><Icon name="image" size="sm" /> একসাথে ছবি</a> <a href="/admin/products/new" class="btn btn-primary">+ নতুন পণ্য</a></div></div>
     {samples && samples.count > 0 && (
@@ -758,6 +769,83 @@ export const ProductsPage = ({ products, categories, samples, prodBase = "/p/" }
         <span class="muted">{bn(products.filter((x) => x.is_active).length)}টা চালু · {bn(products.length)}টা মোট</span>
       </div>
     )}
+    {/* ল্যাপটপ: টেবিল — একসাথে বাছাই, সুইচ, সাজানো; মোবাইলে নিচের কার্ড */}
+    <form method="post" action="/admin/products/bulk" class="ptable-wrap" data-pbulk>
+      <div class="ptable-bulk" hidden data-pbulk-bar>
+        <b data-pbulk-count>০টা বাছাই</b>
+        <button name="action" value="on" class="btn btn-sm btn-outline">চালু করুন</button>
+        <button name="action" value="off" class="btn btn-sm btn-outline">বন্ধ করুন</button>
+        <button name="action" value="home_on" class="btn btn-sm btn-outline">হোমে দেখান</button>
+        <button name="action" value="home_off" class="btn btn-sm btn-outline">হোম থেকে সরান</button>
+      </div>
+      <table class="ptable">
+        <thead>
+          <tr>
+            <th class="pt-check"><input type="checkbox" data-pbulk-all aria-label="সব বাছুন" /></th>
+            <th>পণ্য</th>
+            <th>ক্যাটাগরি</th>
+            <th class="pt-num"><SortLink label="দাম" k="price" sort={sort} /></th>
+            <th><SortLink label="স্টক" k="stock" sort={sort} /></th>
+            <th>অবস্থা</th>
+            <th><SortLink label="যোগ হয়েছে" k="date" sort={sort} /></th>
+            <th class="pt-act">কাজ</th>
+          </tr>
+        </thead>
+        <tbody>
+          {products.map((p) => {
+            const cat = categories.find((c) => c.id === p.category_id);
+            const off = p.compare_price && p.compare_price > p.price ? Math.round((1 - p.price / p.compare_price) * 100) : 0;
+            const vc = p.variant_count ?? 0;
+            return (
+              <tr class={p.is_active ? "" : "off"} data-name={p.name.toLowerCase()}>
+                <td class="pt-check"><input type="checkbox" name="ids" value={String(p.id)} data-pbulk-one aria-label={`${p.name} বাছুন`} /></td>
+                <td>
+                  <div class="pt-prod">
+                    <a href={`/admin/products/${p.id}/edit`} class="pt-img">
+                      {p.image ? <img src={imageUrl(p.image)} width="52" height="52" alt="" loading="lazy" /> : <Icon name="package" size="sm" />}
+                      <i class={`pt-dot ${p.is_active ? "on" : ""}`} title={p.is_active ? "চালু" : "বন্ধ"} />
+                    </a>
+                    <div class="pt-name">
+                      {(p.free_delivery === 1 || p.show_on_home === 1) && (
+                        <span class="pt-tags">{p.free_delivery === 1 && <span class="pt-tag green">ফ্রি ডেলিভারি</span>}{p.show_on_home === 1 && <span class="pt-tag">হোমে</span>}</span>
+                      )}
+                      <a href={`/admin/products/${p.id}/edit`}>{p.name}</a>
+                      <small>{[p.sku ? `SKU: ${p.sku}` : "", vc > 0 ? `${bn(vc)}টা ভ্যারিয়েন্ট` : "ভ্যারিয়েন্ট নেই"].filter(Boolean).join(" · ")}</small>
+                    </div>
+                  </div>
+                </td>
+                <td class="pt-muted">{cat ? categoryLabel(categories, cat) : "ক্যাটাগরি নেই"}</td>
+                <td class="pt-num">
+                  <b>{taka(p.price)}</b>
+                  {off > 0 && <small class="pt-was"><del>{taka(p.compare_price!)}</del> <span>-{bn(off)}%</span></small>}
+                </td>
+                <td>{p.track_stock === 1
+                  ? (p.stock ?? 0) <= 0 ? <span class="pill pill-bad">শেষ</span> : <span class={`pill ${(p.stock ?? 0) <= (p.low_stock ?? 5) ? "pill-warn" : ""}`}>{bn(p.stock ?? 0)}টা</span>
+                  : <span class="pt-muted">গোনা হয় না</span>}</td>
+                <td>
+                  <label class="psw" title="চালু/বন্ধ">
+                    <input type="checkbox" checked={p.is_active === 1} data-ptoggle={String(p.id)} aria-label={`${p.name} চালু/বন্ধ`} />
+                    <span class="psw-track" /><span class="psw-label">{p.is_active ? "চালু" : "বন্ধ"}</span>
+                  </label>
+                </td>
+                <td class="pt-muted pt-date">{dateBn(p.created_at)}</td>
+                <td class="pt-act">
+                  <a href={`/admin/products/${p.id}/edit`} class="pt-icon" title="এডিট" aria-label="এডিট"><Icon name="pencil" size="sm" /></a>
+                  <button type="submit" formaction={`/admin/products/${p.id}/duplicate`} class="pt-icon" title="কপি বানান" aria-label="কপি বানান" data-confirm="এই পণ্যের একটা কপি বানাবেন? কপিটা বন্ধ অবস্থায় থাকবে।"><Icon name="copy" size="sm" /></button>
+                  <details class="pt-more">
+                    <summary class="pt-icon" title="আরও" aria-label="আরও"><Icon name="more-horizontal" size="sm" /></summary>
+                    <div class="pt-menu">
+                      <a href={`/admin/products/${p.id}/landing`}>ল্যান্ডিং পেজ</a>
+                      <a href={shopLink(`${prodBase}${p.slug}`)} target="_blank" rel="noopener">দোকানে দেখুন</a>
+                    </div>
+                  </details>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </form>
     <ul class="plist">
       {products.map((p) => {
         const cat = categories.find((c) => c.id === p.category_id);

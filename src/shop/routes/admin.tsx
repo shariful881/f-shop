@@ -1624,11 +1624,18 @@ async function allCategories(db: D1Database) {
   return (await db.prepare("SELECT id, name, sort_order, parent_id, title, image, description FROM categories ORDER BY sort_order, id").all<Category>()).results;
 }
 
+// পণ্য তালিকার সাজানো (ল্যাপটপের টেবিলে কলামে চাপলে)
+const PRODUCT_SORT: Record<string, string> = {
+  price_asc: "price ASC, id DESC", price_desc: "price DESC, id DESC",
+  stock_asc: "track_stock DESC, stock ASC, id DESC", stock_desc: "track_stock DESC, stock DESC, id DESC",
+  new: "id DESC", old: "id ASC",
+};
 admin.get("/products", async (c) => {
-  const { results } = await c.env.DB.prepare("SELECT * FROM products ORDER BY is_active DESC, category_id, sort_order, id").all<Product>();
+  const sort = PRODUCT_SORT[c.req.query("sort") || ""] ? c.req.query("sort")! : "";
+  const { results } = await c.env.DB.prepare(`SELECT p.*, (SELECT COUNT(*) FROM product_variants v WHERE v.product_id = p.id) AS variant_count FROM products p ORDER BY ${sort ? PRODUCT_SORT[sort] : "is_active DESC, category_id, sort_order, id"}`).all<Product & { variant_count: number }>();
   const sample = await c.env.DB.prepare(`SELECT COUNT(*) n FROM products WHERE ${SAMPLE_SLUG_SQL}`).first<{ n: number }>();
   return render(c, "পণ্য", "products", <ProductsPage products={results} categories={await allCategories(c.env.DB)} samples={{ count: sample?.n ?? 0, own: results.length - (sample?.n ?? 0) }}
-    prodBase={isWholesale(c.var.settings) ? "/product/" : customMetaOf(c.var.settings)?.catalog ? "/" : "/p/"} />);
+    prodBase={isWholesale(c.var.settings) ? "/product/" : customMetaOf(c.var.settings)?.catalog ? "/" : "/p/"} sort={sort} />);
 });
 
 /** নমুনা পণ্য সব একসাথে মোছা — অর্ডার হওয়া নমুনা থাকে (বন্ধ করা হয়), দোকানদারের নিজের পণ্যে হাত দেয় না */
@@ -1861,8 +1868,43 @@ admin.post("/products/:id{[0-9]+}/variants", async (c) => {
 });
 
 admin.post("/products/:id{[0-9]+}/toggle", async (c) => {
-  await c.env.DB.prepare("UPDATE products SET is_active = 1 - is_active, updated_at = datetime('now') WHERE id = ?").bind(toInt(c.req.param("id"))).run();
+  const r = await c.env.DB.prepare("UPDATE products SET is_active = 1 - is_active, updated_at = datetime('now') WHERE id = ? RETURNING is_active").bind(toInt(c.req.param("id"))).first<{ is_active: number }>();
+  // টেবিলের সুইচ: পাতা রিলোড ছাড়া
+  if ((c.req.header("accept") || "").includes("application/json")) return c.json({ ok: !!r, active: r?.is_active === 1 });
   flash(c, "ok", "পণ্যের অবস্থা বদলেছে।");
+  return c.redirect("/admin/products", 303);
+});
+
+/** পণ্যের হুবহু কপি (ভ্যারিয়েন্টসহ) — বন্ধ অবস্থায়, নামে "(কপি)"; তারপর এডিটের পাতায় */
+admin.post("/products/:id{[0-9]+}/duplicate", async (c) => {
+  const db = c.env.DB;
+  const id = toInt(c.req.param("id"));
+  const src = await db.prepare("SELECT name, slug FROM products WHERE id = ?").bind(id).first<{ name: string; slug: string }>();
+  if (!src) return c.redirect("/admin/products", 303);
+  const cols = ((await db.prepare("PRAGMA table_info(products)").all<{ name: string }>()).results ?? []).map((x) => x.name)
+    .filter((n) => !["id", "name", "slug", "is_active", "created_at", "updated_at", "sku", "barcode", "stock"].includes(n));
+  let slug = `${src.slug.slice(0, 90)}-copy`;
+  for (let n = 2; await db.prepare("SELECT 1 FROM products WHERE slug = ?").bind(slug).first(); n++) slug = `${src.slug.slice(0, 90)}-copy-${n}`;
+  const name = `${src.name.slice(0, 190)} (কপি)`;
+  const r = await db.prepare(`INSERT INTO products (name, slug, is_active, ${cols.join(", ")}) SELECT ?, ?, 0, ${cols.join(", ")} FROM products WHERE id = ? RETURNING id`)
+    .bind(name, slug, id).first<{ id: number }>();
+  if (!r) return c.redirect("/admin/products", 303);
+  const vcols = ((await db.prepare("PRAGMA table_info(product_variants)").all<{ name: string }>()).results ?? []).map((x) => x.name)
+    .filter((n) => !["id", "product_id", "stock", "sku", "created_at", "updated_at"].includes(n));
+  await db.prepare(`INSERT INTO product_variants (product_id, ${vcols.join(", ")}) SELECT ?, ${vcols.join(", ")} FROM product_variants WHERE product_id = ? ORDER BY sort_order, id`).bind(r.id, id).run();
+  flash(c, "ok", "পণ্যের কপি তৈরি হয়েছে (বন্ধ অবস্থায়)। নাম, ছবি বা দাম বদলে চালু করুন।");
+  return c.redirect(`/admin/products/${r.id}/edit`, 303);
+});
+
+/** একসাথে কয়েকটা পণ্য: চালু / বন্ধ / হোমে দেখানো / হোম থেকে সরানো */
+admin.post("/products/bulk", async (c) => {
+  const b = await c.req.parseBody({ all: true });
+  const ids = (Array.isArray(b.ids) ? b.ids : [b.ids]).map((x) => toInt(String(x ?? ""))).filter((n) => n > 0).slice(0, 500);
+  const set: Record<string, string> = { on: "is_active = 1", off: "is_active = 0", home_on: "show_on_home = 1", home_off: "show_on_home = 0" };
+  const act = String(b.action ?? "");
+  if (!ids.length || !set[act]) { flash(c, "error", "আগে পণ্য বাছাই করুন।"); return c.redirect("/admin/products", 303); }
+  await c.env.DB.prepare(`UPDATE products SET ${set[act]}, updated_at = datetime('now') WHERE id IN (${ids.map(() => "?").join(",")})`).bind(...ids).run();
+  flash(c, "ok", `${bn(ids.length)}টা পণ্যে বদল হয়েছে।`);
   return c.redirect("/admin/products", 303);
 });
 

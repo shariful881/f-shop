@@ -641,5 +641,40 @@ document.addEventListener("click", function (e) {
 document.addEventListener("input", (e) => {
   if (!e.target.matches || !e.target.matches("[data-plist-q]")) return;
   const v = e.target.value.trim().toLowerCase();
-  document.querySelectorAll(".plist-item").forEach((li) => { li.hidden = !!v && (li.getAttribute("data-name") || "").indexOf(v) < 0; });
+  document.querySelectorAll(".plist-item, .ptable tbody tr").forEach((li) => { li.hidden = !!v && (li.getAttribute("data-name") || "").indexOf(v) < 0; });
+});
+
+// পণ্যের টেবিল: একসাথে বাছাই
+function pbulkSync() {
+  const bar = document.querySelector("[data-pbulk-bar]");
+  if (!bar) return;
+  const n = document.querySelectorAll("[data-pbulk-one]:checked").length;
+  bar.hidden = n === 0;
+  const bnum = String(n).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[d]);
+  const c = bar.querySelector("[data-pbulk-count]");
+  if (c) c.textContent = bnum + "টা বাছাই";
+}
+document.addEventListener("change", (e) => {
+  const t = e.target;
+  if (!t.matches) return;
+  if (t.matches("[data-pbulk-all]")) {
+    document.querySelectorAll("[data-pbulk-one]").forEach((x) => { if (!x.closest("tr").hidden) x.checked = t.checked; });
+    pbulkSync();
+  } else if (t.matches("[data-pbulk-one]")) pbulkSync();
+  else if (t.matches("[data-ptoggle]")) {
+    // চালু/বন্ধ সুইচ — পাতা রিলোড ছাড়া
+    const row = t.closest("tr");
+    const label = t.parentNode.querySelector(".psw-label");
+    t.disabled = true;
+    fetch("/admin/products/" + t.getAttribute("data-ptoggle") + "/toggle", { method: "POST", headers: { accept: "application/json" }, credentials: "same-origin" })
+      .then((r) => r.json())
+      .then((j) => {
+        if (!j.ok) throw new Error();
+        t.checked = j.active;
+        if (label) label.textContent = j.active ? "চালু" : "বন্ধ";
+        if (row) { row.classList.toggle("off", !j.active); const dot = row.querySelector(".pt-dot"); if (dot) dot.classList.toggle("on", j.active); }
+      })
+      .catch(() => { t.checked = !t.checked; alert("বদলানো যায়নি, আবার চেষ্টা করুন।"); })
+      .finally(() => { t.disabled = false; });
+  }
 });

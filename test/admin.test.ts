@@ -264,3 +264,37 @@ describe("পণ্য তালিকা (কার্ড)", () => {
     expect(act).toMatch(/\/p\//);
   });
 });
+
+describe("পণ্যের টেবিল: সুইচ, কপি, একসাথে বদল, সাজানো", () => {
+  it("সুইচে চালু/বন্ধ JSON-এ", async () => {
+    const a = await adminBrowser();
+    const r = await a.post("/admin/products/1/toggle", {}, { accept: "application/json" });
+    expect(await r.json()).toEqual({ ok: true, active: false });
+    expect((await DB.prepare("SELECT is_active FROM products WHERE id = 1").first<{ is_active: number }>())!.is_active).toBe(0);
+  });
+
+  it("কপি: বন্ধ অবস্থায়, নতুন slug, ভ্যারিয়েন্টসহ", async () => {
+    const a = await adminBrowser();
+    await DB.prepare("INSERT INTO product_variants (product_id, label, price, sort_order, active) VALUES (1, 'লাল', 500, 0, 1)").run();
+    const src = (await DB.prepare("SELECT name, slug, price FROM products WHERE id = 1").first<{ name: string; slug: string; price: number }>())!;
+    const r = await a.post("/admin/products/1/duplicate", {});
+    expect(r.status).toBe(303);
+    const copy = (await DB.prepare("SELECT * FROM products ORDER BY id DESC LIMIT 1").first<any>())!;
+    expect(r.headers.get("location")).toBe(`/admin/products/${copy.id}/edit`);
+    expect(copy).toMatchObject({ name: `${src.name} (কপি)`, slug: `${src.slug}-copy`, price: src.price, is_active: 0 });
+    expect((await DB.prepare("SELECT COUNT(*) n FROM product_variants WHERE product_id = ?").bind(copy.id).first<{ n: number }>())!.n).toBe(1);
+    await a.post("/admin/products/1/duplicate", {});
+    expect((await DB.prepare("SELECT slug FROM products ORDER BY id DESC LIMIT 1").first<{ slug: string }>())!.slug).toBe(`${src.slug}-copy-2`);
+  });
+
+  it("একসাথে বন্ধ; দাম অনুযায়ী সাজানো", async () => {
+    const a = await adminBrowser();
+    const ids = (await DB.prepare("SELECT id FROM products ORDER BY id LIMIT 2").all<{ id: number }>()).results.map((x) => x.id);
+    const body = new URLSearchParams([["action", "off"], ...ids.map((id) => ["ids", String(id)])]);
+    await a.fetch("/admin/products/bulk", { method: "POST", body });
+    expect((await DB.prepare(`SELECT SUM(is_active) n FROM products WHERE id IN (${ids.join(",")})`).first<{ n: number }>())!.n).toBe(0);
+    const html = await (await a.get("/admin/products?sort=price_desc")).text();
+    expect(html).toContain('class="ptable"');
+    expect(html).toContain("sort=price_asc");
+  });
+});

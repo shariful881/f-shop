@@ -16,6 +16,7 @@ export type Product = {
   show_on_home: number;
   /** 1 = এই পণ্যে ডেলিভারি চার্জ ফ্রি (অর্ডারের সব পণ্য ফ্রি হলে তবেই ৳০) */
   free_delivery?: number;
+  created_at?: string;
   sort_order: number;
   options_json?: string | null;
   landing_json?: string | null;
