@@ -778,6 +778,7 @@ export const ProductsPage = ({ products, categories, samples, prodBase = "/p/" }
                   ? (p.stock ?? 0) <= 0 ? <span class="pill pill-bad">স্টক শেষ</span> : <span class={`pill ${(p.stock ?? 0) <= (p.low_stock ?? 5) ? "pill-warn" : ""}`}>স্টক {bn(p.stock ?? 0)}</span>
                   : null}
                 {p.show_on_home ? <span class="pill">হোমে</span> : null}
+                {p.free_delivery === 1 ? <span class="pill pill-ok">ফ্রি ডেলিভারি</span> : null}
                 {cat && <span class="plist-cat">{categoryLabel(categories, cat)}</span>}
               </div>
             </div>
@@ -880,6 +881,8 @@ export const ProductFormPage = (p: { product?: Partial<Product>; categories: Cat
             <h2>অবস্থা</h2>
             <label class="set-check"><input type="checkbox" name="is_active" value="1" checked={v.is_active !== 0} /> চালু (দোকানে দেখা যাবে)</label>
             <label class="set-check"><input type="checkbox" name="show_on_home" value="1" checked={v.show_on_home !== 0} /> হোম পেজে দেখাবে</label>
+            <label class="set-check"><input type="checkbox" name="free_delivery" value="1" checked={v.free_delivery === 1} /> এই পণ্যে ডেলিভারি চার্জ ফ্রি</label>
+            <small class="muted">অর্ডারের সব পণ্য ফ্রি ডেলিভারির হলে চার্জ ৳০; সাথে অন্য পণ্য থাকলে সাধারণ চার্জ।</small>
           </section>
           <section class="sa-card pf-card">
             <h2>ছবি</h2>

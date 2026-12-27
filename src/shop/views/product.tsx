@@ -67,7 +67,7 @@ export const ProductPage = (p: { p: Product; images: string[]; variants: Variant
             {prod.compare_price && prod.compare_price > prod.price && <del class="compare">{taka(prod.compare_price)}</del>}
             {off > 0 && <span class="badge inline">{bn(off)}% ছাড়</span>}
           </div>
-          {cfg.free_tag === "1" && freeMin > 0 && prod.price >= freeMin && <p class="pp-free">🚚 এই পণ্যে ডেলিভারি ফ্রি</p>}
+          {(prod.free_delivery === 1 || (cfg.free_tag === "1" && freeMin > 0 && prod.price >= freeMin)) && <p class="pp-free">🚚 এই পণ্যে ডেলিভারি ফ্রি</p>}
           {prod.short_desc && <p class="pp-short">{prod.short_desc}</p>}
           {features.length > 0 && <ul class="pp-features">{features.map((f) => <li>{f}</li>)}</ul>}
           {(prod.brand || prod.sku) && (
@@ -100,9 +100,9 @@ export const ProductPage = (p: { p: Product; images: string[]; variants: Variant
 
           {cfg.pd_delivery_info === "1" && (
             <ul class="pp-delivery">
-              <li><span>🚚 ঢাকার ভিতরে</span><b>{taka(deliveryCharge(s, "inside"))}{s.delivery_time_inside ? ` · ${s.delivery_time_inside}` : ""}</b></li>
-              <li><span>📦 ঢাকার বাইরে</span><b>{taka(deliveryCharge(s, "outside"))}{s.delivery_time_outside ? ` · ${s.delivery_time_outside}` : ""}</b></li>
-              {freeMin > 0 && <li><span>🎁 ফ্রি ডেলিভারি</span><b>{taka(freeMin)} বা তার বেশি অর্ডারে</b></li>}
+              <li><span>🚚 ঢাকার ভিতরে</span><b>{prod.free_delivery === 1 ? "ফ্রি" : taka(deliveryCharge(s, "inside"))}{s.delivery_time_inside ? ` · ${s.delivery_time_inside}` : ""}</b></li>
+              <li><span>📦 ঢাকার বাইরে</span><b>{prod.free_delivery === 1 ? "ফ্রি" : taka(deliveryCharge(s, "outside"))}{s.delivery_time_outside ? ` · ${s.delivery_time_outside}` : ""}</b></li>
+              {freeMin > 0 && prod.free_delivery !== 1 && <li><span>🎁 ফ্রি ডেলিভারি</span><b>{taka(freeMin)} বা তার বেশি অর্ডারে</b></li>}
               <li><span>💵 পেমেন্ট</span><b>ক্যাশ অন ডেলিভারি</b></li>
             </ul>
           )}

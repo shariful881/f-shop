@@ -66,8 +66,9 @@ export async function saveSettings(db: D1Database, values: Partial<Settings>) {
   if (stmts.length) await db.batch(stmts);
 }
 
-/** ডেলিভারি চার্জ — নির্দিষ্ট টাকার বেশি অর্ডারে (সেট করা থাকলে) ফ্রি */
-export function deliveryCharge(s: Settings, area: string, subtotal?: number): number {
+/** ডেলিভারি চার্জ — নির্দিষ্ট টাকার বেশি অর্ডারে (সেট করা থাকলে) ফ্রি; সব পণ্য "ফ্রি ডেলিভারি" হলেও ফ্রি */
+export function deliveryCharge(s: Settings, area: string, subtotal?: number, freeItems?: boolean): number {
+  if (freeItems) return 0;
   const free = freeDeliveryMin(s);
   if (free > 0 && subtotal !== undefined && subtotal >= free) return 0;
   const v = area === "inside" ? s.delivery_inside : s.delivery_outside;

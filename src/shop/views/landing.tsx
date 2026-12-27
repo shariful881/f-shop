@@ -225,7 +225,7 @@ export const BuiltLanding = (p: { p: Product; landing: Landing; variants: Varian
               <div><strong>{prod.name}</strong><br />{taka(prod.price)}</div>
             </div>
             {p.closed ? <div class="alert alert-error">{p.closed}</div> : (
-              <OrderForm settings={p.settings} subtotal={prod.price} basePrice={prod.price} productId={prod.id} source="landing" form={p.form} variants={p.variants} variantStyle={p.cfg?.pd_variant_style} />
+              <OrderForm settings={p.settings} subtotal={prod.price} basePrice={prod.price} productId={prod.id} source="landing" form={p.form} variants={p.variants} variantStyle={p.cfg?.pd_variant_style} freeDelivery={prod.free_delivery === 1} />
             )}
           </section>
         );

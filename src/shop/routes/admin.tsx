@@ -68,7 +68,7 @@ import { BackupPage, type StorageStats } from "../views/backup";
 import { UiKitPage } from "../views/ui";
 import { IncompletePage } from "../views/incomplete";
 import { draftItems, INCOMPLETE_TABS, incompleteCounts, listIncomplete, markConverted, type IncompleteRow, type IncompleteTab } from "../lib/incomplete";
-import { cartLines } from "../lib/products";
+import { allFreeDelivery, cartLines } from "../lib/products";
 import { createOrder, orderPrefix } from "../lib/orders";
 import { deliveryCharge, freeDeliveryMin } from "../lib/settings";
 import { editValuesFrom, EDIT_ADD_ROWS, IncompleteConvertPage, OrderEditPage, type OrderEditValues } from "../views/order-edit";
@@ -660,7 +660,7 @@ admin.post("/orders/new", async (c) => {
   }
 
   const sub = lines.reduce((t, l) => t + l.price * (l.qty ?? 1), 0);
-  const del = values.delivery.trim() !== "" ? Math.min(100000, Math.max(0, toInt(values.delivery, 0))) : deliveryCharge(s, v.area, sub);
+  const del = values.delivery.trim() !== "" ? Math.min(100000, Math.max(0, toInt(values.delivery, 0))) : deliveryCharge(s, v.area, sub, allFreeDelivery(lines));
   const discount = Math.min(sub + del, Math.max(0, toInt(values.discount, 0)));
   const order = await createOrder(db, {
     name: values.name, phone: v.phone, address: values.address, area: v.area, note: values.note,
@@ -785,7 +785,7 @@ admin.post("/incomplete/:id{[0-9]+}/convert", async (c) => {
   const v = validateOrderInput({ name: values.name, phone: row.phone, address: values.address, area: values.area, note: values.note });
   if (!v.ok) return fail("নিচের ভুলগুলো ঠিক করুন।", v.errors);
   const sub = lines.reduce((t, l) => t + l.price * (l.qty ?? 1), 0);
-  const del = values.delivery.trim() !== "" ? Math.min(100000, Math.max(0, toInt(values.delivery, 0))) : deliveryCharge(s, v.area, sub);
+  const del = values.delivery.trim() !== "" ? Math.min(100000, Math.max(0, toInt(values.delivery, 0))) : deliveryCharge(s, v.area, sub, allFreeDelivery(lines));
   const discount = Math.min(sub + del, Math.max(0, toInt(values.discount || "0", 0)));
   const order = await createOrder(db, {
     name: values.name, phone: v.phone, address: values.address, area: v.area, note: values.note,
@@ -1730,6 +1730,7 @@ async function saveProduct(c: Ctx, id: number | null) {
     meta_description: str(body.meta_description, 300) || null,
     is_active: body.is_active ? 1 : 0,
     show_on_home: body.show_on_home ? 1 : 0,
+    free_delivery: body.free_delivery ? 1 : 0,
     // ক্রম ফর্মে আর নেই (মোঃ: দরকার নেই) — আগেরটা থাকে, নতুন পণ্যে ০
     sort_order: "sort_order" in body ? toInt(body.sort_order) : existing?.sort_order ?? 0,
     options_json: null as string | null,
@@ -1809,21 +1810,21 @@ async function saveProduct(c: Ctx, id: number | null) {
   const droppedGallery = oldGallery.filter((k) => !gallery.includes(k) && k !== imageKey);
 
   const cols = [v.category_id, v.name, v.slug, v.price, v.compare_price, imageKey, v.headline, v.short_desc, v.details_html, v.youtube_url, v.is_active, v.show_on_home, v.sort_order, v.options_json, v.meta_title, v.meta_description, v.track_stock, v.low_stock, v.cost_price,
-    v.sku, v.barcode, v.brand, galleryJson, v.features, v.stock_status];
+    v.sku, v.barcode, v.brand, galleryJson, v.features, v.stock_status, v.free_delivery];
   let productId = id;
   if (id) {
     await db.prepare(
       `UPDATE products SET category_id=?, name=?, slug=?, price=?, compare_price=?, image=?, headline=?, short_desc=?, details_html=?,
          youtube_url=?, is_active=?, show_on_home=?, sort_order=?, options_json=?, meta_title=?, meta_description=?, track_stock=?, low_stock=?, cost_price=?,
-         sku=?, barcode=?, brand=?, gallery_json=?, features=?, stock_status=?, updated_at=datetime('now') WHERE id=?`,
+         sku=?, barcode=?, brand=?, gallery_json=?, features=?, stock_status=?, free_delivery=?, updated_at=datetime('now') WHERE id=?`,
     ).bind(...cols, id).run();
     const moves = slugChangeStatements(db, id, existing!.slug, v.slug);
     if (moves.length) await db.batch(moves);
   } else {
     const r = await db.prepare(
       `INSERT INTO products (category_id, name, slug, price, compare_price, image, headline, short_desc, details_html, youtube_url, is_active, show_on_home, sort_order, options_json, meta_title, meta_description, track_stock, low_stock, cost_price,
-         sku, barcode, brand, gallery_json, features, stock_status)
-       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) RETURNING id`,
+         sku, barcode, brand, gallery_json, features, stock_status, free_delivery)
+       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) RETURNING id`,
     ).bind(...cols).first<{ id: number }>();
     productId = r!.id;
     await db.prepare("DELETE FROM slug_redirects WHERE old_slug = ?").bind(v.slug).run();

@@ -6,7 +6,7 @@ import { bn, dhakaTime, enNum, imageUrl, taka } from "../lib/format";
 import { sanitizeHtml } from "../lib/sanitize";
 import { AREA_LABEL, type Order, type OrderItem } from "../lib/orders";
 import { deliveryCharge, type Settings } from "../lib/settings";
-import { parseOptions, type Category, type Product } from "../lib/products";
+import { allFreeDelivery, parseOptions, type Category, type Product } from "../lib/products";
 import { cartTotals, colorInfo, MAX_LINE_QTY, NO_RULE, SHOP_TYPES, unitPrice, type Buyer, type CartGroup, type Rule, type SheetBlock } from "../lib/wholesale";
 import { soldOut } from "../lib/stock";
 import { ASSET_VERSION } from "./layout";
@@ -279,7 +279,8 @@ export const CartView = ({ groups, minOrder }: { groups: CartGroup[]; minOrder: 
 
 export const CheckoutView = (o: FormProps & { buyer: Buyer; groups: CartGroup[]; s: Settings; closed?: string }) => {
   const t = cartTotals(o.groups);
-  const charge = { inside: deliveryCharge(o.s, "inside", t.subtotal), outside: deliveryCharge(o.s, "outside", t.subtotal) };
+  const fd = allFreeDelivery(o.groups.map((g) => g.p));
+  const charge = { inside: deliveryCharge(o.s, "inside", t.subtotal, fd), outside: deliveryCharge(o.s, "outside", t.subtotal, fd) };
   return (
     <div class="fx-wrap fx-page">
       <h1>অর্ডার নিশ্চিত করুন</h1>

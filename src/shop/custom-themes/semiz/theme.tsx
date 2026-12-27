@@ -545,8 +545,9 @@ const Landing = ({ p, variants = [], settings: s, form, closed, cfg, reviews }: 
   const off = discountPercent(p.price, p.compare_price);
   const split = splitVariants(variants.map((v) => v.label));
   const order = split && variants[0] && split.colors.includes(variants[0].label.split(" / ")[0]!.trim()) ? "cs" : "sc";
-  const inside = deliveryCharge(s, "inside");
-  const outside = deliveryCharge(s, "outside");
+  const fd = p.free_delivery === 1;
+  const inside = deliveryCharge(s, "inside", undefined, fd);
+  const outside = deliveryCharge(s, "outside", undefined, fd);
   const kit = kitFor(p.slug);
   const Price = () => (
     <div class="sz-price">
@@ -640,7 +641,7 @@ const Landing = ({ p, variants = [], settings: s, form, closed, cfg, reviews }: 
                     <p class="sz-pick-msg" data-sz-msg aria-live="polite"></p>
                   </div>
                 )}
-                <OrderForm settings={s} subtotal={p.price} basePrice={p.price} productId={p.id} source="landing" form={form} variants={variants} variantStyle={cfg?.pd_variant_style} />
+                <OrderForm settings={s} subtotal={p.price} basePrice={p.price} productId={p.id} source="landing" form={form} variants={variants} variantStyle={cfg?.pd_variant_style} freeDelivery={p.free_delivery === 1} />
               </>
             )}
           </div>
@@ -648,8 +649,8 @@ const Landing = ({ p, variants = [], settings: s, form, closed, cfg, reviews }: 
             <h3><Ico n="lock" />{T.privacyTitle}</h3>
             <ul>{T.privacy.map((x) => <li><Ico n="check" />{x}</li>)}</ul>
             <div class="sz-deliv">
-              <div><span>ঢাকার ভিতরে</span><b>{taka(inside)}</b></div>
-              <div><span>ঢাকার বাইরে</span><b>{taka(outside)}</b></div>
+              <div><span>ঢাকার ভিতরে</span><b>{fd ? "ফ্রি" : taka(inside)}</b></div>
+              <div><span>ঢাকার বাইরে</span><b>{fd ? "ফ্রি" : taka(outside)}</b></div>
             </div>
           </aside>
         </div>

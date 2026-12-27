@@ -9,7 +9,7 @@ import type { Child } from "hono/jsx";
 import type { AppEnv, Ctx } from "../env";
 import { customThemeOf } from "../custom-themes";
 import { themeConfig } from "../lib/theme-config";
-import { homeSections, parseGallery, parseOptions, productVariants, redirectedSlug, activeProductBySlug, withChildren, type Category, type Product } from "../lib/products";
+import { allFreeDelivery, homeSections, parseGallery, parseOptions, productVariants, redirectedSlug, activeProductBySlug, withChildren, type Category, type Product } from "../lib/products";
 import { variantsForSale } from "../lib/stock";
 import { sanitizeHtml } from "../lib/sanitize";
 import { clientIp, isHttps, publicUrl, str, toInt } from "../lib/http";
@@ -295,7 +295,7 @@ wholesale.post("/order", on(async (c) => {
     if (!guard.ok) return fail(guard.message);
 
     const lines = orderLines(groups);
-    const delivery = deliveryCharge(s, v.area, subtotal);
+    const delivery = deliveryCharge(s, v.area, subtotal, allFreeDelivery(groups.map((g) => g.p)));
     const order = await createOrder(db, {
       name: values.name, phone: v.phone, address: values.address, area: v.area, note: values.note, deliveryCharge: delivery,
       deviceId: c.var.deviceId ?? null, ip: clientIp(c), userAgent: (c.req.header("user-agent") || "").slice(0, 500), fbp: c.var.fbp ?? null, fbc: c.var.fbc ?? null,

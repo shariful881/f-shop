@@ -14,6 +14,8 @@ export type Product = {
   youtube_url: string | null;
   is_active: number;
   show_on_home: number;
+  /** 1 = এই পণ্যে ডেলিভারি চার্জ ফ্রি (অর্ডারের সব পণ্য ফ্রি হলে তবেই ৳০) */
+  free_delivery?: number;
   sort_order: number;
   options_json?: string | null;
   landing_json?: string | null;
@@ -212,3 +214,6 @@ export function parseGallery(json: string | null | undefined): string[] {
 /** মূল বৈশিষ্ট্য — প্রতি লাইনে একটা */
 export const parseFeatures = (s: string | null | undefined): string[] =>
   (s || "").split(/\r?\n/).map((x) => x.replace(/^[\s•\-*✓✔]+/, "").trim()).filter(Boolean).slice(0, 20);
+
+/** অর্ডারের সব পণ্য "ফ্রি ডেলিভারি" হলে true — একটাও চার্জের পণ্য থাকলে সাধারণ চার্জ */
+export const allFreeDelivery = (lines: { free_delivery?: number | null }[]) => lines.length > 0 && lines.every((l) => l.free_delivery === 1);

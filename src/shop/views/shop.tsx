@@ -1,4 +1,4 @@
-import { linesSubtotal, type HomeSection, type Product, type Variant } from "../lib/products";
+import { allFreeDelivery, linesSubtotal, type HomeSection, type Product, type Variant } from "../lib/products";
 import type { Settings } from "../lib/settings";
 import type { Order, OrderItem } from "../lib/orders";
 import { AREA_LABEL } from "../lib/orders";
@@ -34,7 +34,7 @@ export const BaseProductCard = ({ p, cfg }: { p: Product; cfg?: Cfg }) => {
       <a href={href} class="card-img">
         <img src={imageUrl(p.image)} alt={p.name} loading="lazy" width="400" height="400" />
         {off > 0 && fmt !== "off" && <span class="badge">{fmt === "minus" ? `-${bn(off)}%` : `${bn(off)}% ছাড়`}</span>}
-        {cfg?.free_tag === "1" && +(cfg._free_min || 0) > 0 && p.price >= +(cfg._free_min || 0) && <span class="free-tag">ফ্রি ডেলিভারি</span>}
+        {(p.free_delivery === 1 || (cfg?.free_tag === "1" && +(cfg._free_min || 0) > 0 && p.price >= +(cfg._free_min || 0))) && <span class="free-tag">ফ্রি ডেলিভারি</span>}
         {out && <span class="sold-out-tag">স্টক নেই</span>}
       </a>
       <div class="card-body">
@@ -151,15 +151,17 @@ export const OrderForm = (p: {
   variants?: Variant[];
   basePrice?: number;
   variantStyle?: string;
+  /** সব পণ্য "ফ্রি ডেলিভারি" — চার্জ ৳০ */
+  freeDelivery?: boolean;
 }) => {
   const v = p.form?.values ?? {};
   const e = p.form?.errors ?? {};
   const s0 = p.settings;
   const defArea = s0.default_area === "outside" ? "outside" : s0.default_area === "none" ? "" : "inside";
   const area = v.area === "outside" || v.area === "inside" ? v.area : defArea;
-  const inside = deliveryCharge(p.settings, "inside");
-  const outside = deliveryCharge(p.settings, "outside");
-  const freeMin = freeDeliveryMin(p.settings);
+  const inside = deliveryCharge(p.settings, "inside", undefined, p.freeDelivery);
+  const outside = deliveryCharge(p.settings, "outside", undefined, p.freeDelivery);
+  const freeMin = p.freeDelivery ? 0 : freeDeliveryMin(p.settings);
   const isFree = freeMin > 0 && p.subtotal >= freeMin;
   const s = p.settings;
   return (
@@ -169,6 +171,7 @@ export const OrderForm = (p: {
       data-draft={s.incomplete_capture !== "0" && s.demo_mode !== "1" ? "1" : undefined} novalidate>
       {s.order_form_title && <h3 class="order-form-title">{s.order_form_title}</h3>}
       {p.form?.alert && <div class="alert alert-error" role="alert">{p.form.alert}{p.form.contact && <ContactButtons c={p.form.contact} />}</div>}
+      {p.freeDelivery && <p class="free-delivery-note">🚚 এই পণ্যে ডেলিভারি চার্জ ফ্রি — সারা বাংলাদেশে!</p>}
       {freeMin > 0 && <p class="free-delivery-note" data-free-note>🚚 {taka(freeMin)} বা তার বেশি অর্ডারে ডেলিভারি ফ্রি!</p>}
       <input type="hidden" name="source" value={p.source} />
       {p.productId && <input type="hidden" name="product_id" value={String(p.productId)} />}
@@ -310,7 +313,7 @@ const LandingBody = ({ p, variants = [], settings, form, closed, cfg }: { p: Pro
             <img src={imageUrl(p.image)} alt="" width="64" height="64" loading="lazy" />
             <div><strong>{p.name}</strong><br />{taka(p.price)}</div>
           </div>
-          {closed ? <div class="alert alert-error">{closed}</div> : <OrderForm settings={settings} subtotal={p.price} basePrice={p.price} productId={p.id} source="landing" form={form} variants={variants} variantStyle={cfg?.pd_variant_style} />}
+          {closed ? <div class="alert alert-error">{closed}</div> : <OrderForm settings={settings} subtotal={p.price} basePrice={p.price} productId={p.id} source="landing" form={form} variants={variants} variantStyle={cfg?.pd_variant_style} freeDelivery={p.free_delivery === 1} />}
         </section>
       </div>
       <a href="#order" class="sticky-order">{cfg?.pd_sticky_text || "অর্ডার করুন"} — {taka(p.price)}</a>
@@ -430,7 +433,7 @@ export const CheckoutPage = ({ products, settings, form, closed, max = 5 }: { pr
       ) : (
         <>
           <CartItems products={products} back="/checkout" max={max} />
-          {closed ? <div class="alert alert-error">{closed}</div> : <OrderForm settings={settings} subtotal={subtotal} source="cart" form={form} />}
+          {closed ? <div class="alert alert-error">{closed}</div> : <OrderForm settings={settings} subtotal={subtotal} source="cart" form={form} freeDelivery={allFreeDelivery(products)} />}
         </>
       )}
     </div>

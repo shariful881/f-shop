@@ -18,7 +18,7 @@ import { sanitizeHtml } from "../lib/sanitize";
 import { adminToken } from "../middleware/admin-auth";
 import { themeConfig } from "../lib/theme-config";
 import { themeOf } from "../lib/settings";
-import { activeProductBySlug, redirectedSlug, activeProductsByIds, cartLines, homeSections, parseGallery, withChildren, type Category, linesSubtotal, productVariants, type Product } from "../lib/products";
+import { allFreeDelivery, activeProductBySlug, redirectedSlug, activeProductsByIds, cartLines, homeSections, parseGallery, withChildren, type Category, linesSubtotal, productVariants, type Product } from "../lib/products";
 import { addToCart, clearCart, maxQty, readCart, readCartEntries, removeFromCart, setCartQty, upsertCart } from "../lib/cart";
 import { ProductPage } from "../views/product";
 import { landingChrome, parseLanding } from "../lib/landing";
@@ -598,7 +598,7 @@ shop.post("/order", async (c) => {
 
     // ৪. কুপন (থাকলে) — সার্ভারে যাচাই
     const subtotal = linesSubtotal(products);
-    const delivery = deliveryCharge(s, v.area, subtotal);
+    const delivery = deliveryCharge(s, v.area, subtotal, allFreeDelivery(products));
     let coupon: { id: number; code: string; discount: number } | null = null;
     if (values.coupon) {
       const cc = await checkCoupon(c.env.DB, values.coupon, subtotal, delivery, v.phone);
@@ -754,7 +754,7 @@ shop.post("/coupon/check", async (c) => {
     lines = await activeProductsByIds(c.env.DB, [toInt(body.product_id)]);
   }
   const subtotal = linesSubtotal(lines);
-  const delivery = deliveryCharge(c.var.settings, body.area === "outside" ? "outside" : "inside", subtotal);
+  const delivery = deliveryCharge(c.var.settings, body.area === "outside" ? "outside" : "inside", subtotal, allFreeDelivery(lines));
   const r = await checkCoupon(c.env.DB, String(body.coupon ?? ""), subtotal, delivery);
   if (!r.ok) return c.json({ ok: false, message: r.message });
   const cp = r.coupon;
