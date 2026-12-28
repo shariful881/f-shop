@@ -485,9 +485,13 @@ const Showcase = ({ items }: { items: Product[] }) => (
           <span class="sz-show-fan">
             {sh ? (
               <>
-                <img class="f-a" src={IMG(sh.imgs[0])} alt="" width="210" height="320" loading="lazy" />
-                <img class="f-c" src={IMG(sh.imgs[2])} alt="" width="210" height="320" loading="lazy" />
-                <img class="f-b" src={IMG(sh.imgs[1])} alt={x.name} width="220" height="340" {...lcp} />
+                {/* একই ফ্রেমে একটার পর একটা স্লাইড (শুধু CSS) — প্রথম ছবি শুরুতেই দেখা যায় */}
+                <span class="sz-show-slides">
+                  <img class="s1" src={IMG(sh.imgs[1])} alt={x.name} width="420" height="525" {...lcp} />
+                  <img class="s2" src={IMG(sh.imgs[0])} alt="" width="420" height="525" loading="lazy" />
+                  <img class="s3" src={IMG(sh.imgs[2])} alt="" width="420" height="525" loading="lazy" />
+                </span>
+                <span class="sz-show-dots" aria-hidden="true"><i class="d1" /><i class="d2" /><i class="d3" /></span>
               </>
             ) : <img class="f-one" src={imageUrl(x.image)} alt={x.name} width="400" height="500" {...lcp} />}
           </span>
