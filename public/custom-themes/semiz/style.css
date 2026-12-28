@@ -591,3 +591,18 @@ body.ct-semiz {
 @media (max-width: 640px) { .ct-semiz .sz-fan .sz-fc { border-width: 3px; border-radius: 9px; } }
 .ct-semiz .sz-show-fan > .sz-show-dots { z-index: 4; }
 .ct-semiz .sz-show-badge { z-index: 5; }
+/* অফার স্টিকার: তারকা-সিল (ঘোরে), ভিতরে সোনালি দাগের বৃত্ত, সাদা লেখা */
+.ct-semiz .sz-show-badge { width: 86px; height: 86px; background: none; box-shadow: none; transform: none; animation: none; color: #fff; top: 8px; right: 8px; filter: drop-shadow(0 6px 10px rgba(127, 17, 58, .35)); }
+.ct-semiz .sz-show-badge::before { content: ""; position: absolute; inset: 0; clip-path: polygon(50.0% 0.0%, 58.2% 8.8%, 69.1% 3.8%, 73.3% 15.1%, 85.4% 14.6%, 84.9% 26.7%, 96.2% 30.9%, 91.2% 41.8%, 100.0% 50.0%, 91.2% 58.2%, 96.2% 69.1%, 84.9% 73.3%, 85.4% 85.4%, 73.3% 84.9%, 69.1% 96.2%, 58.2% 91.2%, 50.0% 100.0%, 41.8% 91.2%, 30.9% 96.2%, 26.7% 84.9%, 14.6% 85.4%, 15.1% 73.3%, 3.8% 69.1%, 8.8% 58.2%, 0.0% 50.0%, 8.8% 41.8%, 3.8% 30.9%, 15.1% 26.7%, 14.6% 14.6%, 26.7% 15.1%, 30.9% 3.8%, 41.8% 8.8%); background: linear-gradient(145deg, #f43f5e 0%, #be123c 55%, #881337 100%); animation: sz-seal 14s linear infinite; }
+.ct-semiz .sz-show-badge::after { content: ""; position: absolute; inset: 13%; border-radius: 50%; border: 1.5px dashed rgba(253, 224, 71, .9); box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .08); }
+.ct-semiz .sz-show-badge b, .ct-semiz .sz-show-badge small { position: relative; z-index: 1; }
+.ct-semiz .sz-show-badge b { font-size: 1.45rem; font-weight: 800; color: #fff; letter-spacing: .5px; text-shadow: 0 1px 2px rgba(0, 0, 0, .25); }
+.ct-semiz .sz-show-badge small { margin-top: 2px; font-size: .56rem; font-weight: 700; color: #881337; background: #fde047; border-radius: 999px; padding: 1px 6px; letter-spacing: .2px; white-space: nowrap; }
+.ct-semiz .sz-show-badge.pop b { animation: sz-badge-pop .5s ease; }
+@keyframes sz-seal { to { transform: rotate(360deg); } }
+@media (max-width: 640px) {
+  .ct-semiz .sz-show-badge { width: 64px; height: 64px; top: 6px; right: 6px; }
+  .ct-semiz .sz-show-badge b { font-size: 1.05rem; }
+  .ct-semiz .sz-show-badge small { font-size: .46rem; padding: 1px 4px; }
+}
+@media (prefers-reduced-motion: reduce) { .ct-semiz .sz-show-badge::before { animation: none; } }
