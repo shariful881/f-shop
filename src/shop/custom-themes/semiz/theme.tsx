@@ -469,10 +469,10 @@ const CloseUpCards = ({ items = T.close }: { items?: [string, string, string][] 
 );
 
 /* ---------- হোম পেজের শোকেস: প্রতিটা কম্বো আলাদা কার্ডে — নাম/দাম সরাসরি পণ্য থেকে ---------- */
-type Show = { kicker: string; title: string; note: string; n: string; imgs: [string, string, string] };
+type Show = { kicker: string; title: string; note: string; imgs: string[] };
 const SHOW: Record<string, Show> = {
-  "semiz-3-piece-combo-offer": { kicker: "জয় সেমিজ", title: "৩ পিস কম্বো", note: "তার নেই · হুক নেই · গেঞ্জি কাপড়", n: "৩", imgs: ["black-f", "red-f", "pink-f"] },
-  "semiz-4-piece-combo-offer": { kicker: "লেস সেমিজ", title: "৪ পিস কম্বো", note: "সোনালি নকশা · চওড়া ফিতা", n: "৪", imgs: ["lace-black", "lace-red", "lace-peach"] },
+  "semiz-3-piece-combo-offer": { kicker: "জয় সেমিজ", title: "৩ পিস কম্বো", note: "তার নেই · হুক নেই · গেঞ্জি কাপড়", imgs: ["red-f", "black-f", "pink-f"] },
+  "semiz-4-piece-combo-offer": { kicker: "লেস সেমিজ", title: "৪ পিস কম্বো", note: "সোনালি নকশা · চওড়া ফিতা", imgs: ["lace-red", "lace-black", "lace-maroon", "lace-peach"] },
 };
 const Showcase = ({ items }: { items: Product[] }) => (
   <div class={`sz-show sz-show-${Math.min(items.length, 2)}`}>
@@ -481,20 +481,16 @@ const Showcase = ({ items }: { items: Product[] }) => (
       const lcp = i === 0 ? { fetchpriority: "high" as const } : { loading: "lazy" as const };
       return (
         <a href={`/${x.slug}`} class="sz-show-card">
-          {sh && <span class="sz-show-badge">{sh.n}<small>পিস</small></span>}
+          {sh && <span class="sz-show-badge"><b data-show-n>{bn(1)}/{bn(sh.imgs.length)}</b><small>কম্বো অফার</small></span>}
           <span class="sz-show-fan">
             {sh ? (
               <>
-                {/* পাখার নকশা থাকে; মাঝের ফ্রেমের ভিতরে ছবি একটার পর একটা স্লাইড (শুধু CSS) */}
-                <img class="f-a" src={IMG(sh.imgs[0])} alt="" width="210" height="320" loading="lazy" />
-                <img class="f-c" src={IMG(sh.imgs[2])} alt="" width="210" height="320" loading="lazy" />
-                <span class="f-b sz-show-frame">
-                  <span class="sz-show-slides">
-                    <img class="s1" src={IMG(sh.imgs[1])} alt={x.name} width="420" height="525" {...lcp} />
-                    <img class="s2" src={IMG(sh.imgs[0])} alt="" width="420" height="525" loading="lazy" />
-                    <img class="s3" src={IMG(sh.imgs[2])} alt="" width="420" height="525" loading="lazy" />
-                  </span>
-                  <span class="sz-show-dots" aria-hidden="true"><i class="d1" /><i class="d2" /><i class="d3" /></span>
+                {/* পাখার নকশা থাকে; মাঝের ফ্রেমে পিসগুলো একটার পর একটা (৩ সেকেন্ডে), ব্যাজে ১/৪, ২/৪… */}
+                <img class="f-a" src={IMG(sh.imgs[1]!)} alt="" width="210" height="320" loading="lazy" />
+                <img class="f-c" src={IMG(sh.imgs[sh.imgs.length - 1]!)} alt="" width="210" height="320" loading="lazy" />
+                <span class="f-b sz-show-frame" data-show>
+                  {sh.imgs.map((k, n) => <img class={n === 0 ? "on" : ""} src={IMG(k)} alt={n === 0 ? x.name : ""} width="420" height="525" {...(n === 0 ? lcp : { loading: "lazy" as const })} />)}
+                  <span class="sz-show-dots" aria-hidden="true">{sh.imgs.map((_, n) => <i class={n === 0 ? "on" : ""} />)}</span>
                 </span>
               </>
             ) : <img class="f-one" src={imageUrl(x.image)} alt={x.name} width="400" height="500" {...lcp} />}
@@ -512,6 +508,9 @@ const Showcase = ({ items }: { items: Product[] }) => (
     })}
   </div>
 );
+
+/** শোকেস স্লাইড: প্রতিটা ফ্রেমে ৩ সেকেন্ড পরপর পরের পিস, ব্যাজের সংখ্যা লাফিয়ে বদলায়; দুই কার্ড একটু আগে-পরে */
+const SHOW_JS = `(function(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;var B="০১২৩৪৫৬৭৮৯",bn=function(n){return String(n).replace(/\\d/g,function(d){return B[d]})};document.querySelectorAll("[data-show]").forEach(function(f,k){var im=f.querySelectorAll(":scope>img"),dt=f.querySelectorAll(".sz-show-dots i"),card=f.closest(".sz-show-card"),nb=card&&card.querySelector("[data-show-n]"),i=0,t=im.length;if(t<2)return;setTimeout(function(){setInterval(function(){var o=i;i=(i+1)%t;im[o].classList.remove("on");im[o].classList.add("out");im[i].classList.remove("out");im[i].classList.add("on");setTimeout(function(){im[o].classList.remove("out")},650);if(dt[o])dt[o].classList.remove("on");if(dt[i])dt[i].classList.add("on");if(nb){nb.textContent=bn(i+1)+"/"+bn(t);var bd=nb.parentNode;bd.classList.remove("pop");void bd.offsetWidth;bd.classList.add("pop")}},3000)},k*1500)})})();`;
 
 /* ---------- হোম পেজ: সব কম্বো/পণ্য, প্রতিটা নিজের অর্ডার পেজে যায় ---------- */
 const Home = ({ s, all = [] }: HomeProps) => {
@@ -579,7 +578,7 @@ const Home = ({ s, all = [] }: HomeProps) => {
       <Faq s={s} />
       <EndCta s={s} />
       {all.length > 0 && <a href="#products" class="sz-sticky">পছন্দের প্যাকেজ বাছুন</a>}
-      <script dangerouslySetInnerHTML={{ __html: VIEW_JS + REVEAL_JS }} />
+      <script dangerouslySetInnerHTML={{ __html: VIEW_JS + REVEAL_JS + SHOW_JS }} />
     </div>
   );
 };

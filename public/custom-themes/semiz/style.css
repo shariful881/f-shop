@@ -555,30 +555,28 @@ body.ct-semiz {
   .ct-semiz .sz-show-price strong { font-size: 1.2rem; }
   .ct-semiz .sz-show-btn { padding: 7px 12px; font-size: .85rem; }
 }
-/* শোকেস: পাখার বদলে একই ফ্রেমে স্লাইড — ৩টা ছবি, ৯ সেকেন্ডে এক চক্র; পরেরটা ঢোকে আগেরটা বেরোনোর সাথেই */
-.ct-semiz .sz-show-slides { position: absolute; inset: 0; overflow: hidden; }
-.ct-semiz .sz-show-slides img { position: absolute; inset: 0; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; border: 0; border-radius: 0; box-shadow: none; aspect-ratio: auto; transform: translateX(100%); animation: sz-slide 9s infinite; }
-.ct-semiz .sz-show-slides .s1 { transform: none; animation-name: sz-slide1; }
-.ct-semiz .sz-show-slides .s2 { animation-delay: 2.7s; }
-.ct-semiz .sz-show-slides .s3 { animation-delay: 5.4s; }
-.ct-semiz .sz-show-card:nth-child(2) .s1 { animation-delay: 1.5s; }
-.ct-semiz .sz-show-card:nth-child(2) .s2 { animation-delay: 4.2s; }
-.ct-semiz .sz-show-card:nth-child(2) .s3 { animation-delay: 6.9s; }
-@keyframes sz-slide1 { 0%, 30% { transform: translateX(0); } 33.33% { transform: translateX(-100%); } 33.34%, 93.33% { transform: translateX(100%); } 96.67%, 100% { transform: translateX(0); } }
-@keyframes sz-slide { 0% { transform: translateX(100%); } 3.33%, 30% { transform: translateX(0); } 33.33% { transform: translateX(-100%); } 33.34%, 100% { transform: translateX(100%); } }
-.ct-semiz .sz-show-dots { position: absolute; left: 0; right: 0; bottom: 10px; display: flex; justify-content: center; gap: 6px; z-index: 3; }
-.ct-semiz .sz-show-dots i { width: 7px; height: 7px; border-radius: 999px; background: rgba(255, 255, 255, .8); box-shadow: 0 0 0 1px rgba(122, 18, 64, .25); animation: sz-dot 9s infinite; }
-.ct-semiz .sz-show-dots .d1 { width: 18px; background: #7a1240; animation-name: sz-dot1; }
-.ct-semiz .sz-show-dots .d2 { animation-delay: 2.85s; }
-.ct-semiz .sz-show-dots .d3 { animation-delay: 5.55s; }
-.ct-semiz .sz-show-card:nth-child(2) .d1 { animation-delay: 1.5s; }
-.ct-semiz .sz-show-card:nth-child(2) .d2 { animation-delay: 4.35s; }
-.ct-semiz .sz-show-card:nth-child(2) .d3 { animation-delay: 7.05s; }
-@keyframes sz-dot { 0%, 30% { width: 18px; background: #7a1240; } 30.01%, 100% { width: 7px; background: rgba(255, 255, 255, .8); } }
-@keyframes sz-dot1 { 0%, 31.67% { width: 18px; background: #7a1240; } 31.68%, 95% { width: 7px; background: rgba(255, 255, 255, .8); } 95.01%, 100% { width: 18px; background: #7a1240; } }
-@media (prefers-reduced-motion: reduce) { .ct-semiz .sz-show-slides img, .ct-semiz .sz-show-dots i { animation: none; } .ct-semiz .sz-show-slides .s2, .ct-semiz .sz-show-slides .s3 { display: none; } }
 /* মাঝের ফ্রেম (পাখার ভিতরে) — ছবিগুলো এর ভিতরে স্লাইড করে */
 .ct-semiz .sz-show-fan .sz-show-frame { position: absolute; display: block; left: 50%; top: 9%; width: 52%; aspect-ratio: 21 / 32; transform: translateX(-50%); z-index: 2; overflow: hidden; border: 4px solid #fff; border-radius: 12px; background: #fde7ef; box-shadow: 0 6px 16px rgba(0, 0, 0, .15); }
 .ct-semiz .sz-show-frame .sz-show-dots { bottom: 7px; gap: 4px; }
 .ct-semiz .sz-show-frame .sz-show-dots i { width: 6px; height: 6px; }
 @media (max-width: 640px) { .ct-semiz .sz-show-fan .sz-show-frame { border-width: 3px; border-radius: 9px; } }
+/* ফ্রেমের ভিতরের স্লাইড (JS) — না চললে প্রথম ছবিই দেখা যায় */
+.ct-semiz .sz-show-frame > img { position: absolute; inset: 0; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; border: 0; border-radius: 0; box-shadow: none; aspect-ratio: auto; transform: translateX(100%); transition: transform .6s ease; }
+.ct-semiz .sz-show-frame > img.on { transform: translateX(0); }
+.ct-semiz .sz-show-frame > img.out { transform: translateX(-100%); }
+.ct-semiz .sz-show-dots { position: absolute; left: 0; right: 0; bottom: 7px; display: flex; justify-content: center; gap: 4px; z-index: 3; }
+.ct-semiz .sz-show-dots i { width: 6px; height: 6px; border-radius: 999px; background: rgba(255, 255, 255, .85); box-shadow: 0 0 0 1px rgba(122, 18, 64, .25); transition: width .3s, background .3s; }
+.ct-semiz .sz-show-dots i.on { width: 16px; background: #7a1240; }
+/* ব্যাজ: ১/৪ আর নিচে "কম্বো অফার"; সংখ্যা বদলালে লাফ দেয়, এমনিতে হালকা দোলে */
+.ct-semiz .sz-show-badge { width: 74px; height: 74px; animation: sz-badge-wob 3s ease-in-out infinite; }
+.ct-semiz .sz-show-badge b { font-size: 1.45rem; line-height: 1; letter-spacing: .5px; }
+.ct-semiz .sz-show-badge small { font-size: .62rem; font-weight: 700; margin-top: 3px; white-space: nowrap; }
+.ct-semiz .sz-show-badge.pop b { animation: sz-badge-pop .5s ease; }
+@keyframes sz-badge-pop { 0% { transform: scale(.4); opacity: 0; } 60% { transform: scale(1.25); opacity: 1; } 100% { transform: scale(1); } }
+@keyframes sz-badge-wob { 0%, 100% { transform: rotate(-8deg) scale(1); } 50% { transform: rotate(4deg) scale(1.06); } }
+@media (max-width: 640px) {
+  .ct-semiz .sz-show-badge { width: 56px; height: 56px; }
+  .ct-semiz .sz-show-badge b { font-size: 1.05rem; }
+  .ct-semiz .sz-show-badge small { font-size: .5rem; }
+}
+@media (prefers-reduced-motion: reduce) { .ct-semiz .sz-show-badge { animation: none; } }
