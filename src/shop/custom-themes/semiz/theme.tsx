@@ -468,6 +468,43 @@ const CloseUpCards = ({ items = T.close }: { items?: [string, string, string][] 
   </section>
 );
 
+/* ---------- হোম পেজের শোকেস: প্রতিটা কম্বো আলাদা কার্ডে — নাম/দাম সরাসরি পণ্য থেকে ---------- */
+type Show = { kicker: string; title: string; note: string; n: string; imgs: [string, string, string] };
+const SHOW: Record<string, Show> = {
+  "semiz-3-piece-combo-offer": { kicker: "জয় সেমিজ", title: "৩ পিস কম্বো", note: "তার নেই · হুক নেই · গেঞ্জি কাপড়", n: "৩", imgs: ["black-f", "red-f", "pink-f"] },
+  "semiz-4-piece-combo-offer": { kicker: "লেস সেমিজ", title: "৪ পিস কম্বো", note: "সোনালি নকশা · চওড়া ফিতা", n: "৪", imgs: ["lace-black", "lace-red", "lace-peach"] },
+};
+const Showcase = ({ items }: { items: Product[] }) => (
+  <div class={`sz-show sz-show-${Math.min(items.length, 2)}`}>
+    {items.slice(0, 2).map((x, i) => {
+      const sh = SHOW[x.slug];
+      const lcp = i === 0 ? { fetchpriority: "high" as const } : { loading: "lazy" as const };
+      return (
+        <a href={`/${x.slug}`} class="sz-show-card">
+          {sh && <span class="sz-show-badge">{sh.n}<small>পিস</small></span>}
+          <span class="sz-show-fan">
+            {sh ? (
+              <>
+                <img class="f-a" src={IMG(sh.imgs[0])} alt="" width="210" height="320" loading="lazy" />
+                <img class="f-c" src={IMG(sh.imgs[2])} alt="" width="210" height="320" loading="lazy" />
+                <img class="f-b" src={IMG(sh.imgs[1])} alt={x.name} width="220" height="340" {...lcp} />
+              </>
+            ) : <img class="f-one" src={imageUrl(x.image)} alt={x.name} width="400" height="500" {...lcp} />}
+          </span>
+          <span class="sz-show-info">
+            {sh ? <><small>{sh.kicker}</small><b>{sh.title}</b><em>{sh.note}</em></> : <b class="sz-show-name">{x.name}</b>}
+            <span class="sz-show-price">
+              <strong>{taka(x.price)}</strong>
+              {x.compare_price && x.compare_price > x.price && <del>{taka(x.compare_price)}</del>}
+            </span>
+            <span class="sz-show-btn">অর্ডার করুন →</span>
+          </span>
+        </a>
+      );
+    })}
+  </div>
+);
+
 /* ---------- হোম পেজ: সব কম্বো/পণ্য, প্রতিটা নিজের অর্ডার পেজে যায় ---------- */
 const Home = ({ s, all = [] }: HomeProps) => {
   const hero = all[0];
@@ -487,11 +524,11 @@ const Home = ({ s, all = [] }: HomeProps) => {
               <span><Ico n="truck" />সারা দেশে ডেলিভারি</span>
             </div>
           </div>
-          {hero && (
+          {s.banner_1 ? (
             <div class="sz-gal">
-              <div class="sz-track"><img src={s.banner_1 ? imageUrl(s.banner_1) : "/custom-themes/semiz/img/home-hero.webp"} alt={`${s.site_name || "সেমিজ কালেকশন"} — ৩ পিস ও ৪ পিস কম্বো`} width="800" height="1000" fetchpriority="high" /></div>
+              <div class="sz-track"><img src={imageUrl(s.banner_1)} alt={s.site_name || ""} width="800" height="1000" fetchpriority="high" /></div>
             </div>
-          )}
+          ) : hero && <Showcase items={all} />}
         </div>
       </section>
 
