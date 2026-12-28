@@ -489,7 +489,7 @@ const Home = ({ s, all = [] }: HomeProps) => {
           </div>
           {hero && (
             <div class="sz-gal">
-              <div class="sz-track"><img src={imageUrl(s.banner_1 || hero.image)} alt={s.site_name || hero.name} width="800" height="1000" fetchpriority="high" /></div>
+              <div class="sz-track"><img src={s.banner_1 ? imageUrl(s.banner_1) : "/custom-themes/semiz/img/home-hero.webp"} alt={`${s.site_name || "সেমিজ কালেকশন"} — ৩ পিস ও ৪ পিস কম্বো`} width="800" height="1000" fetchpriority="high" /></div>
             </div>
           )}
         </div>
