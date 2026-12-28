@@ -580,3 +580,14 @@ body.ct-semiz {
   .ct-semiz .sz-show-badge small { font-size: .5rem; }
 }
 @media (prefers-reduced-motion: reduce) { .ct-semiz .sz-show-badge { animation: none; } }
+/* ঘুরন্ত পাখা: ৩–৪টা ছবি পাখার জায়গায় ঘোরে — পাশেরটা মাঝে এসে বড় হয় */
+.ct-semiz .sz-fan { position: absolute; inset: 0; display: block; }
+.ct-semiz .sz-fan .sz-fc { position: absolute; left: 50%; top: 9%; width: 52%; aspect-ratio: 21 / 32; height: auto; object-fit: cover; border: 4px solid #fff; border-radius: 12px; box-shadow: 0 6px 16px rgba(0, 0, 0, .15); transition: transform .7s cubic-bezier(.4, 0, .2, 1), opacity .7s, filter .7s; will-change: transform; }
+.ct-semiz .sz-fan .pc { transform: translateX(-50%); z-index: 3; }
+.ct-semiz .sz-fan .pr { transform: translateX(-4%) translateY(6%) rotate(9deg) scale(.86); z-index: 2; filter: brightness(.97); }
+.ct-semiz .sz-fan .pl { transform: translateX(-96%) translateY(6%) rotate(-9deg) scale(.86); z-index: 2; filter: brightness(.97); }
+.ct-semiz .sz-fan .ph { transform: translateX(-50%) translateY(8%) scale(.7); opacity: 0; z-index: 1; }
+.ct-semiz .sz-show-fan > .sz-show-dots { bottom: 6%; }
+@media (max-width: 640px) { .ct-semiz .sz-fan .sz-fc { border-width: 3px; border-radius: 9px; } }
+.ct-semiz .sz-show-fan > .sz-show-dots { z-index: 4; }
+.ct-semiz .sz-show-badge { z-index: 5; }

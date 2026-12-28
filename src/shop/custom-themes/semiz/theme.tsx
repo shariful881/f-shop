@@ -485,13 +485,15 @@ const Showcase = ({ items }: { items: Product[] }) => (
           <span class="sz-show-fan">
             {sh ? (
               <>
-                {/* পাখার নকশা থাকে; মাঝের ফ্রেমে পিসগুলো একটার পর একটা (৩ সেকেন্ডে), ব্যাজে ১/৪, ২/৪… */}
-                <img class="f-a" src={IMG(sh.imgs[1]!)} alt="" width="210" height="320" loading="lazy" />
-                <img class="f-c" src={IMG(sh.imgs[sh.imgs.length - 1]!)} alt="" width="210" height="320" loading="lazy" />
-                <span class="f-b sz-show-frame" data-show>
-                  {sh.imgs.map((k, n) => <img class={n === 0 ? "on" : ""} src={IMG(k)} alt={n === 0 ? x.name : ""} width="420" height="525" {...(n === 0 ? lcp : { loading: "lazy" as const })} />)}
-                  <span class="sz-show-dots" aria-hidden="true">{sh.imgs.map((_, n) => <i class={n === 0 ? "on" : ""} />)}</span>
+                {/* ঘুরন্ত পাখা: পাশের ছবি সরে এসে মাঝের ফ্রেমে বসে, মাঝেরটা অন্য পাশে যায় */}
+                <span class="sz-fan" data-show>
+                  {sh.imgs.map((k, n) => {
+                    const t = sh.imgs.length;
+                    const pos = n === 0 ? "pc" : n === 1 ? "pr" : n === t - 1 ? "pl" : "ph";
+                    return <img class={`sz-fc ${pos}`} src={IMG(k)} alt={n === 0 ? x.name : ""} width="420" height="525" {...(n === 0 ? lcp : { loading: "lazy" as const })} />;
+                  })}
                 </span>
+                <span class="sz-show-dots" aria-hidden="true">{sh.imgs.map((_, n) => <i class={n === 0 ? "on" : ""} />)}</span>
               </>
             ) : <img class="f-one" src={imageUrl(x.image)} alt={x.name} width="400" height="500" {...lcp} />}
           </span>
@@ -510,7 +512,7 @@ const Showcase = ({ items }: { items: Product[] }) => (
 );
 
 /** শোকেস স্লাইড: প্রতিটা ফ্রেমে ৩ সেকেন্ড পরপর পরের পিস, ব্যাজের সংখ্যা লাফিয়ে বদলায়; দুই কার্ড একটু আগে-পরে */
-const SHOW_JS = `(function(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;var B="০১২৩৪৫৬৭৮৯",bn=function(n){return String(n).replace(/\\d/g,function(d){return B[d]})};document.querySelectorAll("[data-show]").forEach(function(f,k){var im=f.querySelectorAll(":scope>img"),dt=f.querySelectorAll(".sz-show-dots i"),card=f.closest(".sz-show-card"),nb=card&&card.querySelector("[data-show-n]"),i=0,t=im.length;if(t<2)return;setTimeout(function(){setInterval(function(){var o=i;i=(i+1)%t;im[o].classList.remove("on");im[o].classList.add("out");im[i].classList.remove("out");im[i].classList.add("on");setTimeout(function(){im[o].classList.remove("out")},650);if(dt[o])dt[o].classList.remove("on");if(dt[i])dt[i].classList.add("on");if(nb){nb.textContent=bn(i+1)+"/"+bn(t);var bd=nb.parentNode;bd.classList.remove("pop");void bd.offsetWidth;bd.classList.add("pop")}},3000)},k*1500)})})();`;
+const SHOW_JS = `(function(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;var B="০১২৩৪৫৬৭৮৯",bn=function(n){return String(n).replace(/\\d/g,function(d){return B[d]})};document.querySelectorAll("[data-show]").forEach(function(f,k){var im=f.querySelectorAll("img"),card=f.closest(".sz-show-card"),dt=card.querySelectorAll(".sz-show-dots i"),nb=card.querySelector("[data-show-n]"),i=0,t=im.length;if(t<2)return;var place=function(){for(var j=0;j<t;j++){var d=(j-i+t)%t,c=d===0?"pc":d===1?"pr":d===t-1?"pl":"ph";im[j].className="sz-fc "+c}};setTimeout(function(){setInterval(function(){i=(i+1)%t;place();dt.forEach(function(x,j){x.classList.toggle("on",j===i)});if(nb){nb.textContent=bn(i+1)+"/"+bn(t);var bd=nb.parentNode;bd.classList.remove("pop");void bd.offsetWidth;bd.classList.add("pop")}},3000)},k*1500)})})();`;
 
 /* ---------- হোম পেজ: সব কম্বো/পণ্য, প্রতিটা নিজের অর্ডার পেজে যায় ---------- */
 const Home = ({ s, all = [] }: HomeProps) => {
