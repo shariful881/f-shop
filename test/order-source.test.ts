@@ -11,7 +11,7 @@ describe("উৎস চেনা (লিংক আর referer)", () => {
     expect(srcFromUrl("https://s.test/p?utm_source=google&utm_medium=video&utm_campaign=Semiz_3pc")).toEqual({ src: "google", camp: "semiz_3pc" });
     expect(srcFromUrl("https://s.test/p?gclid=abc")).toEqual({ src: "google", camp: null });
     expect(srcFromUrl("https://s.test/p?fbclid=IwAR1")).toEqual({ src: "facebook", camp: null });
-    expect(srcFromUrl("https://s.test/p?utm_source=ig")).toEqual({ src: "fb_ads", camp: null });
+    expect(srcFromUrl("https://s.test/p?utm_source=ig")).toEqual({ src: "facebook", camp: null });
     expect(srcFromUrl("https://s.test/p?ttclid=x")).toEqual({ src: "tiktok", camp: null });
     expect(srcFromUrl("https://s.test/p?utm_source=Newsletter!")).toEqual({ src: "newsletter", camp: null });
     expect(srcFromUrl("https://s.test/p")).toBeNull();

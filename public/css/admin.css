@@ -1091,8 +1091,7 @@ body.admin .orders-wrap .orders-table tr.ot-manual > td:first-child { box-shadow
 /* অর্ডারের উৎস (Google / Facebook …) */
 body.admin .ot-src { display: inline-flex; align-items: center; margin: 4px 4px 2px 0; font-size: .74rem; font-weight: 700; line-height: 1.5; border-radius: 999px; padding: 1px 9px; border: 1px solid #e2e8f0; background: #f8fafc; color: #475569; white-space: nowrap; vertical-align: middle; }
 body.admin .ot-src.src-google { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
-body.admin .ot-src.src-facebook { background: #eef2ff; border-color: #c7d2fe; color: #4338ca; }
-body.admin .ot-src.src-fb_ads { background: #4338ca; border-color: #4338ca; color: #fff; }
+body.admin .ot-src.src-facebook { background: #4338ca; border-color: #4338ca; color: #fff; }
 body.admin .ot-src.src-youtube { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
 body.admin .ot-src.src-tiktok { background: #111827; border-color: #111827; color: #fff; }
 body.admin .ot-src.src-search { background: #ecfdf5; border-color: #a7f3d0; color: #047857; }

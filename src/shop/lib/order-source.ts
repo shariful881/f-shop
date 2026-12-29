@@ -1,8 +1,8 @@
 /**
  * অর্ডারের উৎস — ক্রেতা কোথা থেকে দোকানে এসেছে (Google বিজ্ঞাপন, Facebook, TikTok, সার্চ, সরাসরি …)।
  *
- * - বিজ্ঞাপনের ক্লিকে লিংকে চিহ্ন থাকে: gclid/gbraid/wbraid (Google Ads), ttclid (TikTok Ads), অথবা দোকানদারের নিজের utm_source
- *   (utm_source=facebook → "Facebook Ads")। fbclid Facebook বিজ্ঞাপন আর সাধারণ পোস্ট দুটোতেই বসায় — তাই শুধু fbclid = "Facebook"। এগুলো পেলে কুকিতে ৭ দিন মনে রাখা হয় (নতুন বিজ্ঞাপনের ক্লিক এলে বদলায়)।
+ * - বিজ্ঞাপনের ক্লিকে লিংকে চিহ্ন থাকে: gclid/gbraid/wbraid (Google Ads), fbclid (Facebook Ads), ttclid (TikTok Ads), অথবা দোকানদারের নিজের utm_source।
+ *   fbclid Facebook পেজের সাধারণ পোস্টের লিংকেও বসে, তাই "Facebook Ads"-এ পোস্ট থেকে আসা কিছু অর্ডারও থাকতে পারে (মোঃ-এর সিদ্ধান্ত: বিজ্ঞাপন এডিট করে utm বসানো সম্ভব নয়)। এগুলো পেলে কুকিতে ৭ দিন মনে রাখা হয় (নতুন বিজ্ঞাপনের ক্লিক এলে বদলায়)।
  * - চিহ্ন না থাকলে অন্য সাইটের referer দেখা হয় (Google সার্চ, ফেসবুক …) — শুধু কুকি খালি থাকলে বসে।
  * - অর্ডারের সময়: অর্ডারের পাতার লিংকে চিহ্ন থাকলে সেটা, নইলে কুকি, নইলে "direct"।
  */
@@ -15,8 +15,7 @@ export const SRC_DAYS = 7;
 /** তালিকা আর রিপোর্টে দেখানোর নাম; বাকি utm_source যেমন আছে তেমন দেখায় */
 export const SRC_LABEL: Record<string, string> = {
   google: "Google Ads",
-  fb_ads: "Facebook Ads",
-  facebook: "Facebook",
+  facebook: "Facebook Ads",
   tiktok: "TikTok Ads",
   search: "Google Search",
   youtube: "YouTube",
@@ -25,7 +24,7 @@ export const SRC_LABEL: Record<string, string> = {
 };
 
 /** ফিল্টারে যেগুলো দেখায় (ক্রমে) */
-export const SRC_FILTERS = ["google", "fb_ads", "facebook", "tiktok", "search", "direct", "other"] as const;
+export const SRC_FILTERS = ["google", "facebook", "tiktok", "search", "direct", "other"] as const;
 
 const GOOGLE = new Set(["google", "youtube", "adwords", "googleads", "google_ads", "gads", "yt"]);
 const FACEBOOK = new Set(["facebook", "fb", "ig", "instagram", "meta", "messenger", "fbads", "facebook_ads"]);
@@ -38,7 +37,7 @@ const clean = (v: string | null | undefined, n: number) => {
 
 function fromUtm(utm: string): string {
   if (GOOGLE.has(utm)) return "google";
-  if (FACEBOOK.has(utm)) return "fb_ads";
+  if (FACEBOOK.has(utm)) return "facebook";
   if (TIKTOK.has(utm)) return "tiktok";
   return utm;
 }
