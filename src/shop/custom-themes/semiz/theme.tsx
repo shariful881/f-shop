@@ -235,7 +235,11 @@ els.forEach(function(e){io.observe(e)})})})();`;
 
 const VIEW_JS = `(function(){var v=document.querySelector("[data-sz-view]");if(!v)return;var img=v.querySelector("[data-sz-view-img]"),cap=v.querySelector("[data-sz-view-cap]"),c=v.dataset.c,d="f";
 function go(){img.src="/custom-themes/semiz/img/"+c+"-"+d+".webp?v="+v.dataset.v;v.querySelectorAll("[data-c]").forEach(function(b){if(b!==v)b.classList.toggle("on",b.dataset.c===c)});v.querySelectorAll("[data-d]").forEach(function(b){b.classList.toggle("on",b.dataset.d===d)});var a=v.querySelector('[data-c="'+c+'"]:not([data-sz-view])'),e=v.querySelector('[data-d="'+d+'"]');if(cap&&a&&e)cap.textContent=a.dataset.n+" · "+e.textContent;img.alt=cap?cap.textContent:""}
-v.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;if(b.dataset.c)c=b.dataset.c;if(b.dataset.d)d=b.dataset.d;go()});
+var auto=!matchMedia("(prefers-reduced-motion: reduce)").matches,seen=false,tm;
+var cs=[].map.call(v.querySelectorAll("button[data-c]"),function(b){return b.dataset.c}),ds=[].map.call(v.querySelectorAll("button[data-d]"),function(b){return b.dataset.d});
+function step(){if(!auto||!seen)return;var j=ds.indexOf(d);if(j<ds.length-1)d=ds[j+1];else{d=ds[0];c=cs[(cs.indexOf(c)+1)%cs.length]}img.classList.add("sz-fade");setTimeout(function(){go();img.classList.remove("sz-fade")},180)}
+if(auto&&cs.length&&ds.length){tm=setInterval(step,2600);if("IntersectionObserver"in window)new IntersectionObserver(function(es){seen=es[0].isIntersecting}).observe(v);else seen=true}
+v.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;auto=false;clearInterval(tm);if(b.dataset.c)c=b.dataset.c;if(b.dataset.d)d=b.dataset.d;go()});
 v.querySelectorAll("[data-c]").forEach(function(b){if(b.dataset.c&&b!==v){var i=new Image();i.src="/custom-themes/semiz/img/"+b.dataset.c+"-f.webp?v="+v.dataset.v}})})();`;
 
 /** সাইজ বোতামের ছোট ভেক্টর আইকন — সেমিজের আকার */

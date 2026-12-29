@@ -606,3 +606,6 @@ body.ct-semiz {
   .ct-semiz .sz-show-badge small { font-size: .46rem; padding: 1px 4px; }
 }
 @media (prefers-reduced-motion: reduce) { .ct-semiz .sz-show-badge::before { animation: none; } }
+/* রং/দিক দেখার ছবি: নিজে নিজে বদলানোর সময় হালকা ফেড */
+.ct-semiz [data-sz-view-img] { transition: opacity .18s ease; }
+.ct-semiz [data-sz-view-img].sz-fade { opacity: .25; }
