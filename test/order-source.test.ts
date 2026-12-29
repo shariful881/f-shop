@@ -11,7 +11,7 @@ describe("উৎস চেনা (লিংক আর referer)", () => {
     expect(srcFromUrl("https://s.test/p?utm_source=google&utm_medium=video&utm_campaign=Semiz_3pc")).toEqual({ src: "google", camp: "semiz_3pc" });
     expect(srcFromUrl("https://s.test/p?gclid=abc")).toEqual({ src: "google", camp: null });
     expect(srcFromUrl("https://s.test/p?fbclid=IwAR1")).toEqual({ src: "facebook", camp: null });
-    expect(srcFromUrl("https://s.test/p?utm_source=ig")).toEqual({ src: "facebook", camp: null });
+    expect(srcFromUrl("https://s.test/p?utm_source=ig")).toEqual({ src: "fb_ads", camp: null });
     expect(srcFromUrl("https://s.test/p?ttclid=x")).toEqual({ src: "tiktok", camp: null });
     expect(srcFromUrl("https://s.test/p?utm_source=Newsletter!")).toEqual({ src: "newsletter", camp: null });
     expect(srcFromUrl("https://s.test/p")).toBeNull();
@@ -21,7 +21,7 @@ describe("উৎস চেনা (লিংক আর referer)", () => {
   it("চিহ্ন ছাড়া অন্য সাইট থেকে", () => {
     expect(srcFromReferer("https://www.google.com/", "s.test")?.src).toBe("search");
     expect(srcFromReferer("https://l.facebook.com/l.php", "s.test")?.src).toBe("facebook");
-    expect(srcFromReferer("https://m.youtube.com/", "s.test")?.src).toBe("google");
+    expect(srcFromReferer("https://m.youtube.com/", "s.test")?.src).toBe("youtube");
     expect(srcFromReferer("https://blog.example.com/", "s.test")?.src).toBe("other");
     expect(srcFromReferer("https://s.test/other-page", "s.test")).toBeNull();
   });
