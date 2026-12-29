@@ -343,9 +343,8 @@ export const OrdersPage = (p: { blockCancelled?: boolean; itemsText?: Record<num
             {p.orders.map((o) => (
               <tr class={manualSrc(o.source_url) ? "ot-manual" : undefined}>
                 {bulk && <td class="ot-chk"><input type="checkbox" name="ids" value={String(o.id)} aria-label={o.order_no} /></td>}
-                <td class="ot-no"><div class="ot-head"><a href={`/admin/orders/${o.id}`}><strong>{o.order_no}</strong></a> <span class="ot-st-m">{o.spam ? <span class="status status-spam">{o.spam === 2 ? "যাচাই চলছে" : "স্প্যাম"}</span> : <StatusBadge s={o.status} />}</span></div>
+                <td class="ot-no"><div class="ot-head"><a href={`/admin/orders/${o.id}`}><strong>{o.order_no}</strong></a>{o.src && !manualSrc(o.source_url) && <> <SrcTag src={o.src} camp={o.src_campaign} /></>} <span class="ot-st-m">{o.spam ? <span class="status status-spam">{o.spam === 2 ? "যাচাই চলছে" : "স্প্যাম"}</span> : <StatusBadge s={o.status} />}</span></div>
                   {manualSrc(o.source_url) && <span class="ot-manual-tag" title="প্যানেল থেকে হাতে লেখা অর্ডার"><Icon name="pencil" size="sm" /> হাতে লেখা · {manualSrc(o.source_url)}</span>}
-                  {o.src && !manualSrc(o.source_url) && <SrcTag src={o.src} camp={o.src_campaign} />}
                   <a href={`/admin/orders/${o.id}`} class="ot-prod">
                     <span class="ot-img">{p.itemImg?.[o.id] ? <img src={imageUrl(p.itemImg[o.id])} alt="" width="56" height="56" loading="lazy" /> : <Icon name="package" size="sm" />}</span>
                     {p.itemsText?.[o.id] ? <span class="ot-items" title={p.itemsText[o.id]}>{p.itemsText[o.id]}</span> : <span class="ot-items muted">{bn(o.item_count)}টা পণ্য</span>}

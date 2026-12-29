@@ -1096,6 +1096,7 @@ body.admin .ot-src.src-tiktok { background: #fdf2f8; border-color: #fbcfe8; colo
 body.admin .ot-src.src-search { background: #ecfdf5; border-color: #a7f3d0; color: #047857; }
 body.admin .ot-src.src-direct { background: #f1f5f9; border-color: #e2e8f0; color: #475569; }
 body.admin h1 .ot-src { font-size: .8rem; }
+body.admin .ot-head .ot-src { margin: 0; }
 body.admin .src-pills { max-width: 100%; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
 body.admin .src-pills::-webkit-scrollbar { display: none; }
 @media (max-width: 600px) { body.admin .src-pills { justify-content: flex-start; } }
