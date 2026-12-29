@@ -1231,3 +1231,47 @@ body.admin .rp-pr small { font-size: .74rem; color: #64748b; }
   body.admin .rp-dates { grid-template-columns: 1fr 1fr; }
   body.admin .rp-dates .btn { grid-column: 1 / -1; }
 }
+
+/* ---------- লাভের হিসাব (রিপোর্টের নকশায়) ---------- */
+body.admin .pf-note { margin: 0; }
+body.admin .pf-hero.loss { background: linear-gradient(135deg, #b91c1c, #7f1d1d); }
+body.admin .pf-cogs { background: #f59e0b; } body.admin .pf-ship { background: #3b82f6; } body.admin .pf-ret { background: #ef4444; }
+body.admin .pf-cod { background: #8b5cf6; } body.admin .pf-ads { background: #ec4899; } body.admin .pf-net { background: #22c55e; }
+body.admin .pf-stack { height: 12px; margin-bottom: 4px; }
+body.admin .pf-flow .rp-row { align-items: flex-start; }
+body.admin .pf-l { display: grid; gap: 1px; min-width: 0; font-size: .9rem; }
+body.admin .pf-l small { font-size: .74rem; color: #64748b; padding-left: 16px; }
+body.admin .pf-in .pf-l small { padding-left: 0; }
+body.admin .pf-l small.pf-warn, body.admin .pf-warn { color: #b45309; font-weight: 600; font-size: .74rem; }
+body.admin .pf-r { flex: none; text-align: right; display: grid; line-height: 1.25; }
+body.admin .pf-r small { font-size: .72rem; color: #94a3b8; }
+body.admin .pf-minus { color: #b91c1c; font-size: .92rem; }
+body.admin .pf-total { background: #f0fdf4; border-radius: 10px; padding: 10px; margin-top: 4px; border-top: 0 !important; align-items: center !important; }
+body.admin .pf-total .rp-num { color: #15803d; font-size: 1.05rem; }
+body.admin .pf-total.loss { background: #fef2f2; } body.admin .pf-total.loss .rp-num { color: #b91c1c; }
+body.admin .pf-prod { padding: 10px 0; display: grid; gap: 6px; }
+body.admin .pf-prod .rp-row { padding: 0; align-items: flex-start; }
+body.admin .pf-pname { flex: 1; min-width: 0; font-weight: 700; font-size: .92rem; line-height: 1.35; }
+body.admin .pf-after { flex: none; text-align: right; display: grid; line-height: 1.2; }
+body.admin .pf-after small { font-size: .7rem; color: #64748b; }
+body.admin .pf-after b { color: #15803d; font-size: 1rem; }
+body.admin .pf-after.loss b { color: #b91c1c; }
+body.admin .pf-nums { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+@media (min-width: 900px) { body.admin .pf-nums { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+body.admin .pf-nums span { background: #f8fafc; border-radius: 10px; padding: 6px 9px; display: grid; min-width: 0; }
+body.admin .pf-nums small { font-size: .7rem; color: #64748b; }
+body.admin .pf-nums b { font-size: .86rem; }
+body.admin .pf-nums em { font-style: normal; color: #64748b; font-weight: 600; font-size: .74rem; }
+body.admin .pf-foot { margin: 8px 0 0; }
+body.admin .pf-costs { padding: 0; }
+body.admin .pf-costs summary { display: flex; align-items: center; gap: 10px; padding: 13px 14px; cursor: pointer; list-style: none; }
+body.admin .pf-costs summary::-webkit-details-marker { display: none; }
+body.admin .pf-costs summary > span:first-child { display: grid; gap: 2px; min-width: 0; }
+body.admin .pf-costs summary small { font-size: .76rem; color: #64748b; }
+body.admin .pf-costs[open] .rp-change { display: none; }
+body.admin .pf-costs > .rp-note, body.admin .pf-form { margin: 0 14px; }
+body.admin .pf-form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding-bottom: 14px; margin-top: 10px; }
+body.admin .pf-form label { display: grid; gap: 4px; font-size: .78rem; font-weight: 600; color: #475569; }
+body.admin .pf-form input { width: 100%; min-width: 0; height: 40px; }
+body.admin .pf-form .btn { grid-column: 1 / -1; height: 42px; }
+body.admin .pf-zero { color: #94a3b8; font-size: .92rem; }
