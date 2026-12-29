@@ -17,7 +17,7 @@ import { InvoicePage } from "../views/invoice";
 import { sanitizeHtml } from "../lib/sanitize";
 import { adminToken } from "../middleware/admin-auth";
 import { themeConfig } from "../lib/theme-config";
-import { themeOf } from "../lib/settings";
+import { GADS_RE, GADS_LABEL_RE, themeOf } from "../lib/settings";
 import { allFreeDelivery, activeProductBySlug, redirectedSlug, activeProductsByIds, cartLines, homeSections, parseGallery, withChildren, type Category, linesSubtotal, productVariants, type Product } from "../lib/products";
 import { addToCart, clearCart, maxQty, readCart, readCartEntries, removeFromCart, setCartQty, upsertCart } from "../lib/cart";
 import { ProductPage } from "../views/product";
@@ -979,8 +979,12 @@ shop.get("/thanks", async (c) => {
       for (const r of rows.results ?? []) images[r.id] = r.image;
     }
   }
+  // Google Ads কনভার্সন — Facebook Purchase-এর একই শর্তে; অর্ডার নম্বর দিয়ে Google নিজেই ডুপ্লিকেট বাদ দেয়
+  const aw = guardOff && GADS_RE.test(s.gads_id || "") && GADS_LABEL_RE.test(s.gads_label || "")
+    ? <script dangerouslySetInnerHTML={{ __html: `if(window.gtag)gtag('event','conversion',${JSON.stringify({ send_to: `${s.gads_id}/${s.gads_label}`, value: o.total, currency: "BDT", transaction_id: o.order_no }).replace(/</g, "\\u003c")});` }} />
+    : null;
   return page(c,
-    <Layout title="ধন্যবাদ" settings={s} cartCount={readCart(c).length} head={head} nav={c.var.navCats} pages={c.var.navPages}>
+    <Layout title="ধন্যবাদ" settings={s} cartCount={readCart(c).length} head={<>{head}{aw}</>} nav={c.var.navCats} pages={c.var.navPages}>
       {CustomThanks ? <CustomThanks order={data.order} items={data.items} settings={s} images={images} /> : <ThanksPage order={data.order} items={data.items} settings={s} />}
     </Layout>,
   );

@@ -672,6 +672,8 @@ export const SettingsTrackingPage = ({ s }: { s: Settings }) => (
       </Section>
       <Section title="Google" desc="শুধু আইডি দিন — বাকিটা নিজে থেকে বসে যাবে">
         <F label="Google Analytics 4 — Measurement ID" hint="যেমন G-XXXXXXXXXX"><input type="text" name="ga4_id" value={s.ga4_id ?? ""} maxlength={20} placeholder="G-XXXXXXXXXX" /></F>
+        <F label="Google Ads — কনভার্সন ID" hint="যেমন AW-1234567890 (Google Ads → Goals → Conversions → Purchase → Tag setup)"><input type="text" name="gads_id" value={s.gads_id ?? ""} maxlength={20} placeholder="AW-XXXXXXXXXX" /></F>
+        <F label="Google Ads — কনভার্সন লেবেল" hint="send_to-এর / এর পরের অংশ, যেমন AbC-D_efG12। দুটো দিলে প্রতিটা অর্ডারে টাকা আর অর্ডার নম্বরসহ Google Ads-এ বিক্রি গোনা হবে।"><input type="text" name="gads_label" value={s.gads_label ?? ""} maxlength={40} placeholder="AbC-D_efG12" /></F>
         <F label="Google Tag Manager — Container ID" hint="যেমন GTM-XXXXXXX। নিরাপত্তার জন্য দোকান যাচাই (ইমেইল আর মোবাইল) শেষ হলে তবেই দোকানে চালু হয়।"><input type="text" name="gtm_id" value={s.gtm_id ?? ""} maxlength={20} placeholder="GTM-XXXXXXX" /></F>
       </Section>
       <Section title="TikTok">

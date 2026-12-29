@@ -16,7 +16,7 @@ export const SETTING_KEYS = [
   "theme",
   "store_email", "store_address", "whatsapp", "facebook_page", "favicon", "order_email",
   "seo_title", "seo_description", "seo_image", "seo_noindex",
-  "ga4_id", "gtm_id", "tiktok_pixel_id",
+  "ga4_id", "gtm_id", "tiktok_pixel_id", "gads_id", "gads_label",
   "free_delivery_min", "delivery_time_inside", "delivery_time_outside",
   "min_order", "show_note", "thanks_message", "order_form_title",
 ] as const;
@@ -81,5 +81,8 @@ export const minOrderAmount = (s: Settings) => posInt(s.min_order);
 
 /* ট্র্যাকিং আইডির বৈধ রূপ (স্ক্রিপ্টে বসানোর আগে) */
 export const GA4_RE = /^G-[A-Z0-9]{4,15}$/;
+/** Google Ads কনভার্সন: AW-1234567890 আর লেবেল (যেমন AbC-D_efG12) */
+export const GADS_RE = /^AW-[0-9]{6,15}$/;
+export const GADS_LABEL_RE = /^[A-Za-z0-9_-]{4,40}$/;
 export const GTM_RE = /^GTM-[A-Z0-9]{4,12}$/;
 export const TIKTOK_RE = /^[A-Z0-9]{10,30}$/;

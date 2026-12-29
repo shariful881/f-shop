@@ -24,7 +24,7 @@ import { RESULT_LABEL as CALL_RESULT_TEXT, enqueueTestCall, voicePlatform, voice
 import { handleCallResult } from "./voice";
 import { registerPhone } from "./softphone";
 import { normalizePhone } from "../lib/phone";
-import { GA4_RE, GTM_RE, safeColor, loadSettings, saveSettings, themeOf, THEMES, TIKTOK_RE, type ThemeKey } from "../lib/settings";
+import { GA4_RE, GADS_RE, GADS_LABEL_RE, GTM_RE, safeColor, loadSettings, saveSettings, themeOf, THEMES, TIKTOK_RE, type ThemeKey } from "../lib/settings";
 import { cfgDiff, cfgFromForm, GROUPS, themeConfig, type Cfg } from "../lib/theme-config";
 import { clientIp, isHttps, str, toInt } from "../lib/http";
 import { PagesPage, SettingsAppearancePage, type PageRow, SettingsCheckoutPage, SettingsDeliveryPage, SettingsPaymentPage, SettingsGeneralPage, SettingsSeoPage, SettingsTrackingPage, ShopDashboardPage, type ShopDash, type SetupStep } from "../views/admin-pro";
@@ -2259,6 +2259,8 @@ async function saveSettingsForm(c: Ctx, section: string) {
   if (has("fb_pixel_id")) v.fb_pixel_id = str(b.fb_pixel_id, 30).replace(/\D/g, "");
   if (has("fb_graph_version")) v.fb_graph_version = /^v\d+\.\d+$/.test(str(b.fb_graph_version, 10)) ? str(b.fb_graph_version, 10) : "v26.0";
   if (has("ga4_id")) { const x = str(b.ga4_id, 20).toUpperCase(); v.ga4_id = GA4_RE.test(x) ? x : ""; }
+  if (has("gads_id")) { const x = str(b.gads_id, 20).toUpperCase().replace(/\s/g, ""); v.gads_id = GADS_RE.test(x) ? x : ""; }
+  if (has("gads_label")) { const x = str(b.gads_label, 40).trim(); v.gads_label = GADS_LABEL_RE.test(x) ? x : ""; }
   if (has("gtm_id")) { const x = str(b.gtm_id, 20).toUpperCase(); v.gtm_id = GTM_RE.test(x) ? x : ""; }
   if (has("tiktok_pixel_id")) { const x = str(b.tiktok_pixel_id, 30).toUpperCase(); v.tiktok_pixel_id = TIKTOK_RE.test(x) ? x : ""; }
   // ভাষা: দোকানের ওয়েবসাইট আর অ্যাডমিন প্যানেল আলাদা (ডিফল্ট বাংলা)
