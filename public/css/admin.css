@@ -1076,3 +1076,14 @@ body.admin .pt-menu a:hover { background: #f3f4f6; }
 body.admin .ptable .pt-btns { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; max-width: 330px; margin-left: auto; }
 body.admin .ptable .pt-act { white-space: normal; }
 body.admin .ptable .pt-prod { min-width: 220px; }
+/* হাতে লেখা অর্ডার: বামে বেগুনি দাগ, হালকা রং, আর ট্যাগ */
+body.admin .orders-table tr.ot-manual > td { background: #faf5ff; }
+body.admin .orders-table tr.ot-manual > td:first-child { box-shadow: inset 4px 0 0 #7c3aed; }
+body.admin .ot-manual-tag { display: inline-flex; align-items: center; gap: 4px; margin: 4px 0 2px; font-size: .76rem; font-weight: 700; color: #6d28d9; background: #ede9fe; border: 1px solid #ddd6fe; border-radius: 999px; padding: 2px 9px; white-space: nowrap; vertical-align: middle; }
+body.admin h1 .ot-manual-tag { font-size: .8rem; }
+body.admin .orders-wrap .orders-table tr.ot-manual > td { background: #faf5ff; border-color: #e9d5ff; }
+body.admin .orders-wrap .orders-table tr.ot-manual > td:first-child { box-shadow: inset 4px 0 0 #7c3aed; }
+@media (max-width: 640px) {
+  body.admin .table-wrap .orders-table tr.ot-manual { background: #faf5ff; border-color: #e9d5ff; box-shadow: inset 4px 0 0 #7c3aed, 0 2px 8px -4px rgba(15, 23, 42, .12); }
+  body.admin .table-wrap .orders-table tr.ot-manual > td, body.admin .table-wrap .orders-table tr.ot-manual > td:first-child { background: transparent; box-shadow: none; }
+}

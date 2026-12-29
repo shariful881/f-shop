@@ -40,6 +40,11 @@ describe("নতুন অর্ডার নিজে লেখা", () => {
     expect(res.headers.get("location")).toBe(`/admin/orders/${o.id}`);
     const items = await DB.prepare("SELECT qty FROM order_items WHERE order_id = ?").bind(o.id).all<{ qty: number }>();
     expect(items.results).toEqual([{ qty: 3 }]);
+    // তালিকা আর অর্ডারের পাতায় "হাতে লেখা · ফোন কল" চিহ্ন
+    const list = await (await a.get("/admin/orders?status=new")).text();
+    expect(list).toContain('class="ot-manual"');
+    expect(list).toContain("হাতে লেখা · ফোন কল");
+    expect(await (await a.get(`/admin/orders/${o.id}`)).text()).toContain("হাতে লেখা · ফোন কল");
   });
 
   it("'এখনই কনফার্ম' দিলে কনফার্ম হয়; পণ্য না বাছলে বা ভুল নম্বরে হয় না", async () => {
