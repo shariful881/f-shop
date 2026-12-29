@@ -1105,3 +1105,47 @@ body.admin .src-report .table td .ot-src, body.admin .src-report .table td .ot-m
 body.admin .src-table { width: 100%; }
 body.admin .src-table .src-fake { display: block; color: #b91c1c; font-size: .72rem; }
 @media (max-width: 600px) { body.admin .src-table th, body.admin .src-table td { padding: 8px 6px; font-size: .82rem; } }
+
+/* ---------- মোবাইলের অর্ডার কার্ড (নমুনা ১: পরিষ্কার স্তর) ---------- */
+body.admin .ocm-list { display: none; }
+@media (max-width: 640px) {
+  body.admin .orders-wrap { display: none; }
+  body.admin .ocm-list { display: grid; gap: 12px; }
+  body.admin .ocm { background: #fff; border: 1px solid #e5e9f0; border-radius: 18px; padding: 14px 14px 12px; box-shadow: 0 1px 2px rgba(15, 23, 42, .04); min-width: 0; }
+  body.admin .ocm:has(.ocm-chk:checked) { background: #f0fdfa; border-color: #5eead4; }
+  body.admin .ocm.ot-manual { border-left: 4px solid #8b5cf6; }
+  body.admin .ocm-top { display: flex; align-items: center; gap: 8px; }
+  body.admin .ocm-chk { width: 20px; height: 20px; flex: none; margin: 0; accent-color: #0f766e; }
+  body.admin .ocm-no { font-weight: 800; font-size: 1.06rem; color: #0f766e; text-decoration: none; letter-spacing: .2px; }
+  body.admin .ocm-top .status { font-size: .74rem; padding: 1px 9px; }
+  body.admin .ocm-tot { margin-left: auto; font-weight: 800; font-size: 1.14rem; color: #0f172a; white-space: nowrap; }
+  body.admin .ocm-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; padding-left: 28px; }
+  body.admin .ocm-meta .ot-src, body.admin .ocm-meta .ot-manual-tag { margin: 0; }
+  body.admin .ocm-ago { display: inline-flex; align-items: center; gap: 4px; font-size: .78rem; color: #64748b; white-space: nowrap; }
+  body.admin .ocm-ago svg { width: 13px; height: 13px; }
+  body.admin .ocm-ago.late { color: #c2410c; font-weight: 700; }
+  body.admin .ocm-prod { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 8px; background: #f8fafc; border-radius: 12px; color: inherit; text-decoration: none; }
+  body.admin .ocm-img { flex: none; width: 48px; height: 48px; border-radius: 10px; overflow: hidden; display: grid; place-items: center; background: #eef2f6; color: #94a3b8; }
+  body.admin .ocm-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  body.admin .ocm-items { font-size: .9rem; font-weight: 600; color: #1e293b; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  body.admin .ocm-who { display: flex; align-items: center; justify-content: space-between; gap: 6px 10px; flex-wrap: wrap; margin-top: 12px; }
+  body.admin .ocm-name { font-size: 1.02rem; font-weight: 800; color: #0f172a; min-width: 0; }
+  body.admin .ocm-ph { font-weight: 800; font-size: .98rem; color: #0f766e; background: #f0fdfa; border: 1px solid #ccfbf1; border-radius: 999px; padding: 2px 11px; text-decoration: none; white-space: nowrap; }
+  body.admin .ocm-addr { display: flex; gap: 5px; margin-top: 5px; font-size: .88rem; color: #475569; line-height: 1.45; }
+  body.admin .ocm-addr svg { flex: none; width: 15px; height: 15px; margin-top: 2px; color: #94a3b8; }
+  body.admin .ocm-addr span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  body.admin .ocm-tags { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 9px; }
+  body.admin .ocm-tags .oc-area, body.admin .ocm-tags .pill, body.admin .ocm-tags .ph-dup, body.admin .ocm-tags .ph-badge { margin: 0; font-size: .76rem; }
+  body.admin .ocm-tag { display: inline-flex; align-items: center; gap: 4px; font-size: .76rem; font-weight: 600; color: #475569; background: #f1f5f9; border-radius: 999px; padding: 2px 9px; white-space: nowrap; }
+  body.admin .ocm-tag svg { width: 12px; height: 12px; }
+  body.admin .ocm .spam-tags { margin-top: 8px; }
+  body.admin .ocm-cr { margin-top: 10px; }
+  body.admin .ocm-cr .cr-card { max-width: none; width: 100%; }
+  body.admin .ocm .ln { margin-top: 10px; }
+  body.admin .ocm-act { display: grid; grid-template-columns: 1fr 1fr 46px; gap: 8px; margin-top: 12px; }
+  body.admin .ocm-btn { display: flex; align-items: center; justify-content: center; gap: 6px; height: 42px; border-radius: 12px; font-weight: 700; font-size: .92rem; text-decoration: none; }
+  body.admin .ocm-btn svg { width: 17px; height: 17px; }
+  body.admin .ocm-call { background: #16a34a; color: #fff; }
+  body.admin .ocm-wa { background: #dcfce7; color: #15803d; }
+  body.admin .ocm-more { background: #f1f5f9; color: #334155; }
+}

@@ -378,6 +378,59 @@ export const OrdersPage = (p: { blockCancelled?: boolean; itemsText?: Record<num
           </tbody>
         </table>
       </div>
+      {/* মোবাইলের কার্ড (≤640px; বড় স্ক্রিনে উপরের টেবিল) */}
+      <div class="ocm-list">
+        {p.orders.map((o) => {
+          const manual = manualSrc(o.source_url);
+          const noName = /^[\d\s+০-৯-]*$/.test(o.name || "");
+          const late = o.status === "new" && !o.spam && Date.now() - Date.parse(o.created_at.replace(" ", "T") + "Z") > 3 * 36e5;
+          const st = p.history?.[o.phone];
+          return (
+            <article class={`ocm${manual ? " ot-manual" : ""}`}>
+              <div class="ocm-top">
+                {bulk && <input type="checkbox" name="ids" value={String(o.id)} aria-label={o.order_no} class="ocm-chk" />}
+                <a href={`/admin/orders/${o.id}`} class="ocm-no">{o.order_no}</a>
+                {o.spam ? <span class="status status-spam">{o.spam === 2 ? "যাচাই চলছে" : "স্প্যাম"}</span> : <StatusBadge s={o.status} />}
+                <span class="ocm-tot">{taka(o.total)}</span>
+              </div>
+              <div class="ocm-meta">
+                {manual ? <span class="ot-manual-tag"><Icon name="pencil" size="sm" /> হাতে লেখা · {manual}</span> : o.src ? <SrcTag src={o.src} camp={o.src_campaign} /> : <span />}
+                <span class={`ocm-ago${late ? " late" : ""}`}><Icon name="clock" size="sm" /> {agoBn(o.created_at)} · {dhakaTime(o.created_at).split(", ").pop()}</span>
+              </div>
+              <a href={`/admin/orders/${o.id}`} class="ocm-prod">
+                <span class="ocm-img">{p.itemImg?.[o.id] ? <img src={imageUrl(p.itemImg[o.id])} alt="" width="48" height="48" loading="lazy" /> : <Icon name="package" size="sm" />}</span>
+                <span class="ocm-items">{p.itemsText?.[o.id] ?? `${bn(o.item_count)}টা পণ্য`}</span>
+              </a>
+              <div class="ocm-who">
+                {noName ? <b class="ocm-name muted">নাম দেয়নি</b> : <b class="ocm-name">{o.name}</b>}
+                <a href={`tel:${o.phone}`} data-order={String(o.id)} class="ocm-ph">{o.phone}</a>
+              </div>
+              {o.address && <div class="ocm-addr"><Icon name="map-pin" size="sm" /><span>{o.address}</span></div>}
+              <div class="ocm-tags">
+                <em class={`oc-area ${o.area}`}>{AREA_LABEL[o.area]}</em>
+                {o.geo_city && <span class="ocm-tag" title="ক্রেতার ইন্টারনেটের আনুমানিক শহর। মোবাইল ডেটায় প্রায়ই ঢাকা দেখায় — ঠিকানার সাথে না মিললেই ভুয়া ভাববেন না।"><Icon name="globe" size="sm" /> নেট: {o.geo_city}</span>}
+                <PurchaseBadge o={o} />
+                {(st?.n ?? 0) > 1 && <PhoneHistoryBadge phone={o.phone} orderId={o.id} st={st} />}
+                {o.status === "new" && (st?.fresh ?? 0) >= 2 && Date.now() - Date.parse(o.created_at.replace(" ", "T") + "Z") < 864e5 && <span class="ph-dup">ডুপ্লিকেট?</span>}
+                {o.call_status && <span class={`pill call-pill ${callPillClass(o.call_status)}`}><Icon name="phone" size="sm" /> {CALL_STATUS_LABEL[o.call_status] ?? o.call_status}</span>}
+                {o.consignment_id && <span class="ocm-tag">{COURIER_NAME[o.courier as CourierKey] ?? o.courier}: <b>{o.consignment_id}</b></span>}
+                {o.outcome && <span class={`pill ${o.outcome === "delivered" ? "pill-ok" : "pill-bad"}`}>{o.outcome === "delivered" ? "ডেলিভারি হয়েছে" : "ফেরত এসেছে"}</span>}
+                {o.pay_trx && <span class={`pill ${o.pay_status === "verified" ? "pill-ok" : o.pay_status === "rejected" ? "pill-bad" : "pill-warn"}`}>অগ্রিম {taka(o.advance_amount ?? 0)} · {PAY_STATUS[o.pay_status ?? "pending"]}</span>}
+                {o.status === "shipped" && (o.shipped_at || o.courier_sent_at) && <span class="ocm-tag">পাঠানো: {agoBn((o.shipped_at || o.courier_sent_at)!)}</span>}
+                {o.status === "shipped" && !o.printed_at && <span class="pill pill-warn">প্রিন্ট বাকি</span>}
+              </div>
+              <SpamTags o={o} />
+              {crCol && (p.courier?.[o.id] || p.crReady) && <div class="ocm-cr"><CourierCard phone={o.phone} orderId={o.id} sum={p.courier?.[o.id]} ready={!!p.crReady} /></div>}
+              <ListNote orderId={o.id} info={p.notes?.[o.id]} follow={p.follow} />
+              <div class="ocm-act">
+                <a href={`tel:${o.phone}`} data-order={String(o.id)} class="ocm-btn ocm-call"><Icon name="phone" size="sm" /> কল</a>
+                <a href={waLink(o.phone, "")} target="_blank" rel="noopener" class="ocm-btn ocm-wa"><Icon name="message-circle" size="sm" /> WhatsApp</a>
+                <a href={`/admin/orders/${o.id}`} class="ocm-btn ocm-more" aria-label="বিস্তারিত"><Icon name="more-horizontal" size="sm" /></a>
+              </div>
+            </article>
+          );
+        })}
+      </div>
       </form>
     )}
     <div class="pager">

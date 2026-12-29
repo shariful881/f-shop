@@ -38,7 +38,8 @@ document.addEventListener("submit", function (e) {
 document.addEventListener("change", function (e) {
   if (!e.target.matches || !e.target.matches("[data-check-all]")) return;
   var form = e.target.closest("form");
-  form.querySelectorAll('input[name="ids"]').forEach(function (cb) { cb.checked = e.target.checked; });
+  // শুধু চোখে দেখা ঘরগুলো (মোবাইলে কার্ড, বড় স্ক্রিনে টেবিল — দুটোতেই একই অর্ডার থাকে)
+  form.querySelectorAll('input[name="ids"]').forEach(function (cb) { cb.checked = e.target.checked && cb.offsetParent !== null; });
 });
 
 /* অর্ডার ডিটেইল: কুরিয়ার ফর্ম — Pathao শহর/জোন/এলাকা, RedX এলাকা */
