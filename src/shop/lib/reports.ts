@@ -39,6 +39,8 @@ export type Report = {
   topProducts: { name: string; count: number; revenue: number }[];
   coupons: { code: string; uses: number; discount: number }[];
   areas: { inside: number; outside: number };
+  /** উৎস অনুযায়ী (google, facebook … , manual = প্যানেলে লেখা, unknown = আগের অর্ডার) */
+  sources: { src: string; orders: number; sold: number; fake: number; sales: number }[];
 };
 
 const SOLD = "('confirmed', 'shipped')";
@@ -46,7 +48,7 @@ const SOLD = "('confirmed', 'shipped')";
 export async function buildReport(db: D1Database, r: Range): Promise<Report> {
   const { start, end } = utcBounds(r);
   const W = "o.spam = 0 AND o.created_at >= ? AND o.created_at < ?";
-  const [st, money, daily, top, cps, areas] = await db.batch([
+  const [st, money, daily, top, cps, areas, srcs] = await db.batch([
     db.prepare(`SELECT status, COUNT(*) n FROM orders o WHERE ${W} GROUP BY status`).bind(start, end),
     db.prepare(`SELECT
         COALESCE(SUM(CASE WHEN status IN ${SOLD} THEN total END), 0) AS sales,
@@ -61,6 +63,10 @@ export async function buildReport(db: D1Database, r: Range): Promise<Report> {
     db.prepare(`SELECT coupon_code AS code, COUNT(*) AS uses, SUM(discount) AS discount
       FROM orders o WHERE ${W} AND coupon_code IS NOT NULL AND status != 'fake' GROUP BY coupon_code ORDER BY uses DESC LIMIT 10`).bind(start, end),
     db.prepare(`SELECT area, COUNT(*) n FROM orders o WHERE ${W} AND status IN ${SOLD} GROUP BY area`).bind(start, end),
+    db.prepare(`SELECT CASE WHEN o.source_url LIKE 'manual:%' THEN 'manual' ELSE COALESCE(o.src, 'unknown') END AS src,
+        COUNT(*) AS orders, SUM(status IN ${SOLD}) AS sold, SUM(status = 'fake') AS fake,
+        COALESCE(SUM(CASE WHEN status IN ${SOLD} THEN total END), 0) AS sales
+      FROM orders o WHERE ${W} GROUP BY 1 ORDER BY orders DESC`).bind(start, end),
   ]);
   const byStatus: Record<string, number> = {};
   for (const x of st!.results as { status: string; n: number }[]) byStatus[x.status] = x.n;
@@ -90,5 +96,6 @@ export async function buildReport(db: D1Database, r: Range): Promise<Report> {
     topProducts: top!.results as Report["topProducts"],
     coupons: cps!.results as Report["coupons"],
     areas: { inside: ar.inside ?? 0, outside: ar.outside ?? 0 },
+    sources: srcs!.results as Report["sources"],
   };
 }

@@ -1,3 +1,4 @@
+import { orderSrc } from "../lib/order-source";
 import { orderEmailTargets, sendOrderEmail } from "../lib/order-email";
 import { liveOrder } from "../lib/live";
 import { enqueueOrderCall } from "../lib/autocall";
@@ -649,6 +650,7 @@ shop.post("/order", async (c) => {
       fbp: c.var.fbp ?? null,
       fbc: c.var.fbc ?? null,
       sourceUrl: (c.req.header("referer") || publicUrl(c)).slice(0, 1000),
+      src: orderSrc(c.req.header("referer"), c.var.src ?? null),
       couponId: coupon?.id ?? null,
       couponCode: coupon?.code ?? null,
       discount: coupon?.discount ?? 0,

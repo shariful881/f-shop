@@ -299,7 +299,7 @@ wholesale.post("/order", on(async (c) => {
     const order = await createOrder(db, {
       name: values.name, phone: v.phone, address: values.address, area: v.area, note: values.note, deliveryCharge: delivery,
       deviceId: c.var.deviceId ?? null, ip: clientIp(c), userAgent: (c.req.header("user-agent") || "").slice(0, 500), fbp: c.var.fbp ?? null, fbc: c.var.fbc ?? null,
-      sourceUrl: publicUrl(c).slice(0, 1000), prefix: orderPrefix(s),
+      sourceUrl: publicUrl(c).slice(0, 1000), prefix: orderPrefix(s), src: c.var.src ?? { src: "direct", camp: null },
       extras: [["দোকান", buyer.shop_name], ["দোকানের ধরন", buyer.shop_type || "—"], ["জেলা", buyer.district || "—"], ["মোট পিস", String(qty)], ...(colorNote(groups) ? [["র‍্যান্ডম রং", colorNote(groups)] as [string, string]] : [])],
     }, lines);
     await db.batch([

@@ -479,10 +479,15 @@ admin.get("/orders", async (c) => {
   const range: OrderRange = (c.req.query("range") || "") in ORDER_RANGES ? (c.req.query("range") as OrderRange) : "all";
   const days = ORDER_RANGES[range];
   const dateCond = days ? `date(o.created_at, '+6 hours') >= date('now', '+6 hours', '-${days - 1} days')` : "1";
+  // উৎসের ফিল্টার (google, facebook …, বা নিজের utm_source)
+  const srcQ = (c.req.query("src") || "").toLowerCase();
+  const src = /^[a-z0-9._-]{1,30}$/.test(srcQ) ? srcQ : "";
+  const srcCond = src ? (src === "direct" ? "(o.src = 'direct')" : "o.src = ?") : "1";
+  const srcBind: unknown[] = src && src !== "direct" ? [src] : [];
 
   const { results: countRows } = await db.prepare(
-    `SELECT CASE WHEN o.spam > 0 AND o.status = 'new' THEN 'spam' ELSE o.status END AS status, COUNT(*) n FROM orders o WHERE ${dateCond} GROUP BY 1`,
-  ).all<{ status: string; n: number }>();
+    `SELECT CASE WHEN o.spam > 0 AND o.status = 'new' THEN 'spam' ELSE o.status END AS status, COUNT(*) n FROM orders o WHERE ${dateCond} AND ${srcCond} GROUP BY 1`,
+  ).bind(...srcBind).all<{ status: string; n: number }>();
   const counts = Object.fromEntries(countRows.map((r) => [r.status, r.n]));
 
   // স্প্যাম তালিকার অর্ডার স্ট্যাটাসে "নতুন" থাকে, কিন্তু নতুন তালিকায় দেখায় না
@@ -507,10 +512,10 @@ admin.get("/orders", async (c) => {
   const { results } = await db
     .prepare(
       `SELECT o.*, (SELECT COALESCE(SUM(qty), 0) FROM order_items i WHERE i.order_id = o.id) AS item_count
-       FROM orders o WHERE ${where} AND ${follow ? "1" : dateCond}
+       FROM orders o WHERE ${where} AND ${follow ? "1" : dateCond} AND ${follow || payPending ? "1" : srcCond}
        ORDER BY ${follow ? "(SELECT MIN(remind_at) FROM order_notes n WHERE n.order_id = o.id AND n.done_at IS NULL AND n.remind_at IS NOT NULL)," : ""}${status === "shipped" && !follow && !payPending && !q && !spamTab ? " COALESCE(o.shipped_at, o.courier_sent_at, o.created_at) DESC," : ""} o.id DESC LIMIT ? OFFSET ?`,
     )
-    .bind(...binds, PER_PAGE + 1, (page - 1) * PER_PAGE)
+    .bind(...binds, ...(follow || payPending ? [] : srcBind), PER_PAGE + 1, (page - 1) * PER_PAGE)
     .all<Order & { item_count: number }>();
   const orders = results.slice(0, PER_PAGE);
 
@@ -552,7 +557,7 @@ admin.get("/orders", async (c) => {
   const followCount = (await db.prepare(`SELECT COUNT(DISTINCT order_id) n FROM order_notes WHERE remind_at IS NOT NULL AND done_at IS NULL AND remind_at <= ?`).bind(eod).first<{ n: number }>())?.n ?? 0;
 
   return render(c, "অর্ডার", "orders",
-    <OrdersPage blockCancelled={guardConfig(c.var.settings).blockCancelled} itemsText={itemsText} itemImg={itemImg} notes={notes} follow={follow} followCount={followCount} orders={orders} counts={counts} status={status} spamTab={spamTab && !q && !payPending && !follow} spamWeek={spamTab ? await spamWeek(db) : undefined} spamLevel={spamLevel(c.var.settings)} q={q} page={page} range={range} history={history} risk={risk} payPending={payPending} courier={courierSums} crReady={crReady}
+    <OrdersPage blockCancelled={guardConfig(c.var.settings).blockCancelled} itemsText={itemsText} itemImg={itemImg} notes={notes} follow={follow} followCount={followCount} orders={orders} counts={counts} status={status} spamTab={spamTab && !q && !payPending && !follow} spamWeek={spamTab ? await spamWeek(db) : undefined} spamLevel={spamLevel(c.var.settings)} q={q} page={page} range={range} history={history} risk={risk} payPending={payPending} courier={courierSums} crReady={crReady} src={follow || payPending ? undefined : src || undefined}
       payCount={(await db.prepare("SELECT COUNT(*) n FROM orders WHERE pay_status = 'pending' AND status IN ('new', 'confirmed')").first<{ n: number }>())?.n ?? 0}
       hasMore={results.length > PER_PAGE} couriers={configuredCouriers(c.var.settings)}
       printPending={printPending} printCount={(await db.prepare(`SELECT COUNT(*) n FROM orders o WHERE o.status = 'shipped' AND o.printed_at IS NULL AND ${dateCond}`).first<{ n: number }>())?.n ?? 0}

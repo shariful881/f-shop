@@ -1087,3 +1087,19 @@ body.admin .orders-wrap .orders-table tr.ot-manual > td:first-child { box-shadow
   body.admin .table-wrap .orders-table tr.ot-manual { background: #faf5ff; border-color: #e9d5ff; box-shadow: inset 4px 0 0 #7c3aed, 0 2px 8px -4px rgba(15, 23, 42, .12); }
   body.admin .table-wrap .orders-table tr.ot-manual > td, body.admin .table-wrap .orders-table tr.ot-manual > td:first-child { background: transparent; box-shadow: none; }
 }
+
+/* অর্ডারের উৎস (Google / Facebook …) */
+body.admin .ot-src { display: inline-flex; align-items: center; margin: 4px 4px 2px 0; font-size: .74rem; font-weight: 700; line-height: 1.5; border-radius: 999px; padding: 1px 9px; border: 1px solid #e2e8f0; background: #f8fafc; color: #475569; white-space: nowrap; vertical-align: middle; }
+body.admin .ot-src.src-google { background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; }
+body.admin .ot-src.src-facebook { background: #eef2ff; border-color: #c7d2fe; color: #4338ca; }
+body.admin .ot-src.src-tiktok { background: #fdf2f8; border-color: #fbcfe8; color: #be185d; }
+body.admin .ot-src.src-search { background: #ecfdf5; border-color: #a7f3d0; color: #047857; }
+body.admin .ot-src.src-direct { background: #f1f5f9; border-color: #e2e8f0; color: #475569; }
+body.admin h1 .ot-src { font-size: .8rem; }
+body.admin .src-pills { max-width: 100%; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+body.admin .src-pills::-webkit-scrollbar { display: none; }
+@media (max-width: 600px) { body.admin .src-pills { justify-content: flex-start; } }
+body.admin .src-report .table td .ot-src, body.admin .src-report .table td .ot-manual-tag { margin: 0; }
+body.admin .src-table { width: 100%; }
+body.admin .src-table .src-fake { display: block; color: #b91c1c; font-size: .72rem; }
+@media (max-width: 600px) { body.admin .src-table th, body.admin .src-table td { padding: 8px 6px; font-size: .82rem; } }

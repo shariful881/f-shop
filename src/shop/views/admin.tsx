@@ -1,3 +1,4 @@
+import { SRC_FILTERS, SRC_LABEL, srcLabel } from "../lib/order-source";
 import { MANUAL_SOURCES, type ManualSource } from "./manual-order";
 import { COURIER_NAME, type CourierKey } from "../lib/courier";
 import { shopLink } from "../lib/store-origin";
@@ -182,6 +183,11 @@ export const RiskBadge = ({ r }: { r?: Risk & { shared?: number; courier?: numbe
   return <span class={`badge badge-${RISK_TONE[r.level]}`} title={`ডেলিভারি সফল ${bn(r.ratio ?? 0)}% (${bn(r.records)}টা রেকর্ড)${parts ? " — " + parts : ""}`}>{r.label} {r.ratio != null && `${bn(r.ratio)}%`}</span>;
 };
 
+/** অর্ডারের উৎসের ছোট চিহ্ন (Google / Facebook …) */
+export const SrcTag = ({ src, camp }: { src: string; camp?: string | null }) => (
+  <span class={`ot-src src-${SRC_LABEL[src] ? src : "x"}`} title={`অর্ডারের উৎস: ${srcLabel(src)}${camp ? ` · ক্যাম্পেইন: ${camp}` : ""}`}>{srcLabel(src)}</span>
+);
+
 export const OrdersPage = (p: { blockCancelled?: boolean; itemsText?: Record<number, string>; itemImg?: Record<number, string>; notes?: Record<number, ListNoteInfo>; follow?: boolean; followCount?: number;
   orders: (Order & { item_count: number })[];
   counts: Record<string, number>;
@@ -207,6 +213,8 @@ export const OrdersPage = (p: { blockCancelled?: boolean; itemsText?: Record<num
   printCount?: number;
   /** এইমাত্র কুরিয়ারে পাঠানো অর্ডার — সাথে সাথে প্রিন্টের বোতাম */
   sentIds?: number[];
+  /** উৎসের ফিল্টার (google, facebook …) */
+  src?: string;
 }) => {
   const range = p.range ?? "all";
   const tabKey = p.spamTab ? "spam" : p.status;
@@ -217,6 +225,7 @@ export const OrdersPage = (p: { blockCancelled?: boolean; itemsText?: Record<num
   const qs = (extra: Record<string, string | number>) => {
     const u = new URLSearchParams(p.follow ? { follow: "1" } : { status: tabKey, range, ...(p.q ? { q: p.q } : {}) });
     if (p.printPending) u.set("print", "pending");
+    if (p.src) u.set("src", p.src);
     for (const [k, v] of Object.entries(extra)) u.set(k, String(v));
     return `/admin/orders?${u}`;
   };
@@ -242,7 +251,7 @@ export const OrdersPage = (p: { blockCancelled?: boolean; itemsText?: Record<num
     <div class="orders-top">
     <div class="tabs">
       {STATUS_TABS.map((s) => (
-        <a href={`/admin/orders?status=${s}&range=${range}`} class={!p.q && !p.payPending && !p.follow && !p.spamTab && p.status === s ? "tab active" : "tab"}>
+        <a href={`/admin/orders?status=${s}&range=${range}${p.src ? `&src=${p.src}` : ""}`} class={!p.q && !p.payPending && !p.follow && !p.spamTab && p.status === s ? "tab active" : "tab"}>
           {STATUS_LABEL[s]} <span class="tab-count">{bn(p.counts[s] ?? 0)}</span>
         </a>
       ))}
@@ -250,7 +259,7 @@ export const OrdersPage = (p: { blockCancelled?: boolean; itemsText?: Record<num
         <Icon name="clock" size="sm" /> ফলো-আপ <span class="tab-count">{bn(p.followCount ?? 0)}</span>
       </a>
       {(p.spamLevel !== "off" || (p.counts.spam ?? 0) > 0) && (
-        <a href={`/admin/orders?status=spam&range=${range}`} class={!p.q && !p.payPending && p.spamTab ? "tab active tab-spam" : "tab tab-spam"}>
+        <a href={`/admin/orders?status=spam&range=${range}${p.src ? `&src=${p.src}` : ""}`} class={!p.q && !p.payPending && p.spamTab ? "tab active tab-spam" : "tab tab-spam"}>
           স্প্যাম <span class="tab-count">{bn(p.counts.spam ?? 0)}</span>
         </a>
       )}
@@ -260,16 +269,25 @@ export const OrdersPage = (p: { blockCancelled?: boolean; itemsText?: Record<num
     <div class="orders-tools">
       <form method="get" action="/admin/orders" class="search">
         <input type="hidden" name="range" value={range} />
+        {p.src && <input type="hidden" name="src" value={p.src} />}
         <input type="search" name="q" value={p.q} placeholder="নম্বর / নাম / অর্ডার নং দিয়ে খুঁজুন" />
         <button class="btn btn-outline" aria-label="খুঁজুন"><Icon name="search" size="sm" /> <span class="os-lbl">খুঁজুন</span></button>
-        {p.q && <a href={`/admin/orders?range=${range}`} class="btn-link">মুছুন</a>}
+        {p.q && <a href={`/admin/orders?range=${range}${p.src ? `&src=${p.src}` : ""}`} class="btn-link">মুছুন</a>}
         <a href="/admin/orders/new" class="btn btn-primary orders-new-m" aria-label="নতুন অর্ডার"><Icon name="plus" size="sm" /> নতুন</a>
       </form>
       <nav class="range-pills" aria-label="তারিখ">
         {(["all", "today", "7", "30"] as const).map((r) => (
-          <a href={`/admin/orders?status=${p.status}&range=${r}${p.q ? `&q=${encodeURIComponent(p.q)}` : ""}`} class={r === range ? "active" : ""}>{RANGE_LABEL[r]}</a>
+          <a href={`/admin/orders?status=${p.status}&range=${r}${p.q ? `&q=${encodeURIComponent(p.q)}` : ""}${p.src ? `&src=${p.src}` : ""}`} class={r === range ? "active" : ""}>{RANGE_LABEL[r]}</a>
         ))}
       </nav>
+      {!p.follow && !p.payPending && (
+        <nav class="range-pills src-pills" aria-label="অর্ডারের উৎস">
+          <a href={`/admin/orders?status=${tabKey}&range=${range}${p.q ? `&q=${encodeURIComponent(p.q)}` : ""}`} class={!p.src ? "active" : ""}>সব উৎস</a>
+          {SRC_FILTERS.map((k) => (
+            <a href={`/admin/orders?status=${tabKey}&range=${range}${p.q ? `&q=${encodeURIComponent(p.q)}` : ""}&src=${k}`} class={p.src === k ? `active src-${k}` : `src-${k}`}>{SRC_LABEL[k]}</a>
+          ))}
+        </nav>
+      )}
     </div>
     {p.q && <p class="muted">"{p.q}" — সব স্ট্যাটাসে খোঁজা হয়েছে</p>}
     {p.spamTab && <SpamIntro week={p.spamWeek} level={p.spamLevel ?? "medium"} />}
@@ -327,6 +345,7 @@ export const OrdersPage = (p: { blockCancelled?: boolean; itemsText?: Record<num
                 {bulk && <td class="ot-chk"><input type="checkbox" name="ids" value={String(o.id)} aria-label={o.order_no} /></td>}
                 <td class="ot-no"><div class="ot-head"><a href={`/admin/orders/${o.id}`}><strong>{o.order_no}</strong></a> <span class="ot-st-m">{o.spam ? <span class="status status-spam">{o.spam === 2 ? "যাচাই চলছে" : "স্প্যাম"}</span> : <StatusBadge s={o.status} />}</span></div>
                   {manualSrc(o.source_url) && <span class="ot-manual-tag" title="প্যানেল থেকে হাতে লেখা অর্ডার"><Icon name="pencil" size="sm" /> হাতে লেখা · {manualSrc(o.source_url)}</span>}
+                  {o.src && !manualSrc(o.source_url) && <SrcTag src={o.src} camp={o.src_campaign} />}
                   <a href={`/admin/orders/${o.id}`} class="ot-prod">
                     <span class="ot-img">{p.itemImg?.[o.id] ? <img src={imageUrl(p.itemImg[o.id])} alt="" width="56" height="56" loading="lazy" /> : <Icon name="package" size="sm" />}</span>
                     {p.itemsText?.[o.id] ? <span class="ot-items" title={p.itemsText[o.id]}>{p.itemsText[o.id]}</span> : <span class="ot-items muted">{bn(o.item_count)}টা পণ্য</span>}
@@ -577,7 +596,7 @@ export const OrderDetailPage = (p: { blockCancelled?: boolean; notes?: OrderNote
     <>
       <p><a href={`/admin/orders?status=${o.spam ? "spam" : o.status}`}>← অর্ডার তালিকা</a></p>
       <div class="detail-head">
-        <h1>{o.order_no} {o.spam ? <span class="status status-spam">স্প্যাম</span> : <StatusBadge s={o.status} />} {manualSrc(o.source_url) && <span class="ot-manual-tag"><Icon name="pencil" size="sm" /> হাতে লেখা · {manualSrc(o.source_url)}</span>}</h1>
+        <h1>{o.order_no} {o.spam ? <span class="status status-spam">স্প্যাম</span> : <StatusBadge s={o.status} />} {manualSrc(o.source_url) && <span class="ot-manual-tag"><Icon name="pencil" size="sm" /> হাতে লেখা · {manualSrc(o.source_url)}</span>} {o.src && !manualSrc(o.source_url) && <SrcTag src={o.src} camp={o.src_campaign} />}</h1>
         <span class="muted">{dhakaTime(o.created_at)}</span>
         {priceEditable(o) && <a href={`/admin/orders/${o.id}/edit`} class="btn btn-primary od-edit-btn"><Icon name="pencil" size="sm" /> অর্ডার এডিট</a>}
       </div>
@@ -729,6 +748,7 @@ export const OrderDetailPage = (p: { blockCancelled?: boolean; notes?: OrderNote
             <dt>ডিভাইস</dt><dd><code>{o.device_id || "—"}</code> {p.blocked.device && <span class="pill pill-bad">ব্লক</span>}</dd>
             <dt>fbp</dt><dd><code>{o.fbp || "—"}</code></dd>
             <dt>fbc</dt><dd><code>{o.fbc || "—"}</code></dd>
+            {o.src && <><dt>উৎস</dt><dd>{srcLabel(o.src)}{o.src_campaign ? ` · ক্যাম্পেইন: ${o.src_campaign}` : ""}</dd></>}
             <dt>পেজ URL</dt><dd class="break">{o.source_url || "—"}</dd>
             <dt>ব্রাউজার</dt><dd class="break">{o.user_agent || "—"}</dd>
             <dt>কনফার্ম</dt><dd>{dhakaTime(o.confirmed_at)}</dd>
@@ -2038,6 +2058,26 @@ export const ReportsPage = ({ r }: { r: Report }) => (
     <section class="panel">
       <h2>দিনভিত্তিক অর্ডার</h2>
       <BarChart days={r.days} />
+    </section>
+
+    <section class="panel src-report">
+      <h2>অর্ডার কোথা থেকে এল</h2>
+      <p class="muted small">বিজ্ঞাপনের লিংক দেখে ধরা হয়, ক্রেতা ৭ দিনের মধ্যে যে পাতা থেকেই অর্ডার দিক। Google Ads বা Ads Manager-এর খরচের সাথে মিলিয়ে দেখুন কোনটায় প্রতি অর্ডারে খরচ কম।</p>
+      {r.sources.length === 0 ? <p class="muted">এই সময়ে কোনো অর্ডার নেই</p> : (
+        <table class="table compact src-table">
+          <thead><tr><th>উৎস</th><th class="right">অর্ডার</th><th class="right">কনফার্ম + শিপড</th><th class="right">বিক্রি</th></tr></thead>
+          <tbody>
+            {r.sources.map((x) => (
+              <tr>
+                <td>{x.src === "manual" ? <span class="ot-manual-tag">হাতে লেখা</span> : x.src === "unknown" ? <span class="muted">জানা নেই (আগের অর্ডার)</span> : <SrcTag src={x.src} />}</td>
+                <td class="right">{bn(x.orders)}{x.fake > 0 && <small class="src-fake">ফেক {bn(x.fake)}</small>}</td>
+                <td class="right">{bn(x.sold)} <span class="muted">({bn(x.orders ? Math.round((x.sold / x.orders) * 100) : 0)}%)</span></td>
+                <td class="right">{taka(x.sales)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
     </section>
 
     <div class="panels">

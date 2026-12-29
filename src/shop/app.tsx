@@ -14,6 +14,7 @@ import { device } from "./middleware/device";
 import { admin } from "./routes/admin";
 import { voice } from "./routes/voice";
 import { fbCookies } from "./middleware/fb-cookies";
+import { srcCookie } from "./middleware/src-cookie";
 import { setCookie } from "hono/cookie";
 import { sessionUser } from "./lib/auth";
 import { adminToken } from "./middleware/admin-auth";
@@ -97,6 +98,7 @@ shopApp.use("*", async (c, next) => {
   await next();
 });
 shopApp.use("*", async (c, next) => (c.req.path.startsWith("/admin") ? next() : fbCookies(c, next)));
+shopApp.use("*", async (c, next) => (c.req.path.startsWith("/admin") ? next() : srcCookie(c, next)));
 
 /**
  * থিম এডিটরের প্রিভিউ: ?__preview=1 আর মালিকের লগইন থাকলে খসড়া সেটিংস দিয়ে দোকান দেখায়।
