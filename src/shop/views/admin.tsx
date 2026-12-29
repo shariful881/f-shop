@@ -1,3 +1,4 @@
+import { MANUAL_SOURCES, type ManualSource } from "./manual-order";
 import { COURIER_NAME, type CourierKey } from "../lib/courier";
 import { shopLink } from "../lib/store-origin";
 import { SMS_PLACEHOLDERS, SMS_PLACEHOLDERS_EN, SMS_PROVIDERS } from "../lib/sms";
@@ -36,6 +37,13 @@ import { parseReasons, SPAM_LEVELS, type SpamLevel } from "../lib/spam";
 export type Flash = { type: "ok" | "error"; text: string } | null;
 
 /* ---------- লেআউট ---------- */
+/** প্যানেল থেকে হাতে লেখা অর্ডার (source_url = "manual:phone" …) → কোথা থেকে এসেছে, নইলে null */
+const manualSrc = (u?: string | null): string | null => {
+  if (!u || !u.startsWith("manual:")) return null;
+  const k = u.slice(7) as ManualSource;
+  return MANUAL_SOURCES[k] ?? MANUAL_SOURCES.other;
+};
+
 /** তারিখ: ২৪ সেপ্টেম্বর ২০২৫ */
 const BN_MONTHS = ["জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"];
 const dateBn = (d?: string | null) => { if (!d) return ""; const [y, m, day] = d.slice(0, 10).split("-").map(Number); return y && m && day ? `${bn(day)} ${BN_MONTHS[m - 1]} ${bn(y)}` : ""; };
@@ -315,9 +323,10 @@ export const OrdersPage = (p: { blockCancelled?: boolean; itemsText?: Record<num
           <thead><tr>{bulk && <th></th>}<th>অর্ডার</th><th>কাস্টমার</th><th>মোট</th><th>স্ট্যাটাস</th><th>সময়</th>{crCol && <th>কুরিয়ার রেকর্ড</th>}</tr></thead>
           <tbody>
             {p.orders.map((o) => (
-              <tr>
+              <tr class={manualSrc(o.source_url) ? "ot-manual" : undefined}>
                 {bulk && <td class="ot-chk"><input type="checkbox" name="ids" value={String(o.id)} aria-label={o.order_no} /></td>}
                 <td class="ot-no"><div class="ot-head"><a href={`/admin/orders/${o.id}`}><strong>{o.order_no}</strong></a> <span class="ot-st-m">{o.spam ? <span class="status status-spam">{o.spam === 2 ? "যাচাই চলছে" : "স্প্যাম"}</span> : <StatusBadge s={o.status} />}</span></div>
+                  {manualSrc(o.source_url) && <span class="ot-manual-tag" title="প্যানেল থেকে হাতে লেখা অর্ডার"><Icon name="pencil" size="sm" /> হাতে লেখা · {manualSrc(o.source_url)}</span>}
                   <a href={`/admin/orders/${o.id}`} class="ot-prod">
                     <span class="ot-img">{p.itemImg?.[o.id] ? <img src={imageUrl(p.itemImg[o.id])} alt="" width="56" height="56" loading="lazy" /> : <Icon name="package" size="sm" />}</span>
                     {p.itemsText?.[o.id] ? <span class="ot-items" title={p.itemsText[o.id]}>{p.itemsText[o.id]}</span> : <span class="ot-items muted">{bn(o.item_count)}টা পণ্য</span>}
@@ -568,7 +577,7 @@ export const OrderDetailPage = (p: { blockCancelled?: boolean; notes?: OrderNote
     <>
       <p><a href={`/admin/orders?status=${o.spam ? "spam" : o.status}`}>← অর্ডার তালিকা</a></p>
       <div class="detail-head">
-        <h1>{o.order_no} {o.spam ? <span class="status status-spam">স্প্যাম</span> : <StatusBadge s={o.status} />}</h1>
+        <h1>{o.order_no} {o.spam ? <span class="status status-spam">স্প্যাম</span> : <StatusBadge s={o.status} />} {manualSrc(o.source_url) && <span class="ot-manual-tag"><Icon name="pencil" size="sm" /> হাতে লেখা · {manualSrc(o.source_url)}</span>}</h1>
         <span class="muted">{dhakaTime(o.created_at)}</span>
         {priceEditable(o) && <a href={`/admin/orders/${o.id}/edit`} class="btn btn-primary od-edit-btn"><Icon name="pencil" size="sm" /> অর্ডার এডিট</a>}
       </div>
