@@ -2059,108 +2059,138 @@ export const LandingBuilderPage = (p: { product: Product; landingJson: string; l
 );
 
 /* ---------- রিপোর্ট ---------- */
+/** দিনভিত্তিক অর্ডারের বার (HTML — মোবাইলে লেখা ছোট হয় না) */
 const BarChart = ({ days }: { days: Report["days"] }) => {
-  const W = 640, H = 180, pad = 24;
   const max = Math.max(1, ...days.map((d) => d.orders));
-  const bw = (W - pad * 2) / Math.max(1, days.length);
-  const every = Math.ceil(days.length / 10);
+  const every = Math.ceil(days.length / 7);
+  const total = days.reduce((a, d) => a + d.orders, 0);
+  if (!total) return <p class="muted rp-empty">এই সময়ে কোনো অর্ডার নেই</p>;
   return (
-    <svg viewBox={`0 0 ${W} ${H + 30}`} class="chart" role="img" aria-label="দিনভিত্তিক অর্ডার">
-      <line x1={pad} y1={H} x2={W - pad} y2={H} stroke="#e5e7eb" />
-      {days.map((d, i) => {
-        const h = Math.round((d.orders / max) * (H - 20));
-        const x = pad + i * bw;
-        return (
-          <g>
-            <rect x={x + bw * 0.15} y={H - h} width={Math.max(2, bw * 0.7)} height={h} rx="3" class="bar"><title>{`${d.date}: ${d.orders}টা অর্ডার, ৳${d.sales}`}</title></rect>
-            {d.orders > 0 && bw > 18 && <text x={x + bw / 2} y={H - h - 4} text-anchor="middle" class="bar-val">{bn(d.orders)}</text>}
-            {i % every === 0 && <text x={x + bw / 2} y={H + 18} text-anchor="middle" class="bar-label">{bn(d.date.slice(8, 10))}/{bn(d.date.slice(5, 7))}</text>}
-          </g>
-        );
-      })}
-    </svg>
+    <div class="rp-bars" role="img" aria-label="দিনভিত্তিক অর্ডার">
+      {days.map((d, i) => (
+        <div class="rp-bar" title={`${d.date}: ${d.orders}টা অর্ডার, ৳${d.sales}`}>
+          <span class="rp-bar-v">{d.orders > 0 && days.length <= 14 ? bn(d.orders) : ""}</span>
+          <i style={`height:${d.orders ? Math.max(4, Math.round((d.orders / max) * 100)) : 0}%`} />
+          <small>{i % every === 0 || i === days.length - 1 ? `${bn(d.date.slice(8, 10))}/${bn(d.date.slice(5, 7))}` : ""}</small>
+        </div>
+      ))}
+    </div>
   );
 };
 
-export const ReportsPage = ({ r }: { r: Report }) => (
-  <>
-    <h1>রিপোর্ট</h1>
-    <div class="tabs">
-      {[["today", "আজ"], ["7", "৭ দিন"], ["30", "৩০ দিন"]].map(([k, l]) => (
-        <a href={`/admin/reports?range=${k}`} class={r.range.key === k ? "tab active" : "tab"}>{l}</a>
-      ))}
-    </div>
-    <form method="get" action="/admin/reports" class="row-form">
-      <input type="hidden" name="range" value="custom" />
-      <input type="date" name="from" value={r.range.from} />
-      <input type="date" name="to" value={r.range.to} />
-      <button class="btn btn-outline">দেখুন</button>
-    </form>
-    <p class="muted">{r.range.label}: {bn(r.range.from.split("-").reverse().join("/"))} — {bn(r.range.to.split("-").reverse().join("/"))}</p>
+const pct = (n: number, d: number) => (d ? Math.round((n / d) * 100) : 0);
+const RP_STATUS: OrderStatus[] = ["new", "confirmed", "shipped", "cancelled", "fake"];
 
-    <div class="stat-grid">
-      <div class="stat"><small>মোট অর্ডার</small><strong>{bn(r.total)}</strong></div>
-      <div class="stat good"><small>বিক্রি (কনফার্ম + শিপড)</small><strong>{taka(r.sales)}</strong></div>
-      <div class="stat"><small>কনফার্মের অপেক্ষায়</small><strong>{bn(r.byStatus.new ?? 0)}</strong><em>{taka(r.pendingValue)}</em></div>
-      <div class="stat"><small>কনফার্মের হার</small><strong>{bn(r.confirmRate)}%</strong></div>
-      <div class={`stat ${r.fakeRate >= 20 ? "bad" : ""}`}><small>ফেক অর্ডারের হার</small><strong>{bn(r.fakeRate)}%</strong><em>{bn(r.byStatus.fake ?? 0)}টা ফেক</em></div>
-      <div class="stat"><small>গড় অর্ডার</small><strong>{taka(r.avgOrder)}</strong></div>
+export const ReportsPage = ({ r }: { r: Report }) => {
+  const sold = (r.byStatus.confirmed ?? 0) + (r.byStatus.shipped ?? 0);
+  const areaTotal = r.areas.inside + r.areas.outside;
+  const dmy = (d: string) => bn(d.split("-").reverse().join("/"));
+  return (
+  <div class="rp">
+    <div class="rp-head">
+      <h1>রিপোর্ট</h1>
+      <nav class="rp-range" aria-label="সময়">
+        {[["today", "আজ"], ["7", "৭ দিন"], ["30", "৩০ দিন"]].map(([k, l]) => (
+          <a href={`/admin/reports?range=${k}`} class={r.range.key === k ? "active" : ""}>{l}</a>
+        ))}
+      </nav>
+    </div>
+    <details class="rp-custom" open={r.range.key === "custom"}>
+      <summary><Icon name="clock" size="sm" /> {r.range.label}: <b>{dmy(r.range.from)} — {dmy(r.range.to)}</b> <span class="rp-change">তারিখ বদলান</span></summary>
+      <form method="get" action="/admin/reports" class="rp-dates">
+        <input type="hidden" name="range" value="custom" />
+        <label>থেকে<input type="date" name="from" value={r.range.from} /></label>
+        <label>পর্যন্ত<input type="date" name="to" value={r.range.to} /></label>
+        <button class="btn btn-primary">দেখুন</button>
+      </form>
+    </details>
+
+    <section class="rp-hero">
+      <div class="rp-hero-main">
+        <small>বিক্রি (কনফার্ম + শিপড)</small>
+        <strong>{taka(r.sales)}</strong>
+        <span>{bn(sold)}টা অর্ডার · গড় {taka(r.avgOrder)}</span>
+      </div>
+      <div class="rp-hero-side">
+        <small>মোট অর্ডার</small>
+        <strong>{bn(r.total)}</strong>
+      </div>
+    </section>
+
+    <div class="rp-kpis">
+      <div class="rp-kpi"><small>কনফার্মের হার</small><strong>{bn(r.confirmRate)}%</strong><div class="rp-meter"><i style={`width:${r.confirmRate}%`} /></div></div>
+      <div class={`rp-kpi${r.fakeRate >= 20 ? " bad" : ""}`}><small>ফেক অর্ডারের হার</small><strong>{bn(r.fakeRate)}%</strong><em>{bn(r.byStatus.fake ?? 0)}টা ফেক</em></div>
+      <div class="rp-kpi"><small>কনফার্মের অপেক্ষায়</small><strong>{bn(r.byStatus.new ?? 0)}টা</strong><em>{taka(r.pendingValue)}</em></div>
+      <div class="rp-kpi"><small>ঢাকার ভিতরে / বাইরে</small><strong>{bn(r.areas.inside)} / {bn(r.areas.outside)}</strong>
+        <div class="rp-meter two"><i style={`width:${pct(r.areas.inside, areaTotal)}%`} /></div></div>
     </div>
 
-    <section class="panel">
+    <section class="rp-card">
       <h2>দিনভিত্তিক অর্ডার</h2>
       <BarChart days={r.days} />
     </section>
 
-    <section class="panel src-report">
+    <section class="rp-card src-report">
       <h2>অর্ডার কোথা থেকে এল</h2>
-      <p class="muted small">বিজ্ঞাপনের লিংক দেখে ধরা হয়, ক্রেতা ৭ দিনের মধ্যে যে পাতা থেকেই অর্ডার দিক। Google Ads বা Ads Manager-এর খরচের সাথে মিলিয়ে দেখুন কোনটায় প্রতি অর্ডারে খরচ কম।</p>
-      {r.sources.length === 0 ? <p class="muted">এই সময়ে কোনো অর্ডার নেই</p> : (
-        <table class="table compact src-table">
-          <thead><tr><th>উৎস</th><th class="right">অর্ডার</th><th class="right">কনফার্ম + শিপড</th><th class="right">বিক্রি</th></tr></thead>
-          <tbody>
-            {r.sources.map((x) => (
-              <tr>
-                <td>{x.src === "manual" ? <span class="ot-manual-tag">হাতে লেখা</span> : x.src === "unknown" ? <span class="muted">জানা নেই (আগের অর্ডার)</span> : <SrcTag src={x.src} />}</td>
-                <td class="right">{bn(x.orders)}{x.fake > 0 && <small class="src-fake">ফেক {bn(x.fake)}</small>}</td>
-                <td class="right">{bn(x.sold)} <span class="muted">({bn(x.orders ? Math.round((x.sold / x.orders) * 100) : 0)}%)</span></td>
-                <td class="right">{taka(x.sales)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      <p class="rp-note">বিজ্ঞাপনের লিংক দেখে ধরা হয়, ক্রেতা ৭ দিনের মধ্যে যে পাতা থেকেই অর্ডার দিক। Google Ads বা Ads Manager-এর খরচের সাথে মিলিয়ে দেখুন কোনটায় প্রতি অর্ডারে খরচ কম।</p>
+      {r.sources.length === 0 ? <p class="muted rp-empty">এই সময়ে কোনো অর্ডার নেই</p> : (
+        <div class="rp-list">
+          {r.sources.map((x) => (
+            <div class="rp-src">
+              <div class="rp-row">
+                {x.src === "manual" ? <span class="ot-manual-tag">হাতে লেখা</span> : x.src === "unknown" ? <span class="rp-unknown">জানা নেই (আগের অর্ডার)</span> : <SrcTag src={x.src} />}
+                <b class="rp-num">{bn(x.orders)}টা অর্ডার</b>
+              </div>
+              <div class="rp-meter"><i style={`width:${pct(x.sold, x.orders)}%`} /></div>
+              <div class="rp-sub">
+                <span>কনফার্ম + শিপড <b>{bn(x.sold)}</b> ({bn(pct(x.sold, x.orders))}%)</span>
+                {x.fake > 0 && <span class="rp-fake">ফেক {bn(x.fake)}</span>}
+                <span class="rp-money">{taka(x.sales)}</span>
+              </div>
+            </div>
+          ))}
+        </div>
       )}
     </section>
 
-    <div class="panels">
-      <section class="panel">
+    <div class="rp-two">
+      <section class="rp-card">
         <h2>স্ট্যাটাস</h2>
-        <table class="table compact"><tbody>
-          {(["new", "confirmed", "shipped", "cancelled", "fake"] as OrderStatus[]).map((s) => (
-            <tr><td><StatusBadge s={s} /></td><td class="right">{bn(r.byStatus[s] ?? 0)}</td></tr>
-          ))}
-          <tr><td>ঢাকার ভিতরে / বাইরে (বিক্রি)</td><td class="right">{bn(r.areas.inside)} / {bn(r.areas.outside)}</td></tr>
-        </tbody></table>
-      </section>
-      <section class="panel">
-        <h2>সবচেয়ে বেশি বিক্রি</h2>
-        {r.topProducts.length === 0 ? <p class="muted">এই সময়ে কোনো বিক্রি নেই</p> : (
-          <table class="table compact"><tbody>
-            {r.topProducts.map((p, i) => <tr><td>{bn(i + 1)}. {p.name}</td><td class="right">{bn(p.count)}টা</td><td class="right">{taka(p.revenue)}</td></tr>)}
-          </tbody></table>
+        {r.total > 0 && (
+          <div class="rp-stack" aria-hidden="true">
+            {RP_STATUS.map((s) => (r.byStatus[s] ?? 0) > 0 && <i class={`st-${s}`} style={`width:${pct(r.byStatus[s] ?? 0, r.total)}%`} />)}
+          </div>
         )}
+        <div class="rp-list">
+          {RP_STATUS.map((s) => (
+            <div class="rp-row rp-st"><span class="rp-dot-l"><i class={`st-${s}`} /> <StatusBadge s={s} /></span><b class="rp-num">{bn(r.byStatus[s] ?? 0)} <small>({bn(pct(r.byStatus[s] ?? 0, r.total))}%)</small></b></div>
+          ))}
+        </div>
       </section>
-      <section class="panel">
-        <h2>কুপন</h2>
-        {r.coupons.length === 0 ? <p class="muted">এই সময়ে কোনো কুপন ব্যবহার হয়নি</p> : (
-          <table class="table compact"><tbody>
-            {r.coupons.map((c) => <tr><td><code>{c.code}</code></td><td class="right">{bn(c.uses)} বার</td><td class="right">-{taka(c.discount)}</td></tr>)}
-          </tbody></table>
+
+      <section class="rp-card">
+        <h2>সবচেয়ে বেশি বিক্রি</h2>
+        {r.topProducts.length === 0 ? <p class="muted rp-empty">এই সময়ে কোনো বিক্রি নেই</p> : (
+          <ol class="rp-list rp-top">
+            {r.topProducts.map((p, i) => (
+              <li class="rp-row"><span class="rp-rank">{bn(i + 1)}</span><span class="rp-pname">{p.name}</span><span class="rp-pr"><b>{bn(p.count)}টা</b><small>{taka(p.revenue)}</small></span></li>
+            ))}
+          </ol>
         )}
       </section>
     </div>
-  </>
-);
+
+    <section class="rp-card">
+      <h2>কুপন</h2>
+      {r.coupons.length === 0 ? <p class="muted rp-empty">এই সময়ে কোনো কুপন ব্যবহার হয়নি</p> : (
+        <div class="rp-list">
+          {r.coupons.map((c) => <div class="rp-row"><code>{c.code}</code><span class="rp-pr"><b>{bn(c.uses)} বার</b><small>-{taka(c.discount)}</small></span></div>)}
+        </div>
+      )}
+    </section>
+  </div>
+  );
+};
 
 /* ---------- কুরিয়ার সেটিংস ---------- */
 const Secret = ({ name, label, set }: { name: string; label: string; set: boolean }) => (
