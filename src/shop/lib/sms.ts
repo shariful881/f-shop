@@ -15,9 +15,9 @@ export const SMS_PROVIDERS = {
 export type SmsProvider = keyof typeof SMS_PROVIDERS;
 export type SmsEvent = "confirmed" | "shipped";
 
-export const SMS_PLACEHOLDERS = ["{নাম}", "{অর্ডার}", "{টাকা}", "{দোকান}", "{কুরিয়ার}", "{ট্র্যাকিং}"];
+export const SMS_PLACEHOLDERS = ["{নাম}", "{অর্ডার}", "{টাকা}", "{দোকান}", "{কুরিয়ার}", "{ট্র্যাকিং}", "{পণ্য}", "{সাইজ}"];
 /** ইংরেজি প্যানেলে দেখানো টোকেন — দুই রকমই কাজ করে */
-export const SMS_PLACEHOLDERS_EN = ["{name}", "{order}", "{total}", "{shop}", "{courier}", "{tracking}"];
+export const SMS_PLACEHOLDERS_EN = ["{name}", "{order}", "{total}", "{shop}", "{courier}", "{tracking}", "{product}", "{size}"];
 
 export function smsReady(s: Settings): boolean {
   if (s.sms_enabled !== "1") return false;
@@ -29,13 +29,29 @@ export function smsReady(s: Settings): boolean {
   return !!s.sms_api_key;
 }
 
+export type SmsItem = { product_name: string; variant_label?: string | null; qty: number };
+/** SMS-এর জন্য পণ্যের নাম ছোট করা: ইমোজি বাদ, ৪০ অক্ষরের বেশি হলে কাটা */
+const shortName = (n: string) => {
+  const c = n.replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, "").replace(/\s+/g, " ").trim();
+  return c.length > 40 ? c.slice(0, 39).trim() + "…" : c;
+};
+/** {পণ্য}: "নাম" বা "নাম ×২, নাম২"; {সাইজ}: আলাদা আলাদা সাইজ/ভ্যারিয়েন্ট, কমা দিয়ে */
+export function itemsText(items: SmsItem[]): { product: string; size: string } {
+  const product = items.slice(0, 3).map((i) => shortName(i.product_name) + (i.qty > 1 ? ` x${i.qty}` : "")).join(", ") + (items.length > 3 ? ` +${items.length - 3}` : "");
+  const size = [...new Set(items.map((i) => (i.variant_label || "").trim()).filter(Boolean))].join(", ");
+  return { product, size };
+}
+
 /** টেমপ্লেটে তথ্য বসানো */
-export function renderTemplate(tpl: string, s: Settings, o: Pick<Order, "name" | "order_no" | "total" | "courier" | "tracking_code" | "consignment_id">): string {
-  const vals = [o.name, o.order_no, String(o.total), s.site_name || "", COURIER_NAME[o.courier as CourierKey] ?? o.courier ?? t("কুরিয়ার", siteLang(s)), o.tracking_code || o.consignment_id || ""];
+export function renderTemplate(tpl: string, s: Settings, o: Pick<Order, "name" | "order_no" | "total" | "courier" | "tracking_code" | "consignment_id">, items: SmsItem[] = []): string {
+  const it = itemsText(items);
+  const vals = [o.name, o.order_no, String(o.total), s.site_name || "", COURIER_NAME[o.courier as CourierKey] ?? o.courier ?? t("কুরিয়ার", siteLang(s)), o.tracking_code || o.consignment_id || "", it.product, it.size];
   const map: Record<string, string> = {};
   SMS_PLACEHOLDERS.forEach((k, i) => { map[k] = vals[i]!; });
   SMS_PLACEHOLDERS_EN.forEach((k, i) => { map[k] = vals[i]!; });
-  return tpl.replace(/\{[^{}]{1,20}\}/g, (m) => map[m] ?? m).trim().slice(0, 600);
+  // সাইজ না থাকলে "সাইজ: {সাইজ}" ধাঁচের ফাঁকা অংশ সরিয়ে দেওয়া
+  const out = tpl.replace(/[,;।]?\s*(সাইজ|Size|size)\s*:?\s*\{(সাইজ|size)\}/g, (m) => (it.size ? m : ""));
+  return out.replace(/\{[^{}]{1,20}\}/g, (m) => map[m] ?? m).replace(/[ \t]{2,}/g, " ").trim().slice(0, 600);
 }
 
 /** 01XXXXXXXXX → 8801XXXXXXXXX (গেটওয়েগুলো এভাবে চায়) */
@@ -127,7 +143,8 @@ export async function notifyOrder(db: D1Database, s: Settings, orderId: number, 
   const o = await db.prepare("SELECT * FROM orders WHERE id = ?").bind(orderId).first<Order>();
   if (!o) return { sent: false, message: "অর্ডার নেই" };
   const tpl = event === "confirmed" ? s.sms_tpl_confirmed : s.sms_tpl_shipped;
-  const text = renderTemplate(tpl || "", s, o);
+  const items = (await db.prepare("SELECT product_name, variant_label, qty FROM order_items WHERE order_id = ? ORDER BY id").bind(orderId).all<SmsItem>()).results ?? [];
+  const text = renderTemplate(tpl || "", s, o, items);
   if (!text) return { sent: false, message: "টেমপ্লেট ফাঁকা" };
   const claim = await db.prepare("INSERT OR IGNORE INTO sms_logs (order_id, event, phone, message) VALUES (?, ?, ?, ?)").bind(orderId, event, o.phone, text).run();
   if (!claim.meta.changes) return { sent: false, message: "আগেই পাঠানো হয়েছে" };

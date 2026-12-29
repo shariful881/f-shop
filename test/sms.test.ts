@@ -178,3 +178,19 @@ describe("অর্ডারে SMS", () => {
     expect((await logs()).at(-1).status).toBe("failed"); // সফলতার লেখা মেলেনি
   });
 });
+
+describe("SMS-এ পণ্যের নাম আর সাইজ", () => {
+  const o = { name: "রহিমা", order_no: "ORD-1", total: 999, courier: null, tracking_code: null, consignment_id: null };
+  const s = { site_name: "সেমিজ" } as any;
+  it("{পণ্য} {সাইজ} বসে; ইমোজি বাদ, একাধিক পণ্য কমা দিয়ে", () => {
+    const txt = renderTemplate("আপনার {পণ্য}, সাইজ: {সাইজ} — মোট {টাকা}", s, o as any, [
+      { product_name: "💖৪টি লেস সেমিজ 💖", variant_label: "L", qty: 1 },
+      { product_name: "জয় সেমিজ — ৩ পিস কম্বো", variant_label: "M", qty: 2 },
+    ]);
+    expect(txt).toBe("আপনার ৪টি লেস সেমিজ, জয় সেমিজ — ৩ পিস কম্বো x2, সাইজ: L, M — মোট 999");
+  });
+  it("সাইজ না থাকলে 'সাইজ: {সাইজ}' অংশ বাদ যায়", () => {
+    expect(renderTemplate("অর্ডার {পণ্য}, সাইজ: {সাইজ} কনফার্ম।", s, o as any, [{ product_name: "ব্যাগ", qty: 1 }])).toBe("অর্ডার ব্যাগ কনফার্ম।");
+    expect(renderTemplate("{product} ({size})", s, o as any, [{ product_name: "Bag", variant_label: "XL", qty: 1 }])).toBe("Bag (XL)");
+  });
+});
