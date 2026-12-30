@@ -41,6 +41,16 @@ export type CustomThemeMeta = {
    * সর্বনিম্ন পিস আর দামের ধাপ। কোড: lib/wholesale.ts, routes/wholesale.tsx, views/wholesale.tsx।
    */
   wholesale?: boolean;
+  /**
+   * পুরনো সাইটের লিংক হুবহু রাখা (যেমন StoreX থেকে আসা দোকান): /products/Slug (বড়-ছোট হাতের অক্ষরসহ),
+   * /categories/slug, /pages/slug, /blogs। আমাদের নিজের /product, /p, /c, /page, /blog সেখানে ৩০১ যায়।
+   * পণ্যের পেজ = থিমের Landing। কোড: lib/old-urls.ts।
+   */
+  urls?: "storex";
+  /** Pixel, CAPI আর ক্যাটালগ ফিডে পণ্যের আইডি = SKU (পুরনো ক্যাটালগ অ্যাড যেন মেলে) */
+  skuIds?: boolean;
+  /** শুধু নিজের আসল ডোমেইনে (host) বসানো কোড: Search Console যাচাই আর Microsoft Clarity */
+  site?: { host: string; gsc?: string; clarity?: string };
 };
 
 export type HeaderProps = { s: Settings; cfg: Cfg; cartCount: number; nav: NavCat[]; q?: string; pages?: NavPage[] };

@@ -1,5 +1,5 @@
 import { isWholesale } from "../lib/wholesale";
-import { customMetaOf } from "../custom-themes/meta";
+import { oldUrls, productBase } from "../lib/old-urls";
 import { orderEmailTargets } from "../lib/order-email";
 import { siteLang } from "../i18n";
 import { cookieVal, pxLater, pxReady, shopPxUser } from "../../platform/fb";
@@ -1626,7 +1626,7 @@ admin.post("/sms/test", async (c) => {
 
 /* ---------- পণ্য ---------- */
 async function allCategories(db: D1Database) {
-  return (await db.prepare("SELECT id, name, sort_order, parent_id, title, image, description FROM categories ORDER BY sort_order, id").all<Category>()).results;
+  return (await db.prepare("SELECT id, name, sort_order, parent_id, title, image, description, slug, meta_title, meta_description FROM categories ORDER BY sort_order, id").all<Category>()).results;
 }
 
 // পণ্য তালিকার সাজানো (ল্যাপটপের টেবিলে কলামে চাপলে)
@@ -1640,7 +1640,7 @@ admin.get("/products", async (c) => {
   const { results } = await c.env.DB.prepare(`SELECT p.*, (SELECT COUNT(*) FROM product_variants v WHERE v.product_id = p.id) AS variant_count FROM products p ORDER BY ${sort ? PRODUCT_SORT[sort] : "is_active DESC, category_id, sort_order, id"}`).all<Product & { variant_count: number }>();
   const sample = await c.env.DB.prepare(`SELECT COUNT(*) n FROM products WHERE ${SAMPLE_SLUG_SQL}`).first<{ n: number }>();
   return render(c, "পণ্য", "products", <ProductsPage products={results} categories={await allCategories(c.env.DB)} samples={{ count: sample?.n ?? 0, own: results.length - (sample?.n ?? 0) }}
-    prodBase={isWholesale(c.var.settings) ? "/product/" : customMetaOf(c.var.settings)?.catalog ? "/" : "/p/"} sort={sort} />);
+    prodBase={productBase(c.var.settings)} sort={sort} />);
 });
 
 /** নমুনা পণ্য সব একসাথে মোছা — অর্ডার হওয়া নমুনা থাকে (বন্ধ করা হয়), দোকানদারের নিজের পণ্যে হাত দেয় না */
@@ -1714,7 +1714,9 @@ admin.get("/products/:id{[0-9]+}/edit", async (c) => {
   return render(c, "পণ্য এডিট", "products", <ProductFormPage product={p} categories={await allCategories(c.env.DB)} variants={await productVariants(c.env.DB, p.id)} brands={await knownBrands(c.env.DB)} />);
 });
 
-function slugify(s: string): string {
+/** keepCase: পুরনো সাইটের লিংক রাখা দোকানে বড় হাতের অক্ষর যেমন আছে তেমন থাকে */
+function slugify(s: string, keepCase = false): string {
+  if (keepCase) return s.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80);
   return s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80);
 }
 
@@ -1730,7 +1732,7 @@ async function saveProduct(c: Ctx, id: number | null) {
   const compare = str(body.compare_price, 12);
   const v = {
     name: str(body.name, 200),
-    slug: slugify(str(body.slug, 100)),
+    slug: slugify(str(body.slug, 100), oldUrls(c.var.settings)),
     category_id: toInt(body.category_id) || null,
     price: toInt(body.price, -1),
     compare_price: compare ? toInt(compare) : null,
@@ -1985,14 +1987,14 @@ const parentChoices = (cats: Category[], selfId?: number) => cats.filter((k) => 
 admin.get("/categories/new", async (c) => {
   const cats = await allCategories(c.env.DB);
   const parent = toInt(c.req.query("parent")) || null;
-  return render(c, "নতুন ক্যাটাগরি", "categories", <CategoryFormPage cat={{ parent_id: parentChoices(cats).some((k) => k.id === parent) ? parent : null }} parents={parentChoices(cats)} />);
+  return render(c, "নতুন ক্যাটাগরি", "categories", <CategoryFormPage links={oldUrls(c.var.settings)} cat={{ parent_id: parentChoices(cats).some((k) => k.id === parent) ? parent : null }} parents={parentChoices(cats)} />);
 });
 
 admin.get("/categories/:id{[0-9]+}/edit", async (c) => {
   const cats = await allCategories(c.env.DB);
   const cat = cats.find((k) => k.id === toInt(c.req.param("id")));
   if (!cat) return c.redirect("/admin/categories", 303);
-  return render(c, "ক্যাটাগরি এডিট", "categories", <CategoryFormPage cat={{ ...cat, hasChildren: cats.some((k) => k.parent_id === cat.id) }} parents={parentChoices(cats, cat.id)} />);
+  return render(c, "ক্যাটাগরি এডিট", "categories", <CategoryFormPage links={oldUrls(c.var.settings)} cat={{ ...cat, hasChildren: cats.some((k) => k.parent_id === cat.id) }} parents={parentChoices(cats, cat.id)} />);
 });
 
 /** নতুন/এডিট — পুরো ফর্ম (full=1) হলে সব ঘর, নইলে শুধু যা এসেছে (পুরনো ছোট ফর্ম) */
@@ -2012,15 +2014,19 @@ async function saveCategory(c: Ctx, id: number | null) {
     title: has("title") ? str(body.title, 150) || null : existing?.title ?? null,
     description: has("description") ? (typeof body.description === "string" ? body.description : "").slice(0, 50_000).trim() || null : existing?.description ?? null,
     image: existing?.image ?? null,
+    slug: has("slug") && "slug" in body ? slugify(str(body.slug, 80), true) || null : existing?.slug ?? null,
+    meta_title: "meta_title" in body ? str(body.meta_title, 100) || null : existing?.meta_title ?? null,
+    meta_description: "meta_description" in body ? str(body.meta_description, 300) || null : existing?.meta_description ?? null,
   };
   const errors: Record<string, string> = {};
+  if (v.slug && cats.some((k) => k.id !== id && (k.slug || "").toLowerCase() === v.slug!.toLowerCase())) errors.slug = "এই লিংক অন্য ক্যাটাগরিতে ব্যবহার হয়েছে";
   if (!v.name) errors.name = "নাম লিখুন";
   if (v.parent_id && !parentChoices(cats, id ?? undefined).some((k) => k.id === v.parent_id)) errors.parent_id = "এই ক্যাটাগরির নিচে রাখা যায় না";
   const f = body.image_file;
   if (f instanceof File && f.size > 0 && (!IMAGE_TYPES[f.type] || f.size > MAX_IMAGE)) errors.image = "ছবি JPG, PNG বা WebP আর ৩ MB-এর কম হতে হবে";
   if (Object.keys(errors).length) {
     if (!full) { flash(c, "error", Object.values(errors)[0]!); return c.redirect("/admin/categories", 303); }
-    return render(c, "ক্যাটাগরি", "categories", <CategoryFormPage cat={{ ...existing, ...v, id: id ?? undefined, hasChildren }} parents={parentChoices(cats, id ?? undefined)} errors={errors} />, 422);
+    return render(c, "ক্যাটাগরি", "categories", <CategoryFormPage links={oldUrls(c.var.settings)} cat={{ ...existing, ...v, id: id ?? undefined, hasChildren }} parents={parentChoices(cats, id ?? undefined)} errors={errors} />, 422);
   }
   if (body.image_remove) v.image = null;
   if (f instanceof File && f.size > 0) {
@@ -2031,9 +2037,9 @@ async function saveCategory(c: Ctx, id: number | null) {
     const pick = str(body.image_pick, 200);
     if (pick && pick !== v.image && (await mediaExists(db, pick))) v.image = pick;
   }
-  const cols = [v.name, v.sort_order, v.parent_id, v.title, v.image, v.description];
-  if (id) await db.prepare("UPDATE categories SET name = ?, sort_order = ?, parent_id = ?, title = ?, image = ?, description = ? WHERE id = ?").bind(...cols, id).run();
-  else await db.prepare("INSERT INTO categories (name, sort_order, parent_id, title, image, description) VALUES (?, ?, ?, ?, ?, ?)").bind(...cols).run();
+  const cols = [v.name, v.sort_order, v.parent_id, v.title, v.image, v.description, v.slug, v.meta_title, v.meta_description];
+  if (id) await db.prepare("UPDATE categories SET name = ?, sort_order = ?, parent_id = ?, title = ?, image = ?, description = ?, slug = ?, meta_title = ?, meta_description = ? WHERE id = ?").bind(...cols, id).run();
+  else await db.prepare("INSERT INTO categories (name, sort_order, parent_id, title, image, description, slug, meta_title, meta_description) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)").bind(...cols).run();
   if (existing?.image && existing.image !== v.image) await cleanupIfUnused(c, [existing.image]);
   flash(c, "ok", id ? "ক্যাটাগরি সেভ হয়েছে।" : v.parent_id ? "সাব-ক্যাটাগরি যোগ হয়েছে।" : "ক্যাটাগরি যোগ হয়েছে।");
   return c.redirect("/admin/categories", 303);
@@ -3073,7 +3079,7 @@ admin.post("/products/:id{[0-9]+}/landing/info", async (c) => {
   const v: LandingInfoForm = {
     meta_title: str(b.meta_title, 100),
     meta_description: str(b.meta_description, 300),
-    slug: slugify(str(b.slug, 100)),
+    slug: slugify(str(b.slug, 100), oldUrls(c.var.settings)),
   };
   const errors: Record<string, string> = {};
   if (!v.slug) errors.slug = "লিংকে ইংরেজি অক্ষর, সংখ্যা আর - দিন (যেমন period-panty)";

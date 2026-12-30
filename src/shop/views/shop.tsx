@@ -153,6 +153,8 @@ export const OrderForm = (p: {
   variantStyle?: string;
   /** সব পণ্য "ফ্রি ডেলিভারি" — চার্জ ৳০ */
   freeDelivery?: boolean;
+  /** Pixel-এর পণ্যের আইডি (SKU) — না দিলে পণ্যের আইডি */
+  trackId?: string;
 }) => {
   const v = p.form?.values ?? {};
   const e = p.form?.errors ?? {};
@@ -167,7 +169,7 @@ export const OrderForm = (p: {
   return (
     <form method="post" action="/order" class={`order-form ${s0.sticky_submit !== "0" ? "sticky-submit" : ""}`} id="order-form" data-order-form
       data-subtotal={String(p.subtotal)} data-inside={String(inside)} data-outside={String(outside)} data-free-min={String(freeMin)}
-      data-source={p.source} data-product-id={p.productId ? String(p.productId) : ""}
+      data-source={p.source} data-product-id={p.productId ? String(p.productId) : ""} data-track-id={p.trackId}
       data-draft={s.incomplete_capture !== "0" && s.demo_mode !== "1" ? "1" : undefined} novalidate>
       {s.order_form_title && <h3 class="order-form-title">{s.order_form_title}</h3>}
       {p.form?.alert && <div class="alert alert-error" role="alert">{p.form.alert}{p.form.contact && <ContactButtons c={p.form.contact} />}</div>}

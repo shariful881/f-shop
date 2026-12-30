@@ -41,8 +41,9 @@ describe.each(Object.keys(CUSTOM_META))("কাস্টম থিম %s", (key)
     // catalog থিমে পণ্যের পেজ সরাসরি /slug (/p আর /product সেখানে ৩০১)
     // পাইকারি থিমে (wholesale) কার্ট আর অর্ডারে লগইন লাগে — বিস্তারিত test/wholesale.test.ts
     const b2b = !!CUSTOM_META[key]!.wholesale;
-    const prodPaths = b2b ? [`/product/${prod.slug}`] : CUSTOM_META[key]!.catalog ? [`/${prod.slug}`] : [`/product/${prod.slug}`, `/p/${prod.slug}`];
-    for (const path of [`/c/${prod.category_id}`, ...prodPaths, "/search?q=a", ...(b2b ? ["/login", "/register"] : ["/cart"]), "/track"]) {
+    const prodPaths = b2b ? [`/product/${prod.slug}`] : CUSTOM_META[key]!.urls ? [`/products/${prod.slug}`] : CUSTOM_META[key]!.catalog ? [`/${prod.slug}`] : [`/product/${prod.slug}`, `/p/${prod.slug}`];
+    const catPath = CUSTOM_META[key]!.urls ? (await b.get(`/c/${prod.category_id}`)).headers.get("location")! : `/c/${prod.category_id}`;
+    for (const path of [catPath, ...prodPaths, "/search?q=a", ...(b2b ? ["/login", "/register"] : ["/cart"]), "/track"]) {
       const r = await b.get(path);
       expect(r.status, path).toBe(200);
       expect(await r.text(), path).toContain(`ct-${key}`);

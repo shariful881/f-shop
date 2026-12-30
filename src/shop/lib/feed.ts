@@ -5,6 +5,7 @@
 import type { Settings } from "./settings";
 import { parseGallery, type Product } from "./products";
 import { imageUrl } from "./format";
+import { oldUrls, trackId } from "./old-urls";
 
 export type FeedItem = {
   id: string;
@@ -39,7 +40,7 @@ export async function feedItems(db: D1Database, s: Settings, origin: string): Pr
     )
     .all<Product & { category_name: string | null }>();
   const brand = (s.feed_brand || s.site_name || "").slice(0, 100);
-  const linkBase = s.feed_link === "product" ? "/product/" : "/p/";
+  const linkBase = oldUrls(s) ? "/products/" : s.feed_link === "product" ? "/product/" : "/p/";
   let skipped = 0;
   const items: FeedItem[] = [];
   for (const p of results) {
@@ -49,7 +50,7 @@ export async function feedItems(db: D1Database, s: Settings, origin: string): Pr
     const onSale = !!p.compare_price && p.compare_price > p.price;
     const desc = (p.short_desc || plain(p.details_html) || p.headline || p.name).slice(0, 4900);
     items.push({
-      id: String(p.id),
+      id: trackId(s, p),
       title: (p.meta_title || p.name).slice(0, 150),
       description: desc,
       availability: out ? "out of stock" : "in stock",

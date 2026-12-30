@@ -129,8 +129,8 @@
         var id = "ic_" + (window.crypto && crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2));
         if (window.fshopTrack) {
           window.fshopTrack("InitiateCheckout", {
-            content_type: "product", content_ids: [form.dataset.productId],
-            contents: [{ id: form.dataset.productId, quantity: 1, item_price: subtotal }],
+            content_type: "product", content_ids: [form.dataset.trackId || form.dataset.productId],
+            contents: [{ id: form.dataset.trackId || form.dataset.productId, quantity: 1, item_price: subtotal }],
             num_items: 1, value: subtotal, currency: "BDT",
           }, id);
         }

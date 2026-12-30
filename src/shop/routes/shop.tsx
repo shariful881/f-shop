@@ -45,9 +45,48 @@ import { ReviewPage, ReviewsBlock, type ReviewFormState } from "../views/reviews
 import { imageStorageKey } from "../env";
 import { pushToShop } from "../lib/push";
 import { isWholesale } from "../lib/wholesale";
+import { canonicalPath, categorySlug, categorySlugs, oldPath, oldUrls, productBase, rewriteLinks, trackId, trackIds } from "../lib/old-urls";
 import { wholesale } from "./wholesale";
 
 export const shop = new Hono<AppEnv>();
+
+/**
+ * পুরনো সাইটের লিংক রাখা দোকান (meta.urls): পাতার সব লিংক আর রিডাইরেক্ট পুরনো ধাঁচে, সাথে canonical।
+ * অন্য দোকানে কিছুই করে না।
+ */
+shop.use("*", async (c, next) => {
+  if (!oldUrls(c.var.settings)) return next();
+  await next();
+  const res = c.res;
+  const loc = res.headers.get("location");
+  const html = (res.headers.get("content-type") || "").includes("text/html");
+  if (!loc && !html) return;
+  const headers = new Headers(res.headers);
+  const cats = await categorySlugs(c.env.DB);
+  if (loc) {
+    if (loc.startsWith("/")) headers.set("location", oldPath(loc, cats));
+    c.res = undefined;
+    c.res = new Response(res.body, { status: res.status, headers });
+    return;
+  }
+  let out = rewriteLinks(await res.text(), cats);
+  const meta = customMetaOf(c.var.settings);
+  const url = new URL(c.req.url);
+  let head = "";
+  const canon = res.status === 200 && c.req.method === "GET" ? canonicalPath(url) : null;
+  if (canon) {
+    const full = (publicOrigin(c) + canon).replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+    head += `<link rel="canonical" href="${full}"/><meta property="og:url" content="${full}"/>`;
+  }
+  if (meta?.site && url.hostname === meta.site.host) {
+    if (meta.site.gsc) head += `<meta name="google-site-verification" content="${meta.site.gsc}"/>`;
+    if (meta.site.clarity) head += `<script>(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","${meta.site.clarity}");</script>`;
+  }
+  if (head) out = out.replace("</title>", `</title>${head}`);
+  headers.delete("content-length");
+  c.res = undefined;
+  c.res = new Response(out, { status: res.status, headers });
+});
 
 /** কার্টের লাইন, প্রতিটার পরিমাণ দোকানের সর্বোচ্চ সীমার মধ্যে */
 async function shopCartLines(c: Ctx, entries = readCartEntries(c)): Promise<Product[]> {
@@ -61,7 +100,7 @@ shop.use("*", async (c, next) => {
     // দোকান সাময়িক বন্ধ: ল্যান্ডিং পেজ, অর্ডার, ধন্যবাদ, ট্র্যাকিং খোলা; অ্যাডমিন লগইন থাকলে সব দেখা যায়
     const cfg = themeConfig(c.var.settings);
     const p = c.req.path;
-    if (cfg.coming_soon === "1" && !adminToken(c) && (p === "/" || /^\/(c|search|cart|checkout)(\/|$)/.test(p))) {
+    if (cfg.coming_soon === "1" && !adminToken(c) && (p === "/" || /^\/(c|search|cart|checkout|products|categories)(\/|$)/.test(p))) {
       c.header("X-Robots-Tag", "noindex");
       return page(c, <ComingSoonPage s={c.var.settings} cfg={cfg} />);
     }
@@ -98,11 +137,11 @@ function pixel(c: Ctx, events: TrackEvent[] = []) {
   return <PixelHead settings={c.var.settings} deviceId={c.var.deviceId} events={all.map(({ serverAlreadySent, ...e }) => e)} />;
 }
 
-function productData(products: Product[]): CustomData {
+function productData(c: Ctx, products: Product[]): CustomData {
   return {
     content_type: "product",
-    content_ids: products.map((p) => String(p.id)),
-    contents: products.map((p) => ({ id: String(p.id), quantity: p.qty ?? 1, item_price: p.price })),
+    content_ids: products.map((p) => trackId(c.var.settings, p)),
+    contents: products.map((p) => ({ id: trackId(c.var.settings, p), quantity: p.qty ?? 1, item_price: p.price })),
     num_items: products.reduce((n, p) => n + (p.qty ?? 1), 0),
     value: linesSubtotal(products),
     currency: "BDT",
@@ -141,18 +180,38 @@ shop.get("/", async (c) => {
   );
 });
 
+/** Google-এর জন্য পণ্যের তথ্য (schema.org Product) — রেটিং শুধু আসল রিভিউ থাকলে */
+function productSchema(c: Ctx, p: Product) {
+  const origin = publicOrigin(c);
+  const out = p.stock_status === "out" || (p.track_stock === 1 && (p.stock ?? 0) <= 0);
+  const data = {
+    "@context": "https://schema.org", "@type": "Product", name: p.name,
+    image: [p.image, ...parseGallery(p.gallery_json)].filter((k): k is string => !!k).map((k) => new URL(imageUrl(k), origin).toString()),
+    description: p.meta_description || p.short_desc || p.name,
+    ...(p.sku ? { sku: p.sku } : {}),
+    brand: { "@type": "Brand", name: p.brand || c.var.settings.site_name || "" },
+    ...((p.rating_count ?? 0) > 0 ? { aggregateRating: { "@type": "AggregateRating", ratingValue: p.rating_avg, reviewCount: p.rating_count } } : {}),
+    offers: { "@type": "Offer", url: `${origin}${productBase(c.var.settings)}${encodeURIComponent(p.slug)}`, priceCurrency: "BDT", price: p.price,
+      availability: `https://schema.org/${out ? "OutOfStock" : "InStock"}`, itemCondition: "https://schema.org/NewCondition" },
+  };
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }} />;
+}
+
 /* ---------- ল্যান্ডিং পেজ ---------- */
 async function renderLanding(c: Ctx, p: Product, form?: FormState, status: 200 | 422 | 429 | 403 = 200, home = false) {
   const s = c.var.settings;
   const Landing = customThemeOf(s)?.Landing ?? LandingPage;
   // এক পণ্যের কাস্টম সাইটে একাধিক পণ্য (যেমন দুই রকম কম্বো) থাকলে বাছার জন্য সবগুলো
   const ctm = customMetaOf(s);
-  const siblings = ctm?.single || ctm?.catalog
+  const siblings = ctm?.urls
+    // একই ক্যাটাগরির পণ্য = অন্য রং (নিজেরটাসহ)
+    ? (await c.env.DB.prepare("SELECT * FROM products WHERE is_active = 1 AND category_id IS ? ORDER BY sort_order, id LIMIT 12").bind(p.category_id).all<Product>()).results
+    : ctm?.single || ctm?.catalog
     ? (await c.env.DB.prepare("SELECT * FROM products WHERE is_active = 1 ORDER BY sort_order, id LIMIT 6").all<Product>()).results
     : undefined;
   const variants = variantsForSale(p, await productVariants(c.env.DB, p.id));
   const cfg = themeConfig(s);
-  const head = pixel(c, [{ name: "ViewContent", id: newEventId("vc"), params: { ...productData([p]), content_name: p.name } }]);
+  const head = <>{pixel(c, [{ name: "ViewContent", id: newEventId("vc"), params: { ...productData(c, [p]), content_name: p.name } }])}{ctm?.urls && productSchema(c, p)}</>;
   return page(c,
     <Layout title={home ? s.seo_title || p.meta_title || p.headline || p.name : p.meta_title || p.headline || p.name} settings={s} cartCount={readCart(c).length} head={head} nav={c.var.navCats} pages={c.var.navPages} bare {...landingChrome(p.landing_json)}
       description={p.meta_description || p.short_desc || undefined} ogImage={new URL(imageUrl(p.image), publicUrl(c)).toString()}>
@@ -173,7 +232,7 @@ async function slugMoved(c: Ctx, prefix: "/p/" | "/product/") {
 
 shop.get("/p/:slug", async (c) => {
   // কয়েকটা পণ্যের কাস্টম সাইটে পণ্যের লিংক সরাসরি /slug (যেমন /semiz-4-piece-combo-offer)
-  if (customMetaOf(c.var.settings)?.catalog) return toPermalink(c);
+  if (customMetaOf(c.var.settings)?.catalog || oldUrls(c.var.settings)) return toPermalink(c);
   const p = await activeProductBySlug(c.env.DB, c.req.param("slug"));
   if (!p) return slugMoved(c, "/p/");
   return renderLanding(c, p);
@@ -193,7 +252,7 @@ async function renderProduct(c: Ctx, p: Product, error?: string) {
       : Promise.resolve({ results: [] as Product[] }),
     p.category_id ? c.env.DB.prepare("SELECT c.id, c.name, u.id AS parent_id, u.name AS parent_name FROM categories c LEFT JOIN categories u ON u.id = c.parent_id WHERE c.id = ?").bind(p.category_id).first<{ id: number; name: string; parent_id: number | null; parent_name: string | null }>() : Promise.resolve(null),
   ]);
-  const head = pixel(c, [{ name: "ViewContent", id: newEventId("vc"), params: { ...productData([p]), content_name: p.name } }]);
+  const head = pixel(c, [{ name: "ViewContent", id: newEventId("vc"), params: { ...productData(c, [p]), content_name: p.name } }]);
   return page(c,
     <Layout title={p.meta_title || p.name} settings={s} cartCount={readCart(c).length} head={head} nav={c.var.navCats} pages={c.var.navPages} bare
       description={p.meta_description || p.short_desc || undefined} ogImage={new URL(imageUrl(p.image), publicUrl(c)).toString()}>
@@ -207,7 +266,7 @@ async function renderProduct(c: Ctx, p: Product, error?: string) {
 
 shop.get("/product/:slug", async (c) => {
   const p = await activeProductBySlug(c.env.DB, c.req.param("slug"));
-  if (customMetaOf(c.var.settings)?.catalog) return toPermalink(c);
+  if (customMetaOf(c.var.settings)?.catalog || oldUrls(c.var.settings)) return toPermalink(c);
   if (!p) return slugMoved(c, "/product/");
   return renderProduct(c, p, c.req.query("need") === "variant" ? "সাইজ/রং বাছাই করুন" : undefined);
 });
@@ -228,9 +287,9 @@ function listParams(c: Ctx) {
   return { per, min, max, pageNo, where, offset: (pageNo - 1) * per };
 }
 
-shop.get("/c/:id{[0-9]+}", async (c) => {
-  const all = (await c.env.DB.prepare("SELECT id, name, sort_order, parent_id, title, image, description FROM categories ORDER BY sort_order, id").all<Category>()).results;
-  const cat = all.find((x) => x.id === toInt(c.req.param("id")));
+async function renderCategory(c: Ctx, find: (x: Category) => boolean) {
+  const all = (await c.env.DB.prepare("SELECT id, name, sort_order, parent_id, title, image, description, slug, meta_title, meta_description FROM categories ORDER BY sort_order, id").all<Category>()).results;
+  const cat = all.find(find);
   if (!cat) return notFound(c);
   const parent = cat.parent_id ? all.find((x) => x.id === cat.parent_id) ?? null : null;
   // উপরের ক্যাটাগরিতে তার সাব-ক্যাটাগরির পণ্যও দেখায়
@@ -253,15 +312,81 @@ shop.get("/c/:id{[0-9]+}", async (c) => {
   const heading = cat.title || cat.name;
   const desc = cat.description ? sanitizeHtml(cat.description) : "";
   return page(c,
-    <Layout title={`${heading} — ${s.site_name || ""}`} settings={s} cartCount={readCart(c).length} head={pixel(c)} nav={c.var.navCats} pages={c.var.navPages}
-      description={(cat.description ? desc.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 160) : "") || undefined}
+    <Layout title={cat.meta_title || `${heading} — ${s.site_name || ""}`} settings={s} cartCount={readCart(c).length} head={pixel(c)} nav={c.var.navCats} pages={c.var.navPages}
+      description={cat.meta_description || (cat.description ? desc.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 160) : "") || undefined}
       ogImage={cat.image ? new URL(imageUrl(cat.image), publicUrl(c)).toString() : undefined}>
       <ListingPage title={heading} products={results} nav={c.var.navCats ?? []} activeId={top.id} cfg={themeConfig(s)} sort={sort} total={total} lp={lp}
         parent={parent ? { id: parent.id, name: parent.name } : null} subcats={subcats} subActive={parent ? cat.id : undefined}
         image={cat.image} description={desc} />
     </Layout>,
   );
+}
+shop.get("/c/:id{[0-9]+}", async (c) => {
+  if (oldUrls(c.var.settings)) {
+    const slug = (await categorySlugs(c.env.DB)).get(String(toInt(c.req.param("id"))));
+    return slug ? c.redirect(`/categories/${encodeURIComponent(slug)}${new URL(c.req.url).search}`, 301) : notFound(c);
+  }
+  return renderCategory(c, (x) => x.id === toInt(c.req.param("id")));
 });
+
+/* ---------- পুরনো সাইটের লিংক (meta.urls) — অন্য দোকানে next() → ৪০৪ ---------- */
+shop.get("/products/:slug", async (c, next) => {
+  if (!oldUrls(c.var.settings)) return next();
+  const slug = c.req.param("slug");
+  const p = await activeProductBySlug(c.env.DB, slug);
+  if (p) return renderLanding(c, p);
+  // অক্ষর বড়-ছোট হয়ে গেলে বা লিংক বদলানো হলে ঠিক লিংকে
+  const to = (await c.env.DB.prepare("SELECT slug FROM products WHERE lower(slug) = lower(?) AND is_active = 1").bind(slug).first<{ slug: string }>())?.slug
+    ?? (await redirectedSlug(c.env.DB, slug));
+  return to ? c.redirect(`/products/${encodeURIComponent(to)}${new URL(c.req.url).search}`, 301) : notFound(c);
+});
+shop.get("/products", async (c, next) => {
+  if (!oldUrls(c.var.settings)) return next();
+  const s = c.var.settings;
+  const sort = sortKey(c.req.query("sort"));
+  const lp = listParams(c);
+  const [rows, cnt] = await c.env.DB.batch([
+    c.env.DB.prepare(`${LISTING_SQL}${lp.where} ORDER BY ${ORDER_SQL[sort]} LIMIT ? OFFSET ?`).bind(lp.per, lp.offset),
+    c.env.DB.prepare(`SELECT COUNT(*) n FROM products p WHERE p.is_active = 1${lp.where}`),
+  ]);
+  return page(c,
+    <Layout title={`সব পণ্য — ${s.site_name || ""}`} settings={s} cartCount={readCart(c).length} head={pixel(c)} nav={c.var.navCats} pages={c.var.navPages}>
+      <ListingPage title="সব পণ্য" products={rows!.results as Product[]} nav={c.var.navCats ?? []} cfg={themeConfig(s)} sort={sort} total={(cnt!.results[0] as { n: number }).n} lp={lp} />
+    </Layout>,
+  );
+});
+shop.get("/categories/:slug", async (c, next) => {
+  if (!oldUrls(c.var.settings)) return next();
+  const slug = c.req.param("slug");
+  const hit = [...(await categorySlugs(c.env.DB)).values()].find((x) => x.toLowerCase() === slug.toLowerCase());
+  if (hit && hit !== slug) return c.redirect(`/categories/${encodeURIComponent(hit)}${new URL(c.req.url).search}`, 301);
+  return renderCategory(c, (x) => categorySlug(x) === slug);
+});
+shop.get("/categories", async (c, next) => {
+  if (!oldUrls(c.var.settings)) return next();
+  const s = c.var.settings;
+  const sections = await homeSections(c.env.DB);
+  return page(c,
+    <Layout title={`ক্যাটাগরি — ${s.site_name || ""}`} settings={s} cartCount={readCart(c).length} head={pixel(c)} nav={c.var.navCats} pages={c.var.navPages}>
+      <div class="wrap px-page"><h1 class="page-title">ক্যাটাগরি</h1>
+        <div class="ou-cats">{sections.map((x) => (
+          <a href={`/c/${x.category.id}`} class="ou-cat">
+            <img src={imageUrl(x.category.image || x.products[0]?.image || null)} alt="" width="400" height="400" loading="lazy" />
+            <b>{x.category.name}</b><small>{bn(x.products.length)}টা পণ্য</small>
+          </a>
+        ))}</div>
+      </div>
+    </Layout>,
+  );
+});
+shop.get("/pages/:slug", (c, next) => (oldUrls(c.var.settings) ? renderPage(c) : next()));
+shop.get("/blogs", (c, next) => (oldUrls(c.var.settings) ? renderBlog(c) : next()));
+shop.get("/blogs/:slug{[a-z0-9-]+}", (c, next) => (oldUrls(c.var.settings) ? renderPost(c) : next()));
+/** আগের সাইটের বাকি ঠিকানা */
+shop.get("/order-tracking", (c, next) => (oldUrls(c.var.settings) ? c.redirect("/track", 301) : next()));
+shop.get("/user/*", (c, next) => (oldUrls(c.var.settings) ? c.redirect("/", 302) : next()));
+/** আমাদের /page, /blog → পুরনো ধাঁচে (মাঝের ধাপ লিংকটা নিজেই বদলে দেয়) */
+const toOld = (c: Ctx) => { const u = new URL(c.req.url); return c.redirect(u.pathname + u.search, 301); };
 
 shop.get("/search", async (c) => {
   const q = str(c.req.query("q"), 60);
@@ -311,7 +436,8 @@ shop.get("/track", async (c) => {
 });
 
 /* ---------- নিজের পেজ (আমাদের সম্পর্কে, রিটার্ন নীতি...) ---------- */
-shop.get("/page/:slug", async (c) => {
+shop.get("/page/:slug", (c) => (oldUrls(c.var.settings) ? toOld(c) : renderPage(c)));
+async function renderPage(c: Ctx) {
   const pg = await c.env.DB.prepare("SELECT title, content, kind, slug FROM pages WHERE slug = ? AND is_active = 1").bind(str(c.req.param("slug"), 80)).first<{ title: string; content: string; kind: string; slug: string }>();
   if (!pg) return notFound(c);
   if (pg.kind === "post") return c.redirect(`/blog/${pg.slug}`, 301);
@@ -321,11 +447,12 @@ shop.get("/page/:slug", async (c) => {
       <div class="wrap narrow px-page"><h1 class="page-title">{pg.title}</h1><div class="details" dangerouslySetInnerHTML={{ __html: sanitizeHtml(pg.content) }} /></div>
     </Layout>,
   );
-});
+}
 
 /* ---------- দোকানের ব্লগ (ধাপ ৮) ---------- */
 type PostRow = { title: string; slug: string; excerpt: string | null; image: string | null; content: string; created_at: string };
-shop.get("/blog", async (c) => {
+shop.get("/blog", (c) => (oldUrls(c.var.settings) ? toOld(c) : renderBlog(c)));
+async function renderBlog(c: Ctx) {
   const { results } = await c.env.DB.prepare("SELECT title, slug, excerpt, image, content, created_at FROM pages WHERE kind = 'post' AND is_active = 1 ORDER BY created_at DESC, id DESC LIMIT 60").all<PostRow>();
   const s = c.var.settings;
   return page(c,
@@ -342,8 +469,9 @@ shop.get("/blog", async (c) => {
       </div>
     </Layout>,
   );
-});
-shop.get("/blog/:slug{[a-z0-9-]+}", async (c) => {
+}
+shop.get("/blog/:slug{[a-z0-9-]+}", (c) => (oldUrls(c.var.settings) ? toOld(c) : renderPost(c)));
+async function renderPost(c: Ctx) {
   const pg = await c.env.DB.prepare("SELECT title, slug, excerpt, image, content, created_at FROM pages WHERE slug = ? AND kind = 'post' AND is_active = 1").bind(c.req.param("slug")).first<PostRow>();
   if (!pg) return notFound(c);
   const s = c.var.settings;
@@ -360,7 +488,7 @@ shop.get("/blog/:slug{[a-z0-9-]+}", async (c) => {
       </article>
     </Layout>,
   );
-});
+}
 const plainExcerpt = (h: string) => { const t = h.replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim(); return t.length > 160 ? t.slice(0, 157) + "…" : t; };
 
 /* কাস্টমারের ইনভয়েস ডাউনলোড (অর্ডার নম্বর + মোবাইল মিললে) */
@@ -397,7 +525,7 @@ shop.post("/cart/add", async (c) => {
   if (body.buy_now) {
     const already = readCartEntries(c).some((e) => e.productId === id);
     upsertCart(c, id, product.variant_id ?? null, qty, max);
-    if (!already) trackServer(c, "AddToCart", newEventId("atc"), { ...productData([{ ...product, qty }]), content_name: product.name });
+    if (!already) trackServer(c, "AddToCart", newEventId("atc"), { ...productData(c, [{ ...product, qty }]), content_name: product.name });
     return c.redirect("/checkout", 303);
   }
   const result = addToCart(c, id, product.variant_id ?? null, qty, max);
@@ -405,7 +533,7 @@ shop.post("/cart/add", async (c) => {
   const prevQty = readCartEntries(c).find((e) => e.productId === id)?.qty ?? 0;
   const count = result === "max" ? before : before - prevQty + Math.min(max, prevQty + qty);
   let eventId: string | null = null;
-  const fbParams = { ...productData([{ ...product, qty }]), content_name: product.name };
+  const fbParams = { ...productData(c, [{ ...product, qty }]), content_name: product.name };
   if (result !== "max") {
     eventId = newEventId("atc");
     trackServer(c, "AddToCart", eventId, fbParams);
@@ -461,7 +589,7 @@ shop.get("/cart", async (c) => {
 
 function renderCheckout(c: Ctx, products: Product[], form?: FormState, status: 200 | 422 | 429 | 403 = 200) {
   const s = c.var.settings;
-  const head = pixel(c, [{ name: "InitiateCheckout", id: newEventId("ic"), params: productData(products) }]);
+  const head = pixel(c, [{ name: "InitiateCheckout", id: newEventId("ic"), params: productData(c, products) }]);
   return page(c,
     <Layout title="চেকআউট" settings={s} cartCount={products.reduce((n, p) => n + (p.qty ?? 1), 0)} head={head} nav={c.var.navCats} pages={c.var.navPages} bare>
       <CheckoutPage products={products} settings={s} form={form} max={maxQty(s)} closed={c.var.shopState.accepting ? undefined : ordersClosedMessage(s.contact_phone || "")} />
@@ -668,7 +796,7 @@ shop.post("/order", async (c) => {
     // Lead: সার্ভার থেকে (রেসপন্সের পরে), ব্রাউজার ধন্যবাদ পেজে — দুই জায়গায় একই event_id
     // Purchase: গার্ড চালু (ডিফল্ট) থাকলে এখানে যায় না — শুধু দোকানদার কনফার্ম করলে।
     const announce = async (reportP?: Promise<CourierSummary | { error: string } | null>) => {
-      trackServer(c, "Lead", `lead_${order.order_no}`, { ...productData(products), value: total });
+      trackServer(c, "Lead", `lead_${order.order_no}`, { ...productData(c, products), value: total });
       const jobs: Promise<unknown>[] = [];
       if (!purchaseGuardOn(st)) jobs.push(sendPurchase(c.env.DB, order.id, st, { atOrder: true }).catch((e) => { console.error("purchase at order", e); }));
       jobs.push(pushToShop(c.env.DB, c.env.PLATFORM_DB, {
@@ -804,7 +932,7 @@ shop.post("/t/ic", async (c) => {
   if (!/^ic_[A-Za-z0-9-]{8,64}$/.test(eventId)) return c.body(null, 204);
   if (!(await hitRateLimit(c.env.DB, `track:${clientIp(c)}`, 30, 60))) return c.body(null, 204);
   const [p] = await activeProductsByIds(c.env.DB, [toInt(body.product_id)]);
-  if (p) trackServer(c, "InitiateCheckout", eventId, productData([p]));
+  if (p) trackServer(c, "InitiateCheckout", eventId, productData(c, [p]));
   return c.body(null, 204);
 });
 
@@ -925,11 +1053,14 @@ shop.get("/sitemap.xml", async (c) => {
   const esc = (x: string) => x.replace(/&/g, "&amp;").replace(/</g, "&lt;");
   const pg = (await c.env.DB.prepare("SELECT slug, kind FROM pages WHERE is_active = 1 LIMIT 500").all<{ slug: string; kind: string }>()).results;
   // কাস্টম "catalog" সাইটে পণ্যের আসল ঠিকানা /slug (/p/slug সেখানে ৩০১); পাইকারি (b2b) দোকানে /product/slug
-  const prodBase = b2b ? "/product/" : customMetaOf(c.var.settings)?.catalog ? "/" : "/p/";
+  const prodBase = productBase(c.var.settings);
+  const old = oldUrls(c.var.settings);
+  const cats = old ? [...(await categorySlugs(c.env.DB)).values()] : [];
   const urls = [`<url><loc>${esc(origin)}/</loc></url>`, ...results.map((p) => `<url><loc>${esc(`${origin}${prodBase}${encodeURIComponent(p.slug)}`)}</loc><lastmod>${p.updated_at.slice(0, 10)}</lastmod></url>`),
     ...(b2b ? (await navCategories(c.env.DB)).map((x) => `<url><loc>${esc(origin)}/c/${x.id}</loc></url>`) : []),
-    ...(pg.some((x) => x.kind === "post") ? [`<url><loc>${esc(origin)}/blog</loc></url>`] : []),
-    ...pg.map((x) => `<url><loc>${esc(`${origin}/${x.kind === "post" ? "blog" : "page"}/${x.slug}`)}</loc></url>`)];
+    ...(old ? ["/products", "/categories", ...cats.map((x) => `/categories/${encodeURIComponent(x)}`)].map((x) => `<url><loc>${esc(origin + x)}</loc></url>`) : []),
+    ...(pg.some((x) => x.kind === "post") ? [`<url><loc>${esc(origin)}/${old ? "blogs" : "blog"}</loc></url>`] : []),
+    ...pg.map((x) => `<url><loc>${esc(`${origin}/${x.kind === "post" ? "blog" : "page"}${old ? "s" : ""}/${x.slug}`)}</loc></url>`)];
   return c.body(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.join("")}</urlset>`, 200,
     { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=3600" });
 });
@@ -943,6 +1074,8 @@ shop.get("/thanks", async (c) => {
   const o = data.order;
   // স্প্যাম তালিকার অর্ডারে Facebook-এ কিছু যায় না (যাচাই চলার সময় Purchase-ও না)
   const guardOff = !purchaseGuardOn(s) && !o.spam;
+  const skus = await trackIds(c.env.DB, s, data.items.map((i) => i.product_id));
+  const pid = (i: { id: number; product_id?: number | null }) => skus.get(i.product_id ?? 0) ?? String(i.product_id ?? i.id);
   const head = o.spam === 1 ? pixel(c) : pixel(c, [...(guardOff ? [{
     name: "Purchase",
     id: `purchase_${o.order_no}`,
@@ -950,8 +1083,8 @@ shop.get("/thanks", async (c) => {
     serverAlreadySent: true,
     params: {
       content_type: "product",
-      content_ids: data.items.map((i) => String(i.product_id ?? i.id)),
-      contents: data.items.map((i) => ({ id: String(i.product_id ?? i.id), quantity: i.qty || 1, item_price: i.price })),
+      content_ids: data.items.map(pid),
+      contents: data.items.map((i) => ({ id: pid(i), quantity: i.qty || 1, item_price: i.price })),
       num_items: data.items.reduce((n, i) => n + (i.qty || 1), 0),
       value: o.total,
       currency: "BDT",
@@ -964,8 +1097,8 @@ shop.get("/thanks", async (c) => {
     serverAlreadySent: true,
     params: {
       content_type: "product",
-      content_ids: data.items.map((i) => String(i.product_id ?? i.id)),
-      contents: data.items.map((i) => ({ id: String(i.product_id ?? i.id), quantity: i.qty || 1, item_price: i.price })),
+      content_ids: data.items.map(pid),
+      contents: data.items.map((i) => ({ id: pid(i), quantity: i.qty || 1, item_price: i.price })),
       num_items: data.items.reduce((n, i) => n + (i.qty || 1), 0),
       value: o.total,
       currency: "BDT",
@@ -1027,10 +1160,10 @@ function uniqueStrings(list: (string | null | undefined)[]): string[] {
   return out;
 }
 
-/** কাস্টম "catalog" সাইটে /p/slug আর /product/slug → /slug (৩০১, query সহ) */
+/** কাস্টম "catalog" সাইটে /p/slug আর /product/slug → /slug; পুরনো লিংকের সাইটে → /products/slug (৩০১, query সহ) */
 function toPermalink(c: Ctx) {
   const u = new URL(c.req.url);
-  return c.redirect(`/${encodeURIComponent(c.req.param("slug") ?? "")}${u.search}`, 301);
+  return c.redirect(`${productBase(c.var.settings)}${encodeURIComponent(c.req.param("slug") ?? "")}${u.search}`, 301);
 }
 
 /**

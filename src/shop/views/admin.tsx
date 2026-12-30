@@ -1036,7 +1036,7 @@ export const ProductFormPage = (p: { product?: Partial<Product>; categories: Cat
             <p class="muted small">ফাঁকা রাখলে পণ্যের নাম আর ছোট বর্ণনা ব্যবহার হবে। Google-এ আর Facebook-এ শেয়ার করলে এগুলো দেখায়।</p>
             <label class="field"><span>মেটা টাইটেল <small data-count-for="meta_title"></small></span><input type="text" name="meta_title" value={v.meta_title ?? ""} maxlength={100} data-count="60" placeholder={v.name ?? ""} /></label>
             <label class="field"><span>মেটা ডেসক্রিপশন <small data-count-for="meta_description"></small></span><textarea name="meta_description" rows={2} maxlength={300} data-count="155">{v.meta_description ?? ""}</textarea></label>
-            <label class="field"><span>লিংক (slug)</span><input type="text" name="slug" value={v.slug ?? ""} placeholder="ফাঁকা রাখলে নিজে বানাবে" pattern="[a-z0-9-]*" /><small>শুধু ইংরেজি ছোট হাতের অক্ষর, সংখ্যা আর - (লিংক হবে /p/slug)</small>{e.slug && <small class="error">{e.slug}</small>}</label>
+            <label class="field"><span>লিংক (slug)</span><input type="text" name="slug" value={v.slug ?? ""} placeholder="ফাঁকা রাখলে নিজে বানাবে" pattern="[A-Za-z0-9-]*" /><small>শুধু ইংরেজি ছোট হাতের অক্ষর, সংখ্যা আর - (লিংক হবে /p/slug)</small>{e.slug && <small class="error">{e.slug}</small>}</label>
             <div class="serp" data-serp data-url={`/p/${v.slug || "slug"}`}>
               <div class="serp-url"></div><div class="serp-title"></div><div class="serp-desc"></div>
             </div>
@@ -1175,7 +1175,7 @@ export const CategoriesPage = ({ rows }: { rows: CatRow[] }) => {
   );
 };
 
-export const CategoryFormPage = ({ cat, parents, errors }: { cat: Partial<Category> & { hasChildren?: boolean }; parents: Category[]; errors?: Record<string, string> }) => {
+export const CategoryFormPage = ({ cat, parents, errors, links }: { cat: Partial<Category> & { hasChildren?: boolean }; parents: Category[]; /** পুরনো সাইটের লিংক রাখা দোকান */ links?: boolean; errors?: Record<string, string> }) => {
   const isEdit = !!cat.id;
   const e = errors ?? {};
   return (
@@ -1207,6 +1207,13 @@ export const CategoryFormPage = ({ cat, parents, errors }: { cat: Partial<Catego
       <div class="field"><span>ক্যাটাগরির বিবরণ</span>
         <textarea name="description" rows={8} data-rich-editor placeholder="এই ক্যাটাগরির পণ্য নিয়ে কিছু কথা — পণ্যের তালিকার নিচে দেখাবে, Google-এও কাজে লাগে।">{cat.description ?? ""}</textarea>
       </div>
+      {links && (
+        <>
+          <label class="field"><span>লিংক</span><input type="text" name="slug" value={cat.slug ?? ""} maxlength={80} pattern="[A-Za-z0-9-]*" placeholder="baby-dolna" /><small>ঠিকানা হবে /categories/লিংক। বদলালে পুরনো লিংক কাজ করবে না।</small>{e.slug && <small class="error">{e.slug}</small>}</label>
+          <label class="field"><span>মেটা টাইটেল</span><input type="text" name="meta_title" value={cat.meta_title ?? ""} maxlength={100} /></label>
+          <label class="field"><span>মেটা ডেসক্রিপশন</span><textarea name="meta_description" rows={2} maxlength={300}>{cat.meta_description ?? ""}</textarea></label>
+        </>
+      )}
       <script src={`/js/editor.js?v=${ASSET_VERSION}`} defer></script>
       <div class="set-save"><a href="/admin/categories" class="btn">বাতিল</a><button class="btn btn-primary">সেভ করুন</button></div>
     </form>

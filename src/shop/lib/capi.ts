@@ -1,3 +1,4 @@
+import { trackIds } from "./old-urls";
 import type { Ctx } from "../env";
 import type { Settings } from "./settings";
 import type { Order, OrderItem } from "./orders";
@@ -142,6 +143,8 @@ export async function sendPurchase(db: D1Database, orderId: number, s: Settings,
   if (!claim.meta.changes) return { ok: false, message: "Purchase এখন পাঠানো হচ্ছে বা আগেই গেছে" };
 
   const { results: items } = await db.prepare("SELECT * FROM order_items WHERE order_id = ? ORDER BY id").bind(orderId).all<OrderItem>();
+  const skus = await trackIds(db, s, items.map((i) => i.product_id));
+  const pid = (i: OrderItem) => skus.get(i.product_id ?? 0) ?? String(i.product_id ?? i.id);
 
   const event = {
     event_name: "Purchase",
@@ -161,8 +164,8 @@ export async function sendPurchase(db: D1Database, orderId: number, s: Settings,
       currency: "BDT",
       value: order.total,
       content_type: "product",
-      content_ids: items.map((i) => String(i.product_id ?? i.id)),
-      contents: items.map((i) => ({ id: String(i.product_id ?? i.id), quantity: i.qty || 1, item_price: i.price })),
+      content_ids: items.map(pid),
+      contents: items.map((i) => ({ id: pid(i), quantity: i.qty || 1, item_price: i.price })),
       num_items: items.reduce((n, i) => n + (i.qty || 1), 0),
       order_id: order.order_no,
     },

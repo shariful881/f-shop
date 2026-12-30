@@ -1,0 +1,145 @@
+import { env } from "cloudflare:test";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { adminBrowser, Browser, DB, DEMO_SHOP_ID, resetDb } from "./helpers";
+import { clearShopCache } from "../src/platform/resolve";
+import { oldPath, rewriteLinks } from "../src/shop/lib/old-urls";
+
+/** dreamdolna.com-এর আগের sitemap-এর সব লিংক — একটাও ভাঙা চলবে না */
+const PRODUCTS: [string, string, number][] = [
+  ["blu-18-inch", "dolna127", 1], ["Holud-18-Inch-Baby-Dolna", "dolna129", 1], ["Read-18-Inch-Bany-Dolna", "dolna131", 1],
+  ["Golapi-18-Inch-baby-Dolna", "dolna132", 1], ["Marun-18-inch-Baby-Dolna", "dolna133", 1],
+  ["blu-26-inch", "dolna122", 2], ["holud-26-inch", "dolna123", 2], ["golapi-26-inch", "dolna125", 2], ["read-dolna26", "dolna128", 2],
+];
+const cat: Record<number, number> = {};
+
+async function live(on = true) {
+  await env.PLATFORM_DB.prepare("DELETE FROM custom_projects").run();
+  if (on) await env.PLATFORM_DB.prepare("INSERT INTO custom_projects (key, client_name, shop_id, status, preview_token) VALUES ('dreamdolna', 'x', ?, 'live', ?)").bind(DEMO_SHOP_ID, "0123456789abcdef0123456789abcdef").run();
+  clearShopCache();
+}
+
+beforeEach(async () => {
+  await resetDb();
+  await DB.prepare("DELETE FROM products").run();
+  await DB.prepare("DELETE FROM categories").run();
+  await DB.prepare("DELETE FROM pages").run();
+  for (const [n, name, slug] of [[1, "BABY DOLNA", "baby-dolna"], [2, "CHAIR DOLNA", "chair-dolna"]] as const)
+    cat[n] = (await DB.prepare("INSERT INTO categories (name, slug, sort_order, meta_title) VALUES (?, ?, ?, ?) RETURNING id").bind(name, slug, n, n === 1 ? "পুরনো টাইটেল" : null).first<{ id: number }>())!.id;
+  for (const [slug, sku, c] of PRODUCTS)
+    await DB.prepare("INSERT INTO products (name, slug, sku, category_id, price, image, is_active, show_on_home) VALUES (?, ?, ?, ?, 1399, 'p/a.webp', 1, 1)").bind(`দোলনা ${slug}`, slug, sku, cat[c]).run();
+  for (const slug of ["contact-us", "terms-and-condition", "returns-and-refunds-policy"])
+    await DB.prepare("INSERT INTO pages (title, slug, content, in_menu, is_active, kind) VALUES (?, ?, '<p>x</p>', 1, 1, 'page')").bind(slug, slug).run();
+  await live();
+});
+afterEach(() => live(false));
+
+const OLD = ["/", "/products", "/categories", "/blogs", "/categories/baby-dolna", "/categories/chair-dolna",
+  "/pages/contact-us", "/pages/terms-and-condition", "/pages/returns-and-refunds-policy", ...PRODUCTS.map(([s]) => `/products/${s}`)];
+
+describe("পুরনো সাইটের লিংক (StoreX → SellxBD)", () => {
+  it("আগের প্রতিটা লিংক সরাসরি ২০০, canonical পরিষ্কার, আর পাতার ভেতরে আমাদের ধাঁচের লিংক নেই", async () => {
+    const b = new Browser();
+    for (const path of OLD) {
+      const r = await b.get(`${path}?fbclid=abc&utm_source=facebook`);
+      expect(r.status, path).toBe(200);
+      const html = await r.text();
+      expect(html, path).toContain(`<link rel="canonical" href="https://shop.test${path}"/>`);
+      expect(html.match(/\s(?:href|action|data-share-url)="\/(?:product|p|page|c|blog)[/"?#][^"]*/g), path).toBeNull();
+    }
+  });
+
+  it("পাতার সব ভেতরের লিংক খোলে", async () => {
+    const b = new Browser();
+    const seen = new Set<string>();
+    for (const path of ["/", "/categories/baby-dolna", "/products/blu-18-inch"]) {
+      const html = await (await b.get(path)).text();
+      for (const m of html.matchAll(/<a [^>]*href="(\/[^"#]*)/g)) seen.add(m[1]!.replace(/&amp;/g, "&"));
+    }
+    expect(seen.size).toBeGreaterThan(12);
+    seen.delete("/checkout"); // খালি কার্টে কার্টে ফেরে
+    for (const l of seen) expect((await b.get(l)).status, l).toBe(200);
+  });
+
+  it("আমাদের ধাঁচের লিংক, ভুল অক্ষর আর পুরনো বাকি ঠিকানা এক ধাপে ঠিক জায়গায় (query সহ)", async () => {
+    const b = new Browser();
+    for (const [from, to] of [
+      ["/p/Holud-18-Inch-Baby-Dolna?fbclid=1", "/products/Holud-18-Inch-Baby-Dolna?fbclid=1"],
+      ["/product/blu-18-inch", "/products/blu-18-inch"],
+      [`/c/${cat[2]}`, "/categories/chair-dolna"],
+      ["/products/holud-18-inch-baby-dolna?a=1", "/products/Holud-18-Inch-Baby-Dolna?a=1"],
+      ["/categories/Baby-Dolna", "/categories/baby-dolna"],
+      ["/page/contact-us", "/pages/contact-us"], ["/blog", "/blogs"], ["/order-tracking", "/track"],
+    ] as const) {
+      const r = await b.get(from);
+      expect(r.status, from).toBe(301);
+      expect(r.headers.get("location"), from).toBe(to);
+    }
+    for (const x of ["/products/nei", "/categories/nei", "/pages/nei"]) expect((await b.get(x)).status, x).toBe(404);
+  });
+
+  it("ক্যাটাগরির নিজের মেটা টাইটেল, পণ্যের schema, sitemap আর ফিড", async () => {
+    const b = new Browser();
+    expect(await (await b.get("/categories/baby-dolna")).text()).toContain("<title>পুরনো টাইটেল</title>");
+    const html = await (await b.get("/products/Holud-18-Inch-Baby-Dolna")).text();
+    const ld = JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/s.exec(html)![1]!);
+    expect(ld).toMatchObject({ "@type": "Product", sku: "dolna129", offers: { price: 1399, priceCurrency: "BDT", url: "https://shop.test/products/Holud-18-Inch-Baby-Dolna" } });
+    expect(ld.aggregateRating).toBeUndefined();
+    const map = await (await b.get("/sitemap.xml")).text();
+    for (const p of OLD.filter((x) => x !== "/blogs")) expect(map, p).toContain(`<loc>https://shop.test${p}</loc>`);
+    expect(map).not.toMatch(/shop\.test\/(p|c|page|product)\//);
+    const feed = await (await b.get("/feed.xml")).text();
+    expect(feed).toContain("<g:id>dolna127</g:id>");
+    expect(feed).toContain("https://shop.test/products/blu-18-inch");
+  });
+
+  it("Pixel-এ আইডি SKU; অর্ডার আর ভুলের পাতা চলে, কুকি হারায় না", async () => {
+    await DB.prepare("INSERT INTO settings (key, value) VALUES ('fb_pixel_id', '1276215887549750') ON CONFLICT(key) DO UPDATE SET value = excluded.value").run();
+    const b = new Browser();
+    const html = await (await b.get("/products/blu-18-inch")).text();
+    expect(html).toContain("dolna127");
+    expect(html).toContain('data-track-id="dolna127"');
+    expect(html).toMatch(/content_ids[^\]]*dolna127/);
+    const id = (await DB.prepare("SELECT id FROM products WHERE slug = 'blu-18-inch'").first<{ id: number }>())!.id;
+    const bad = await b.fetch("/order", { method: "POST", body: new URLSearchParams({ source: "landing", product_id: String(id), name: "", phone: "1", address: "", area: "inside" }) } as RequestInit);
+    expect(bad.status).toBe(422);
+    expect(await bad.text()).toContain('id="order"');
+    const ok = await b.fetch("/order", { method: "POST", body: new URLSearchParams({ source: "landing", product_id: String(id), name: "রহিম", phone: "01711223344", address: "মালতিনগর, বগুড়া সদর, বগুড়া", area: "outside" }) } as RequestInit);
+    expect(ok.status).toBe(303);
+    const thanks = await b.get("/thanks");
+    expect(thanks.status).toBe(200);
+    expect(await thanks.text()).toMatch(/content_ids[^\]]*dolna127/);
+  });
+
+  it("প্যানেল: বড় হাতের অক্ষরের লিংক সেভে বদলায় না; ক্যাটাগরির লিংক বদলানো যায়, দুটোতে এক লিংক নয়", async () => {
+    const a = await adminBrowser();
+    const p = (await DB.prepare("SELECT id FROM products WHERE slug = 'Holud-18-Inch-Baby-Dolna'").first<{ id: number }>())!;
+    const f = new FormData();
+    for (const [k, v] of Object.entries({ name: "হলুদ", slug: "Holud-18-Inch-Baby-Dolna", price: "1450", is_active: "1", category_id: String(cat[1]) })) f.set(k, v);
+    expect((await a.fetch(`/admin/products/${p.id}`, { method: "POST", body: f } as RequestInit)).status).toBe(303);
+    expect(await DB.prepare("SELECT slug, price FROM products WHERE id = ?").bind(p.id).first()).toEqual({ slug: "Holud-18-Inch-Baby-Dolna", price: 1450 });
+    const save = (slug: string) => { const x = new FormData(); x.set("full", "1"); x.set("name", "BABY DOLNA"); x.set("slug", slug); return a.fetch(`/admin/categories/${cat[1]}`, { method: "POST", body: x } as RequestInit); };
+    expect((await save("chair-dolna")).status).toBe(422);
+    expect((await save("baby-dolna")).status).toBe(303);
+    expect(await (await a.get(`/admin/categories/${cat[1]}/edit`)).text()).toContain('name="slug" value="baby-dolna"');
+  });
+
+  it("অন্য দোকানে কিছু বদলায় না: /products, /categories ৪০৪, canonical যোগ হয় না, slug ছোট হাতের", async () => {
+    await live(false);
+    const b = new Browser();
+    for (const x of ["/products", "/products/blu-18-inch", "/categories", "/categories/baby-dolna", "/pages/contact-us", "/blogs", "/order-tracking"]) expect((await b.get(x)).status, x).toBe(404);
+    const html = await (await b.get(`/c/${cat[1]}`)).text();
+    expect(html).not.toContain('rel="canonical"');
+    expect(html).toContain('href="/product/blu-18-inch"');
+    const a = await adminBrowser();
+    expect(await (await a.get(`/admin/categories/${cat[1]}/edit`)).text()).not.toContain('name="slug"');
+  });
+
+  it("লিংক বদলানোর নিয়ম", () => {
+    const m = new Map([["3", "baby-dolna"]]);
+    expect(oldPath("/p/A-b#order", m)).toBe("/products/A-b#order");
+    expect(oldPath("/c/3?page=2", m)).toBe("/categories/baby-dolna?page=2");
+    expect(oldPath("/c/9", m)).toBe("/c/9");
+    expect(oldPath("/privacy", m)).toBe("/privacy");
+    expect(rewriteLinks('<a href="/cart"><a class="x" href="/c/3">', m)).toBe('<a href="/cart"><a class="x" href="/categories/baby-dolna">');
+  });
+});

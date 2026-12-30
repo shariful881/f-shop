@@ -131,7 +131,7 @@ export async function cartLines(db: D1Database, entries: CartEntry[]): Promise<P
   return lines;
 }
 
-export type Category = { id: number; name: string; sort_order: number; parent_id?: number | null; title?: string | null; image?: string | null; description?: string | null };
+export type Category = { id: number; name: string; sort_order: number; parent_id?: number | null; title?: string | null; image?: string | null; description?: string | null; slug?: string | null; meta_title?: string | null; meta_description?: string | null };
 
 /** গাছের ক্রমে সাজানো: উপরের ক্যাটাগরি, তার নিচে তার সাব-ক্যাটাগরি (depth 1) */
 export function categoryTree<T extends Category>(cats: T[]): (T & { depth: number })[] {
@@ -159,7 +159,7 @@ export type HomeSection = { category: Category; products: Product[] };
 /** হোম পেজের সেকশন: ক্যাটাগরির ক্রম অনুযায়ী, শুধু চালু আর হোমে দেখানো পণ্য */
 export async function homeSections(db: D1Database): Promise<HomeSection[]> {
   const [cats, prods] = await db.batch([
-    db.prepare("SELECT id, name, sort_order, parent_id, image FROM categories ORDER BY sort_order, id"),
+    db.prepare("SELECT id, name, sort_order, parent_id, image, slug FROM categories ORDER BY sort_order, id"),
     db.prepare("SELECT p.*, (SELECT COUNT(*) FROM product_variants v WHERE v.product_id = p.id AND v.active = 1) AS variant_count FROM products p WHERE p.is_active = 1 AND p.show_on_home = 1 ORDER BY p.sort_order, p.id"),
   ]);
   const products = prods!.results as Product[];

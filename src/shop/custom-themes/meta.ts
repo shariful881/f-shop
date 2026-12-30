@@ -6,8 +6,9 @@ import type { CustomThemeMeta } from "./types";
 import namuna from "./namuna/meta";
 import semiz from "./semiz/meta";
 import femitex from "./femitex/meta";
+import dreamdolna from "./dreamdolna/meta";
 
-export const CUSTOM_META: Record<string, CustomThemeMeta> = Object.fromEntries([namuna, semiz, femitex].map((m) => [m.key, m]));
+export const CUSTOM_META: Record<string, CustomThemeMeta> = Object.fromEntries([namuna, semiz, femitex, dreamdolna].map((m) => [m.key, m]));
 
 /** দোকানের সেটিংসে Worker যে কাস্টম থিম বসিয়েছে (`_custom_theme`) — কোডে না থাকলে null */
 export const customMetaOf = (s: Record<string, string>): CustomThemeMeta | null => {

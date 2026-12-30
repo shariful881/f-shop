@@ -49,6 +49,7 @@ import m0039 from "../../migrations/shop/0039_wholesale_color.sql";
 import m0040 from "../../migrations/shop/0040_ship_print.sql";
 import m0041 from "../../migrations/shop/0041_free_delivery.sql";
 import m0042 from "../../migrations/shop/0042_order_src.sql";
+import m0043 from "../../migrations/shop/0043_category_links.sql";
 import { MirrorImageStore, QuotaImageStore, r2Key, R2_CACHE, SqlImageStore, type ImageStore } from "./lib/images";
 import { pushToShop } from "./lib/push";
 import { nextReminder } from "./lib/order-notes";
@@ -103,6 +104,7 @@ export const SHOP_MIGRATIONS: [string, string][] = [
   ["0040_ship_print", m0040],
   ["0041_free_delivery", m0041],
   ["0042_order_src", m0042],
+  ["0043_category_links", m0043],
 ];
 
 export type SetupInput = {
