@@ -4,6 +4,7 @@ import { adminBrowser, Browser, DB, DEMO_SHOP_ID, resetDb } from "./helpers";
 import { clearShopCache } from "../src/platform/resolve";
 import migration0044 from "../migrations/shop/0044_dreamdolna_delivery_time.sql";
 import migration0045 from "../migrations/shop/0045_dreamdolna_logo.sql";
+import migration0046 from "../migrations/shop/0046_dreamdolna_logo2.sql";
 import { oldPath, rewriteLinks } from "../src/shop/lib/old-urls";
 
 /** dreamdolna.com-এর আগের sitemap-এর সব লিংক — একটাও ভাঙা চলবে না */
@@ -188,8 +189,11 @@ describe("পুরনো সাইটের লিংক (StoreX → SellxBD)",
     await DB.prepare("UPDATE products SET sku = 'dolna127' WHERE sku = 'zz'").run();
     await run();
     expect([await get("logo"), await get("logo_before")]).toEqual(["demo/dreamdolna-logo.svg", "x/old.png"]);
+    for (const q of migration0046.replace(/^--.*$/gm, "").split(";").map((x) => x.trim()).filter(Boolean)) await DB.prepare(q).run();
+    clearShopCache();
     const html = await (await new Browser().get("/")).text();
-    expect(html.match(/src="\/demo-img\/dreamdolna-logo-white\.svg"/g)?.length).toBeGreaterThanOrEqual(2);
+    expect(html).toContain('src="/demo-img/dreamdolna2-anim.svg"');
+    expect(html).toContain('src="/demo-img/dreamdolna2-logo-white.svg"');
     expect(html).toContain('href="/demo-img/dreamdolna-icon.png"');
   });
 

@@ -17,9 +17,11 @@ import type { CustomThemeViews, HeaderProps, HomeProps, LandingProps } from "../
 const tel = (n?: string) => (n || "").replace(/[^\d+]/g, "");
 
 /* ---------- হেডার: মূল হেডার + মোবাইলে ক্যাটাগরির বোতাম (মেনু না খুলেই) ---------- */
+/** আমাদের আঁকা লোগো থাকলে হেডারে তার নড়া রূপ (দোলনা একটু দোলে, তারপর থামে); দোকানদার অন্য লোগো দিলে সেটাই */
+const headerLogo = (s: HeaderProps["s"]) => (s.logo === "demo/dreamdolna2-logo.svg" ? { ...s, logo: "demo/dreamdolna2-anim.svg" } : s);
 const Header = (p: HeaderProps) => (
   <>
-    <StoreHeader {...p} />
+    <StoreHeader {...p} s={headerLogo(p.s)} />
     {p.nav.length > 0 && (
       <nav class="dd-mcats" aria-label="ক্যাটাগরি">{p.nav.slice(0, 4).map((x) => <a href={`/c/${x.id}`}>{x.name}</a>)}</nav>
     )}

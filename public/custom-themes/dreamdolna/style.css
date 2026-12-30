@@ -2,7 +2,7 @@
 .ct-dreamdolna { --dd-line: #e7e5e4; --dd-soft: #fff4f0; --dd-ink: #111827; color: var(--dd-ink); }
 .ct-dreamdolna main { padding-bottom: 0; }
 .ct-dreamdolna .wrap { max-width: 1240px; }
-.ct-dreamdolna .site-header .logo-img { height: 48px; width: auto; max-width: 230px; object-fit: contain; }
+.ct-dreamdolna .site-header .logo-img { height: 52px; width: auto; max-width: 230px; object-fit: contain; }
 .ct-dreamdolna .px-nav a { text-transform: uppercase; font-weight: 600; letter-spacing: .02em; }
 .ct-dreamdolna .btn { border-radius: 6px; font-weight: 700; }
 .ct-dreamdolna .btn-outline { color: var(--dd-ink); border-color: #c9c5c2; background: #fff; }
@@ -99,7 +99,7 @@
   .dd-mcats { display: grid; grid-template-columns: 1fr 1fr; background: var(--brand); border-top: 1px solid rgba(255,255,255,.45); }
   .dd-mcats a { color: #fff; font-weight: 700; text-align: center; text-decoration: none; padding: 11px 6px; text-transform: uppercase; }
   .dd-mcats a + a { border-left: 1px solid rgba(255,255,255,.45); }
-  .ct-dreamdolna .site-header .logo-img { height: 48px; width: auto; max-width: 190px; }
+  .ct-dreamdolna .site-header .logo-img { height: 50px; width: auto; max-width: 190px; }
   .dd-hero { padding: 18px 0; }
   .dd-hero-in { grid-template-columns: 1fr; gap: 14px; }
   .dd-hero-text { text-align: center; }
@@ -145,6 +145,9 @@ body.ct-dreamdolna .grid .card .card-actions { grid-template-columns: 1fr; }
 /* মোবাইলে স্ক্রল করলে শুধু লোগোর সারি উপরে থাকে, সার্চ বার পেজের সাথে উঠে যায় */
 @media (max-width: 767px) {
   .ct-dreamdolna .site-header { display: contents; }
-  .ct-dreamdolna .site-header .header-inner { position: sticky; top: 0; z-index: 20; background: var(--brand); }
+  .ct-dreamdolna .site-header .header-inner { position: sticky; top: 0; z-index: 20; background: var(--brand); display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 4px; }
+  .ct-dreamdolna .site-header .logo { margin: 0; }
+  .ct-dreamdolna .site-header .cart-link { justify-self: end; white-space: nowrap; }
   .ct-dreamdolna .site-header .px-search-mobile { background: var(--brand); }
 }
+@media (max-width: 359px) { .ct-dreamdolna .site-header .logo-img { height: 40px; } }
