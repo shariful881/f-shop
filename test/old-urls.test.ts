@@ -6,6 +6,7 @@ import migration0044 from "../migrations/shop/0044_dreamdolna_delivery_time.sql"
 import migration0045 from "../migrations/shop/0045_dreamdolna_logo.sql";
 import migration0046 from "../migrations/shop/0046_dreamdolna_logo2.sql";
 import migration0047 from "../migrations/shop/0047_dreamdolna_included.sql";
+import migration0048 from "../migrations/shop/0048_dreamdolna_26_photos.sql";
 import { oldPath, rewriteLinks } from "../src/shop/lib/old-urls";
 
 /** dreamdolna.com-এর আগের sitemap-এর সব লিংক — একটাও ভাঙা চলবে না */
@@ -214,6 +215,16 @@ describe("পুরনো সাইটের লিংক (StoreX → SellxBD)",
     const big = await (await b.get("/products/read-dolna26")).text();
     expect(big).toContain("৩ ফিট এসএস (স্টেইনলেস স্টিল) শিকল আর ১টি এস হুক");
     expect(big).not.toContain("৬ ফিট");
+  });
+
+  it("২৬ ইঞ্চির নতুন ছবি প্রথমে, আগের ছবিগুলো পরে থাকে", async () => {
+    await DB.prepare("UPDATE products SET image = 'x/a.webp', gallery_json = '[\"x/b.webp\",\"x/c.webp\"]' WHERE sku = 'dolna128'").run();
+    await DB.prepare("UPDATE products SET image = 'x/d.webp', gallery_json = NULL WHERE sku = 'dolna127'").run();
+    for (let i = 0; i < 2; i++) for (const q of migration0048.replace(/^--.*$/gm, "").split(";").map((x) => x.trim()).filter(Boolean)) await DB.prepare(q).run();
+    const r = await DB.prepare("SELECT image, gallery_json FROM products WHERE sku = 'dolna128'").first<{ image: string; gallery_json: string }>();
+    expect(r!.image).toBe("demo/dreamdolna-26-red.jpg");
+    expect(JSON.parse(r!.gallery_json)).toEqual(["x/a.webp", "x/b.webp", "x/c.webp"]);
+    expect((await DB.prepare("SELECT image FROM products WHERE sku = 'dolna127'").first<{ image: string }>())!.image).toBe("x/d.webp");
   });
 
   it("অন্য দোকানে কিছু বদলায় না: /products, /categories ৪০৪, canonical যোগ হয় না, slug ছোট হাতের", async () => {

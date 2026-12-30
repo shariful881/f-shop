@@ -75,6 +75,8 @@ const SIZES = {
 } as const;
 const sizeOf = (slug?: string | null) => (slug && slug in SIZES ? SIZES[slug as keyof typeof SIZES] : null);
 
+/** ছোট ঘরে তথ্য লেখা ছবি পড়া যায় না, তাই গ্যালারির পরিষ্কার ছবিটা */
+const tileImage = (p?: Product) => (p?.image?.startsWith("demo/dreamdolna-26-") ? parseGallery(p.gallery_json)[0] : undefined) ?? p?.image ?? null;
 const Home = ({ s, cfg, sections }: HomeProps) => {
   const low = (list: Product[]) => Math.min(...list.map((x) => x.price));
   const rows = sections.map((x) => ({ ...x, z: sizeOf(x.category.slug) })).filter((x) => x.z);
@@ -90,7 +92,7 @@ const Home = ({ s, cfg, sections }: HomeProps) => {
             <div class="dd-cats">
               {sections.slice(0, 4).map((x, i) => (
                 <a href={`/c/${x.category.id}`} class="dd-cat">
-                  <img src={imageUrl(x.category.image || x.products[0]?.image || null)} alt={x.category.name} width="480" height="480" {...(i === 0 ? { fetchpriority: "high" as const } : {})} />
+                  <img src={imageUrl(x.category.image || tileImage(x.products[0]))} alt={x.category.name} width="480" height="480" {...(i === 0 ? { fetchpriority: "high" as const } : {})} />
                   <span><b>{x.category.name}</b><small>{sizeOf(x.category.slug) ? `${sizeOf(x.category.slug)!.size} · ` : ""}{taka(low(x.products))}</small></span>
                 </a>
               ))}

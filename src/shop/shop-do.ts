@@ -54,6 +54,7 @@ import m0044 from "../../migrations/shop/0044_dreamdolna_delivery_time.sql";
 import m0045 from "../../migrations/shop/0045_dreamdolna_logo.sql";
 import m0046 from "../../migrations/shop/0046_dreamdolna_logo2.sql";
 import m0047 from "../../migrations/shop/0047_dreamdolna_included.sql";
+import m0048 from "../../migrations/shop/0048_dreamdolna_26_photos.sql";
 import { MirrorImageStore, QuotaImageStore, r2Key, R2_CACHE, SqlImageStore, type ImageStore } from "./lib/images";
 import { pushToShop } from "./lib/push";
 import { nextReminder } from "./lib/order-notes";
@@ -113,6 +114,7 @@ export const SHOP_MIGRATIONS: [string, string][] = [
   ["0045_dreamdolna_logo", m0045],
   ["0046_dreamdolna_logo2", m0046],
   ["0047_dreamdolna_included", m0047],
+  ["0048_dreamdolna_26_photos", m0048],
 ];
 
 export type SetupInput = {
