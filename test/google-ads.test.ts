@@ -29,6 +29,15 @@ describe("Google Ads কনভার্সন", () => {
     expect(thanks).toContain(`gtag('event','conversion',{"send_to":"AW-1234567890/AbC-D_efG12","value":${o.total},"currency":"BDT","transaction_id":"${o.order_no}"})`);
   });
 
+  it("Purchase গার্ড চালু থাকলেও Google কনভার্সন ধন্যবাদ পাতায় যায় (Facebook-এর Purchase যায় না)", async () => {
+    await set({ gads_id: "AW-1234567890", gads_label: "AbC-D_efG12", purchase_guard: "1", fb_pixel_id: "123456789012345" });
+    const b = new Browser();
+    await b.order({ phone: "01712345691" });
+    const thanks = await (await b.get("/thanks")).text();
+    expect(thanks).toContain("gtag('event','conversion'");
+    expect(thanks).not.toContain("'Purchase'");
+  });
+
   it("লেবেল না থাকলে conversion যায় না", async () => {
     await set({ gads_id: "AW-1234567890", gads_label: "" });
     const b = new Browser();

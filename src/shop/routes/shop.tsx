@@ -981,8 +981,10 @@ shop.get("/thanks", async (c) => {
       for (const r of rows.results ?? []) images[r.id] = r.image;
     }
   }
-  // Google Ads কনভার্সন — Facebook Purchase-এর একই শর্তে; অর্ডার নম্বর দিয়ে Google নিজেই ডুপ্লিকেট বাদ দেয়
-  const aw = guardOff && GADS_RE.test(s.gads_id || "") && GADS_LABEL_RE.test(s.gads_label || "")
+  // Google Ads কনভার্সন — ধন্যবাদ পাতায়, স্প্যাম ছাড়া সব অর্ডারে। Purchase গার্ড শুধু Facebook-এর জন্য
+  // (Facebook-এ কনফার্মের পরে সার্ভার থেকে যায়; Google-এ সার্ভার থেকে পাঠানোর ব্যবস্থা নেই, তাই গার্ড চালু থাকলেও এখানেই পাঠাতে হয়)।
+  // অর্ডার নম্বর (transaction_id) দিয়ে Google নিজেই ডুপ্লিকেট বাদ দেয়।
+  const aw = !o.spam && GADS_RE.test(s.gads_id || "") && GADS_LABEL_RE.test(s.gads_label || "")
     ? <script dangerouslySetInnerHTML={{ __html: `if(window.gtag)gtag('event','conversion',${JSON.stringify({ send_to: `${s.gads_id}/${s.gads_label}`, value: o.total, currency: "BDT", transaction_id: o.order_no }).replace(/</g, "\\u003c")});` }} />
     : null;
   return page(c,
