@@ -167,3 +167,21 @@ body.ct-dreamdolna .grid .card .card-actions { grid-template-columns: 1fr; }
 }
 @media (max-width: 389px) { .ct-dreamdolna .site-header .logo-img { height: 45px; } }
 @media (max-width: 349px) { .ct-dreamdolna .site-header .logo-img { height: 38px; } .ct-dreamdolna .px-list-head h1 small { display: none; } }
+/* মোবাইলের ছোট ফুটার: লোগো, যোগাযোগের তিন বাটন, ঠিকানা, দরকারি লিংক। বর্ণনা, ক্যাটাগরি, কার্ট-সার্চ (উপরেই আছে) লুকানো */
+@media (max-width: 767px) {
+  .ct-dreamdolna .px-footer { margin-top: 24px; text-align: center; }
+  .ct-dreamdolna .px-footer-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding-top: 16px; padding-bottom: 6px; }
+  .ct-dreamdolna .px-footer-grid > div, .ct-dreamdolna .px-footer-grid ul, .ct-dreamdolna .px-footer-grid .px-socials { display: contents; }
+  .ct-dreamdolna .px-footer-grid h4, .ct-dreamdolna .px-footer-grid > div:first-child > p:not(.px-socials),
+  .ct-dreamdolna .px-footer-grid > div:nth-child(2), .ct-dreamdolna .px-footer-grid > div:nth-child(3) li:nth-child(-n+3) { display: none; }
+  .ct-dreamdolna .px-footer-logo { flex: 0 0 100%; justify-content: center; margin-bottom: 4px; }
+  .ct-dreamdolna .px-footer-logo img { height: 46px; }
+  .ct-dreamdolna .px-footer-grid > div:nth-child(4) li { order: 1; font-size: .92rem; }
+  .ct-dreamdolna .px-socials a, .ct-dreamdolna .px-footer-grid > div:nth-child(4) li a { display: flex; align-items: center; min-height: 40px; padding: 0 8px; margin: 0; border: 1px solid #334155; border-radius: 8px; color: #fff; font-size: .86rem; white-space: nowrap; }
+  .ct-dreamdolna .px-socials a { order: 2; }
+  .ct-dreamdolna .px-footer-grid > div:nth-child(4) li:not(:has(a)) { order: 3; flex: 0 0 100%; padding: 2px 0; }
+  .ct-dreamdolna .px-footer-grid > div:nth-child(3) li { order: 4; flex: 0 0 calc(50% - 3px); }
+  .ct-dreamdolna .px-footer-grid > div:nth-child(3) li a { display: block; padding: 5px 0; font-size: .88rem; white-space: nowrap; }
+  .ct-dreamdolna .px-copy { padding-top: 8px; font-size: .82rem; }
+  .ct-dreamdolna .px-footer .made-by { padding: 4px 0 10px; }
+}
