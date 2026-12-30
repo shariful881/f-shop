@@ -112,7 +112,7 @@ export default {
 } satisfies ExportedHandler<WorkerEnv>;
 
 /** ক্রেতা যে পেজগুলো দেখে — শুধু এগুলোই নিজের ডোমেইনে পাঠানো হয় (অ্যাডমিন, API, পেমেন্ট, ছবি নয়) */
-const PUBLIC_PAGE = /^\/(?:$|product\/|p\/|c\/|search$|page\/|blog(?:\/|$)|products(?:\/|$)|categories(?:\/|$)|pages\/|blogs(?:\/|$)|cart$|checkout$|track$|review$|sitemap\.xml$|robots\.txt$|feed\.(?:xml|csv)$)/;
+const PUBLIC_PAGE = /^\/(?:$|product\/|p\/|c\/|search$|page\/|blog(?:\/|$)|products(?:\/|$)|categories(?:\/|$)|pages\/|blogs(?:\/|$)|cart$|checkout$|order-tracking$|track$|review$|sitemap\.xml$|robots\.txt$|feed\.(?:xml|csv)$)/;
 
 /**
  * slug.sellxbd.com → নিজের ডোমেইন (301)। বাদ: লোকাল, GET/HEAD ছাড়া, অ্যাডমিন লগইন থাকলে

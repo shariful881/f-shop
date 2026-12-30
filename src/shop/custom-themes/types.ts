@@ -49,6 +49,8 @@ export type CustomThemeMeta = {
   urls?: "storex";
   /** Pixel, CAPI আর ক্যাটালগ ফিডে পণ্যের আইডি = SKU (পুরনো ক্যাটালগ অ্যাড যেন মেলে) */
   skuIds?: boolean;
+  /** আগের সাইটের যেসব ঠিকানার আর পেজ নেই → কোথায় যাবে (৩০২, query সহ) */
+  moved?: Record<string, string>;
   /** শুধু নিজের আসল ডোমেইনে (host) বসানো কোড: Search Console যাচাই আর Microsoft Clarity */
   site?: { host: string; gsc?: string; clarity?: string };
 };

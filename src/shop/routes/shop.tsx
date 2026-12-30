@@ -56,6 +56,16 @@ export const shop = new Hono<AppEnv>();
  */
 shop.use("*", async (c, next) => {
   if (!oldUrls(c.var.settings)) return next();
+  const meta = customMetaOf(c.var.settings);
+  const url = new URL(c.req.url);
+  if (c.req.method === "GET" || c.req.method === "HEAD") {
+    // একটা পেজের একটাই ঠিকানা: www → মূল ডোমেইন, শেষের / বাদ (আগের সাইটেও তাই ছিল); অ্যাডের query থেকে যায়
+    const path = url.pathname.replace(/^\/{2,}/, "/").replace(/(.)\/+$/, "$1");
+    if (meta?.site && url.hostname === `www.${meta.site.host}`) return c.redirect(`https://${meta.site.host}${path}${url.search}`, 301);
+    const to = meta?.moved?.[path];
+    if (to) return c.redirect(to + url.search, 302);
+    if (path !== url.pathname) return c.redirect(path + url.search, 301);
+  }
   await next();
   const res = c.res;
   const loc = res.headers.get("location");
@@ -70,12 +80,10 @@ shop.use("*", async (c, next) => {
     return;
   }
   let out = rewriteLinks(await res.text(), cats);
-  const meta = customMetaOf(c.var.settings);
-  const url = new URL(c.req.url);
   let head = "";
   const canon = res.status === 200 && c.req.method === "GET" ? canonicalPath(url) : null;
   if (canon) {
-    const full = (publicOrigin(c) + canon).replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+    const full = ((url.hostname === meta?.site?.host ? `https://${url.hostname}` : publicOrigin(c)) + canon).replace(/&/g, "&amp;").replace(/"/g, "&quot;");
     head += `<link rel="canonical" href="${full}"/><meta property="og:url" content="${full}"/>`;
   }
   if (meta?.site && url.hostname === meta.site.host) {
@@ -379,12 +387,16 @@ shop.get("/categories", async (c, next) => {
     </Layout>,
   );
 });
-shop.get("/pages/:slug", (c, next) => (oldUrls(c.var.settings) ? renderPage(c) : next()));
+shop.get("/pages/:slug", (c, next) => {
+  if (!oldUrls(c.var.settings)) return next();
+  const slug = c.req.param("slug");
+  return slug !== slug.toLowerCase() ? c.redirect(`/pages/${encodeURIComponent(slug.toLowerCase())}${new URL(c.req.url).search}`, 301) : renderPage(c);
+});
 shop.get("/blogs", (c, next) => (oldUrls(c.var.settings) ? renderBlog(c) : next()));
 shop.get("/blogs/:slug{[a-z0-9-]+}", (c, next) => (oldUrls(c.var.settings) ? renderPost(c) : next()));
 /** আগের সাইটের বাকি ঠিকানা */
-shop.get("/order-tracking", (c, next) => (oldUrls(c.var.settings) ? c.redirect("/track", 301) : next()));
-shop.get("/user/*", (c, next) => (oldUrls(c.var.settings) ? c.redirect("/", 302) : next()));
+shop.get("/order-tracking", (c, next) => (oldUrls(c.var.settings) ? renderTrack(c) : next()));
+shop.get("/user/*", (c, next) => (oldUrls(c.var.settings) ? c.redirect("/track", 302) : next())); // ক্রেতার লগইন নেই — নিজের অর্ডার দেখার পাতা
 /** আমাদের /page, /blog → পুরনো ধাঁচে (মাঝের ধাপ লিংকটা নিজেই বদলে দেয়) */
 const toOld = (c: Ctx) => { const u = new URL(c.req.url); return c.redirect(u.pathname + u.search, 301); };
 
@@ -413,7 +425,8 @@ shop.get("/search", async (c) => {
 });
 
 /* ---------- অর্ডার ট্র্যাকিং (অর্ডার নম্বর + মোবাইল নম্বর মিললে) ---------- */
-shop.get("/track", async (c) => {
+shop.get("/track", (c) => (oldUrls(c.var.settings) ? toOld(c) : renderTrack(c)));
+async function renderTrack(c: Ctx) {
   const s = c.var.settings;
   const no = str(c.req.query("order"), 30).toUpperCase();
   const phone = normalizePhone(str(c.req.query("phone"), 20));
@@ -433,7 +446,7 @@ shop.get("/track", async (c) => {
       <TrackPage s={s} order={result} error={error} values={{ order: no, phone: str(c.req.query("phone"), 20) }} />
     </Layout>,
   );
-});
+}
 
 /* ---------- নিজের পেজ (আমাদের সম্পর্কে, রিটার্ন নীতি...) ---------- */
 shop.get("/page/:slug", (c) => (oldUrls(c.var.settings) ? toOld(c) : renderPage(c)));

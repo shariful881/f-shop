@@ -32,13 +32,13 @@ export async function trackIds(db: D1Database, s: Settings, ids: (number | null 
   return out;
 }
 
-const LINK = /(\s(?:href|action|data-share-url)=")\/(product|p|page|c|blog)(?=[/"?#])([^"]*)/g;
-const BASE: Record<string, string> = { product: "/products", p: "/products", page: "/pages", blog: "/blogs" };
+const LINK = /(\s(?:href|action|data-share-url)=")\/(product|p|page|c|blog|track)(?=[/"?#])([^"]*)/g;
+const BASE: Record<string, string> = { product: "/products", p: "/products", page: "/pages", blog: "/blogs", track: "/order-tracking" };
 
 /** একটা ভেতরের পথ → পুরনো ধাঁচের পথ (বদলানোর কিছু না থাকলে যেমন আছে) */
 export function oldPath(path: string, cats: Map<string, string>): string {
-  const m = /^\/(product|p|page|c|blog)(?=[/?#]|$)(.*)$/s.exec(path);
-  if (!m) return path;
+  const m = /^\/(product|p|page|c|blog|track)(?=[/?#]|$)(.*)$/s.exec(path);
+  if (!m || (m[1] === "track" && m[2]!.startsWith("/"))) return path; // /track/invoice যেমন আছে
   if (m[1] !== "c") return BASE[m[1]!] + m[2]!;
   const c = /^\/(\d+)(.*)$/s.exec(m[2]!);
   return c && cats.has(c[1]!) ? `/categories/${encodeURIComponent(cats.get(c[1]!)!)}${c[2]}` : path;

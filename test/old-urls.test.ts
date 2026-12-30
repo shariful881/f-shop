@@ -68,13 +68,25 @@ describe("পুরনো সাইটের লিংক (StoreX → SellxBD)",
       [`/c/${cat[2]}`, "/categories/chair-dolna"],
       ["/products/holud-18-inch-baby-dolna?a=1", "/products/Holud-18-Inch-Baby-Dolna?a=1"],
       ["/categories/Baby-Dolna", "/categories/baby-dolna"],
-      ["/page/contact-us", "/pages/contact-us"], ["/blog", "/blogs"], ["/order-tracking", "/track"],
+      ["/page/contact-us", "/pages/contact-us"], ["/blog", "/blogs"], ["/track?order=A1", "/order-tracking?order=A1"], ["/pages/Contact-Us", "/pages/contact-us"],
+      ["/products/blu-18-inch/?fbclid=1", "/products/blu-18-inch?fbclid=1"], ["/categories/baby-dolna/", "/categories/baby-dolna"], ["/pages/contact-us/", "/pages/contact-us"], ["/blogs/", "/blogs"], ["//evil.com/", "/evil.com"],
     ] as const) {
       const r = await b.get(from);
       expect(r.status, from).toBe(301);
       expect(r.headers.get("location"), from).toBe(to);
     }
     for (const x of ["/products/nei", "/categories/nei", "/pages/nei"]) expect((await b.get(x)).status, x).toBe(404);
+  });
+
+  it("আগের সাইটের বাকি সব ঠিকানা (ক্রলে পাওয়া) — কোথাও ৪০৪ নয়", async () => {
+    const b = new Browser();
+    for (const x of ["/order-tracking", "/search", "/search?q=dolna", "/cart", "/products?hotdeals=1", "/products?latest=1", "/products?special=1"]) expect((await b.get(x)).status, x).toBe(200);
+    expect(await (await b.get("/order-tracking")).text()).toContain('action="/order-tracking"');
+    for (const [x, to] of [["/guddi-bra?fbclid=1", "/?fbclid=1"], ["/cotton-bra", "/"], ["/from-bra", "/"], ["/shukti", "/"], ["/chapa-shutki/", "/"], ["/order/success", "/"], ["/user/login", "/order-tracking"], ["/user/register", "/order-tracking"], ["/user/profile/orders", "/order-tracking"]] as const) {
+      const r = await b.get(x);
+      expect(r.status, x).toBe(302);
+      expect(r.headers.get("location"), x).toBe(to);
+    }
   });
 
   it("ক্যাটাগরির নিজের মেটা টাইটেল, পণ্যের schema, sitemap আর ফিড", async () => {
@@ -140,6 +152,7 @@ describe("পুরনো সাইটের লিংক (StoreX → SellxBD)",
     expect(oldPath("/c/3?page=2", m)).toBe("/categories/baby-dolna?page=2");
     expect(oldPath("/c/9", m)).toBe("/c/9");
     expect(oldPath("/privacy", m)).toBe("/privacy");
+    expect(oldPath("/track/invoice?a=1", m)).toBe("/track/invoice?a=1");
     expect(rewriteLinks('<a href="/cart"><a class="x" href="/c/3">', m)).toBe('<a href="/cart"><a class="x" href="/categories/baby-dolna">');
   });
 });
