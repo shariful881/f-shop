@@ -142,3 +142,9 @@ body.ct-dreamdolna .grid .card .card-actions { grid-template-columns: 1fr; }
 .ct-dreamdolna .one-area-row b, .ct-dreamdolna .one-area-row small { display: block; }
 .ct-dreamdolna .one-area-row small { color: #57534e; font-size: .95rem; font-weight: 400; }
 .ct-dreamdolna .one-area-row strong { font-size: 1.15rem; white-space: nowrap; }
+/* মোবাইলে স্ক্রল করলে শুধু লোগোর সারি উপরে থাকে, সার্চ বার পেজের সাথে উঠে যায় */
+@media (max-width: 767px) {
+  .ct-dreamdolna .site-header { display: contents; }
+  .ct-dreamdolna .site-header .header-inner { position: sticky; top: 0; z-index: 20; background: var(--brand); }
+  .ct-dreamdolna .site-header .px-search-mobile { background: var(--brand); }
+}
