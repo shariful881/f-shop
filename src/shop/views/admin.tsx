@@ -6,7 +6,7 @@ import { SMS_PLACEHOLDERS, SMS_PLACEHOLDERS_EN, SMS_PROVIDERS } from "../lib/sms
 import { getLang } from "../i18n";
 import type { Child } from "hono/jsx";
 import type { Order, OrderItem, OrderStatus } from "../lib/orders";
-import { AREA_LABEL, orderExtras, STATUS_LABEL } from "../lib/orders";
+import { areaLabel, orderExtras, STATUS_LABEL } from "../lib/orders";
 import { GALLERY_MAX, categoryLabel, categoryTree, parseGallery, parseOptions, type Category, type Product, type Variant } from "../lib/products";
 import { THEMES, type Settings } from "../lib/settings";
 import { TRANSITIONS } from "../lib/order-status";
@@ -188,7 +188,7 @@ export const SrcTag = ({ src, camp }: { src: string; camp?: string | null }) => 
   <span class={`ot-src src-${SRC_LABEL[src] ? src : "x"}`} title={`অর্ডারের উৎস: ${srcLabel(src)}${camp ? ` · ক্যাম্পেইন: ${camp}` : ""}`}>{srcLabel(src)}</span>
 );
 
-export const OrdersPage = (p: { blockCancelled?: boolean; itemsText?: Record<number, string>; itemImg?: Record<number, string>; notes?: Record<number, ListNoteInfo>; follow?: boolean; followCount?: number;
+export const OrdersPage = (p: { oneArea?: boolean; blockCancelled?: boolean; itemsText?: Record<number, string>; itemImg?: Record<number, string>; notes?: Record<number, ListNoteInfo>; follow?: boolean; followCount?: number;
   orders: (Order & { item_count: number })[];
   counts: Record<string, number>;
   status: OrderStatus;
@@ -353,7 +353,7 @@ export const OrdersPage = (p: { blockCancelled?: boolean; itemsText?: Record<num
                   <div class="oc-who">
                     <span class="oc-av" aria-hidden="true">{/^[\d\s+০-৯-]*$/.test(o.name || "") ? <Icon name="user" size="sm" /> : (o.name || "?").trim().charAt(0).toUpperCase()}</span>
                     <span class="oc-id">{/^[\d\s+০-৯-]*$/.test(o.name || "") ? <b class="oc-name muted">নাম দেয়নি</b> : <b class="oc-name">{o.name}</b>}
-                      {o.address && <span class="oc-addr" title={o.address}><Icon name="map-pin" size="sm" /> <span>{o.address}</span> <em class={`oc-area ${o.area}`}>{AREA_LABEL[o.area]}</em></span>}
+                      {o.address && <span class="oc-addr" title={o.address}><Icon name="map-pin" size="sm" /> <span>{o.address}</span> <em class={`oc-area ${o.area}`}>{areaLabel(o.area, p.oneArea)}</em></span>}
                       <span class="oc-ph"><a href={`tel:${o.phone}`} data-order={String(o.id)}>{o.phone}</a><CallButton phone={o.phone} orderId={o.id} compact /><a href={waLink(o.phone, "")} target="_blank" rel="noopener" class="oc-wa" title="WhatsApp" aria-label="WhatsApp"><Icon name="message-circle" size="sm" /></a></span>
                       {o.geo_city && <span class="oc-geo" title="ক্রেতার ইন্টারনেটের আনুমানিক শহর। মোবাইল ডেটায় প্রায়ই ঢাকা দেখায় — ঠিকানার সাথে না মিললেই ভুয়া ভাববেন না।"><Icon name="globe" size="sm" /> নেট লোকেশন: <b>{o.geo_city}</b></span>}
                       {(p.history?.[o.phone]?.n ?? 0) > 1 && <span class="ph-row"><PhoneHistoryBadge phone={o.phone} orderId={o.id} st={p.history?.[o.phone]} />
@@ -407,7 +407,7 @@ export const OrdersPage = (p: { blockCancelled?: boolean; itemsText?: Record<num
               </div>
               {o.address && <div class="ocm-addr"><Icon name="map-pin" size="sm" /><span>{o.address}</span></div>}
               <div class="ocm-tags">
-                <em class={`oc-area ${o.area}`}>{AREA_LABEL[o.area]}</em>
+                <em class={`oc-area ${o.area}`}>{areaLabel(o.area, p.oneArea)}</em>
                 {o.geo_city && <span class="ocm-tag" title="ক্রেতার ইন্টারনেটের আনুমানিক শহর। মোবাইল ডেটায় প্রায়ই ঢাকা দেখায় — ঠিকানার সাথে না মিললেই ভুয়া ভাববেন না।"><Icon name="globe" size="sm" /> নেট: {o.geo_city}</span>}
                 <PurchaseBadge o={o} />
                 {(st?.n ?? 0) > 1 && <PhoneHistoryBadge phone={o.phone} orderId={o.id} st={st} />}
@@ -602,7 +602,7 @@ const BuyerRecordPanel = ({ o, r }: { o: Order; r: BuyerRecord }) => {
 export const priceEditable = (o: Pick<Order, "status" | "consignment_id">) => (o.status === "new" || o.status === "confirmed") && !o.consignment_id;
 
 /** ক্রেতার তথ্য বদলের ফর্ম — এলাকা বদলালে নতুন ডেলিভারি চার্জ আর মোট আগে দেখায় (admin.js [data-cust-edit]) */
-const CustomerEditForm = ({ o, rates, open }: { o: Order; rates: { inside: number; outside: number; freeMin: number }; open: boolean }) => (
+const CustomerEditForm = ({ o, rates, open }: { o: Order; rates: { inside: number; outside: number; freeMin: number; one?: boolean }; open: boolean }) => (
   <form method="post" action={`/admin/orders/${o.id}/customer`} id="cust-edit" class="admin-form cust-edit" hidden={!open} data-cust-edit
     data-subtotal={String(o.subtotal)} data-delivery={String(o.delivery_charge)} data-discount={String(o.discount)} data-total={String(o.total)}
     data-area={o.area} data-in={String(rates.inside)} data-out={String(rates.outside)} data-free={String(rates.freeMin)}>
@@ -610,12 +610,14 @@ const CustomerEditForm = ({ o, rates, open }: { o: Order; rates: { inside: numbe
     <label class="field"><span>নাম</span><input type="text" name="name" value={o.name} required maxlength={100} autocomplete="off" /></label>
     <label class="field"><span>মোবাইল নম্বর</span><input type="tel" name="phone" value={o.phone} required maxlength={20} inputmode="tel" autocomplete="off" /></label>
     <label class="field"><span>ঠিকানা</span><textarea name="address" rows={2} required maxlength={300}>{o.address}</textarea></label>
+    {rates.one ? <span hidden><input type="radio" name="area" value={o.area} checked /></span> : (
     <div class="field"><span>ডেলিভারি এলাকা</span>
       <div class="ce-area">
         <label><input type="radio" name="area" value="inside" checked={o.area === "inside"} /><span>ঢাকার ভিতরে<small>{taka(rates.inside)}</small></span></label>
         <label><input type="radio" name="area" value="outside" checked={o.area === "outside"} /><span>ঢাকার বাইরে<small>{taka(rates.outside)}</small></span></label>
       </div>
     </div>
+    )}
     <div class="ce-money" data-ce-money hidden>
       <p class="ce-diff" data-ce-diff></p>
       <label class="check"><input type="checkbox" name="keep_delivery" value="1" data-ce-keep /> ডেলিভারি চার্জ আগের মতো রাখুন ({taka(o.delivery_charge)})</label>
@@ -642,7 +644,7 @@ const OrderChangeLog = ({ changes }: { changes: OrderChange[] }) => (
   </details>
 );
 
-export const OrderDetailPage = (p: { blockCancelled?: boolean; notes?: OrderNote[]; presets?: { key: string; label: string }[]; changes?: OrderChange[]; editCustomer?: boolean; rates?: { inside: number; outside: number; freeMin: number }; order: Order; items: OrderItem[]; history: Order[]; blocked: { phone: boolean; device: boolean }; couriers?: CourierKey[]; sms?: SmsLogRow[]; record?: BuyerRecord; wa?: WaMsg[] }) => {
+export const OrderDetailPage = (p: { blockCancelled?: boolean; notes?: OrderNote[]; presets?: { key: string; label: string }[]; changes?: OrderChange[]; editCustomer?: boolean; rates?: { inside: number; outside: number; freeMin: number; one?: boolean }; order: Order; items: OrderItem[]; history: Order[]; blocked: { phone: boolean; device: boolean }; couriers?: CourierKey[]; sms?: SmsLogRow[]; record?: BuyerRecord; wa?: WaMsg[] }) => {
   const o = p.order;
   return (
     <>
@@ -711,7 +713,7 @@ export const OrderDetailPage = (p: { blockCancelled?: boolean; notes?: OrderNote
             <dt>মোবাইল</dt><dd class="od-phone"><a href={`tel:${o.phone}`} data-order={String(o.id)}>{o.phone}</a> <CallButton phone={o.phone} orderId={o.id} /> {p.blocked.phone && <span class="pill pill-bad">ব্লক</span>}</dd>
             {(p.wa ?? []).length > 0 && <><dt>WhatsApp</dt><dd class="wa-btns">{p.wa!.map((m, i) => <a href={waLink(o.phone, m.text)} target="_blank" rel="noopener" class={`btn btn-sm ${i === 0 ? "btn-wa" : "btn-outline"}`}><Icon name="message-circle" size="sm" /> {m.label}</a>)}</dd></>}
             <dt>ঠিকানা</dt><dd translate="no">{o.address}</dd>
-            <dt>এলাকা</dt><dd>{AREA_LABEL[o.area]}</dd>
+            <dt>এলাকা</dt><dd>{areaLabel(o.area, p.rates?.one)}</dd>
             {o.email && <><dt>ইমেইল</dt><dd><a href={`mailto:${o.email}`}>{o.email}</a></dd></>}
             {orderExtras(o).map(([k, val]) => <><dt>{k}</dt><dd>{val}</dd></>)}
             {o.note && <><dt>ক্রেতার নোট</dt><dd translate="no">{o.note}</dd></>}
@@ -2088,7 +2090,7 @@ const BarChart = ({ days }: { days: Report["days"] }) => {
 const pct = (n: number, d: number) => (d ? Math.round((n / d) * 100) : 0);
 const RP_STATUS: OrderStatus[] = ["new", "confirmed", "shipped", "cancelled", "fake"];
 
-export const ReportsPage = ({ r }: { r: Report }) => {
+export const ReportsPage = ({ r, oneArea }: { r: Report; oneArea?: boolean }) => {
   const sold = (r.byStatus.confirmed ?? 0) + (r.byStatus.shipped ?? 0);
   const areaTotal = r.areas.inside + r.areas.outside;
   const dmy = (d: string) => bn(d.split("-").reverse().join("/"));
@@ -2128,8 +2130,8 @@ export const ReportsPage = ({ r }: { r: Report }) => {
       <div class="rp-kpi"><small>কনফার্মের হার</small><strong>{bn(r.confirmRate)}%</strong><div class="rp-meter"><i style={`width:${r.confirmRate}%`} /></div></div>
       <div class={`rp-kpi${r.fakeRate >= 20 ? " bad" : ""}`}><small>ফেক অর্ডারের হার</small><strong>{bn(r.fakeRate)}%</strong><em>{bn(r.byStatus.fake ?? 0)}টা ফেক</em></div>
       <div class="rp-kpi"><small>কনফার্মের অপেক্ষায়</small><strong>{bn(r.byStatus.new ?? 0)}টা</strong><em>{taka(r.pendingValue)}</em></div>
-      <div class="rp-kpi"><small>ঢাকার ভিতরে / বাইরে</small><strong>{bn(r.areas.inside)} / {bn(r.areas.outside)}</strong>
-        <div class="rp-meter two"><i style={`width:${pct(r.areas.inside, areaTotal)}%`} /></div></div>
+      {!oneArea && (<div class="rp-kpi"><small>ঢাকার ভিতরে / বাইরে</small><strong>{bn(r.areas.inside)} / {bn(r.areas.outside)}</strong>
+        <div class="rp-meter two"><i style={`width:${pct(r.areas.inside, areaTotal)}%`} /></div></div>)}
     </div>
 
     <section class="rp-card">

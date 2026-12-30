@@ -2,6 +2,7 @@ import { env } from "cloudflare:test";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { adminBrowser, Browser, DB, DEMO_SHOP_ID, resetDb } from "./helpers";
 import { clearShopCache } from "../src/platform/resolve";
+import migration0044 from "../migrations/shop/0044_dreamdolna_delivery_time.sql";
 import { oldPath, rewriteLinks } from "../src/shop/lib/old-urls";
 
 /** dreamdolna.com-এর আগের sitemap-এর সব লিংক — একটাও ভাঙা চলবে না */
@@ -133,6 +134,47 @@ describe("পুরনো সাইটের লিংক (StoreX → SellxBD)",
     expect((await save("chair-dolna")).status).toBe(422);
     expect((await save("baby-dolna")).status).toBe(303);
     expect(await (await a.get(`/admin/categories/${cat[1]}/edit`)).text()).toContain('name="slug" value="baby-dolna"');
+  });
+
+  it("সারা দেশে এক চার্জ: এলাকা বাছাই নেই, এক সারি; চার্জ বা সময় আলাদা হলে দুই ঘর ফেরে", async () => {
+    const set = async (v: Record<string, string>) => {
+      for (const [k, x] of Object.entries(v)) await DB.prepare("INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").bind(k, x).run();
+      clearShopCache();
+    };
+    await set({ delivery_inside: "100", delivery_outside: "100", delivery_time_inside: "৩-৫ কার্যদিবস", delivery_time_outside: "৩-৫ কার্যদিবস" });
+    await DB.prepare("UPDATE pages SET content = '<p>সাধারণত পণ্য ৩-৫ কার্যদিবসের মধ্যে ডেলিভারি করা হয়।</p>' WHERE slug = 'terms-and-condition'").run();
+    // মাইগ্রেশন 0044: শুধু এই দোকানের সময় বদলায়
+    const sql = migration0044.replace(/^--.*$/gm, "").split(";").map((x) => x.trim()).filter(Boolean);
+    for (const q of sql) await DB.prepare(q).run();
+    clearShopCache();
+    const b = new Browser();
+    expect(await (await b.get("/pages/terms-and-condition")).text()).toContain("২-৩ দিনের মধ্যে ডেলিভারি করা হয়");
+    const html = await (await b.get("/products/blu-18-inch")).text();
+    expect(html).toContain("one-area-row");
+    expect(html).toContain("২-৩ দিনের মধ্যে ডেলিভারি পেয়ে যাবেন");
+    expect(html).not.toContain("ঢাকার ভিতরে");
+    expect(html).not.toContain("ঢাকার বাইরে");
+    expect(html.match(/name="area"/g)).toHaveLength(1);
+
+    const id = (await DB.prepare("SELECT id FROM products WHERE slug = 'blu-18-inch'").first<{ id: number }>())!.id;
+    const ok = await b.fetch("/order", { method: "POST", body: new URLSearchParams({ source: "landing", product_id: String(id), name: "রহিম", phone: "01711223344", address: "মালতিনগর, বগুড়া সদর, বগুড়া", area: "outside" }) } as RequestInit);
+    expect(ok.status).toBe(303);
+    const o = (await DB.prepare("SELECT id, delivery_charge, total FROM orders").first<{ id: number; delivery_charge: number; total: number }>())!;
+    expect([o.delivery_charge, o.total]).toEqual([100, 1499]);
+    const a = await adminBrowser();
+    for (const path of [`/admin/orders/${o.id}`, `/admin/orders/${o.id}/edit`, `/admin/orders/${o.id}/invoice`, "/admin/orders", "/admin/orders/new"]) {
+      const r = await a.get(path);
+      expect(r.status, path).toBe(200);
+      expect(await r.text(), path).not.toMatch(/ঢাকার (ভিতরে|বাইরে)/);
+    }
+
+    await set({ delivery_outside: "150" });
+    const two = await (await b.get("/products/blu-18-inch")).text();
+    expect(two).not.toContain("one-area-row");
+    expect(two.match(/name="area"/g)).toHaveLength(2);
+    await set({ delivery_outside: "100" });
+    await live(false);
+    expect((await (await b.get("/p/blu-18-inch")).text()).match(/name="area"/g)).toHaveLength(2);
   });
 
   it("অন্য দোকানে কিছু বদলায় না: /products, /categories ৪০৪, canonical যোগ হয় না, slug ছোট হাতের", async () => {

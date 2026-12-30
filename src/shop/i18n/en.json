@@ -1,4 +1,7 @@
 {
+ "সারা বাংলাদেশ": "All over Bangladesh",
+ "ডেলিভারির সময়: {x}": "Delivery time: {x}",
+ "{n}-{n} দিনের মধ্যে ডেলিভারি পেয়ে যাবেন": "Delivered within {n}-{n} days",
  "-{n}%": "-{n}%",
  "-৳{n}": "-৳{n}",
  "-এ": "from",

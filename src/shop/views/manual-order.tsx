@@ -30,7 +30,7 @@ export const emptyManual = (): ManualValues => ({
 /** নতুন অর্ডার নিজে লেখা (ফোনে/ইনবক্সে পাওয়া অর্ডার) */
 export const ManualOrderPage = (p: {
   options: ManualOption[];
-  delivery: { inside: number; outside: number; freeMin: number };
+  delivery: { inside: number; outside: number; freeMin: number; one?: boolean };
   values: ManualValues;
   errors?: Record<string, string>;
   blocked?: boolean;
@@ -78,10 +78,12 @@ export const ManualOrderPage = (p: {
             <label class="field"><span>মোবাইল</span><input name="phone" value={v.phone} required maxlength={20} inputmode="tel" placeholder="01XXXXXXXXX" />{e.phone && <small class="error">{e.phone}</small>}</label>
           </div>
           <label class="field"><span>ঠিকানা</span><textarea name="address" rows={2} required maxlength={300}>{v.address}</textarea>{e.address && <small class="error">{e.address}</small>}</label>
+          {p.delivery.one ? <span hidden><input type="radio" name="area" value={"outside"} checked /></span> : (
           <div class="field"><span>ডেলিভারি এলাকা</span>
             <label class="inline-check"><input type="radio" name="area" value="inside" checked={v.area !== "outside"} /> {AREA_LABEL.inside} ({taka(p.delivery.inside)})</label>
             <label class="inline-check"><input type="radio" name="area" value="outside" checked={v.area === "outside"} /> {AREA_LABEL.outside} ({taka(p.delivery.outside)})</label>
           </div>
+          )}
           <div class="form-grid">
             <label class="field"><span>ডেলিভারি চার্জ (ঐচ্ছিক)</span><input type="number" name="delivery" min={0} max={100000} value={v.delivery} placeholder="খালি = নিয়ম অনুযায়ী" inputmode="numeric" /></label>
             <label class="field"><span>ছাড় (ঐচ্ছিক)</span><input type="number" name="discount" min={0} max={10000000} value={v.discount} placeholder="০" inputmode="numeric" /></label>

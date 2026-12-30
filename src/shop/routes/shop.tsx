@@ -23,9 +23,9 @@ import { allFreeDelivery, activeProductBySlug, redirectedSlug, activeProductsByI
 import { addToCart, clearCart, maxQty, readCart, readCartEntries, removeFromCart, setCartQty, upsertCart } from "../lib/cart";
 import { ProductPage } from "../views/product";
 import { landingChrome, parseLanding } from "../lib/landing";
-import { AREA_LABEL, createOrder, getOrderByNo, orderPrefix } from "../lib/orders";
+import { areaLabel, createOrder, getOrderByNo, orderPrefix } from "../lib/orders";
 import { checkCoupon, normalizeCode } from "../lib/coupons";
-import { deliveryCharge, minOrderAmount } from "../lib/settings";
+import { deliveryCharge, minOrderAmount, oneArea } from "../lib/settings";
 import { publicOrigin, clientIp, isHttps, publicUrl, str, toInt, wantsJson } from "../lib/http";
 import { bn, imageUrl, taka } from "../lib/format";
 import { page } from "../lib/render";
@@ -827,7 +827,7 @@ shop.post("/order", async (c) => {
         const rep = reportP ? await withTimeout(reportP.catch((e) => ({ error: String(e) })), 8000, { error: "সময় শেষ" }) : undefined;
         const own = (await ownRecords(c.env.DB, [v.phone], order.id).catch(() => ({} as Record<string, never>)))[v.phone] ?? null;
         await sendOrderEmail(c.env, st, {
-          orderNo: order.order_no, name: values.name || "", phone: v.phone, address: values.address || "", area: AREA_LABEL[v.area],
+          orderNo: order.order_no, name: values.name || "", phone: v.phone, address: values.address || "", area: areaLabel(v.area, oneArea(st)),
           items: items.map((i) => ({ name: i.product_name, variant: i.variant_label, qty: i.qty, price: i.price })),
           total, subtotal, delivery, discount: coupon?.discount ?? 0, note: values.note || null,
           courier: rep === null ? "off" : rep, own, adminUrl: `${new URL(c.req.url).origin}/admin/orders/${order.id}`,

@@ -7,10 +7,10 @@ import { ASSET_VERSION } from "./layout";
 import type { Child } from "hono/jsx";
 import type { HomeSection, Product } from "../lib/products";
 import type { Settings } from "../lib/settings";
-import { freeDeliveryMin, themeOf } from "../lib/settings";
+import { freeDeliveryMin, oneArea, themeOf } from "../lib/settings";
 import { homeOrder, type Cfg } from "../lib/theme-config";
 import { bn, dhakaTime, imageUrl, taka, enNum } from "../lib/format";
-import { AREA_LABEL, STATUS_LABEL, type Order, type OrderItem } from "../lib/orders";
+import { areaLabel, STATUS_LABEL, type Order, type OrderItem } from "../lib/orders";
 import { ProductCard } from "./shop";
 
 export type NavCat = { id: number; name: string };
@@ -714,7 +714,7 @@ export const TrackPage = ({ s, order, error, values }: { s: Settings; order: { o
           )}
           <div class="summary">
             {order.items.map((i) => <div><span>{i.product_name}{i.variant_label ? ` (${i.variant_label})` : ""}{(i.qty || 1) > 1 ? ` × ${bn(i.qty)}` : ""}</span><span>{taka(i.price * (i.qty || 1))}</span></div>)}
-            <div><span>ডেলিভারি ({AREA_LABEL[order.order.area]})</span><span>{taka(order.order.delivery_charge)}</span></div>
+            <div><span>ডেলিভারি ({areaLabel(order.order.area, oneArea(s))})</span><span>{taka(order.order.delivery_charge)}</span></div>
             <div class="summary-total"><span>মোট</span><span>{taka(order.order.total)}</span></div>
           </div>
           <a href={`/track/invoice?order=${encodeURIComponent(values.order)}&phone=${encodeURIComponent(values.phone)}`} target="_blank" class="btn btn-outline btn-block">🧾 ইনভয়েস দেখুন / ডাউনলোড</a>

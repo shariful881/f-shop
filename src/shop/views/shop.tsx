@@ -1,9 +1,9 @@
 import { allFreeDelivery, linesSubtotal, type HomeSection, type Product, type Variant } from "../lib/products";
 import type { Settings } from "../lib/settings";
 import type { Order, OrderItem } from "../lib/orders";
-import { AREA_LABEL } from "../lib/orders";
+import { AREA_LABEL, areaLabel } from "../lib/orders";
 import { bn, discountPercent, imageUrl, taka, youtubeId, enNum } from "../lib/format";
-import { deliveryCharge, freeDeliveryMin } from "../lib/settings";
+import { deliveryCharge, deliveryPromise, freeDeliveryMin, oneArea } from "../lib/settings";
 import { parseLanding } from "../lib/landing";
 import { sanitizeHtml } from "../lib/sanitize";
 import { BuiltLanding } from "./landing";
@@ -160,7 +160,8 @@ export const OrderForm = (p: {
   const e = p.form?.errors ?? {};
   const s0 = p.settings;
   const defArea = s0.default_area === "outside" ? "outside" : s0.default_area === "none" ? "" : "inside";
-  const area = v.area === "outside" || v.area === "inside" ? v.area : defArea;
+  const one = oneArea(s0);
+  const area = one ? "outside" : v.area === "outside" || v.area === "inside" ? v.area : defArea;
   const inside = deliveryCharge(p.settings, "inside", undefined, p.freeDelivery);
   const outside = deliveryCharge(p.settings, "outside", undefined, p.freeDelivery);
   const freeMin = p.freeDelivery ? 0 : freeDeliveryMin(p.settings);
@@ -232,12 +233,25 @@ export const OrderForm = (p: {
           </label>
         );
       })}
-      <fieldset class="field area-field">
-        <span>ডেলিভারি এলাকা *</span>
-        <label class="radio"><input type="radio" name="area" value="inside" checked={area === "inside"} /> {AREA_LABEL.inside} ({taka(inside)}){s.delivery_time_inside && <small class="muted"> · {s.delivery_time_inside}</small>}</label>
-        <label class="radio"><input type="radio" name="area" value="outside" checked={area === "outside"} /> {AREA_LABEL.outside} ({taka(outside)}){s.delivery_time_outside && <small class="muted"> · {s.delivery_time_outside}</small>}</label>
-        {e.area && <small class="error">{e.area}</small>}
-      </fieldset>
+      {one ? (
+        <div class="field one-area">
+          <span>ডেলিভারি</span>
+          {/* app.js আর সার্ভার আগের মতোই area পায় */}
+          <span hidden><input type="radio" name="area" value="outside" checked /></span>
+          <div class="one-area-row">
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h11v10H3zM14 9h4l3 3.5V16h-7z" /><circle cx="7.5" cy="17.5" r="2" /><circle cx="17" cy="17.5" r="2" /></svg>
+            <div><b>সারা বাংলাদেশ</b>{s.delivery_time_outside && <small>{deliveryPromise(s.delivery_time_outside)}</small>}</div>
+            <strong>{p.freeDelivery ? "ফ্রি" : taka(outside)}</strong>
+          </div>
+        </div>
+      ) : (
+        <fieldset class="field area-field">
+          <span>ডেলিভারি এলাকা *</span>
+          <label class="radio"><input type="radio" name="area" value="inside" checked={area === "inside"} /> {AREA_LABEL.inside} ({taka(inside)}){s.delivery_time_inside && <small class="muted"> · {s.delivery_time_inside}</small>}</label>
+          <label class="radio"><input type="radio" name="area" value="outside" checked={area === "outside"} /> {AREA_LABEL.outside} ({taka(outside)}){s.delivery_time_outside && <small class="muted"> · {s.delivery_time_outside}</small>}</label>
+          {e.area && <small class="error">{e.area}</small>}
+        </fieldset>
+      )}
       <details class="coupon-box" open={!!v.coupon || !!e.coupon}>
         <summary>কুপন কোড আছে?</summary>
         <div class="coupon-row">
@@ -456,7 +470,7 @@ export const ThanksPage = ({ order, items, settings }: { order: Order; items: Or
     {settings.thanks_message ? <p class="thanks-message">{fillThanks(settings.thanks_message, order, settings)}</p> : <p>আমাদের প্রতিনিধি শীঘ্রই <strong>{enNum(order.phone)}</strong> নম্বরে কল করে অর্ডারটি কনফার্ম করবেন।</p>}
     <div class="summary">
       {items.map((i) => <div><span>{i.product_name}{i.variant_label ? ` (${i.variant_label})` : ""}{(i.qty || 1) > 1 ? ` × ${bn(i.qty)}` : ""}</span><span>{taka(i.price * (i.qty || 1))}</span></div>)}
-      <div><span>ডেলিভারি চার্জ ({AREA_LABEL[order.area]})</span><span>{taka(order.delivery_charge)}</span></div>
+      <div><span>ডেলিভারি চার্জ ({areaLabel(order.area, oneArea(settings))})</span><span>{taka(order.delivery_charge)}</span></div>
       {order.discount > 0 && <div><span>{order.coupon_code ? `কুপন ছাড় (${order.coupon_code})` : "ছাড়"}</span><span>-{taka(order.discount)}</span></div>}
       {order.pay_trx ? <>
         <div class="summary-total"><span>মোট</span><span>{taka(order.total)}</span></div>

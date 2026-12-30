@@ -28,7 +28,7 @@ export type EditLineView = { key: string; name: string; label?: string | null; p
 
 /** এডিট আর "অর্ডার বানান" দুই পাতার একই ফর্ম: আগের পণ্য (পরিমাণ/সরান), নতুন পণ্য, ক্রেতা, টাকা, মোট (admin.js [data-manual-order]) */
 const OrderFormBody = (p: {
-  lines: EditLineView[]; options: ManualOption[]; values: OrderEditValues; rates: { inside: number; outside: number; freeMin: number };
+  lines: EditLineView[]; options: ManualOption[]; values: OrderEditValues; rates: { inside: number; outside: number; freeMin: number; one?: boolean };
   errors?: Record<string, string>; linesTitle: string; was?: number; phoneLocked?: boolean;
 }) => {
   const v = p.values, e = p.errors ?? {};
@@ -75,10 +75,12 @@ const OrderFormBody = (p: {
         <label class="field"><span>মোবাইল</span><input name="phone" value={v.phone} required maxlength={20} inputmode="tel" readonly={p.phoneLocked} />{e.phone && <small class="error">{e.phone}</small>}</label>
       </div>
       <label class="field"><span>ঠিকানা</span><textarea name="address" rows={2} required maxlength={300}>{v.address}</textarea>{e.address && <small class="error">{e.address}</small>}</label>
+      {p.rates.one ? <span hidden><input type="radio" name="area" value={v.area === "inside" ? "inside" : "outside"} checked /></span> : (
       <div class="field"><span>ডেলিভারি এলাকা</span>
         <label class="inline-check"><input type="radio" name="area" value="inside" checked={v.area !== "outside"} /> {AREA_LABEL.inside} ({taka(p.rates.inside)})</label>
         <label class="inline-check"><input type="radio" name="area" value="outside" checked={v.area === "outside"} /> {AREA_LABEL.outside} ({taka(p.rates.outside)})</label>
       </div>
+      )}
       <div class="form-grid">
         <label class="field"><span>ডেলিভারি চার্জ (৳)</span><input type="number" name="delivery" min={0} max={100000} value={v.delivery} inputmode="numeric" /><small class="muted">এলাকা বদলালে নিজে বদলায় — চাইলে হাতে লিখুন</small></label>
         <label class="field"><span>ছাড় (৳)</span><input type="number" name="discount" min={0} max={10000000} value={v.discount} inputmode="numeric" /></label>
@@ -97,7 +99,7 @@ const OrderFormBody = (p: {
 /** পুরো অর্ডার এডিট: পণ্য যোগ/বাদ/পরিমাণ, ক্রেতার তথ্য, ডেলিভারি, ছাড় — এক জায়গায় */
 export const OrderEditPage = (p: {
   order: Order; items: (OrderItem & { image?: string | null })[]; options: ManualOption[]; values: OrderEditValues;
-  rates: { inside: number; outside: number; freeMin: number }; error?: string; errors?: Record<string, string>;
+  rates: { inside: number; outside: number; freeMin: number; one?: boolean }; error?: string; errors?: Record<string, string>;
 }) => {
   const o = p.order;
   return (
@@ -127,7 +129,7 @@ export const OrderEditPage = (p: {
 /** অসম্পূর্ণ অর্ডার থেকে অর্ডার বানানো — এডিট পাতার মতোই ফর্ম (ক্রেতার বাছা পণ্য আগে থেকে বসানো) */
 export const IncompleteConvertPage = (p: {
   rowId: number; phone: string; lines: EditLineView[]; options: ManualOption[]; values: OrderEditValues;
-  rates: { inside: number; outside: number; freeMin: number }; blocked: boolean; blockReason?: string | null; confirm?: boolean; error?: string; errors?: Record<string, string>;
+  rates: { inside: number; outside: number; freeMin: number; one?: boolean }; blocked: boolean; blockReason?: string | null; confirm?: boolean; error?: string; errors?: Record<string, string>;
 }) => (
   <>
     <p><a href="/admin/incomplete">← অসম্পূর্ণ অর্ডার</a></p>

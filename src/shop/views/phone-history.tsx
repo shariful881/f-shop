@@ -1,7 +1,7 @@
 import { Icon } from "./icons";
 import { agoBn, bn, dhakaTime, enNum, imageUrl, taka } from "../lib/format";
 import { COURIER_NAME, type CourierKey } from "../lib/courier";
-import { STATUS_LABEL, type OrderStatus } from "../lib/orders";
+import { areaLabel, STATUS_LABEL, type OrderStatus } from "../lib/orders";
 
 /** অর্ডার তালিকায় নম্বরের পাশের ব্যাজের জন্য — এই দোকানে একই নম্বরের অর্ডার */
 export type PhoneStat = { n: number; good: number; bad: number; fresh: number; ret?: number; units?: number; spent?: number };
@@ -38,7 +38,7 @@ const dhakaDate = (utc: string) => dhakaTime(utc).split(",")[0];
 const good = (o: PhoneHistoryOrder) => (o.status === "confirmed" || o.status === "shipped") && o.outcome !== "returned";
 
 /** ব্যাজে চাপলে: ক্রেতার পরিচয়, সারাংশ, আর আগের প্রতিটা অর্ডার — পণ্য (ছবি, দাম × পরিমাণ), তারিখ, টাকা, কুরিয়ার */
-export const PhoneHistory = (p: { phone: string; current?: number; orders: PhoneHistoryOrder[]; total: number; more: boolean }) => {
+export const PhoneHistory = (p: { oneArea?: boolean; phone: string; current?: number; orders: PhoneHistoryOrder[]; total: number; more: boolean }) => {
   const ok = p.orders.filter(good);
   const ret = p.orders.filter((o) => o.outcome === "returned");
   const bad = p.orders.filter((o) => o.status === "cancelled" || o.status === "fake");
@@ -103,7 +103,7 @@ export const PhoneHistory = (p: { phone: string; current?: number; orders: Phone
               </div>
               {(o.address || o.consignment_id) && (
                 <div class="ph-meta">
-                  {o.address && <span title={o.address}><Icon name="map-pin" size="sm" /> {o.address}{o.area ? ` · ${o.area === "outside" ? "ঢাকার বাইরে" : "ঢাকার ভিতরে"}` : ""}</span>}
+                  {o.address && <span title={o.address}><Icon name="map-pin" size="sm" /> {o.address}{o.area ? ` · ${areaLabel(o.area === "outside" ? "outside" : "inside", p.oneArea)}` : ""}</span>}
                   {o.consignment_id && <span><Icon name="truck" size="sm" /> {COURIER_NAME[o.courier as CourierKey] ?? o.courier}: {o.consignment_id}</span>}
                 </div>
               )}

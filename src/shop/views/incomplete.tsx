@@ -7,7 +7,7 @@ import { GUARD_REASON_LABEL, type GuardReason } from "../lib/order-guard";
 import { INCOMPLETE_TABS, whatsappLink, type IncompleteRow, type IncompleteTab } from "../lib/incomplete";
 import type { Risk } from "../lib/fraud";
 import type { Product } from "../lib/products";
-import { AREA_LABEL } from "../lib/orders";
+import { areaLabel } from "../lib/orders";
 import { Icon } from "./icons";
 import { t, type Lang } from "../i18n";
 import { EmptyState, PageHead } from "./ui";
@@ -22,7 +22,7 @@ const waText = (r: IncompleteRow, shop: string, lang: Lang) => t(waTextBn(r, sho
 const waTextBn = (r: IncompleteRow, shop: string) =>
   `আসসালামু আলাইকুম${r.name ? ` ${r.name}` : ""}, আপনি ${shop}-এ ${r.product_names || "পণ্য"} অর্ডার করতে চেয়েছিলেন। অর্ডারটা কি কনফার্ম করে দেব?`;
 
-export const IncompletePage = (p: { rows: IncompleteRow[]; status: IncompleteTab; counts: Record<string, number>; shopName: string; risk: Record<string, RiskRow>; courier?: Record<string, CourierSummary>; crReady?: boolean; capture: boolean; lang?: Lang }) => (
+export const IncompletePage = (p: { oneArea?: boolean; rows: IncompleteRow[]; status: IncompleteTab; counts: Record<string, number>; shopName: string; risk: Record<string, RiskRow>; courier?: Record<string, CourierSummary>; crReady?: boolean; capture: boolean; lang?: Lang }) => (
   <>
     <PageHead
       title="অসম্পূর্ণ অর্ডার"
@@ -48,7 +48,7 @@ export const IncompletePage = (p: { rows: IncompleteRow[]; status: IncompleteTab
                   {r.block_reason && <span class="inc-block" title="ক্রেতা অর্ডার জমা দিয়েছিল, কিন্তু অর্ডার সুরক্ষার নিয়মে আটকেছে"><Icon name="shield-alert" size="sm" /> আটকানো: {GUARD_REASON_LABEL[r.block_reason as GuardReason] ?? r.block_reason}</span>}
                   <strong>{r.name || "নাম লেখেনি"}</strong><br />
                   <a href={`tel:${r.phone}`}>{r.phone}</a> <RiskBadge r={p.risk[r.phone]} />
-                  {r.address && <><br /><small class="muted">{r.address}{r.area === "inside" || r.area === "outside" ? ` · ${AREA_LABEL[r.area]}` : ""}</small></>}
+                  {r.address && <><br /><small class="muted">{r.address}{r.area === "inside" || r.area === "outside" ? ` · ${areaLabel(r.area, p.oneArea)}` : ""}</small></>}
                   {r.status !== "converted" && <div><CourierChip phone={r.phone} sum={p.courier?.[r.phone]} ready={!!p.crReady} auto /></div>}
                 </td>
                 <td>{r.product_names || "—"}<br /><small class="muted">{taka(r.subtotal)}{r.source === "cart" ? " · কার্ট থেকে" : ""}</small></td>

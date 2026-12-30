@@ -11,6 +11,7 @@ const meta: CustomThemeMeta = {
   css: true,
   urls: "storex",
   skuIds: true,
+  oneArea: true,
   // আগের সাইটে এগুলো ফাঁকা পেজ ছিল (sitemap-এ ছিল, noindex) — ৪০৪ না দেখিয়ে হোমে
   moved: { "/guddi-bra": "/", "/cotton-bra": "/", "/from-bra": "/", "/shukti": "/", "/chapa-shutki": "/", "/order/success": "/" },
   site: { host: "dreamdolna.com", gsc: "aXjiwPYP-LejUvKxLS5sCrE57omUDITEZN631Az1wlA", clarity: "sa6xwpx6im" },

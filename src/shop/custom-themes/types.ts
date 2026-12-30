@@ -49,6 +49,11 @@ export type CustomThemeMeta = {
   urls?: "storex";
   /** Pixel, CAPI আর ক্যাটালগ ফিডে পণ্যের আইডি = SKU (পুরনো ক্যাটালগ অ্যাড যেন মেলে) */
   skuIds?: boolean;
+  /**
+   * সারা দেশে এক চার্জ: ঢাকার ভিতরে আর বাইরে চার্জ আর সময় একই হলে ক্রেতাকে এলাকা বাছতে হয় না, এক সারিতে
+   * "সারা বাংলাদেশ" দেখায়। সেটিংসে আলাদা করলে দুই ঘর নিজে ফিরে আসে। কোড: lib/settings.ts oneArea()।
+   */
+  oneArea?: boolean;
   /** আগের সাইটের যেসব ঠিকানার আর পেজ নেই → কোথায় যাবে (৩০২, query সহ) */
   moved?: Record<string, string>;
   /** শুধু নিজের আসল ডোমেইনে (host) বসানো কোড: Search Console যাচাই আর Microsoft Clarity */

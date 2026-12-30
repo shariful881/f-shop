@@ -75,6 +75,16 @@ export function deliveryCharge(s: Settings, area: string, subtotal?: number, fre
   const n = parseInt(v || "0", 10);
   return Number.isFinite(n) && n >= 0 ? n : 0;
 }
+/** সারা দেশে এক চার্জ আর এক সময় (কাস্টম থিমের `oneArea`) — ক্রেতাকে এলাকা বাছতে হয় না */
+export const oneArea = (s: Settings): boolean =>
+  customMetaOf(s)?.oneArea === true
+  && deliveryCharge(s, "inside") === deliveryCharge(s, "outside")
+  && (s.delivery_time_inside || "").trim() === (s.delivery_time_outside || "").trim();
+/** "২-৩ দিন" → "২-৩ দিনের মধ্যে ডেলিভারি পেয়ে যাবেন" */
+export const deliveryPromise = (time: string | undefined): string => {
+  const v = (time || "").trim();
+  return !v ? "" : /(দিন|দিবস)$/.test(v) ? `${v}ের মধ্যে ডেলিভারি পেয়ে যাবেন` : `ডেলিভারির সময়: ${v}`;
+};
 const posInt = (v: string | undefined) => { const n = parseInt(v || "0", 10); return Number.isFinite(n) && n > 0 ? n : 0; };
 export const freeDeliveryMin = (s: Settings) => posInt(s.free_delivery_min);
 export const minOrderAmount = (s: Settings) => posInt(s.min_order);

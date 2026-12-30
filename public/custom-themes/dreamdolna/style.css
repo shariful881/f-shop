@@ -135,3 +135,10 @@ body.ct-dreamdolna { background: #fff !important; }
 .ct-dreamdolna .px-list-head { margin-bottom: 12px; }
 /* মোবাইলে ১ কলাম: একটাই বাটন, পুরো চওড়া */
 body.ct-dreamdolna .grid .card .card-actions { grid-template-columns: 1fr; }
+/* সারা দেশে এক চার্জ: এলাকা বাছাইয়ের জায়গায় এক সারি */
+.ct-dreamdolna .one-area-row { display: flex; align-items: center; gap: 12px; padding: 11px 14px; background: var(--dd-soft); border: 1px solid #f3c4b6; border-radius: 10px; }
+.ct-dreamdolna .one-area-row svg { flex: none; color: #c2371a; }
+.ct-dreamdolna .one-area-row div { flex: 1; min-width: 0; line-height: 1.4; }
+.ct-dreamdolna .one-area-row b, .ct-dreamdolna .one-area-row small { display: block; }
+.ct-dreamdolna .one-area-row small { color: #57534e; font-size: .95rem; font-weight: 400; }
+.ct-dreamdolna .one-area-row strong { font-size: 1.15rem; white-space: nowrap; }

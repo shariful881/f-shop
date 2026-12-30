@@ -4,8 +4,9 @@
  */
 import { ASSET_VERSION } from "./layout";
 import type { Order, OrderItem } from "../lib/orders";
-import { AREA_LABEL, orderExtras } from "../lib/orders";
+import { areaLabel, orderExtras } from "../lib/orders";
 import type { Settings } from "../lib/settings";
+import { oneArea } from "../lib/settings";
 import { bn, dhakaTime, imageUrl, taka, enNum } from "../lib/format";
 import { barcodeSvg } from "../lib/barcode";
 import { codAmount, PAY_NAME, type PayKey } from "../lib/payment";
@@ -43,7 +44,7 @@ const A4 = ({ d, s }: { d: InvoiceData; s: Settings }) => {
         <h3>যাকে পাঠানো হবে</h3>
         <p><b>{o.name}</b> · 📞 {enNum(o.phone)}</p>
         <p>{o.address}</p>
-        <p class="iv-muted">{AREA_LABEL[o.area]}{o.email ? ` · ${o.email}` : ""}</p>
+        <p class="iv-muted">{areaLabel(o.area, oneArea(s))}{o.email ? ` · ${o.email}` : ""}</p>
         {orderExtras(o).map(([k, v]) => <p class="iv-muted">{k}: {v}</p>)}
         {o.note && <p class="iv-muted">নোট: {o.note}</p>}
       </div>
@@ -96,7 +97,7 @@ const Sticker = ({ d, s }: { d: InvoiceData; s: Settings }) => {
         ? <div class="st-cod"><span>ক্যাশ অন ডেলিভারি</span><b>{taka(cod)}</b></div>
         : <div class="st-cod st-paid"><span>টাকা পরিশোধিত</span><b>{taka(0)} আদায়</b></div>}
       {s.invoice_barcode !== "0" && <Barcode text={cr?.id ?? o.order_no} />}
-      <div class="st-no"><span>{cr ? `${cr.name} ${cr.id}` : AREA_LABEL[o.area]}</span><span>{o.order_no}</span></div>
+      <div class="st-no"><span>{cr ? `${cr.name} ${cr.id}` : areaLabel(o.area, oneArea(s))}</span><span>{o.order_no}</span></div>
     </section>
   );
 };

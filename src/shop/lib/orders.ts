@@ -133,6 +133,8 @@ export type NewOrder = {
 };
 
 export const AREA_LABEL = { inside: "ঢাকার ভিতরে", outside: "ঢাকার বাইরে" } as const;
+/** সারা দেশে এক চার্জের দোকানে (lib/settings.ts oneArea) এলাকার জায়গায় "সারা বাংলাদেশ" */
+export const areaLabel = (area: "inside" | "outside", one?: boolean): string => (one ? "সারা বাংলাদেশ" : AREA_LABEL[area]);
 
 /**
  * অর্ডার আর আইটেম একসাথে (একটা batch = একটা transaction) সেভ করে।

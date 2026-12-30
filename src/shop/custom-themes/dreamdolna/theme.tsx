@@ -7,7 +7,8 @@
 import { bn, discountPercent, imageUrl, taka, youtubeId } from "../../lib/format";
 import { sanitizeHtml } from "../../lib/sanitize";
 import { trackId } from "../../lib/old-urls";
-import { deliveryCharge } from "../../lib/settings";
+import { deliveryCharge, oneArea } from "../../lib/settings";
+import { areaLabel } from "../../lib/orders";
 import { parseFeatures, parseGallery, type Product } from "../../lib/products";
 import { OrderForm, ProductCard } from "../../views/shop";
 import { StoreHeader } from "../../views/pro";
@@ -176,9 +177,9 @@ const Landing = ({ p, variants = [], settings: s, form, closed, cfg, siblings = 
             <section class="dd-box">
               <h2>ডেলিভারি আর পেমেন্ট</h2>
               <ul class="dd-spec">
-                <li><span>ঢাকার ভিতরে</span><b>{fd ? "ফ্রি" : taka(deliveryCharge(s, "inside"))}</b></li>
-                <li><span>ঢাকার বাইরে</span><b>{fd ? "ফ্রি" : taka(deliveryCharge(s, "outside"))}</b></li>
-                <li><span>সময়</span><b>{s.delivery_time_outside || "৩-৫ কার্যদিবস"}</b></li>
+                {!oneArea(s) && <li><span>ঢাকার ভিতরে</span><b>{fd ? "ফ্রি" : taka(deliveryCharge(s, "inside"))}</b></li>}
+                <li><span>{areaLabel("outside", oneArea(s))}</span><b>{fd ? "ফ্রি" : taka(deliveryCharge(s, "outside"))}</b></li>
+                {s.delivery_time_outside && <li><span>সময়</span><b>{s.delivery_time_outside}</b></li>}
                 <li><span>পেমেন্ট</span><b>ক্যাশ অন ডেলিভারি</b></li>
               </ul>
               <p class="dd-note">অর্ডার করার পর কোনো রকম দামাদামি করবেন না।</p>

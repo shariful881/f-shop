@@ -70,7 +70,7 @@ import { IncompletePage } from "../views/incomplete";
 import { draftItems, INCOMPLETE_TABS, incompleteCounts, listIncomplete, markConverted, type IncompleteRow, type IncompleteTab } from "../lib/incomplete";
 import { allFreeDelivery, cartLines } from "../lib/products";
 import { createOrder, orderPrefix } from "../lib/orders";
-import { deliveryCharge, freeDeliveryMin } from "../lib/settings";
+import { deliveryCharge, freeDeliveryMin, oneArea } from "../lib/settings";
 import { editValuesFrom, EDIT_ADD_ROWS, IncompleteConvertPage, OrderEditPage, type OrderEditValues } from "../views/order-edit";
 import { emptyManual, MANUAL_ROWS, MANUAL_SOURCES, ManualOrderPage, type ManualOption, type ManualSource, type ManualValues } from "../views/manual-order";
 import { maxQty } from "../lib/cart";
@@ -557,7 +557,7 @@ admin.get("/orders", async (c) => {
   const followCount = (await db.prepare(`SELECT COUNT(DISTINCT order_id) n FROM order_notes WHERE remind_at IS NOT NULL AND done_at IS NULL AND remind_at <= ?`).bind(eod).first<{ n: number }>())?.n ?? 0;
 
   return render(c, "অর্ডার", "orders",
-    <OrdersPage blockCancelled={guardConfig(c.var.settings).blockCancelled} itemsText={itemsText} itemImg={itemImg} notes={notes} follow={follow} followCount={followCount} orders={orders} counts={counts} status={status} spamTab={spamTab && !q && !payPending && !follow} spamWeek={spamTab ? await spamWeek(db) : undefined} spamLevel={spamLevel(c.var.settings)} q={q} page={page} range={range} history={history} risk={risk} payPending={payPending} courier={courierSums} crReady={crReady} src={follow || payPending ? undefined : src || undefined}
+    <OrdersPage oneArea={oneArea(c.var.settings)} blockCancelled={guardConfig(c.var.settings).blockCancelled} itemsText={itemsText} itemImg={itemImg} notes={notes} follow={follow} followCount={followCount} orders={orders} counts={counts} status={status} spamTab={spamTab && !q && !payPending && !follow} spamWeek={spamTab ? await spamWeek(db) : undefined} spamLevel={spamLevel(c.var.settings)} q={q} page={page} range={range} history={history} risk={risk} payPending={payPending} courier={courierSums} crReady={crReady} src={follow || payPending ? undefined : src || undefined}
       payCount={(await db.prepare("SELECT COUNT(*) n FROM orders WHERE pay_status = 'pending' AND status IN ('new', 'confirmed')").first<{ n: number }>())?.n ?? 0}
       hasMore={results.length > PER_PAGE} couriers={configuredCouriers(c.var.settings)}
       printPending={printPending} printCount={(await db.prepare(`SELECT COUNT(*) n FROM orders o WHERE o.status = 'shipped' AND o.printed_at IS NULL AND ${dateCond}`).first<{ n: number }>())?.n ?? 0}
@@ -585,7 +585,7 @@ async function manualOptions(db: D1Database): Promise<ManualOption[]> {
 function manualView(c: Ctx, options: ManualOption[], values: ManualValues, extra: { errors?: Record<string, string>; blocked?: boolean; pending?: string | null } = {}, status: 200 | 422 = 200) {
   const s = c.var.settings;
   return render(c, "নতুন অর্ডার", "orders",
-    <ManualOrderPage options={options} values={values} delivery={{ inside: deliveryCharge(s, "inside"), outside: deliveryCharge(s, "outside"), freeMin: freeDeliveryMin(s) }} {...extra} />, status);
+    <ManualOrderPage options={options} values={values} delivery={{ inside: deliveryCharge(s, "inside"), outside: deliveryCharge(s, "outside"), freeMin: freeDeliveryMin(s), one: oneArea(s) }} {...extra} />, status);
 }
 
 /** অর্ডার তালিকার পপআপ: একই নম্বরের সব অর্ডার (পণ্য, তারিখ, স্ট্যাটাস) */
@@ -608,7 +608,7 @@ admin.get("/orders/phone-history", async (c) => {
     for (const i of it) (items[i.order_id] ??= []).push(i);
   }
   c.header("cache-control", "no-store");
-  return c.html(<PhoneHistory phone={phone} current={toInt(c.req.query("order"), 0) || undefined} total={total} more={results.length > LIMIT}
+  return c.html(<PhoneHistory oneArea={oneArea(c.var.settings)} phone={phone} current={toInt(c.req.query("order"), 0) || undefined} total={total} more={results.length > LIMIT}
     orders={list.map((o) => ({ ...o, items: items[o.id] ?? [] }))} />);
 });
 
@@ -704,7 +704,7 @@ admin.get("/incomplete", async (c) => {
   const courier = status === "converted" ? {} : await cachedCourierRecords(c.env.DB, phones);
   const crReady = courierRecordReady(c.var.settings, await platformCourier(c));
   return render(c, "অসম্পূর্ণ অর্ডার", "incomplete",
-    <IncompletePage rows={rows} status={status} counts={counts} shopName={c.var.settings.site_name || "আমাদের দোকান"} risk={risk} courier={courier} crReady={crReady} capture={c.var.settings.incomplete_capture !== "0"} lang={siteLang(c.var.settings)} />);
+    <IncompletePage oneArea={oneArea(c.var.settings)} rows={rows} status={status} counts={counts} shopName={c.var.settings.site_name || "আমাদের দোকান"} risk={risk} courier={courier} crReady={crReady} capture={c.var.settings.incomplete_capture !== "0"} lang={siteLang(c.var.settings)} />);
 });
 
 admin.post("/incomplete/:id{[0-9]+}/status", async (c) => {
@@ -736,7 +736,7 @@ async function convertView(c: Ctx, row: IncompleteRow, extra: { values?: OrderEd
   return { lines, page: render(c, "অর্ডার বানান", "incomplete",
     <IncompleteConvertPage rowId={row.id} phone={row.phone} options={await manualOptions(db)} values={values} blocked={blocked} blockReason={row.block_reason}
       lines={lines.map((l, i) => ({ key: String(i), name: l.name, label: l.variant_label, price: l.price, image: l.image }))}
-      rates={{ inside: deliveryCharge(s, "inside"), outside: deliveryCharge(s, "outside"), freeMin: freeDeliveryMin(s) }}
+      rates={{ inside: deliveryCharge(s, "inside"), outside: deliveryCharge(s, "outside"), freeMin: freeDeliveryMin(s), one: oneArea(s) }}
       confirm={extra.confirm} error={extra.error} errors={extra.errors} />, status) };
 }
 
@@ -879,7 +879,7 @@ admin.get("/orders/:id{[0-9]+}", async (c) => {
   const st = c.var.settings;
   return render(c, o.order_no, "orders",
     <OrderDetailPage blockCancelled={guardConfig(c.var.settings).blockCancelled} changes={changes} notes={notes} presets={remindPresets()} editCustomer={c.req.query("edit") === "customer"}
-      rates={{ inside: deliveryCharge(st, "inside"), outside: deliveryCharge(st, "outside"), freeMin: freeDeliveryMin(st) }} order={o} items={data.items} history={hist!.results as Order[]} blocked={{ phone: types.includes("phone"), device: types.includes("device") }} couriers={configuredCouriers(c.var.settings)} sms={sms}
+      rates={{ inside: deliveryCharge(st, "inside"), outside: deliveryCharge(st, "outside"), freeMin: freeDeliveryMin(st), one: oneArea(st) }} order={o} items={data.items} history={hist!.results as Order[]} blocked={{ phone: types.includes("phone"), device: types.includes("device") }} couriers={configuredCouriers(c.var.settings)} sms={sms}
       record={{ ...record, risk: riskOf(record.own, record.shared, record.courier) }} wa={waMessages(o, data.items, c.var.settings, await storeOrigin(c))} />);
 });
 
@@ -1034,7 +1034,7 @@ async function orderEditView(c: Ctx, o: Order, values?: OrderEditValues, extra: 
   const st = c.var.settings;
   return render(c, `এডিট — ${o.order_no}`, "orders",
     <OrderEditPage order={o} items={items} options={await manualOptions(db)} values={values ?? editValuesFrom(o, items)}
-      rates={{ inside: deliveryCharge(st, "inside"), outside: deliveryCharge(st, "outside"), freeMin: freeDeliveryMin(st) }} {...extra} />, status);
+      rates={{ inside: deliveryCharge(st, "inside"), outside: deliveryCharge(st, "outside"), freeMin: freeDeliveryMin(st), one: oneArea(st) }} {...extra} />, status);
 }
 
 admin.get("/orders/:id{[0-9]+}/edit", async (c) => {
@@ -3447,7 +3447,7 @@ admin.post("/profit/settings", async (c) => {
 
 admin.get("/reports", async (c) => {
   const r = resolveRange(c.req.query("range"), c.req.query("from"), c.req.query("to"));
-  return render(c, "রিপোর্ট", "reports", <ReportsPage r={await buildReport(c.env.DB, r)} />);
+  return render(c, "রিপোর্ট", "reports", <ReportsPage oneArea={oneArea(c.var.settings)} r={await buildReport(c.env.DB, r)} />);
 });
 
 /* ---------- সাপোর্ট (টিকেট + লাইভ চ্যাট) ---------- */
