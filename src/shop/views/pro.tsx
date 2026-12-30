@@ -9,7 +9,7 @@ import type { HomeSection, Product } from "../lib/products";
 import type { Settings } from "../lib/settings";
 import { freeDeliveryMin, oneArea, themeOf } from "../lib/settings";
 import { homeOrder, type Cfg } from "../lib/theme-config";
-import { bn, dhakaTime, imageUrl, taka, enNum } from "../lib/format";
+import { bn, dhakaTime, imageUrl, logoOnDark, taka, enNum } from "../lib/format";
 import { areaLabel, STATUS_LABEL, type Order, type OrderItem } from "../lib/orders";
 import { ProductCard } from "./shop";
 
@@ -110,7 +110,7 @@ export const StoreHeader = ({ s, cfg, cartCount, nav, q, pages = [] }: { s: Sett
   const showNav = (on(cfg, "header_nav") && nav.length > 0) || menuPages.length > 0;
   const navCats = on(cfg, "header_nav") ? nav : [];
   const search = on(cfg, "header_search");
-  const logo = s.logo ? <img src={imageUrl(s.logo)} alt={s.site_name || ""} class="logo-img" height="40" /> : <span>{s.site_name || "দোকান"}</span>;
+  const logo = s.logo ? <img src={layout === "colored" ? logoOnDark(s.logo) : imageUrl(s.logo)} alt={s.site_name || ""} class="logo-img" height="40" /> : <span>{s.site_name || "দোকান"}</span>;
   const menuBtn = (showNav || search || on(cfg, "track_link")) && <label for="px-drawer" class="px-icon-btn px-only-mobile" aria-label="মেনু"><Icon name="menu" /></label>;
   const cart = (
     <a href="/cart" class="px-icon-btn px-cart" aria-label="কার্ট">
@@ -249,7 +249,7 @@ export const StoreFooter = ({ s, cfg, nav, pages = [] }: { s: Settings; cfg: Cfg
         {trust}
         <footer class="px-footer px-footer-center">
           <div class="wrap">
-            <a href="/" class="px-footer-logo">{flogo ? <img src={imageUrl(flogo)} alt={s.site_name || ""} height="40" /> : s.site_name}</a>
+            <a href="/" class="px-footer-logo">{flogo ? <img src={logoOnDark(flogo)} alt={s.site_name || ""} height="40" /> : s.site_name}</a>
             {(cfg.footer_about || s.seo_description) && <p class="px-fc-about">{cfg.footer_about || s.seo_description}</p>}
             <nav class="px-fc-links">
               <a href="/">হোম</a>
@@ -305,7 +305,7 @@ export const StoreFooter = ({ s, cfg, nav, pages = [] }: { s: Settings; cfg: Cfg
       <footer class="px-footer">
         <div class="wrap px-footer-grid">
           <div>
-            <a href="/" class="px-footer-logo">{flogo ? <img src={imageUrl(flogo)} alt={s.site_name || ""} height="40" /> : s.site_name}</a>
+            <a href="/" class="px-footer-logo">{flogo ? <img src={logoOnDark(flogo)} alt={s.site_name || ""} height="40" /> : s.site_name}</a>
             {(cfg.footer_about || s.seo_description) && <p>{cfg.footer_about || s.seo_description}</p>}
             {socials.length > 0 && <p class="px-socials">{socials.map(([n, u]) => <a href={u} target="_blank" rel="noopener">{n}</a>)}</p>}
             {payRow}

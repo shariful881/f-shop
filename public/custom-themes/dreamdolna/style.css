@@ -2,7 +2,7 @@
 .ct-dreamdolna { --dd-line: #e7e5e4; --dd-soft: #fff4f0; --dd-ink: #111827; color: var(--dd-ink); }
 .ct-dreamdolna main { padding-bottom: 0; }
 .ct-dreamdolna .wrap { max-width: 1240px; }
-.ct-dreamdolna .site-header .logo-img { height: 52px; width: 52px; object-fit: contain; }
+.ct-dreamdolna .site-header .logo-img { height: 48px; width: auto; max-width: 230px; object-fit: contain; }
 .ct-dreamdolna .px-nav a { text-transform: uppercase; font-weight: 600; letter-spacing: .02em; }
 .ct-dreamdolna .btn { border-radius: 6px; font-weight: 700; }
 .ct-dreamdolna .btn-outline { color: var(--dd-ink); border-color: #c9c5c2; background: #fff; }
@@ -99,7 +99,7 @@
   .dd-mcats { display: grid; grid-template-columns: 1fr 1fr; background: var(--brand); border-top: 1px solid rgba(255,255,255,.45); }
   .dd-mcats a { color: #fff; font-weight: 700; text-align: center; text-decoration: none; padding: 11px 6px; text-transform: uppercase; }
   .dd-mcats a + a { border-left: 1px solid rgba(255,255,255,.45); }
-  .ct-dreamdolna .site-header .logo-img { height: 44px; width: 44px; }
+  .ct-dreamdolna .site-header .logo-img { height: 48px; width: auto; max-width: 190px; }
   .dd-hero { padding: 18px 0; }
   .dd-hero-in { grid-template-columns: 1fr; gap: 14px; }
   .dd-hero-text { text-align: center; }
@@ -130,8 +130,8 @@ body.ct-dreamdolna { background: #fff !important; }
 .ct-dreamdolna .px-copy { padding-bottom: 0; }
 .ct-dreamdolna .px-footer .made-by { padding-top: 6px; margin-top: 0; }
 .dd-call + * { margin-top: 0; }
-/* লোগোর ছবির কোনায় সাদা — গোল করে কাটা */
-.ct-dreamdolna .site-header .logo-img, .ct-dreamdolna .px-footer-logo img { border-radius: 50%; object-fit: cover; }
+/* নিচের গাঢ় অংশে লোগো সাদা, তাই পেছনে সাদা ঘর লাগে না */
+.ct-dreamdolna .px-footer-logo img { height: 60px; background: none; padding: 0; border-radius: 0; }
 .ct-dreamdolna .px-list-head { margin-bottom: 12px; }
 /* মোবাইলে ১ কলাম: একটাই বাটন, পুরো চওড়া */
 body.ct-dreamdolna .grid .card .card-actions { grid-template-columns: 1fr; }

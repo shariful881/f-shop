@@ -74,6 +74,9 @@ export function imageUrl(key: string | null | undefined): string {
   return key.startsWith("demo/") ? demoImagePath(key.slice(5)) : `/img/${key}`;
 }
 
+/** রঙিন/গাঢ় জমিনের লোগো: আমাদের বানানো demo/<নাম>-logo.svg হলে তার সাদা রূপ, নইলে একই ছবি */
+export const logoOnDark = (key: string | null | undefined): string => imageUrl((key || "").replace(/^(demo\/[a-z0-9-]+-logo)\.svg$/, "$1-white.svg"));
+
 export function discountPercent(price: number, compare: number | null): number {
   if (!compare || compare <= price) return 0;
   return Math.round(((compare - price) / compare) * 100);

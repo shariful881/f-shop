@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { adminBrowser, Browser, DB, DEMO_SHOP_ID, resetDb } from "./helpers";
 import { clearShopCache } from "../src/platform/resolve";
 import migration0044 from "../migrations/shop/0044_dreamdolna_delivery_time.sql";
+import migration0045 from "../migrations/shop/0045_dreamdolna_logo.sql";
 import { oldPath, rewriteLinks } from "../src/shop/lib/old-urls";
 
 /** dreamdolna.com-এর আগের sitemap-এর সব লিংক — একটাও ভাঙা চলবে না */
@@ -175,6 +176,21 @@ describe("পুরনো সাইটের লিংক (StoreX → SellxBD)",
     await set({ delivery_outside: "100" });
     await live(false);
     expect((await (await b.get("/p/blu-18-inch")).text()).match(/name="area"/g)).toHaveLength(2);
+  });
+
+  it("নতুন লোগো: কমলা হেডার আর ফুটারে সাদা, আইকন আলাদা; অন্য দোকানের লোগো বদলায় না", async () => {
+    const run = async () => { for (const q of migration0045.replace(/^--.*$/gm, "").split(";").map((x) => x.trim()).filter(Boolean)) await DB.prepare(q).run(); clearShopCache(); };
+    const get = async (k: string) => (await DB.prepare("SELECT value FROM settings WHERE key = ?").bind(k).first<{ value: string }>())?.value;
+    await DB.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('logo', 'x/old.png')").run();
+    await DB.prepare("UPDATE products SET sku = 'zz' WHERE sku = 'dolna127'").run();
+    await run();
+    expect(await get("logo")).toBe("x/old.png");
+    await DB.prepare("UPDATE products SET sku = 'dolna127' WHERE sku = 'zz'").run();
+    await run();
+    expect([await get("logo"), await get("logo_before")]).toEqual(["demo/dreamdolna-logo.svg", "x/old.png"]);
+    const html = await (await new Browser().get("/")).text();
+    expect(html.match(/src="\/demo-img\/dreamdolna-logo-white\.svg"/g)?.length).toBeGreaterThanOrEqual(2);
+    expect(html).toContain('href="/demo-img/dreamdolna-icon.png"');
   });
 
   it("অন্য দোকানে কিছু বদলায় না: /products, /categories ৪০৪, canonical যোগ হয় না, slug ছোট হাতের", async () => {
