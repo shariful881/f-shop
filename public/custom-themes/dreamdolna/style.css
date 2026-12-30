@@ -130,3 +130,6 @@ body.ct-dreamdolna { background: #fff !important; }
 .ct-dreamdolna .px-copy { padding-bottom: 0; }
 .ct-dreamdolna .px-footer .made-by { padding-top: 6px; margin-top: 0; }
 .dd-call + * { margin-top: 0; }
+/* লোগোর ছবির কোনায় সাদা — গোল করে কাটা */
+.ct-dreamdolna .site-header .logo-img, .ct-dreamdolna .px-footer-logo img { border-radius: 50%; object-fit: cover; }
+.ct-dreamdolna .px-list-head { margin-bottom: 12px; }
