@@ -19,7 +19,7 @@ const meta: CustomThemeMeta = {
     c_topbar_bg: "#000000", c_topbar_text: "#ffffff", c_badge: "#111827", c_price: "#111111",
     font_body: "hind", font_heading: "hind",
     topbar: "1", header_layout: "colored", header_search: "1", header_nav: "1", header_call: "1", header_pages: "0", logo_size: "lg",
-    per_row_desktop: "4", per_row_mobile: "2", img_ratio: "1/1", card_cart_btn: "0", product_link: "landing",
+    per_row_desktop: "4", per_row_mobile: "1", m1_style: "card", img_ratio: "1/1", card_cart_btn: "0", product_link: "landing",
     list_filter: "0", footer_style: "full", footer_payments: "ক্যাশ অন ডেলিভারি", float_whatsapp: "1",
   },
 };
