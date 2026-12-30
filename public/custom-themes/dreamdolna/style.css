@@ -68,12 +68,6 @@
 .dd-price b { font-size: 1.9rem; }
 .dd-price del { color: #78716c; font-size: 1.15rem; }
 .dd-price span { background: var(--dd-ink); color: #fff; border-radius: 999px; padding: 2px 12px; font-weight: 700; font-size: .95rem; }
-.dd-colors { margin-bottom: 14px; }
-.dd-colors > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(66px, 76px)); gap: 8px; margin-top: 6px; }
-.dd-colors a { border: 2px solid var(--dd-line); border-radius: 8px; overflow: hidden; text-align: center; color: var(--dd-ink); text-decoration: none; background: #fff; }
-.dd-colors a.on { border-color: var(--brand); }
-.dd-colors img { width: 100%; aspect-ratio: 1; object-fit: cover; }
-.dd-colors small { display: block; padding: 2px 0 3px; font-size: .88rem; }
 .dd-spec { list-style: none; margin: 0 0 6px; padding: 0; border-top: 1px solid var(--dd-line); }
 .dd-spec li { display: flex; justify-content: space-between; gap: 14px; padding: 9px 0; border-bottom: 1px solid var(--dd-line); }
 .dd-spec span { color: #57534e; }
@@ -185,3 +179,28 @@ body.ct-dreamdolna .grid .card .card-actions { grid-template-columns: 1fr; }
   .ct-dreamdolna .px-copy { padding-top: 8px; font-size: .82rem; }
   .ct-dreamdolna .px-footer .made-by { padding: 4px 0 10px; }
 }
+/* মোবাইলের পাশের মেনু */
+.dd-menu.px-drawer { width: min(320px, 86vw); }
+.dd-menu svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.dd-menu a { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 18px; border: 0; font-weight: 500; font-size: 1.02rem; }
+.dd-menu > a > svg:first-child { color: var(--brand); }
+.dd-menu a em { margin-left: auto; min-width: 26px; padding: 1px 7px; border-radius: 999px; background: var(--dd-soft); color: #b93413; font-style: normal; font-size: .9rem; text-align: center; }
+.dd-menu .px-drawer-head { padding: 8px 8px 8px 14px; }
+.dd-menu .dd-menu-logo { min-height: 0; padding: 0; color: #fff; }
+.dd-menu .dd-menu-logo img { height: 48px; width: auto; }
+.dd-menu-h { margin: 16px 18px 6px; font-size: .88rem; color: #57534e; }
+.dd-menu .dd-menu-cat { justify-content: space-between; margin: 0 14px 8px; padding: 9px 14px; border: 1px solid var(--dd-line); border-radius: 10px; }
+.dd-menu .dd-menu-cat b { display: block; font-size: 1.02rem; text-transform: uppercase; }
+.dd-menu .dd-menu-cat small { display: block; color: #57534e; font-size: .9rem; font-weight: 400; }
+.dd-menu .dd-menu-cat svg { color: var(--brand); }
+.dd-menu-pages { margin-top: 8px; padding: 8px 0; border-top: 1px solid var(--dd-line); }
+.dd-menu .dd-menu-pages a { min-height: 40px; color: #57534e; font-size: .95rem; font-weight: 400; }
+.dd-menu-foot { margin-top: auto; padding: 14px; background: var(--dd-soft); display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.dd-menu-foot p { grid-column: 1 / -1; margin: 0; font-size: .92rem; color: #44403c; }
+.dd-menu .dd-menu-foot a { justify-content: center; gap: 7px; padding: 0 6px; border-radius: 8px; font-weight: 600; font-size: .95rem; white-space: nowrap; }
+.dd-menu .dd-menu-foot svg { width: 18px; height: 18px; }
+.dd-menu .dd-menu-foot .call { background: var(--brand); color: #fff; }
+.dd-menu .dd-menu-foot .wa { background: #fff; color: #11734b; border: 1px solid #11734b; }
+.dd-menu.px-drawer > * { flex: none; }
+.dd-menu.px-drawer > a:not(.dd-menu-cat) { min-height: 44px; }
+.dd-menu-foot { position: sticky; bottom: 0; }

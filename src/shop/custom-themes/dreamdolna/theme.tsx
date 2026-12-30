@@ -1,17 +1,18 @@
 /**
  * Dream Dolna — হোম: ছোট হিরো + দুই ক্যাটাগরির কার্ড → ক্যাটাগরি ধরে পণ্য → দুই মাপের তুলনা → কেন আমরা → কল।
- * পণ্যের পেজ: ছবি, দাম, অন্য রং, পণ্যের তথ্য, একই পেজে অর্ডার ফর্ম।
+ * পণ্যের পেজ: ছবি, দাম, পণ্যের তথ্য, একই পেজে অর্ডার ফর্ম।
  * হেডার, ফুটার আর কার্ড মূল থিমের; চেহারা public/custom-themes/dreamdolna/style.css-এ।
  * লেখার তথ্যগুলো dreamdolna.com-এর আগের সাইট থেকে (ওজন, মাপ, সাথে কী থাকে)।
  */
-import { bn, discountPercent, imageUrl, taka, youtubeId } from "../../lib/format";
+import { bn, discountPercent, imageUrl, logoOnDark, taka, youtubeId } from "../../lib/format";
 import { sanitizeHtml } from "../../lib/sanitize";
 import { trackId } from "../../lib/old-urls";
 import { deliveryCharge, oneArea } from "../../lib/settings";
 import { areaLabel } from "../../lib/orders";
 import { parseFeatures, parseGallery, type Product } from "../../lib/products";
 import { OrderForm, ProductCard } from "../../views/shop";
-import { StoreHeader } from "../../views/pro";
+import { StoreHeader, waHref } from "../../views/pro";
+import { Icon } from "../../views/icons";
 import type { CustomThemeViews, HeaderProps, HomeProps, LandingProps } from "../types";
 
 const tel = (n?: string) => (n || "").replace(/[^\d+]/g, "");
@@ -19,9 +20,40 @@ const tel = (n?: string) => (n || "").replace(/[^\d+]/g, "");
 /* ---------- হেডার: মূল হেডার + মোবাইলে ক্যাটাগরির বোতাম (মেনু না খুলেই) ---------- */
 /** আমাদের আঁকা লোগো থাকলে হেডারে তার নড়া রূপ (দোলনা একটু দোলে, তারপর থামে); দোকানদার অন্য লোগো দিলে সেটাই */
 const headerLogo = (s: HeaderProps["s"]) => (s.logo === "demo/dreamdolna2-logo.svg" ? { ...s, logo: "demo/dreamdolna2-anim.svg" } : s);
+/** মেনুতে ক্যাটাগরির নামের নিচে এক লাইনে মাপ আর ওজন */
+const menuInfo = (name: string) => (/baby|বেবি/i.test(name) ? "১৮ ইঞ্চি · ৫০-৬০ কেজি" : /chair|চেয়ার/i.test(name) ? "২৬ ইঞ্চি · ১৫০-২০০ কেজি" : "");
+/** মোবাইলের পাশের মেনু: ক্যাটাগরি, কেনাকাটা, তথ্যের পেজ, নিচে কল আর WhatsApp */
+const Menu = ({ s, nav, pages = [], cartCount }: HeaderProps) => {
+  const wa = waHref(s);
+  const phone = tel(s.contact_phone);
+  return (
+    <>
+      <aside class="px-drawer dd-menu" aria-label="মেনু">
+        <div class="px-drawer-head">
+          <a href="/" class="dd-menu-logo">{s.logo ? <img src={logoOnDark(s.logo)} alt={s.site_name || ""} height="46" /> : s.site_name}</a>
+          <label for="px-drawer" class="px-icon-btn" aria-label="বন্ধ করুন"><Icon name="x" /></label>
+        </div>
+        {nav.length > 0 && <p class="dd-menu-h">আমাদের দোলনা</p>}
+        {nav.map((c) => <a href={`/c/${c.id}`} class="dd-menu-cat"><span><b>{c.name}</b>{menuInfo(c.name) && <small>{menuInfo(c.name)}</small>}</span><Icon name="arrow-right" /></a>)}
+        <p class="dd-menu-h">কেনাকাটা</p>
+        <a href="/"><Icon name="store" />হোম</a>
+        <a href="/cart"><Icon name="shopping-cart" />আমার কার্ট<em data-cart-count>{bn(cartCount)}</em></a>
+        <a href="/track"><Icon name="truck" />অর্ডার ট্র্যাক করুন</a>
+        <a href="/search"><Icon name="search" />পণ্য খুঁজুন</a>
+        {pages.length > 0 && <div class="dd-menu-pages">{pages.map((pg) => <a href={pg.href ?? `/page/${pg.slug}`}>{pg.title}</a>)}</div>}
+        <div class="dd-menu-foot">
+          {(phone || wa) && <p>অর্ডার বা যেকোনো প্রশ্নে</p>}
+          {phone && <a href={`tel:${phone}`} class="call"><Icon name="phone" />{s.contact_phone}</a>}
+          {wa && <a href={wa} target="_blank" rel="noopener" class="wa"><Icon name="message-circle" />WhatsApp</a>}
+        </div>
+      </aside>
+      <label for="px-drawer" class="px-scrim" aria-hidden="true"></label>
+    </>
+  );
+};
 const Header = (p: HeaderProps) => (
   <>
-    <StoreHeader {...p} s={headerLogo(p.s)} />
+    <StoreHeader {...p} s={headerLogo(p.s)} drawer={<Menu {...p} />} />
     {p.nav.length > 0 && (
       <nav class="dd-mcats" aria-label="ক্যাটাগরি">{p.nav.slice(0, 4).map((x) => <a href={`/c/${x.id}`}>{x.name}</a>)}</nav>
     )}
@@ -38,8 +70,8 @@ const WHY = [
 
 /** দুই মাপের তুলনা — ক্যাটাগরির লিংক ধরে */
 const SIZES = {
-  "baby-dolna": { size: "১৮ ইঞ্চি", seat: "১৮ ইঞ্চি রাউন্ড", load: "৫০-৬০ কেজি", height: "৬০ ইঞ্চি", with: "আরামদায়ক গদি আর উন্নতমানের রশি" },
-  "chair-dolna": { size: "২৬ ইঞ্চি", seat: "২৬ ইঞ্চি রাউন্ড", load: "১৫০-২০০ কেজি", height: "৬০ ইঞ্চি", with: "২টি গদি, এস হুক আর শিকল" },
+  "baby-dolna": { size: "১৮ ইঞ্চি", seat: "১৮ ইঞ্চি রাউন্ড", load: "৫০-৬০ কেজি", height: "৬০ ইঞ্চি", with: "ব্লু কালারের গদি আর ঝুলানোর ৬ ফিট চায়না রশি" },
+  "chair-dolna": { size: "২৬ ইঞ্চি", seat: "২৬ ইঞ্চি রাউন্ড", load: "১৫০-২০০ কেজি", height: "৬০ ইঞ্চি", with: "২টি গদি, ৩ ফিট এসএস শিকল আর এস হুক" },
 } as const;
 const sizeOf = (slug?: string | null) => (slug && slug in SIZES ? SIZES[slug as keyof typeof SIZES] : null);
 
@@ -108,10 +140,7 @@ const Home = ({ s, cfg, sections }: HomeProps) => {
 };
 
 /* ---------- পণ্যের পেজ ---------- */
-const COLORS: [RegExp, string][] = [[/ব্লু|নীল/, "নীল"], [/হলুদ/, "হলুদ"], [/লাল/, "লাল"], [/গোলাপি/, "গোলাপি"], [/মেরুন/, "মেরুন"]];
-const colorOf = (name: string) => COLORS.find(([r]) => r.test(name))?.[1] ?? name;
-
-const Landing = ({ p, variants = [], settings: s, form, closed, cfg, siblings = [], reviews }: LandingProps) => {
+const Landing = ({ p, variants = [], settings: s, form, closed, cfg, reviews }: LandingProps) => {
   const imgs = [p.image, ...parseGallery(p.gallery_json)].filter((k, i, a): k is string => !!k && a.indexOf(k) === i).slice(0, 8);
   const off = discountPercent(p.price, p.compare_price);
   const yt = youtubeId(p.youtube_url);
@@ -131,16 +160,6 @@ const Landing = ({ p, variants = [], settings: s, form, closed, cfg, siblings = 
           <div class="dd-p-info">
             <h1>{p.name}</h1>
             <div class="dd-price"><b>{taka(p.price)}</b>{p.compare_price && p.compare_price > p.price && <del>{taka(p.compare_price)}</del>}{off > 0 && <span>{bn(off)}% ছাড়</span>}</div>
-            {siblings.length > 1 && (
-              <div class="dd-colors">
-                <b>রং: {colorOf(p.name)}</b>
-                <div>{siblings.map((x) => (
-                  <a href={`/p/${x.slug}`} class={x.id === p.id ? "on" : ""} aria-current={x.id === p.id ? "page" : undefined}>
-                    <img src={imageUrl(x.image)} alt="" width="72" height="72" loading="lazy" /><small>{colorOf(x.name)}</small>
-                  </a>
-                ))}</div>
-              </div>
-            )}
             {features.length > 0 && <ul class="dd-spec">{features.map((f) => { const i = f.indexOf(":"); return i > 0 ? <li><span>{f.slice(0, i)}</span><b>{f.slice(i + 1).trim()}</b></li> : <li><b>{f}</b></li>; })}</ul>}
             {!closed && <a href="#order" class="btn btn-primary btn-block btn-lg">অর্ডার করুন</a>}
             {phone && <a href={`tel:${phone}`} class="btn btn-outline btn-block btn-lg">কল করে অর্ডার করুন: {s.contact_phone}</a>}

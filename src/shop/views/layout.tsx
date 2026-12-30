@@ -6,7 +6,7 @@ import { GA4_RE, GADS_RE, GTM_RE, themeCss, themeOf, TIKTOK_RE } from "../lib/se
 import { MadeBy, StoreFloating, StoreFooter, StoreHeader, type NavCat } from "./pro";
 import { cfgCss, cfgFontsHref, themeConfig } from "../lib/theme-config";
 
-export const ASSET_VERSION = "160";
+export const ASSET_VERSION = "161";
 
 export type LayoutProps = {
   title: string;

@@ -104,7 +104,7 @@ const NavRow = ({ nav, center, pages = [] }: { nav: NavCat[]; center?: boolean; 
 );
 
 /* ---------- হেডার (৪টা ডিজাইন, যেকোনো থিমে) ---------- */
-export const StoreHeader = ({ s, cfg, cartCount, nav, q, pages = [] }: { s: Settings; cfg: Cfg; cartCount: number; nav: NavCat[]; q?: string; pages?: NavPage[] }) => {
+export const StoreHeader = ({ s, cfg, cartCount, nav, q, pages = [], drawer }: { s: Settings; cfg: Cfg; cartCount: number; nav: NavCat[]; q?: string; pages?: NavPage[]; drawer?: Child }) => {
   const menuPages = on(cfg, "header_pages") ? pages : [];
   const layout = cfg.header_layout || (themeOf(s) === "pro" ? "standard" : "colored");
   const showNav = (on(cfg, "header_nav") && nav.length > 0) || menuPages.length > 0;
@@ -127,7 +127,8 @@ export const StoreHeader = ({ s, cfg, cartCount, nav, q, pages = [] }: { s: Sett
       <TopBar s={s} cfg={cfg} />
       <input type="checkbox" id="px-drawer" class="px-drawer-toggle" aria-hidden="true" />
       {header}
-      <Drawer s={s} nav={navCats} cfg={cfg} pages={menuPages} />
+      {/* কাস্টম থিম নিজের মেনু দিতে পারে (.px-drawer আর .px-scrim থাকতে হবে) */}
+      {drawer ?? <Drawer s={s} nav={navCats} cfg={cfg} pages={menuPages} />}
     </>
   );
 

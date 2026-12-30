@@ -5,6 +5,7 @@ import { clearShopCache } from "../src/platform/resolve";
 import migration0044 from "../migrations/shop/0044_dreamdolna_delivery_time.sql";
 import migration0045 from "../migrations/shop/0045_dreamdolna_logo.sql";
 import migration0046 from "../migrations/shop/0046_dreamdolna_logo2.sql";
+import migration0047 from "../migrations/shop/0047_dreamdolna_included.sql";
 import { oldPath, rewriteLinks } from "../src/shop/lib/old-urls";
 
 /** dreamdolna.com-এর আগের sitemap-এর সব লিংক — একটাও ভাঙা চলবে না */
@@ -195,6 +196,24 @@ describe("পুরনো সাইটের লিংক (StoreX → SellxBD)",
     expect(html).toContain('src="/demo-img/dreamdolna2-anim.svg"');
     expect(html).toContain('src="/demo-img/dreamdolna2-logo-white.svg"');
     expect(html).toContain('href="/demo-img/dreamdolna-icon.png"');
+  });
+
+  it("সাথে কী কী থাকে: ১৮ আর ২৬ ইঞ্চির তথ্য; রং বাছাই নেই; মেনু থিমের নিজের", async () => {
+    await DB.prepare("UPDATE products SET features = 'ম্যাটেরিয়াল: ১০০% কটন সুতা', details_html = '<ul><li>আরামদায়ক গদি</li><li>উন্নতমানের রশি</li></ul>' WHERE category_id = ?").bind(cat[1]).run();
+    await DB.prepare("UPDATE products SET features = 'ম্যাটেরিয়াল: ১০০% কটন সুতা', details_html = '<ul><li>দোলনা ঝুলানোর জন্য এস হুক আর শিকল</li></ul>' WHERE category_id = ?").bind(cat[2]).run();
+    for (let i = 0; i < 2; i++) for (const q of migration0047.replace(/^--.*$/gm, "").split(";").map((x) => x.trim()).filter(Boolean)) await DB.prepare(q).run();
+    clearShopCache();
+    const b = new Browser();
+    const small = await (await b.get("/products/Read-18-Inch-Bany-Dolna")).text();
+    expect(small.match(/৬ ফিট \(চায়না\)/g)).toHaveLength(1); // দুবার চালালেও একবার
+    expect(small).toContain("ব্লু কালারের ১টি আরামদায়ক বসার গদি");
+    expect(small).toContain("প্রায় ৬ ফিট চায়না রশি");
+    expect(small).not.toContain("dd-colors");
+    expect(small).toContain("dd-menu");
+    expect(small.match(/class="px-drawer[ "]/g)).toHaveLength(1);
+    const big = await (await b.get("/products/read-dolna26")).text();
+    expect(big).toContain("৩ ফিট এসএস (স্টেইনলেস স্টিল) শিকল আর ১টি এস হুক");
+    expect(big).not.toContain("৬ ফিট");
   });
 
   it("অন্য দোকানে কিছু বদলায় না: /products, /categories ৪০৪, canonical যোগ হয় না, slug ছোট হাতের", async () => {
