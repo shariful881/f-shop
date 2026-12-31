@@ -1,4 +1,5 @@
 import type { Child } from "hono/jsx";
+import { raw } from "hono/html";
 import type { Settings } from "../lib/settings";
 import { bn, imageUrl } from "../lib/format";
 import { customThemeOf } from "../custom-themes";
@@ -6,7 +7,7 @@ import { GA4_RE, GADS_RE, GTM_RE, themeCss, themeOf, TIKTOK_RE } from "../lib/se
 import { MadeBy, StoreFloating, StoreFooter, StoreHeader, type NavCat } from "./pro";
 import { cfgCss, cfgFontsHref, themeConfig } from "../lib/theme-config";
 
-export const ASSET_VERSION = "183";
+export const ASSET_VERSION = "185";
 
 export type LayoutProps = {
   title: string;
@@ -55,8 +56,18 @@ export const Layout = (p: LayoutProps) => {
   const ogImage = p.ogImage || (s.seo_image ? imageUrl(s.seo_image) : undefined);
   const gtm = GTM_RE.test(s.gtm_id || "") ? s.gtm_id : "";
   const cfg = themeConfig(s);
-  const fonts = cfgFontsHref(cfg);
   const ct = customThemeOf(s);
+  // দ্রুত লোড (custom-themes/types.ts "fast"): পুরো CSS পরে আসে, ফন্ট নিজের সার্ভার থেকে
+  const fast = ct?.fast;
+  const fontKeys = [...new Set([cfg.font_body, cfg.font_heading].filter((k): k is string => !!k))];
+  const ownFonts = fast && fontKeys.every((k) => fast.fonts[k]) ? fontKeys.map((k) => fast.fonts[k]).join("") : "";
+  const fonts = ownFonts ? null : cfgFontsHref(cfg);
+  const sheets = [
+    `/css/app.css?v=${ASSET_VERSION}`,
+    themeOf(s) !== "classic" && `/css/theme-${themeOf(s)}.css?v=${ASSET_VERSION}`,
+    `/css/designs.css?v=${ASSET_VERSION}`,
+    ct?.css && `/custom-themes/${ct.key}/style.css?v=${ASSET_VERSION}`,
+  ].filter((x): x is string => !!x);
   const Header = ct?.Header ?? StoreHeader;
   const Footer = ct?.Footer ?? StoreFooter;
   return (
@@ -75,10 +86,13 @@ export const Layout = (p: LayoutProps) => {
       {s.favicon ? <link rel="icon" href={imageUrl(s.favicon)} /> : s.logo ? <link rel="icon" href={imageUrl(s.logo)} /> : null}
       <meta name="theme-color" content={p.settings.brand_color || "#0f766e"} />
       {trackingHead(s)}
-      <link rel="stylesheet" href={`/css/app.css?v=${ASSET_VERSION}`} />
-      {themeOf(p.settings) !== "classic" && <link rel="stylesheet" href={`/css/theme-${themeOf(p.settings)}.css?v=${ASSET_VERSION}`} />}
-      <link rel="stylesheet" href={`/css/designs.css?v=${ASSET_VERSION}`} />
-      {ct?.css && <link rel="stylesheet" href={`/custom-themes/${ct.key}/style.css?v=${ASSET_VERSION}`} />}
+      {fast ? (
+        <>
+          <style dangerouslySetInnerHTML={{ __html: ownFonts + fast.css }} />
+          {/* সব কটা এলে একসাথে বসে — পাতার হিসাব একবারই হয় */}
+          {raw(`<script>cssIn=function(){if(!--cssIn.n)document.querySelectorAll("link[data-css]").forEach(function(l){l.media="all"})};cssIn.n=${sheets.length}</script>` + sheets.map((h) => `<link rel="stylesheet" href="${h}" media="print" data-css onload="this.onload=null;cssIn()" onerror="cssIn()">`).join("") + `<noscript>${sheets.map((h) => `<link rel="stylesheet" href="${h}">`).join("")}</noscript>`)}
+        </>
+      ) : sheets.map((h) => <link rel="stylesheet" href={h} />)}
       <style dangerouslySetInnerHTML={{ __html: themeCss(p.settings) + cfgCss(cfg) }} />
       {fonts && <><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" /><link rel="stylesheet" href={fonts} /></>}
       <script src={`/js/device.js?v=${ASSET_VERSION}`} defer></script>

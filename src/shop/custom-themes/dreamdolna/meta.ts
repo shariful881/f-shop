@@ -1,4 +1,6 @@
 import type { CustomThemeMeta } from "../types";
+import { CRITICAL } from "./critical";
+import { FONT_FACES } from "./fonts";
 
 /**
  * Dream Dolna — dreamdolna.com StoreX থেকে SellxBD-তে। পুরনো লিংক হুবহু (urls: "storex"),
@@ -12,6 +14,7 @@ const meta: CustomThemeMeta = {
   urls: "storex",
   skuIds: true,
   oneArea: true,
+  fast: { css: CRITICAL, fonts: FONT_FACES },
   // আগের সাইটে এগুলো ফাঁকা পেজ ছিল (sitemap-এ ছিল, noindex) — ৪০৪ না দেখিয়ে হোমে
   moved: { "/guddi-bra": "/", "/cotton-bra": "/", "/from-bra": "/", "/shukti": "/", "/chapa-shutki": "/", "/order/success": "/" },
   site: { host: "dreamdolna.com", gsc: "aXjiwPYP-LejUvKxLS5sCrE57omUDITEZN631Az1wlA", clarity: "sa6xwpx6im" },

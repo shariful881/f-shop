@@ -32,10 +32,23 @@ const kindName = (p: Product) => p.name.replace(/^.+?কালার\s*/, "").re
 const isOut = (p: Product) => p.stock_status === "out" || (p.track_stock === 1 && (p.stock ?? 0) <= 0);
 /** তথ্য লেখা ২৬ ইঞ্চির পোস্টারের জায়গায় মাথা থেকে ঝালর পর্যন্ত শুধু দোলনার ছবি; দোকানদার অন্য ছবি দিলে সেটাই */
 const fullKey = (k: string) => k.replace(/^demo\/dreamdolna-26c-(\w+)\.jpg$/, "demo/dd-full-26-$1.jpg");
-const fullImage = (p: Product) => (p.image ? imageUrl(fullKey(p.image)) : imageUrl(null));
+/**
+ * একই ছবির হালকা রূপ (WebP, public/demo-img): আমাদের বসানো ছবিগুলো আর দোকানে তোলা ১৮ ইঞ্চির ৫টা ছবি।
+ * দোকানদার নতুন ছবি দিলে চাবি বদলায়, তখন তার ছবিই যায়।
+ */
+const LIGHT: Record<string, string> = {
+  "p/515f3983-b79b-44f2-b1dd-ef77bcb36505.webp": "dd-full-18-blue", "p/6c1560f8-e195-4226-9623-3948ce5cd750.webp": "dd-full-18-yellow",
+  "p/c3ecdc80-cd1a-42b5-8936-517cc39fc321.webp": "dd-full-18-red", "p/81df3f97-4cc7-4376-840e-0e4baff138be.webp": "dd-full-18-pink",
+  "p/92fb589b-25c0-4f43-b2db-d4d157d6998c.webp": "dd-full-18-maroon",
+};
+const lightUrl = (key: string | null | undefined, small = false) => {
+  const file = LIGHT[key ?? ""] ?? key?.match(/^demo\/(d(?:d|reamdolna)-[a-z0-9-]+)\.jpg$/)?.[1];
+  return file ? imageUrl(`demo/${file}${small && file.startsWith("dd-full-") ? "-s" : ""}.webp`) : imageUrl(key);
+};
+const fullImage = (p: Product, small = false) => lightUrl(p.image && fullKey(p.image), small);
 const quick = (t?: string) => (t || "").replace(/দিন$/, "দিনে");
 /** হোমে আর তালিকায় ছবির মাপ লেখা থাকে, লোড হওয়ার সময় পাতা লাফায় না */
-const Swing = ({ p, first }: { p: Product; first?: boolean }) => <img src={fullImage(p)} alt={p.name} width="800" height="800" {...(first ? { fetchpriority: "high" as const } : { loading: "lazy" as const })} />;
+const Swing = ({ p, first, small }: { p: Product; first?: boolean; small?: boolean }) => <img src={fullImage(p, small)} alt={p.name} width="800" height="800" {...(first ? { fetchpriority: "high" as const } : { loading: "lazy" as const })} />;
 
 /* ---------- হেডার: মূল হেডার + মোবাইলে ক্যাটাগরির বোতাম (মেনু না খুলেই) ---------- */
 /** আমাদের আঁকা লোগো থাকলে হেডারে তার নড়া রূপ (দোলনা একটু দোলে, তারপর থামে); দোকানদার অন্য লোগো দিলে সেটাই */
@@ -50,8 +63,8 @@ const Menu = ({ s, nav, pages = [], cartCount }: HeaderProps) => {
     <>
       <aside class="px-drawer dd-menu" aria-label="মেনু">
         <div class="px-drawer-head">
-          <a href="/" class="dd-menu-logo">{s.logo ? <img src={logoOnDark(s.logo)} alt={s.site_name || ""} height="46" /> : s.site_name}</a>
-          <label for="px-drawer" class="px-icon-btn" aria-label="বন্ধ করুন"><Icon name="x" /></label>
+          <a href="/" class="dd-menu-logo">{s.logo ? <img src={logoOnDark(s.logo)} alt={s.site_name || ""} height="46" loading="lazy" /> : s.site_name}</a>
+          <label for="px-drawer" class="px-icon-btn" title="বন্ধ করুন"><Icon name="x" /></label>
         </div>
         {nav.length > 0 && <p class="dd-menu-h">আমাদের দোলনা</p>}
         {nav.map((c) => <a href={`/c/${c.id}`} class="dd-menu-cat"><span><b>{c.name}</b>{menuInfo(c.name) && <small>{menuInfo(c.name)}</small>}</span><Icon name="arrow-right" /></a>)}
@@ -231,7 +244,7 @@ const FramePhoto = ({ p }: { p: Product }) => {
   if (!f) return p.image ? <span class="dd-frame-pic"><img src={imageUrl(p.image)} alt="" width="360" height="360" loading="lazy" /></span> : null;
   return (
     <span class="dd-frame-pic">
-      <img src={imageUrl(`demo/dd-frame-${f[0]}.jpg`)} alt="দোলনার উপরের আর নিচের রাউন্ড ফ্রেম" width="360" height="360" loading="lazy" />
+      <img src={lightUrl(`demo/dd-frame-${f[0]}.jpg`)} alt="দোলনার উপরের আর নিচের রাউন্ড ফ্রেম" width="360" height="360" loading="lazy" />
       <i style="top:9%">১</i><i style={`top:${f[1]}%`}>২</i>
     </span>
   );
@@ -240,7 +253,7 @@ const FramePhoto = ({ p }: { p: Product }) => {
 const FreePhoto = ({ text, sku }: { text: string; sku?: string | null }) => {
   const f = FRAME_PHOTOS[sku ?? ""]?.[0];
   const file = /গদি/.test(text) ? (/লাল/.test(text) ? "dd-godi-26" : `dd-godi-${f?.startsWith("18") ? f : "18-pink"}`) : /শিকল|চেইন/.test(text) ? "dd-shikol" : null;
-  if (file) return <img src={imageUrl(`demo/${file}.jpg`)} alt="" width="240" height="180" loading="lazy" />;
+  if (file) return <img src={lightUrl(`demo/${file}.jpg`)} alt="" width="240" height="180" loading="lazy" />;
   return <em>{text.match(/[০-৯\d]+\s*(ফিট|ফুট|টি|টা)/)?.[0] ?? "ফ্রি"}</em>;
 };
 const SPEC_ICONS: [RegExp, string][] = [
@@ -294,7 +307,7 @@ const Strip = ({ list, small }: { list: Product[]; small?: boolean }) => (
     <div class={small ? "dd-strip small" : "dd-strip"}>
       {list.map((x) => (
         <a href={`/p/${x.slug}`}>
-          <Swing p={x} />
+          <Swing p={x} small />
           <span><b>{colorName(x)}</b><em>{taka(x.price)}</em>{!small && <u>এই কালারটা দেখুন</u>}</span>
         </a>
       ))}
@@ -324,7 +337,7 @@ const Others = ({ p, all }: { p: Product; all: Product[] }) => {
   );
 };
 /** কাছ থেকে তোলা চারকোনা ছবি: ছোট ঘরের জন্য */
-const closeUp = (p: Product) => { const f = FRAME_PHOTOS[p.sku ?? ""]?.[0]; return imageUrl(f ? `demo/dd-frame-${f}.jpg` : p.image); };
+const closeUp = (p: Product) => { const f = FRAME_PHOTOS[p.sku ?? ""]?.[0]; return lightUrl(f ? `demo/dd-frame-${f}.jpg` : p.image); };
 
 const Landing = ({ p, variants = [], settings: s, form, closed, cfg, reviews, siblings = [] }: LandingProps) => {
   const imgs = [p.image, ...parseGallery(p.gallery_json)].filter((k, i, a): k is string => !!k && a.indexOf(k) === i).slice(0, 8);
@@ -342,14 +355,14 @@ const Landing = ({ p, variants = [], settings: s, form, closed, cfg, reviews, si
         <div class="pp-gallery" data-pp-gallery>
           {imgs.length > 1 ? (
             <div class="pp-main-img">
-              <div class="dd-slides" data-pp-slides tabindex={0} role="group" aria-label="পণ্যের ছবি">{imgs.map((k, i) => <img src={imageUrl(k)} alt={i ? `${p.name}, ছবি ${bn(i + 1)}` : p.name} width="800" height="800" {...(i ? { loading: "lazy" as const } : { fetchpriority: "high" as const })} />)}</div>
+              <div class="dd-slides" data-pp-slides tabindex={0} role="group" aria-label="পণ্যের ছবি">{imgs.map((k, i) => <img src={lightUrl(k)} alt={i ? `${p.name}, ছবি ${bn(i + 1)}` : p.name} width="800" height="800" {...(i ? { loading: "lazy" as const, fetchpriority: "low" as const } : { fetchpriority: "high" as const })} />)}</div>
               <span class="dd-count" data-pp-count aria-hidden="true">{bn(1)}/{bn(imgs.length)}</span>
             </div>
           ) : (
             <div class="pp-main-img"><div class="dd-slides"><img src={fullImage(p)} alt={p.name} width="800" height="800" fetchpriority="high" /></div></div>
           )}
           {imgs.length > 1 && (
-            <div class="pp-thumbs">{imgs.map((k, i) => <button type="button" class={i ? "" : "on"} data-pp-thumb={imageUrl(k)} aria-label={`ছবি ${bn(i + 1)}`}><img src={imageUrl(k)} alt="" width="80" height="80" loading="lazy" /></button>)}</div>
+            <div class="pp-thumbs">{imgs.map((k, i) => <button type="button" class={i ? "" : "on"} data-pp-thumb={lightUrl(k)} aria-label={`ছবি ${bn(i + 1)}`}><img src={lightUrl(k, true)} alt="" width="80" height="80" loading="lazy" /></button>)}</div>
           )}
         </div>
         <div class="dd-p-info">

@@ -156,7 +156,7 @@ describe("পুরনো সাইটের লিংক (StoreX → SellxBD)",
     const b = new Browser();
     expect(await (await b.get("/pages/terms-and-condition")).text()).toContain("২-৩ দিনের মধ্যে ডেলিভারি করা হয়");
     const html = await (await b.get("/products/blu-18-inch")).text();
-    expect(html).toContain("one-area-row");
+    expect(html).toContain('class="one-area-row');
     expect(html).toContain("<small>সারা বাংলাদেশে মাত্র</small>");
     expect(html).toContain("২-৩ দিনের মধ্যে ডেলিভারি পেয়ে যাবেন");
     expect(html).not.toContain("ঢাকার ভিতরে");
@@ -177,7 +177,7 @@ describe("পুরনো সাইটের লিংক (StoreX → SellxBD)",
 
     await set({ delivery_outside: "150" });
     const two = await (await b.get("/products/blu-18-inch")).text();
-    expect(two).not.toContain("one-area-row");
+    expect(two).not.toContain('class="one-area-row');
     expect(two).not.toContain("সারা বাংলাদেশে মাত্র");
     expect(two.match(/name="area"/g)).toHaveLength(2);
     await set({ delivery_outside: "100" });
@@ -219,7 +219,7 @@ describe("পুরনো সাইটের লিংক (StoreX → SellxBD)",
     expect(small).toContain("১০০% কালার গ্যারান্টি</li>");
     expect(small).not.toMatch(/কালার বাছুন|কীভাবে ঝুলাবেন|আড়াই বছর/);
     expect(small).not.toContain('name="note"');
-    expect(small).toMatch(/dd-free[^]*সাথে ফ্রি পাচ্ছেন[^]*demo-img\/dd-godi-18-\w+\.jpg[^]*এখনই অর্ডার করুন[^]*demo-img\/dd-frame-18-\w+\.jpg/); // ফ্রি জিনিস অর্ডার বোতামের উপরে
+    expect(small).toMatch(/dd-free[^]*সাথে ফ্রি পাচ্ছেন[^]*demo-img\/dd-godi-18-\w+\.webp[^]*এখনই অর্ডার করুন[^]*demo-img\/dd-frame-18-\w+\.webp/); // ফ্রি জিনিস অর্ডার বোতামের উপরে
     expect(small).not.toMatch(/লাল কালারের ২টি|ফ্রি:|ফ্রেম: /);
     expect(small).not.toMatch(/পণ্যের বিস্তারিত|ডেলিভারি আর পেমেন্ট/);
     expect(small).toContain("dd-menu");
@@ -227,9 +227,9 @@ describe("পুরনো সাইটের লিংক (StoreX → SellxBD)",
     const big = await (await b.get("/products/read-dolna26")).text();
     expect(big).toContain("১৬ মিলি রডের ২টা রাউন্ড ফ্রেম");
     expect(big).toContain("লাল কালারের ২টি গদি");
-    expect(big).toMatch(/demo-img\/dd-frame-26-\w+\.jpg/);
-    expect(big).toContain("/demo-img/dd-godi-26.jpg");
-    expect(big).toContain("/demo-img/dd-shikol.jpg");
+    expect(big).toMatch(/demo-img\/dd-frame-26-\w+\.webp/);
+    expect(big).toContain("/demo-img/dd-godi-26.webp");
+    expect(big).toContain("/demo-img/dd-shikol.webp");
     expect(big).toContain("৩ ফিট এসএস শিকল আর ১টি এস হুক");
     expect(big).not.toMatch(/৬ ফিট|ব্লু কালারের/);
   });
@@ -261,7 +261,11 @@ describe("পুরনো সাইটের লিংক (StoreX → SellxBD)",
     for (const [slug] of PRODUCTS) expect(home, slug).toContain(`href="/products/${slug}"`);
     expect(home).toContain('data-dd-link="#order"');
     expect(home).not.toContain('data-dd-link="true"');
-    expect(home).toContain("/demo-img/dd-full-26-red.jpg"); // পোস্টারের বদলে পুরো দোলনার ছবি
+    expect(home).toContain("/demo-img/dd-full-26-red.webp"); // পোস্টারের বদলে পুরো দোলনার ছবি
+    // দ্রুত লোড: দরকারি CSS ভেতরে, পুরোটা পরে; ফন্ট নিজের সার্ভার থেকে
+    expect(home).toMatch(/<style>@font-face\{font-family:'Hind Siliguri'[^]*\.dd-card/);
+    expect(home).toMatch(/dreamdolna\/style\.css\?v=\d+" media="print" data-css/);
+    expect(home).not.toContain("fonts.googleapis.com");
     expect(home).toMatch(/dd-tabs[^]*href="\/order-tracking"[^]*href="\/products"/);
     const all = await (await b.get("/products")).text();
     expect(all.match(/class="wrap dd-group"/g)).toHaveLength(2);

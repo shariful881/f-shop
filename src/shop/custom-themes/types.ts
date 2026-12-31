@@ -58,6 +58,12 @@ export type CustomThemeMeta = {
   oneArea?: boolean;
   /** আগের সাইটের যেসব ঠিকানার আর পেজ নেই → কোথায় যাবে (৩০২, query সহ) */
   moved?: Record<string, string>;
+  /**
+   * দ্রুত লোড: পেজের দরকারি CSS HTML-এর ভেতরেই যায় আর পুরো CSS ফাইলগুলো পরে, পেজ না আটকে আসে;
+   * ফন্ট নিজের সার্ভার থেকে (চাবি = theme-config-এর ফন্ট; অন্য ফন্ট বাছলে আগের মতো Google থেকে)।
+   * css বানানো হয় scripts/critical-css.py দিয়ে — থিমের CSS বা পেজের গঠন বদলালে আবার চালাতে হয়।
+   */
+  fast?: { css: string; fonts: Record<string, string> };
   /** শুধু নিজের আসল ডোমেইনে (host) বসানো কোড: Search Console যাচাই আর Microsoft Clarity */
   site?: { host: string; gsc?: string; clarity?: string };
 };
