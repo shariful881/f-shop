@@ -271,7 +271,7 @@ export const OrderForm = (p: {
 
       <div class="summary">
         <div><span>পণ্যের দাম</span><span data-subtotal-text>{taka(p.subtotal)}</span></div>
-        <div><span>ডেলিভারি চার্জ</span><span data-delivery>{taka(isFree ? 0 : area === "outside" ? outside : area === "inside" ? inside : 0)}</span></div>
+        <div><span>ডেলিভারি চার্জ{one && !p.freeDelivery && !isFree && <small>সারা বাংলাদেশে মাত্র</small>}</span><span data-delivery>{taka(isFree ? 0 : area === "outside" ? outside : area === "inside" ? inside : 0)}</span></div>
         <div class="discount-row" data-discount-row hidden><span>কুপন ছাড়</span><span data-discount>-৳০</span></div>
         <div class="summary-total"><span>মোট</span><span data-total>{taka(p.subtotal + (isFree ? 0 : area === "outside" ? outside : area === "inside" ? inside : 0))}</span></div>
       </div>

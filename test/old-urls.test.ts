@@ -157,6 +157,7 @@ describe("পুরনো সাইটের লিংক (StoreX → SellxBD)",
     expect(await (await b.get("/pages/terms-and-condition")).text()).toContain("২-৩ দিনের মধ্যে ডেলিভারি করা হয়");
     const html = await (await b.get("/products/blu-18-inch")).text();
     expect(html).toContain("one-area-row");
+    expect(html).toContain("<small>সারা বাংলাদেশে মাত্র</small>");
     expect(html).toContain("২-৩ দিনের মধ্যে ডেলিভারি পেয়ে যাবেন");
     expect(html).not.toContain("ঢাকার ভিতরে");
     expect(html).not.toContain("ঢাকার বাইরে");
@@ -177,6 +178,7 @@ describe("পুরনো সাইটের লিংক (StoreX → SellxBD)",
     await set({ delivery_outside: "150" });
     const two = await (await b.get("/products/blu-18-inch")).text();
     expect(two).not.toContain("one-area-row");
+    expect(two).not.toContain("সারা বাংলাদেশে মাত্র");
     expect(two.match(/name="area"/g)).toHaveLength(2);
     await set({ delivery_outside: "100" });
     await live(false);
@@ -213,7 +215,7 @@ describe("পুরনো সাইটের লিংক (StoreX → SellxBD)",
     expect(small).toContain("প্রায় ৬ ফিট চায়না রশি");
     expect(small.match(/<dt>উচ্চতা<\/dt>/g)).toHaveLength(1);
     expect(small).toContain("<b>৫০-৬০</b><small>কেজি</small>");
-    expect(small).toMatch(/dd-cod[^]{0,400}সারা বাংলাদেশে[^]{0,120}href="#order"[^>]*>এখনই অর্ডার করুন/);
+    expect(small).toMatch(/dd-cod[^]{0,200}href="#order"[^>]*>এখনই অর্ডার করুন/);
     expect(small).toContain("১০০% কালার গ্যারান্টি</li>");
     expect(small).not.toMatch(/কালার বাছুন|কীভাবে ঝুলাবেন|আড়াই বছর/);
     expect(small).not.toContain('name="note"');

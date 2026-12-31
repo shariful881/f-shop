@@ -278,7 +278,20 @@ body.ct-dreamdolna:has(.dd-home, .dd-list) { background: var(--dd-ground) !impor
 .dd-order .order-form { display: flex; flex-direction: column; gap: 12px; border: 0; padding: 0; margin: 0; box-shadow: none; background: none; }
 .dd-order .field input:not([type=radio]), .dd-order .field textarea { border: 1.5px solid #bdb7b2; border-radius: 14px; padding: 12px 14px; font-size: 1.05rem; }
 .dd-order .field input:not([type=radio]) { min-height: 52px; }
-.dd-order .summary { background: var(--dd-ground); border: 0; border-radius: 14px; }
+/* ফর্মে দামের হিসাব: আইকনসহ তিন সারি, মোট আলাদা রঙে */
+.ct-dreamdolna .order-form .summary { padding: 0; margin: 0; gap: 0; border: 1px solid #e5e0dc; border-radius: 16px; background: #fff; overflow: hidden; }
+.ct-dreamdolna .order-form .summary > div:not([hidden]) { display: flex; align-items: center; gap: 11px; margin: 0; padding: 8px 14px 8px 11px; border: 0; }
+.ct-dreamdolna .order-form .summary > div + div { border-top: 1px solid #eeeae6; }
+.ct-dreamdolna .order-form .summary > div::before { content: ""; flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--dd-soft); }
+.ct-dreamdolna .order-form .summary > div { position: relative; --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.500 12.500V4.500a1 1 0 0 1 1-1h8L21 12l-8.500 8.500z'/%3E%3Ccircle cx='8' cy='8' r='1.300'/%3E%3C/svg%3E"); }
+.ct-dreamdolna .order-form .summary > div:has([data-delivery]) { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.500 6h11v10h-11zM13.500 9.500h4l3.500 3.500v3h-7.500z'/%3E%3Ccircle cx='7' cy='17.500' r='2'/%3E%3Ccircle cx='17' cy='17.500' r='2'/%3E%3C/svg%3E"); }
+.ct-dreamdolna .order-form .summary > .summary-total { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2.500' y='6' width='19' height='12' rx='2'/%3E%3Ccircle cx='12' cy='12' r='2.700'/%3E%3Cpath d='M6 12h.01M18 12h.01'/%3E%3C/svg%3E"); }
+.ct-dreamdolna .order-form .summary > div::after { content: ""; position: absolute; left: 19px; top: 50%; width: 20px; height: 20px; margin-top: -10px; background: var(--dd-act); -webkit-mask: var(--ic) center / contain no-repeat; mask: var(--ic) center / contain no-repeat; }
+.ct-dreamdolna .order-form .summary > div > span:first-child { flex: 1; min-width: 0; line-height: 1.3; }
+.ct-dreamdolna .order-form .summary > div > span:last-child { font-weight: 700; font-size: 1.08rem; white-space: nowrap; }
+.ct-dreamdolna .order-form .summary small { display: block; color: var(--dd-act); font-size: .92rem; font-weight: 600; }
+.ct-dreamdolna .order-form .summary > .summary-total { background: var(--dd-ink); color: #fff; font-size: 1.1rem; font-weight: 700; }
+.ct-dreamdolna .order-form .summary > .summary-total > span:last-child { font-size: 1.45rem; }
 .dd-order [data-submit] { min-height: 56px; }
 .dd-order .coupon-box { order: 2; margin: 0; border: 0; text-align: center; }
 .dd-order .coupon-box summary { color: var(--dd-mute); font-weight: 500; }
@@ -385,7 +398,6 @@ body.ct-dreamdolna:has(.dd-home, .dd-list) { background: var(--dd-ground) !impor
   .dd-x svg { width: 20px; height: 20px; }
   .dd-order .order-form { gap: 9px; }
   .dd-order .one-area { display: none; }
-  .dd-order .summary { padding: 8px 14px; margin: 0; }
 }
 /* JS আসার আগেই ফর্ম লুকানো, যাতে পেজের নিচে একবার দেখা দিয়ে না যায় */
 @media (max-width: 767px) and (scripting: enabled) { html:not(.sheet-open) .dd-order { display: none; } }

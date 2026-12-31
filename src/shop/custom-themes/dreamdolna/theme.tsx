@@ -9,7 +9,7 @@ import { raw } from "hono/html";
 import { bn, discountPercent, enNum, imageUrl, logoOnDark, taka, youtubeId } from "../../lib/format";
 import { trackId } from "../../lib/old-urls";
 import { parseFeatures, parseGallery, type Product } from "../../lib/products";
-import { deliveryCharge, deliveryPromise, oneArea, type Settings } from "../../lib/settings";
+import { deliveryPromise, oneArea, type Settings } from "../../lib/settings";
 import { fillThanks, OrderForm } from "../../views/shop";
 import { StoreHeader, waHref } from "../../views/pro";
 import { Icon } from "../../views/icons";
@@ -326,7 +326,6 @@ const Landing = ({ p, variants = [], settings: s, form, closed, cfg, reviews, si
   const phone = tel(s.contact_phone);
   const wa = waHref(s);
   const fd = p.free_delivery === 1;
-  const charge = deliveryCharge(s, "outside", p.price, fd);
   return (
     <div class="dd dd-p">
       <a href={p.category_id ? `/c/${p.category_id}` : "/products"} class="dd-back" aria-label="আগের পাতায় ফিরুন" data-dd-back>{svg(BACK)}</a>
@@ -349,7 +348,6 @@ const Landing = ({ p, variants = [], settings: s, form, closed, cfg, reviews, si
           <div class="dd-price"><b>{taka(p.price)}</b>{p.compare_price && p.compare_price > p.price && <del>{taka(p.compare_price)}</del>}{off > 0 && <span>{bn(off)}% ছাড়</span>}</div>
           <div class="dd-cod">
             <b>হাতে পেয়ে, দেখে তারপর টাকা দিন।</b>
-            <span>{s.delivery_time_outside ? `${quick(s.delivery_time_outside)} ডেলিভারি। ` : ""}{oneArea(s) ? "সারা বাংলাদেশে " : ""}ডেলিভারি {charge ? `চার্জ ${taka(charge)}` : "ফ্রি"}।</span>
             {!closed && <a href="#order" class="btn btn-primary btn-block">এখনই অর্ডার করুন</a>}
           </div>
           {phone && <a href={`tel:${phone}`} class="btn btn-outline btn-block btn-lg dd-p-call">কল করে অর্ডার করুন: {s.contact_phone}</a>}
