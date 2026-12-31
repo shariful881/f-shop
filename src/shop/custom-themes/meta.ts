@@ -8,8 +8,9 @@ import semiz from "./semiz/meta";
 import femitex from "./femitex/meta";
 import dreamdolna from "./dreamdolna/meta";
 import guddi from "./guddi/meta";
+import innermohol from "./innermohol/meta";
 
-export const CUSTOM_META: Record<string, CustomThemeMeta> = Object.fromEntries([namuna, semiz, femitex, dreamdolna, guddi].map((m) => [m.key, m]));
+export const CUSTOM_META: Record<string, CustomThemeMeta> = Object.fromEntries([namuna, semiz, femitex, dreamdolna, guddi, innermohol].map((m) => [m.key, m]));
 
 /** দোকানের সেটিংসে Worker যে কাস্টম থিম বসিয়েছে (`_custom_theme`) — কোডে না থাকলে null */
 export const customMetaOf = (s: Record<string, string>): CustomThemeMeta | null => {

@@ -26,6 +26,8 @@ export type CustomThemeMeta = {
   cfg?: Partial<Cfg>;
   /** public/custom-themes/<key>/style.css লোড হবে */
   css?: boolean;
+  /** অন্য প্রজেক্টের চেহারা ব্যবহার করলে তার key — css ফাইল আর body-র ct-<key> ক্লাস সেখান থেকে */
+  skin?: string;
   /**
    * এক পণ্যের সাইট: হোম পেজেই দোকানের প্রথম চালু পণ্যের ল্যান্ডিং (অর্ডার ফর্মসহ) দেখায়।
    * বিজ্ঞাপনের লিংক সরাসরি sitename.com — আলাদা /p/... লাগে না।

@@ -118,7 +118,7 @@ const Header = ({ s }: HeaderProps) => (
     <div class="gd-bar">{T.bar}</div>
     <header class="gd-head">
       <div class="gd-wrap">
-        <a href="/" class="gd-logo">{s.logo ? <img src={imageUrl(s.logo)} alt="" height="38" /> : null}<span>{s.site_name || "রজনী ফ্যাশন"}</span></a>
+        <a href="/" class="gd-logo">{s.logo ? <img src={imageUrl(s.logo)} alt="" height="38" /> : null}<span>{s.site_name || "দোকান"}</span></a>
         {tel(s) && <a href={`tel:${tel(s)}`} class="gd-call"><Ico n="phone" /><span>{s.contact_phone}</span></a>}
       </div>
     </header>
@@ -130,7 +130,7 @@ const Footer = ({ s, pages = [] }: FooterProps) => {
   return (
     <footer class="gd-foot">
       <div class="gd-wrap">
-        <b>{s.site_name || "রজনী ফ্যাশন"}</b>
+        <b>{s.site_name || "দোকান"}</b>
         <div class="gd-foot-c">
           {tel(s) && <a href={`tel:${tel(s)}`}>{s.contact_phone}</a>}
           {wa && <a href={wa} target="_blank" rel="noopener">WhatsApp</a>}
@@ -140,7 +140,7 @@ const Footer = ({ s, pages = [] }: FooterProps) => {
           <a href="/track">অর্ডার ট্র্যাক করুন</a>
           {pages.map((x) => <a href={x.href ?? `/page/${x.slug}`}>{x.title}</a>)}
         </nav>
-        <small>© {bn(new Date().getFullYear())} {s.site_name || "রজনী ফ্যাশন"}</small>
+        <small>© {bn(new Date().getFullYear())} {s.site_name || "দোকান"}</small>
         <MadeBy />
       </div>
     </footer>

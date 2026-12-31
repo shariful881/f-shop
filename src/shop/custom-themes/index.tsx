@@ -10,7 +10,7 @@ import femitex from "./femitex/theme";
 import dreamdolna from "./dreamdolna/theme";
 import guddi from "./guddi/theme";
 
-const VIEWS: Record<string, CustomThemeViews> = { namuna, semiz, femitex, dreamdolna, guddi };
+const VIEWS: Record<string, CustomThemeViews> = { namuna, semiz, femitex, dreamdolna, guddi, innermohol: guddi };
 
 export type CustomTheme = CustomThemeMeta & CustomThemeViews;
 

@@ -66,7 +66,7 @@ export const Layout = (p: LayoutProps) => {
     `/css/app.css?v=${ASSET_VERSION}`,
     themeOf(s) !== "classic" && `/css/theme-${themeOf(s)}.css?v=${ASSET_VERSION}`,
     `/css/designs.css?v=${ASSET_VERSION}`,
-    ct?.css && `/custom-themes/${ct.key}/style.css?v=${ASSET_VERSION}`,
+    ct?.css && `/custom-themes/${ct.skin ?? ct.key}/style.css?v=${ASSET_VERSION}`,
   ].filter((x): x is string => !!x);
   const Header = ct?.Header ?? StoreHeader;
   const Footer = ct?.Footer ?? StoreFooter;
@@ -100,7 +100,7 @@ export const Layout = (p: LayoutProps) => {
       <script src={`/js/device.js?v=${ASSET_VERSION}`} defer></script>
       {p.head}
     </head>
-    <body class={`theme-${themeOf(p.settings)}${ct ? ` ct-site ct-${ct.key}` : ""}`} data-bare={p.bare ? "1" : undefined}>
+    <body class={`theme-${themeOf(p.settings)}${ct ? ` ct-site ct-${ct.skin ?? ct.key}` : ""}`} data-bare={p.bare ? "1" : undefined}>
       {s._ct_preview === "1" && ct && (
         <div class="ct-preview-bar">কাস্টম ডিজাইনের প্রিভিউ: <b>{ct.name}</b> — ক্রেতারা এখনো আগের ডিজাইন দেখছে। <a href="?__ct=off">প্রিভিউ বন্ধ</a></div>
       )}

@@ -34,8 +34,8 @@ describe.each(Object.keys(CUSTOM_META))("কাস্টম থিম %s", (key)
     const home = await b.get("/");
     expect(home.status).toBe(200);
     const html = await home.text();
-    expect(html).toContain(`ct-${key}`);
-    if (CUSTOM_META[key]!.css) expect(html).toContain(`/custom-themes/${key}/style.css`);
+    expect(html).toContain(`ct-${CUSTOM_META[key]!.skin ?? key}`);
+    if (CUSTOM_META[key]!.css) expect(html).toContain(`/custom-themes/${CUSTOM_META[key]!.skin ?? key}/style.css`);
     expect(html).not.toContain("ct-preview-bar");
     const prod = (await DB.prepare("SELECT slug, category_id FROM products WHERE is_active = 1 LIMIT 1").first<{ slug: string; category_id: number }>())!;
     // catalog থিমে পণ্যের পেজ সরাসরি /slug (/p আর /product সেখানে ৩০১)
@@ -46,7 +46,7 @@ describe.each(Object.keys(CUSTOM_META))("কাস্টম থিম %s", (key)
     for (const path of [catPath, ...prodPaths, "/search?q=a", ...(b2b ? ["/login", "/register"] : ["/cart"]), CUSTOM_META[key]!.urls ? "/order-tracking" : "/track"]) {
       const r = await b.get(path);
       expect(r.status, path).toBe(200);
-      expect(await r.text(), path).toContain(`ct-${key}`);
+      expect(await r.text(), path).toContain(`ct-${CUSTOM_META[key]!.skin ?? key}`);
     }
     // ল্যান্ডিং পেজ থেকে অর্ডার আগের মতোই চলে
     const ordered = await b.order();
@@ -542,6 +542,16 @@ describe("গুড্ডি (এক পণ্য, featured)", () => {
     expect(html).toContain('data-k="size" data-v="36"');
     expect(html).toContain('data-k="set" data-v="মেরুন, গোলাপি"');
     expect(html).not.toContain("কাঠের ওয়াল শেলফ");
+  });
+
+  it("ইনারমহল: একই চেহারা, নিজের key", async () => {
+    await guddi(["34", "36"]);
+    await project("innermohol", "live");
+    const html = await (await new Browser().get("/")).text();
+    expect(html).toContain("ct-site ct-guddi");
+    expect(html).toContain("/custom-themes/guddi/style.css");
+    expect(html).toContain('data-k="size" data-v="36"');
+    expect(html).toContain("gd-hero");
   });
 
   it("গুড্ডি পণ্য না থাকলে সাধারণ হোম; অন্য পণ্যের /p/ পেজে গুড্ডির লেখা যায় না", async () => {
