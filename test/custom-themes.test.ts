@@ -537,6 +537,7 @@ describe("গুড্ডি (এক পণ্য, featured)", () => {
     const html = await (await new Browser().get("/")).text();
     expect(html).toContain('name="product_id" value="2"');
     expect(html).toContain("৪ পিস একসাথে");
+    for (const k of ["black", "red", "maroon", "golden"]) expect(html).toContain(`/custom-themes/guddi/img/${k}.mp4`);
     expect(html).toContain('data-k="size" data-v="36"');
     expect(html).toContain('data-k="set" data-v="মেরুন, গোলাপি"');
     expect(html).not.toContain("কাঠের ওয়াল শেলফ");
@@ -549,7 +550,7 @@ describe("গুড্ডি (এক পণ্য, featured)", () => {
     const other = await (await new Browser().get("/p/wooden-wall-shelf")).text();
     expect(other).toContain('id="order-form"');
     expect(other).not.toContain("gd-hero");
-    expect(other).not.toContain("সরাসরি ভারত থেকে আনা");
+    expect(other).not.toContain("ইন্ডিয়ান গুড্ডি");
   });
 
   it("হোম থেকে অর্ডার হয় আর ধন্যবাদ পেজে সাইজ, মোট দেখায়", async () => {

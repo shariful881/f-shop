@@ -1,6 +1,6 @@
 /**
  * গুড্ডি — এক পণ্যের সাইট (রজনী ফ্যাশন)।
- * ক্রম: ছবি আর দাম → রঙের সেট → কেন এখান থেকে → কাছ থেকে দেখুন → সাইজ → অর্ডার ফর্ম → কীভাবে পাবেন → রিভিউ (আসল) → প্রশ্নোত্তর।
+ * ক্রম: অফারের ছবি আর দাম → চার রঙের ঘোরানো ভিডিও → কাছ থেকে দেখুন → কেন এখান থেকে → সাইজ → অর্ডার ফর্ম → কীভাবে পাবেন → রিভিউ (আসল) → প্রশ্নোত্তর।
  * দাম, ছবি, সাইজ, রং, ডেলিভারি চার্জ আর বিবরণ সব অ্যাডমিন থেকে আসে। লেখাগুলো নিচের T-তে।
  * মোঃ-এর নিয়ম: "গরমে আরাম" দাবি নয়, বানানো রিভিউ বা নকল কাউন্টডাউন নয়, মোবাইলে পাশে সোয়াইপ নয়।
  */
@@ -18,7 +18,12 @@ import type { CustomThemeViews, FooterProps, HeaderProps, LandingProps, ThanksPr
 
 const T = {
   bar: "সারা বাংলাদেশে ক্যাশ অন ডেলিভারি",
-  kicker: "সরাসরি ভারত থেকে আনা",
+  verified: "১০০% ইন্ডিয়ান গুড্ডি",
+  lead: "কালো, লাল, মেরুন ও গোল্ডেন। এক কম্বোতেই ৪টি সুন্দর কালার।",
+  colorsTitle: "এই চারটা রংই পাবেন",
+  colorsSub: "প্রতিটা রঙের একটা করে। সামনে, পাশে আর পেছনে ঘুরিয়ে দেখুন।",
+  /** [ফাইলের নাম, রং] — ভিডিও আর ছবি public/custom-themes/guddi/img/ */
+  colors: [["black", "কালো"], ["red", "লাল"], ["maroon", "মেরুন"], ["golden", "গোল্ডেন"]] as [string, string][],
   points: ["হাতে পেয়ে টাকা দিন", "সাইজ না মিললে বদলানো যায়", "বাইরে থেকে বোঝা যায় না এমন প্যাকেট"],
   whyTitle: "দোকানে গিয়ে সাইজ বলতে অস্বস্তি লাগে?",
   whySub: "এখানে ঘরে বসে নিজের মতো করে বাছুন।",
@@ -29,6 +34,13 @@ const T = {
     ["lock", "গোপন থাকে", "প্যাকেটের গায়ে পণ্যের নাম বা ছবি থাকে না।"],
   ] as [string, string, string][],
   closeTitle: "কাছ থেকে দেখুন",
+  /** শুধু ছবিতে যা দেখা যায় */
+  close: [
+    ["d-strap", "ফিতা ছোট-বড় করা যায়"],
+    ["d-hook", "পেছনে দুই সারি হুক"],
+    ["d-cup", "পুরো ঢাকা কাপ"],
+    ["d-band", "নিচে চওড়া ব্যান্ড"],
+  ] as [string, string][],
   sizeTitle: "সাইজ বুঝবেন যেভাবে",
   size: [
     ["এখন যেটা পরেন, সেই সাইজটাই নিন", "যেমন এখন ৩৬ পরলে এখানেও ৩৬ বাছুন।"],
@@ -39,13 +51,14 @@ const T = {
   orderSub: "আগে কোনো টাকা দিতে হবে না",
   stepsTitle: "অর্ডারের পর যা হবে",
   steps: [
-    ["আমরা কল করব", "সাইজ, রং আর ঠিকানা মিলিয়ে নিতে।"],
+    ["আমরা কল করব", "সাইজ আর ঠিকানা মিলিয়ে নিতে।"],
     ["প্যাকেট পাঠাব", "সাধারণ প্যাকেটে, কুরিয়ারে।"],
     ["হাতে পেয়ে টাকা দেবেন", "ডেলিভারিম্যানের কাছে।"],
   ] as [string, string][],
   faqTitle: "যা জানতে চান",
   faqs: [
     ["আগে কি টাকা দিতে হবে?", "না। পণ্য হাতে পেয়ে ডেলিভারিম্যানকে টাকা দেবেন।"],
+    ["কোন কোন রং পাব?", "কালো, লাল, মেরুন আর গোল্ডেন। প্রতিটা একটা করে, মোট ৪টা।"],
     ["৪টা কি আলাদা সাইজের নেওয়া যায়?", "একটা কম্বোর ৪টাই এক সাইজের। আলাদা সাইজ লাগলে নোটে লিখে দিন, কল করে জানাব দেওয়া যাবে কিনা।"],
     ["সাইজ না মিললে কী করব?", "আমাদের কল করুন। সাইজ বদলের ব্যবস্থা করে দেব।"],
     ["প্যাকেট দেখে কি কেউ বুঝবে?", "না। সাধারণ প্যাকেটে পাঠানো হয়, গায়ে পণ্যের নাম বা ছবি থাকে না।"],
@@ -59,8 +72,10 @@ const pieces = (name: string) => {
   const m = PIECES.exec(name)?.[1];
   return m ? parseInt(m.replace(/[০-৯]/g, (d) => String("০১২৩৪৫৬৭৮৯".indexOf(d))), 10) : 0;
 };
-const SAMPLE = `/custom-themes/guddi/img/sample.svg?v=${ASSET_VERSION}`;
-const pic = (k?: string | null) => (k ? imageUrl(k) : SAMPLE);
+/** থিমের নিজের ছবি-ভিডিও */
+const own = (f: string) => `/custom-themes/guddi/img/${f}?v=${ASSET_VERSION}`;
+/** অ্যাডমিনে ছবি না থাকলে অফারের ছবিটা */
+const pic = (k?: string | null) => (k ? imageUrl(k) : own("combo.webp"));
 const tel = (s: Settings) => (s.contact_phone || "").replace(/[^\d+]/g, "");
 
 const ICON: Record<string, string> = {
@@ -71,13 +86,14 @@ const ICON: Record<string, string> = {
   phone: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>',
   check: '<path d="M20 6 9 17l-5-5"/>',
 };
+const TICK = raw('<svg class="gd-tick" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="m12 1.5 2.7 2 3.3-.2 1 3.2 2.8 1.8L20.700 11.500 21.800 14.700 19 16.500l-1 3.200-3.300-.2-2.700 2-2.700-2-3.300.2-1-3.200-2.800-1.800 1.100-3.200-1.100-3.200L5 6.500l1-3.200 3.300.2z"/><path d="m8 11.800 2.800 2.800 5.200-5.400" fill="none" stroke="#fff" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg>');
 const Ico = ({ n }: { n: string }) => raw(`<svg class="gd-ic" viewBox="0 0 24 24" aria-hidden="true">${ICON[n] ?? ""}</svg>`);
 
 /* ---------- রং ---------- */
 const COLORS: [RegExp, string][] = [
   [/কালো|black/i, "#1c1a1b"], [/সাদা|white/i, "#ffffff"], [/মেরুন|maroon/i, "#7b1e2b"], [/গোলাপি|পিংক|pink/i, "#e58ba6"], [/স্কিন|নুড|বেইজ|skin|nude/i, "#dcae8c"],
   [/লাল|red/i, "#c62828"], [/নেভি|navy/i, "#1f2a56"], [/আকাশি|sky/i, "#7fb8dc"], [/নীল|blue/i, "#1e5bb8"], [/সবুজ|green/i, "#2e7d32"], [/বেগুনি|purple/i, "#7b3fa0"],
-  [/গোল্ডেন|সোনালি|golden/i, "#c79a3b"], [/পিচ|peach/i, "#f2b79a"], [/ধূসর|ছাই|gr[ae]y|ash/i, "#9e9e9e"], [/কফি|বাদামি|coffee|brown/i, "#6d4433"],
+  [/গোল্ডেন|সোনালি|golden/i, "#d9a878"], [/পিচ|peach/i, "#f2b79a"], [/ধূসর|ছাই|gr[ae]y|ash/i, "#9e9e9e"], [/কফি|বাদামি|coffee|brown/i, "#6d4433"],
 ];
 const swatch = (n: string) => COLORS.find(([r]) => r.test(n))?.[1];
 /** "কালো, স্কিন, মেরুন" → চেনা রংগুলো; একটাও না চিনলে খালি */
@@ -132,6 +148,12 @@ const Footer = ({ s, pages = [] }: FooterProps) => {
 const JS = `(function(){
 var main=document.querySelector("[data-gd-main]");
 document.querySelectorAll("[data-gd-thumb]").forEach(function(b,i,all){b.addEventListener("click",function(){main.src=b.dataset.gdThumb;all.forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false")})})});
+// ভিডিও: কাছে এলে নামে, চোখের সামনে থাকলে ঘোরে। iPhone-এ Range ছাড়া সরাসরি mp4 চলে না, তাই blob করে বসানো। চাপলে থামে/চলে।
+var vs=[].slice.call(document.querySelectorAll("[data-gd-video]")),calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function run(v){v.muted=true;var p=v.play();if(p&&p.catch)p.catch(function(){})}
+function load(v){if(v._l)return v._l;return v._l=fetch(v.dataset.gdVideo).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(b){v.src=URL.createObjectURL(new Blob([b],{type:"video/mp4"}))}).catch(function(){v._l=null})}
+vs.forEach(function(v){v.addEventListener("click",function(){if(v.paused){v._stop=false;load(v).then(function(){run(v)})}else{v._stop=true;v.pause()}})});
+if(window.IntersectionObserver&&!calm){var vo=new IntersectionObserver(function(es){es.forEach(function(e){var v=e.target;v._in=e.isIntersecting;if(v._in)load(v).then(function(){if(v._in&&!v._stop)run(v)});else v.pause()})},{rootMargin:"120px 0px"});vs.forEach(function(v){vo.observe(v)})}
 var bar=document.querySelector(".gd-sticky"),seen=[];
 if(bar&&window.IntersectionObserver){var io=new IntersectionObserver(function(es){es.forEach(function(e){seen=seen.filter(function(x){return x!==e.target});if(e.isIntersecting)seen.push(e.target)});bar.classList.toggle("off",seen.length>0)},{rootMargin:"0px 0px -40px 0px"});
 document.querySelectorAll("#order,.gd-hero .gd-btn").forEach(function(x){io.observe(x)})}
@@ -161,7 +183,7 @@ const Landing = (props: LandingProps) => {
   // গুড্ডি ছাড়া অন্য পণ্য: মূল ল্যান্ডিং, যাতে গুড্ডির লেখা সেখানে না যায়
   if (!p.slug.includes("guddi")) return <LandingPage {...props} />;
   const gallery = parseGallery(p.gallery_json).filter((k) => k !== p.image);
-  const shots = [p.image, ...gallery].slice(0, 5);
+  const shots = gallery.length ? [p.image, ...gallery].slice(0, 5).map(pic) : [pic(p.image), ...T.colors.map(([k]) => own(`${k}-f.webp`))];
   const off = discountPercent(p.price, p.compare_price);
   const n = pieces(p.name);
   const opt = split(variants.map((v) => v.label));
@@ -180,15 +202,15 @@ const Landing = (props: LandingProps) => {
       <section class="gd-hero">
         <div class="gd-wrap">
           <div class="gd-shots">
-            <img class="gd-main" data-gd-main src={pic(shots[0])} alt={p.name} width="800" height="800" fetchpriority="high" />
+            <img class="gd-main" data-gd-main src={shots[0]} alt={p.name} width="800" height="800" fetchpriority="high" />
             {shots.length > 1 && (
-              <div class="gd-thumbs">{shots.map((k, i) => <button type="button" data-gd-thumb={pic(k)} aria-pressed={i ? "false" : "true"} aria-label={`ছবি ${bn(i + 1)}`}><img src={pic(k)} alt="" width="120" height="120" loading="lazy" /></button>)}</div>
+              <div class="gd-thumbs">{shots.map((k, i) => <button type="button" data-gd-thumb={k} aria-pressed={i ? "false" : "true"} aria-label={`ছবি ${bn(i + 1)}`}><img src={k} alt="" width="120" height="120" loading="lazy" /></button>)}</div>
             )}
           </div>
           <div class="gd-intro">
-            <p class="gd-kicker">{T.kicker}</p>
+            <p class="gd-verified">{TICK}{T.verified}</p>
             <h1>{p.headline || p.name}</h1>
-            {p.short_desc && <p class="gd-lead">{p.short_desc}</p>}
+            <p class="gd-lead">{p.short_desc || T.lead}</p>
             <Price />
             {opt && opt.sizes.length > 1 && <p class="gd-range">সাইজ {opt.sizes.map((x) => bn(x)).join(", ")}</p>}
             <a href="#order" class="gd-btn">অর্ডার করুন</a>
@@ -197,32 +219,36 @@ const Landing = (props: LandingProps) => {
         </div>
       </section>
 
-      {opt && opt.sets.length > 0 && (
-        <section class="gd-sec">
-          <div class="gd-wrap">
-            <h2>{opt.sets.length > 1 ? "কোন রঙের সেটটা নেবেন?" : "এই রংগুলো পাবেন"}</h2>
-            <div class="gd-sets">{opt.sets.map((x) => <div><span class="gd-big"><Dots of={x} /></span><b>{x}</b></div>)}</div>
+      <section class="gd-sec">
+        <div class="gd-wrap">
+          <h2>{T.colorsTitle}</h2>
+          <p class="gd-sub">{T.colorsSub}</p>
+          <div class="gd-turn">
+            {T.colors.map(([k, n]) => (
+              <figure>
+                <video data-gd-video={own(`${k}.mp4`)} poster={own(`${k}.webp`)} width="480" height="600" muted loop playsinline preload="none" aria-label={`${n} রঙের ব্রা, চারপাশ ঘুরিয়ে দেখানো`}></video>
+                <figcaption><i style={`background:${swatch(n)}`}></i>{n}</figcaption>
+              </figure>
+            ))}
           </div>
-        </section>
-      )}
+        </div>
+      </section>
 
       <section class="gd-sec gd-tint">
+        <div class="gd-wrap">
+          <h2>{T.closeTitle}</h2>
+          <div class="gd-close">{T.close.map(([f, x]) => <figure><img src={own(`${f}.webp`)} alt="" width="560" height="560" loading="lazy" /><figcaption>{x}</figcaption></figure>)}</div>
+          {p.details_html && <div class="gd-details" dangerouslySetInnerHTML={{ __html: sanitizeHtml(p.details_html) }} />}
+        </div>
+      </section>
+
+      <section class="gd-sec">
         <div class="gd-wrap">
           <h2>{T.whyTitle}</h2>
           <p class="gd-sub">{T.whySub}</p>
           <div class="gd-why">{T.why.map(([i, t, d]) => <div><Ico n={i} /><h3>{t}</h3><p>{d}</p></div>)}</div>
         </div>
       </section>
-
-      {(gallery.length > 1 || p.details_html) && (
-        <section class="gd-sec">
-          <div class="gd-wrap">
-            <h2>{T.closeTitle}</h2>
-            {gallery.length > 1 && <div class="gd-close">{gallery.slice(0, 6).map((k) => <img src={pic(k)} alt={p.name} width="500" height="500" loading="lazy" />)}</div>}
-            {p.details_html && <div class="gd-details" dangerouslySetInnerHTML={{ __html: sanitizeHtml(p.details_html) }} />}
-          </div>
-        </section>
-      )}
 
       <section class="gd-sec gd-tint">
         <div class="gd-wrap gd-narrow">
