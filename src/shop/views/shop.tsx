@@ -155,6 +155,8 @@ export const OrderForm = (p: {
   freeDelivery?: boolean;
   /** Pixel-এর পণ্যের আইডি (SKU) — না দিলে পণ্যের আইডি */
   trackId?: string;
+  /** ডেলিভারি এলাকা পাশাপাশি দুই কার্ডে (নাম, চার্জ, সময় আলাদা) — CSS থিমের নিজের */
+  areaCards?: boolean;
 }) => {
   const v = p.form?.values ?? {};
   const e = p.form?.errors ?? {};
@@ -244,6 +246,17 @@ export const OrderForm = (p: {
             <strong>{p.freeDelivery ? "ফ্রি" : taka(outside)}</strong>
           </div>
         </div>
+      ) : p.areaCards ? (
+        <fieldset class="field area-cards">
+          <legend>ডেলিভারি এলাকা *</legend>
+          {([["inside", inside, s.delivery_time_inside], ["outside", outside, s.delivery_time_outside]] as const).map(([k, charge, time]) => (
+            <label class="area-card">
+              <input type="radio" name="area" value={k} checked={area === k} />
+              <span class="area-card-in"><b>{AREA_LABEL[k]}</b><strong>{charge ? taka(charge) : "ফ্রি"}</strong>{time && <small>{time}</small>}</span>
+            </label>
+          ))}
+          {e.area && <small class="error">{e.area}</small>}
+        </fieldset>
       ) : (
         <fieldset class="field area-field">
           <span>ডেলিভারি এলাকা *</span>

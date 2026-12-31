@@ -537,6 +537,7 @@ describe("গুড্ডি (এক পণ্য, featured)", () => {
     const html = await (await new Browser().get("/")).text();
     expect(html).toContain('name="product_id" value="2"');
     expect(html).toContain("৪ পিস একসাথে");
+    expect(html).toContain('class="area-card"');
     for (const k of ["black", "red", "maroon", "golden"]) expect(html).toContain(`/custom-themes/guddi/img/${k}.mp4`);
     expect(html).toContain('data-k="size" data-v="36"');
     expect(html).toContain('data-k="set" data-v="মেরুন, গোলাপি"');

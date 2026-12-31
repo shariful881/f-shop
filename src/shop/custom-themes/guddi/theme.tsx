@@ -164,20 +164,25 @@ var f=document.getElementById("order-form"),w=document.querySelector("[data-gd-p
 var box=f.querySelector("[data-vt]");if(!box)return;box.classList.add("gd-hide");w.hidden=false;
 var two=w.dataset.two==="1",sel={size:"",set:""},msg=w.querySelector("[data-gd-msg]");
 var radios=[].slice.call(f.querySelectorAll("input[name=variant_id]"));
+// সাইজের খবর দুই জায়গায়: বাছার ঘরের উপরে, আর অর্ডার বাটনের ঠিক উপরে হিসাবের ঘরে — যাতে না বেছে বা ভুল বেছে কেউ এগিয়ে না যায়
+var st=w.querySelector("[data-gd-state]"),sum=f.querySelector(".summary"),rec=document.createElement("div"),rb=document.createElement("button");
+rec.className="gd-recap";rec.innerHTML="<span>আপনার সাইজ</span>";rb.type="button";rec.appendChild(rb);if(sum)sum.insertBefore(rec,sum.firstChild);
+function up(){w.scrollIntoView({behavior:"smooth",block:"center"})}rb.addEventListener("click",up);
+function tell(ok){var b=ok&&w.querySelector('[data-k=size][aria-pressed=true]'),x=b?b.textContent:"";w.classList.toggle("done",!!ok);st.textContent=ok?"আপনি "+x+" সাইজ বেছেছেন":"সাইজ এখনো বাছেননি";rec.classList.toggle("ok",!!ok);rb.innerHTML=ok?"<b>"+x+"</b> বদলান":"বাছা হয়নি, এখন বাছুন"}
 function find(a,b){var l=two?a+" / "+b:a;return radios.filter(function(r){return r.dataset.label===l})[0]}
 function draw(){
 w.querySelectorAll("[data-k]").forEach(function(b){var on=sel[b.dataset.k]===b.dataset.v;b.setAttribute("aria-pressed",on?"true":"false");
 var r=two?(b.dataset.k==="size"?(sel.set&&find(b.dataset.v,sel.set)):(sel.size&&find(sel.size,b.dataset.v))):find(b.dataset.v);
 b.classList.toggle("no",!!(two?(b.dataset.k==="size"?sel.set:sel.size):1)&&(!r||r.disabled))});
-radios.forEach(function(r){r.checked=false});msg.textContent="";msg.className="gd-msg";
+radios.forEach(function(r){r.checked=false});msg.textContent="";msg.className="gd-msg";w.classList.remove("err");tell(false);
 if(!sel.size||(two&&!sel.set))return;
 var hit=find(sel.size,sel.set);
-if(hit&&!hit.disabled){hit.checked=true;hit.dispatchEvent(new Event("change",{bubbles:true}))}
+if(hit&&!hit.disabled){hit.checked=true;hit.dispatchEvent(new Event("change",{bubbles:true}));tell(true)}
 else{msg.textContent=two?"এই সাইজে এই রং এখন নেই। অন্যটা বাছুন।":"এই সাইজ এখন নেই। অন্যটা বাছুন।";msg.className="gd-msg bad"}}
 w.addEventListener("click",function(e){var b=e.target.closest("[data-k]");if(!b)return;sel[b.dataset.k]=b.dataset.v;draw()});
 var c=radios.filter(function(r){return r.checked})[0];if(c){var p=c.dataset.label.split(" / ");sel.size=p[0];sel.set=p[1]||""}draw();
 f.addEventListener("submit",function(e){if(radios.some(function(r){return r.checked}))return;e.preventDefault();e.stopImmediatePropagation();
-if(!msg.textContent){msg.textContent=!sel.size?"আগে আপনার সাইজটা বাছুন।":"রঙের সেটটা বাছুন।";msg.className="gd-msg bad"}w.scrollIntoView({behavior:"smooth",block:"center"})},true);
+if(!msg.textContent){msg.textContent=!sel.size?"আগে আপনার সাইজটা বাছুন।":"রঙের সেটটা বাছুন।";msg.className="gd-msg bad"}w.classList.remove("err");void w.offsetWidth;w.classList.add("err");up()},true);
 })();`;
 
 /* ---------- পণ্যের পেজ (হোম) ---------- */
@@ -285,7 +290,7 @@ const Landing = (props: LandingProps) => {
               <>
                 {opt && (
                   <div class="gd-pick" data-gd-pick data-two={opt.sets.length ? "1" : "0"} hidden>
-                    <b class="gd-label">আপনার ব্রা সাইজ নির্বাচন করুন</b>
+                    <div class="gd-pick-h"><b>আপনার ব্রা সাইজ নির্বাচন করুন</b><span data-gd-state>সাইজ এখনো বাছেননি</span></div>
                     <div class="gd-sizes">{opt.sizes.map((x) => <button type="button" data-k="size" data-v={x} aria-pressed="false" class={soldOut(x) ? "no" : ""}>{bn(x)}</button>)}</div>
                     {opt.sets.length > 0 && (
                       <>
@@ -296,7 +301,7 @@ const Landing = (props: LandingProps) => {
                     <p class="gd-msg" data-gd-msg aria-live="polite"></p>
                   </div>
                 )}
-                <OrderForm settings={s} subtotal={p.price} basePrice={p.price} productId={p.id} source="landing" form={form} variants={variants} variantStyle="pills" freeDelivery={fd} />
+                <OrderForm settings={s} subtotal={p.price} basePrice={p.price} productId={p.id} source="landing" form={form} variants={variants} variantStyle="pills" freeDelivery={fd} areaCards />
               </>
             )}
           </div>
