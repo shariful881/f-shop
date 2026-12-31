@@ -73,14 +73,13 @@
 .dd-spec span { color: #57534e; }
 .dd-spec span + b { text-align: right; }
 .dd-note { color: #57534e; margin: 12px 0 0; }
-.dd-p-main { display: grid; grid-template-columns: 1.1fr 1fr; gap: 28px; margin-top: 32px; align-items: start; }
+.dd-p-main { display: grid; gap: 20px; max-width: 640px; margin: 32px auto 0; }
+.dd-p-side:empty { display: none; }
 .dd-order { border: 2px solid var(--brand); border-radius: 12px; padding: 20px; background: #fff; scroll-margin-top: 90px; }
-.dd-order h2, .dd-box h2 { margin: 0 0 14px; font-size: 1.3rem; }
+.dd-order h2 { margin: 0 0 14px; font-size: 1.3rem; }
 .dd-order h2 { text-align: center; }
 .dd-more { text-align: center; margin: 12px 0 0; }
 .dd-more .btn-link { color: #57534e; text-decoration: underline; min-height: 40px; }
-.dd-box { border: 1px solid var(--dd-line); border-radius: 12px; padding: 20px; margin-bottom: 16px; }
-.dd-box .details { padding: 0; margin: 0; }
 .ct-dreamdolna .sticky-submit [data-submit] { position: static; box-shadow: none; }
 
 /* /categories */
@@ -108,9 +107,9 @@
   .dd-why > div { padding: 12px; }
   .dd-call .wrap { justify-content: center; text-align: center; }
   .dd-p { padding-top: 12px; }
-  .dd-p-top, .dd-p-main { grid-template-columns: 1fr; gap: 16px; }
+  .dd-p-top { grid-template-columns: 1fr; gap: 16px; }
   .dd-p-main { margin-top: 22px; }
-  .dd-order, .dd-box { padding: 16px 14px; }
+  .dd-order { padding: 16px 14px; }
 }
 
 /* মূল থিমের খুঁটিনাটি */
@@ -118,9 +117,6 @@ body.ct-dreamdolna { background: #fff !important; }
 .ct-dreamdolna .site-header .px-nav { background: transparent; border-top: 1px solid rgba(255,255,255,.55); }
 .ct-dreamdolna .site-header .px-nav-in a { padding-top: 11px; padding-bottom: 11px; }
 .ct-dreamdolna .px-listing .px-chips { display: none; }
-.dd-box .details { border: 0; border-radius: 0; background: transparent; box-shadow: none; }
-.dd-box .details h3 { font-size: 1.05rem; margin: 0 0 6px; }
-.dd-box .details ul { margin: 0 0 14px; padding-left: 20px; }
 .ct-dreamdolna .px-copy { padding-bottom: 0; }
 .ct-dreamdolna .px-footer .made-by { padding-top: 6px; margin-top: 0; }
 .dd-call + * { margin-top: 0; }

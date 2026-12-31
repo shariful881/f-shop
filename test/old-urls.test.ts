@@ -207,13 +207,13 @@ describe("পুরনো সাইটের লিংক (StoreX → SellxBD)",
     const b = new Browser();
     const small = await (await b.get("/products/Read-18-Inch-Bany-Dolna")).text();
     expect(small.match(/৬ ফিট \(চায়না\)/g)).toHaveLength(1); // দুবার চালালেও একবার
-    expect(small).toContain("ব্লু কালারের ১টি আরামদায়ক বসার গদি");
-    expect(small).toContain("প্রায় ৬ ফিট চায়না রশি");
+    expect(small).toContain("ব্লু কালারের ১টি");
+    expect(small).not.toMatch(/পণ্যের বিস্তারিত|ডেলিভারি আর পেমেন্ট/);
     expect(small).not.toContain("dd-colors");
     expect(small).toContain("dd-menu");
     expect(small.match(/class="px-drawer[ "]/g)).toHaveLength(1);
     const big = await (await b.get("/products/read-dolna26")).text();
-    expect(big).toContain("৩ ফিট এসএস (স্টেইনলেস স্টিল) শিকল আর ১টি এস হুক");
+    expect(big).toContain("৩ ফিট এসএস, সাথে এস হুক");
     expect(big).not.toContain("৬ ফিট");
   });
 

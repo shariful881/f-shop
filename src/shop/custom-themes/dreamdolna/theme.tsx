@@ -1,14 +1,11 @@
 /**
  * Dream Dolna — হোম: ছোট হিরো + দুই ক্যাটাগরির কার্ড → ক্যাটাগরি ধরে পণ্য → দুই মাপের তুলনা → কেন আমরা → কল।
- * পণ্যের পেজ: ছবি, দাম, পণ্যের তথ্য, একই পেজে অর্ডার ফর্ম।
+ * পণ্যের পেজ: ছবি, দাম, ছোট তথ্যের তালিকা (features), অর্ডার ফর্ম। বিবরণ আর ডেলিভারির আলাদা ঘর মোঃ বাদ দিয়েছেন (৩১ ডিসেম্বর ২০২৬)।
  * হেডার, ফুটার আর কার্ড মূল থিমের; চেহারা public/custom-themes/dreamdolna/style.css-এ।
  * লেখার তথ্যগুলো dreamdolna.com-এর আগের সাইট থেকে (ওজন, মাপ, সাথে কী থাকে)।
  */
 import { bn, discountPercent, imageUrl, logoOnDark, taka, youtubeId } from "../../lib/format";
-import { sanitizeHtml } from "../../lib/sanitize";
 import { trackId } from "../../lib/old-urls";
-import { deliveryCharge, oneArea } from "../../lib/settings";
-import { areaLabel } from "../../lib/orders";
 import { parseFeatures, parseGallery, type Product } from "../../lib/products";
 import { OrderForm, ProductCard } from "../../views/shop";
 import { StoreHeader, waHref } from "../../views/pro";
@@ -189,24 +186,7 @@ const Landing = ({ p, variants = [], settings: s, form, closed, cfg, reviews }: 
             )}
           </section>
           <div class="dd-p-side">
-            {(p.details_html || p.short_desc) && (
-              <section class="dd-box">
-                <h2>পণ্যের বিস্তারিত</h2>
-                {p.short_desc && <p>{p.short_desc}</p>}
-                {p.details_html && <div class="details" dangerouslySetInnerHTML={{ __html: sanitizeHtml(p.details_html) }} />}
-              </section>
-            )}
             {yt && <div class="video" data-yt={yt}><button type="button" class="video-thumb" aria-label="ভিডিও চালান"><img src={`https://i.ytimg.com/vi/${yt}/hqdefault.jpg`} alt="ভিডিও" loading="lazy" width="480" height="360" /><span class="play">▶</span></button></div>}
-            <section class="dd-box">
-              <h2>ডেলিভারি আর পেমেন্ট</h2>
-              <ul class="dd-spec">
-                {!oneArea(s) && <li><span>ঢাকার ভিতরে</span><b>{fd ? "ফ্রি" : taka(deliveryCharge(s, "inside"))}</b></li>}
-                <li><span>{areaLabel("outside", oneArea(s))}</span><b>{fd ? "ফ্রি" : taka(deliveryCharge(s, "outside"))}</b></li>
-                {s.delivery_time_outside && <li><span>সময়</span><b>{s.delivery_time_outside}</b></li>}
-                <li><span>পেমেন্ট</span><b>ক্যাশ অন ডেলিভারি</b></li>
-              </ul>
-              <p class="dd-note">অর্ডার করার পর কোনো রকম দামাদামি করবেন না।</p>
-            </section>
             {reviews ? <>{reviews}</> : null}
           </div>
         </div>
