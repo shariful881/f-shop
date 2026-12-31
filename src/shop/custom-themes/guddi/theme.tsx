@@ -11,6 +11,7 @@ import { deliveryCharge } from "../../lib/settings";
 import { sanitizeHtml } from "../../lib/sanitize";
 import { MadeBy, waHref } from "../../views/pro";
 import { ASSET_VERSION } from "../../views/layout";
+import { customMetaOf } from "../meta";
 import { fillThanks, LandingPage, OrderForm } from "../../views/shop";
 import { AREA_LABEL } from "../../lib/orders";
 import type { Settings } from "../../lib/settings";
@@ -118,7 +119,7 @@ const Header = ({ s }: HeaderProps) => (
     <div class="gd-bar">{T.bar}</div>
     <header class="gd-head">
       <div class="gd-wrap">
-        <a href="/" class="gd-logo">{s.logo ? <img src={imageUrl(s.logo)} alt="" height="38" /> : null}<span>{s.site_name || "দোকান"}</span></a>
+        <a href="/" class="gd-logo">{!s.logo && customMetaOf(s)?.logo ? <img class="gd-lockup" src={`${customMetaOf(s)!.logo}?v=${ASSET_VERSION}`} alt={s.site_name || ""} height="42" /> : <>{s.logo ? <img src={imageUrl(s.logo)} alt="" height="38" /> : null}<span>{s.site_name || "দোকান"}</span></>}</a>
         {tel(s) && <a href={`tel:${tel(s)}`} class="gd-call"><Ico n="phone" /><span>{s.contact_phone}</span></a>}
       </div>
     </header>
@@ -181,7 +182,10 @@ if(hit&&!hit.disabled){hit.checked=true;hit.dispatchEvent(new Event("change",{bu
 else{msg.textContent=two?"এই সাইজে এই রং এখন নেই। অন্যটা বাছুন।":"এই সাইজ এখন নেই। অন্যটা বাছুন।";msg.className="gd-msg bad"}}
 w.addEventListener("click",function(e){var b=e.target.closest("[data-k]");if(!b)return;sel[b.dataset.k]=b.dataset.v;draw()});
 var c=radios.filter(function(r){return r.checked})[0];if(c){var p=c.dataset.label.split(" / ");sel.size=p[0];sel.set=p[1]||""}draw();
-f.addEventListener("submit",function(e){if(radios.some(function(r){return r.checked}))return;e.preventDefault();e.stopImmediatePropagation();
+// ডেলিভারি এলাকা আগে থেকে বাছা থাকে না (ভুল চার্জ ঠেকাতে) — না বাছলে ফর্ম যায় না
+var ac=f.querySelector(".area-cards"),am=f.querySelector("[data-area-msg]");
+if(ac)ac.addEventListener("change",function(){ac.classList.remove("err");if(am)am.textContent=""});
+f.addEventListener("submit",function(e){if(radios.some(function(r){return r.checked})){if(!ac||f.querySelector("input[name=area]:checked"))return;e.preventDefault();e.stopImmediatePropagation();ac.classList.add("err");if(am)am.textContent="ঢাকার ভিতরে না বাইরে, বাছুন।";ac.scrollIntoView({behavior:"smooth",block:"center"});return}e.preventDefault();e.stopImmediatePropagation();
 if(!msg.textContent){msg.textContent=!sel.size?"আগে আপনার সাইজটা বাছুন।":"রঙের সেটটা বাছুন।";msg.className="gd-msg bad"}w.classList.remove("err");void w.offsetWidth;w.classList.add("err");up()},true);
 })();`;
 

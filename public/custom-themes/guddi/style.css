@@ -10,6 +10,9 @@ body.ct-guddi main { padding: 0; }
 .ct-guddi .gd-head .gd-wrap { display: flex; align-items: center; justify-content: space-between; min-height: 58px; gap: 12px; }
 .ct-guddi .gd-logo { display: flex; align-items: center; gap: 9px; text-decoration: none; color: var(--ink); font-weight: 700; font-size: 1.12rem; }
 .ct-guddi .gd-logo img { height: 38px; width: auto; }
+.ct-guddi .gd-logo img.gd-lockup { height: 42px; }
+.ct-guddi .area-cards.err .area-card-in { border-color: #c4122f; background: #fff1f2; }
+.ct-guddi .area-cards [data-area-msg]:empty { display: none; }
 .ct-guddi .gd-call { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; color: var(--g-d); font-weight: 600; text-decoration: none; }
 
 .ct-guddi .gd h1, .ct-guddi .gd h2, .ct-guddi .gd h3, .ct-guddi .gd p { margin: 0; }

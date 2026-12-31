@@ -78,7 +78,7 @@
       var disc = couponDiscount(subtotal, d);
       var row = form.querySelector("[data-discount-row]");
       if (row) { row.hidden = !disc; row.querySelector("[data-discount]").textContent = "-" + taka(disc); }
-      if (dEl) dEl.textContent = taka(d);
+      if (dEl) dEl.textContent = !checked && !(freeMin > 0 && subtotal >= freeMin) && form.querySelector(".area-cards") ? "এলাকা বাছুন" : taka(d);
       if (tEl) tEl.textContent = taka(subtotal + d - disc);
       var tb = form.querySelector("[data-total-btn]");
       if (tb) tb.textContent = taka(subtotal + d - disc);

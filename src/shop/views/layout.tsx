@@ -7,7 +7,7 @@ import { GA4_RE, GADS_RE, GTM_RE, themeCss, themeOf, TIKTOK_RE } from "../lib/se
 import { MadeBy, StoreFloating, StoreFooter, StoreHeader, type NavCat } from "./pro";
 import { cfgCss, cfgFontsHref, themeConfig } from "../lib/theme-config";
 
-export const ASSET_VERSION = "188";
+export const ASSET_VERSION = "189";
 
 export type LayoutProps = {
   title: string;
@@ -83,7 +83,7 @@ export const Layout = (p: LayoutProps) => {
       <meta property="og:site_name" content={s.site_name || ""} />
       {description && <meta property="og:description" content={description} />}
       {ogImage && <meta property="og:image" content={ogImage} />}
-      {s.favicon ? <link rel="icon" href={imageUrl(s.favicon)} /> : s.logo ? <link rel="icon" href={imageUrl(s.logo)} /> : null}
+      {s.favicon ? <link rel="icon" href={imageUrl(s.favicon)} /> : s.logo ? <link rel="icon" href={imageUrl(s.logo)} /> : ct?.icon ? <link rel="icon" href={ct.icon} /> : null}
       <meta name="theme-color" content={p.settings.brand_color || "#0f766e"} />
       {trackingHead(s)}
       {fast ? (
