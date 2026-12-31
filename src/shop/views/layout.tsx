@@ -88,7 +88,9 @@ export const Layout = (p: LayoutProps) => {
       {trackingHead(s)}
       {fast ? (
         <>
-          <style dangerouslySetInnerHTML={{ __html: ownFonts + fast.css }} />
+          <style dangerouslySetInnerHTML={{ __html: fast.css }} />
+          {/* প্রথমবার: আগে পেজ আর ছবি, তারপর ফন্ট (ছবির সাথে নেট নিয়ে টানাটানি করে না); পরের পেজ থেকে ফন্ট জমা থাকে, তাই সাথে সাথে */}
+          {ownFonts && raw(`<style id="own-fonts" media="print">${ownFonts}</style><script>(function(){var f=document.getElementById("own-fonts");function on(){f.media="all"}try{if(localStorage.ownFonts)return on()}catch(e){}addEventListener("load",function(){on();requestAnimationFrame(function(){document.fonts&&document.fonts.ready.then(function(){try{localStorage.ownFonts=1}catch(e){}})})})})()</script><noscript><style>${ownFonts}</style></noscript>`)}
           {/* সব কটা এলে একসাথে বসে — পাতার হিসাব একবারই হয় */}
           {raw(`<script>cssIn=function(){if(!--cssIn.n)document.querySelectorAll("link[data-css]").forEach(function(l){l.media="all"})};cssIn.n=${sheets.length}</script>` + sheets.map((h) => `<link rel="stylesheet" href="${h}" media="print" data-css onload="this.onload=null;cssIn()" onerror="cssIn()">`).join("") + `<noscript>${sheets.map((h) => `<link rel="stylesheet" href="${h}">`).join("")}</noscript>`)}
         </>

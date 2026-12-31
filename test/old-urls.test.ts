@@ -263,7 +263,7 @@ describe("পুরনো সাইটের লিংক (StoreX → SellxBD)",
     expect(home).not.toContain('data-dd-link="true"');
     expect(home).toContain("/demo-img/dd-full-26-red.webp"); // পোস্টারের বদলে পুরো দোলনার ছবি
     // দ্রুত লোড: দরকারি CSS ভেতরে, পুরোটা পরে; ফন্ট নিজের সার্ভার থেকে
-    expect(home).toMatch(/<style>@font-face\{font-family:'Hind Siliguri'[^]*\.dd-card/);
+    expect(home).toMatch(/<style>:root[^]*\.dd-card[^]*id="own-fonts" media="print">@font-face\{font-family:'Hind Siliguri'/);
     expect(home).toMatch(/dreamdolna\/style\.css\?v=\d+" media="print" data-css/);
     expect(home).not.toContain("fonts.googleapis.com");
     expect(home).toMatch(/dd-tabs[^]*href="\/order-tracking"[^]*href="\/products"/);
