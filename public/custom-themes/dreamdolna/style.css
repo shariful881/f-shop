@@ -229,3 +229,20 @@ body.ct-dreamdolna .grid .card .card-actions { grid-template-columns: 1fr; }
 .dd-slides::-webkit-scrollbar { display: none; }
 .dd-slides img { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; }
 .dd-count { position: absolute; left: 10px; bottom: 10px; padding: 3px 11px; border-radius: 999px; background: rgba(15, 22, 36, .72); color: #fff; font-size: .9rem; font-weight: 600; line-height: 1.4; pointer-events: none; }
+/* অন্য কালারের দোলনা: অর্ডার ফর্মের উপরে আলাদা সেকশন */
+.dd-others { margin-top: 32px; padding: 30px 0 34px; background: var(--dd-soft); border: solid #f3c4b6; border-width: 1px 0; }
+.dd-others h2 { margin: 0; text-align: center; font-size: 1.7rem; line-height: 1.3; }
+.dd-others p { margin: 3px 0 18px; text-align: center; color: #57534e; font-size: 1.08rem; }
+.dd-others-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; max-width: 1000px; margin: 0 auto; }
+.dd-others a { position: relative; display: block; background: #fff; border: 1px solid var(--dd-line); border-radius: 10px; overflow: hidden; color: var(--dd-ink); text-decoration: none; }
+.dd-others a:hover { border-color: var(--brand); }
+.dd-others img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; }
+.dd-others i { position: absolute; left: 8px; top: 8px; padding: 2px 10px; border-radius: 999px; background: var(--dd-ink); color: #fff; font-style: normal; font-weight: 700; font-size: .9rem; }
+.dd-others span { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 8px; padding: 8px 10px; }
+.dd-others em { font-style: normal; color: #44403c; }
+@media (max-width: 767px) {
+  .dd-others { margin-top: 22px; padding: 20px 0 22px; }
+  .dd-others h2 { font-size: 1.35rem; }
+  .dd-others p { font-size: 1rem; margin: 2px 0 14px; }
+  .dd-others-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+}

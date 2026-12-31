@@ -212,8 +212,8 @@ async function renderLanding(c: Ctx, p: Product, form?: FormState, status: 200 |
   // এক পণ্যের কাস্টম সাইটে একাধিক পণ্য (যেমন দুই রকম কম্বো) থাকলে বাছার জন্য সবগুলো
   const ctm = customMetaOf(s);
   const siblings = ctm?.urls
-    // একই ক্যাটাগরির পণ্য = অন্য রং (নিজেরটাসহ)
-    ? (await c.env.DB.prepare("SELECT * FROM products WHERE is_active = 1 AND category_id IS ? ORDER BY sort_order, id LIMIT 12").bind(p.category_id).all<Product>()).results
+    // একই ক্যাটাগরির পণ্য (অন্য রং, নিজেরটাসহ) আগে, তারপর অন্য ক্যাটাগরির
+    ? (await c.env.DB.prepare("SELECT * FROM products WHERE is_active = 1 ORDER BY (category_id IS ?) DESC, sort_order, id LIMIT 24").bind(p.category_id).all<Product>()).results
     : ctm?.single || ctm?.catalog
     ? (await c.env.DB.prepare("SELECT * FROM products WHERE is_active = 1 ORDER BY sort_order, id LIMIT 6").all<Product>()).results
     : undefined;

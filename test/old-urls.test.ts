@@ -226,6 +226,24 @@ describe("পুরনো সাইটের লিংক (StoreX → SellxBD)",
     expect(big).not.toMatch(/৬ ফিট|ব্লু কালারের/);
   });
 
+  it("অন্য কালারের দোলনা: ১৮-এ বাকি ৪টা, ২৬-এ বাকি ৩টা আর একই রঙের ১৮ ইঞ্চি", async () => {
+    await DB.prepare("UPDATE products SET name = 'হলুদ কালার 18 ইঞ্চি দোলনা' WHERE sku = 'dolna129'").run();
+    await DB.prepare("UPDATE products SET name = 'হলুদ কালার ২৬ ইঞ্চি দোলনা', price = 2899 WHERE sku = 'dolna123'").run();
+    clearShopCache();
+    const part = async (u: string) => (await (await new Browser().get(u)).text()).match(/<section class="dd-others">[^]*?<\/section>/)![0];
+    const links = (h: string) => [...h.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
+    const small = await part("/products/Marun-18-inch-Baby-Dolna");
+    expect(links(small)).toEqual(["/products/blu-18-inch", "/products/Holud-18-Inch-Baby-Dolna", "/products/Read-18-Inch-Bany-Dolna", "/products/Golapi-18-Inch-baby-Dolna"]);
+    expect(small).toContain("<b>হলুদ কালার</b>");
+    const big = await part("/products/holud-26-inch");
+    expect(links(big)).toEqual(["/products/blu-26-inch", "/products/golapi-26-inch", "/products/read-dolna26", "/products/Holud-18-Inch-Baby-Dolna"]);
+    expect(big).toContain("<i>১৮ ইঞ্চি</i>");
+    expect(big).not.toContain("একই দাম"); // দাম আলাদা হলে লেখে না
+    await DB.prepare("UPDATE products SET stock_status = 'out' WHERE sku = 'dolna127'").run();
+    clearShopCache();
+    expect(await part("/products/Marun-18-inch-Baby-Dolna")).not.toContain("blu-18-inch");
+  });
+
   it("২৬ ইঞ্চির নতুন ছবি প্রথমে, আগের ছবিগুলো পরে থাকে", async () => {
     await DB.prepare("UPDATE products SET image = 'x/a.webp', gallery_json = '[\"x/b.webp\",\"x/c.webp\"]' WHERE sku = 'dolna128'").run();
     await DB.prepare("UPDATE products SET image = 'x/d.webp', gallery_json = NULL WHERE sku = 'dolna127'").run();

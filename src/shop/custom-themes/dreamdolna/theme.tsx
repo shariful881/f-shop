@@ -1,6 +1,6 @@
 /**
  * Dream Dolna — হোম: ছোট হিরো + দুই ক্যাটাগরির কার্ড → ক্যাটাগরি ধরে পণ্য → দুই মাপের তুলনা → কেন আমরা → কল।
- * পণ্যের পেজ: ছবি, দাম, ছোট তথ্যের তালিকা (features), অর্ডার ফর্ম। বিবরণ আর ডেলিভারির আলাদা ঘর মোঃ বাদ দিয়েছেন (৩১ ডিসেম্বর ২০২৬)।
+ * পণ্যের পেজ: ছবি, দাম, ছোট তথ্যের তালিকা (features), অন্য কালারের দোলনা, অর্ডার ফর্ম। বিবরণ আর ডেলিভারির আলাদা ঘর মোঃ বাদ দিয়েছেন (৩১ ডিসেম্বর ২০২৬)।
  * হেডার, ফুটার আর কার্ড মূল থিমের; চেহারা public/custom-themes/dreamdolna/style.css-এ।
  * লেখার তথ্যগুলো dreamdolna.com-এর আগের সাইট থেকে (ওজন, মাপ, সাথে কী থাকে)।
  */
@@ -195,7 +195,39 @@ const Facts = ({ list, p }: { list: string[]; p: Product }) => {
     </>
   );
 };
-const Landing = ({ p, variants = [], settings: s, form, closed, cfg, reviews }: LandingProps) => {
+const sizeName = (p: Product) => bn(p.name.match(/([০-৯\d]+)\s*ইঞ্চি/)?.[1] ?? "");
+const colorName = (p: Product) => p.name.match(/^(.+?)\s*কালার/)?.[0] ?? p.name;
+const isOut = (p: Product) => p.stock_status === "out" || (p.track_stock === 1 && (p.stock ?? 0) <= 0);
+/** একই মাপের অন্য কালার (৪টা); কম পড়লে অন্য মাপের, আগে একই রঙেরটা, ছবিতে মাপ লেখা */
+const Others = ({ p, all }: { p: Product; all: Product[] }) => {
+  const rest = all.filter((x) => x.id !== p.id && !isOut(x));
+  const same = rest.filter((x) => x.category_id === p.category_id).slice(0, 4);
+  const other = rest.filter((x) => x.category_id !== p.category_id);
+  const fill = [...other.filter((x) => colorName(x) === colorName(p)), ...other.filter((x) => colorName(x) !== colorName(p))].slice(0, same.length % 2);
+  if (!same.length) return null;
+  const size = sizeName(p);
+  return (
+    <section class="dd-others">
+      <div class="wrap">
+        <h2>অন্য কালারের দোলনা</h2>
+        <p>{size && `একই ${size} ইঞ্চি${same.every((x) => x.price === p.price) ? ", একই দাম" : ""}। `}পছন্দের কালারে চাপ দিন।</p>
+        <div class="dd-others-grid">
+          {[...same, ...fill].map((x) => {
+            const f = FRAME_PHOTOS[x.sku ?? ""]?.[0];
+            return (
+              <a href={`/p/${x.slug}`}>
+                <img src={imageUrl(f ? `demo/dd-frame-${f}.jpg` : x.image)} alt={x.name} width="360" height="360" loading="lazy" />
+                {x.category_id !== p.category_id && sizeName(x) && <i>{sizeName(x)} ইঞ্চি</i>}
+                <span><b>{colorName(x)}</b><em>{taka(x.price)}</em></span>
+              </a>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+};
+const Landing = ({ p, variants = [], settings: s, form, closed, cfg, reviews, siblings = [] }: LandingProps) => {
   const imgs = [p.image, ...parseGallery(p.gallery_json)].filter((k, i, a): k is string => !!k && a.indexOf(k) === i).slice(0, 8);
   const off = discountPercent(p.price, p.compare_price);
   const yt = youtubeId(p.youtube_url);
@@ -228,7 +260,9 @@ const Landing = ({ p, variants = [], settings: s, form, closed, cfg, reviews }: 
             <p class="dd-note">প্রথমে হাতে পাবেন, দেখে পছন্দ হলে তবেই মূল্য পরিশোধ করুন।</p>
           </div>
         </div>
-
+      </div>
+      <Others p={p} all={siblings} />
+      <div class="wrap">
         <div class="dd-p-main">
           <section id="order" class="dd-order">
             <h2>অর্ডার করতে নিচের তথ্য দিন</h2>
