@@ -76,7 +76,7 @@ const SIZES = {
 const sizeOf = (slug?: string | null) => (slug && slug in SIZES ? SIZES[slug as keyof typeof SIZES] : null);
 
 /** ছোট ঘরে তথ্য লেখা ছবি পড়া যায় না, তাই গ্যালারির পরিষ্কার ছবিটা */
-const tileImage = (p?: Product) => (p?.image?.startsWith("demo/dreamdolna-26-") ? parseGallery(p.gallery_json)[0] : undefined) ?? p?.image ?? null;
+const tileImage = (p?: Product) => (p?.image?.startsWith("demo/dreamdolna-26") ? parseGallery(p.gallery_json)[0] : undefined) ?? p?.image ?? null;
 const Home = ({ s, cfg, sections }: HomeProps) => {
   const low = (list: Product[]) => Math.min(...list.map((x) => x.price));
   const rows = sections.map((x) => ({ ...x, z: sizeOf(x.category.slug) })).filter((x) => x.z);

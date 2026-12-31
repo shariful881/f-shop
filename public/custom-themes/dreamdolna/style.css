@@ -204,5 +204,5 @@ body.ct-dreamdolna .grid .card .card-actions { grid-template-columns: 1fr; }
 .dd-menu.px-drawer > * { flex: none; }
 .dd-menu.px-drawer > a:not(.dd-menu-cat) { min-height: 44px; }
 .dd-menu-foot { position: sticky; bottom: 0; }
-/* ছাড়ের ব্যাজ ছবির নিচে বাঁয়ে, যাতে দোলনার রশি আর হুক ঢাকা না পড়ে */
-.ct-dreamdolna .card .badge { top: auto; bottom: 10px; }
+/* সাদা ব্যাজ গাঢ় আর হালকা দুই ধরনের ছবিতেই ফোটে */
+.ct-dreamdolna .card .badge { left: 7px; top: 7px; padding: 2px 9px; font-size: .85rem; background: #fff; color: #b93413; font-weight: 700; }
