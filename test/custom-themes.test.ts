@@ -523,3 +523,47 @@ describe("semiz: পণ্যের ছবির স্লাইডার", () =
     expect(one).not.toContain(`class="sz-arrow sz-prev"`);
   });
 });
+
+describe("গুড্ডি (এক পণ্য, featured)", () => {
+  async function guddi(labels: string[]) {
+    await DB.prepare("UPDATE products SET slug = 'indian-guddi-bra-4-piece-combo', name = 'ইন্ডিয়ান গুড্ডি ব্রা, ৪ পিস কম্বো', price = 999, sort_order = 99 WHERE id = 2").run();
+    await DB.prepare("DELETE FROM product_variants WHERE product_id = 2").run();
+    for (const [i, l] of labels.entries()) await DB.prepare("INSERT INTO product_variants (product_id, label, price, active, sort_order) VALUES (2, ?, NULL, 1, ?)").bind(l, i).run();
+  }
+
+  it("হোমে শুধু গুড্ডি, যদিও অন্য পণ্য আগে সাজানো; সাইজ আর রঙের সেট দুই সারিতে", async () => {
+    await guddi(["34 / কালো, স্কিন", "36 / কালো, স্কিন", "36 / মেরুন, গোলাপি"]);
+    await project("guddi", "live");
+    const html = await (await new Browser().get("/")).text();
+    expect(html).toContain('name="product_id" value="2"');
+    expect(html).toContain("৪ পিস একসাথে");
+    expect(html).toContain('data-k="size" data-v="36"');
+    expect(html).toContain('data-k="set" data-v="মেরুন, গোলাপি"');
+    expect(html).not.toContain("কাঠের ওয়াল শেলফ");
+  });
+
+  it("গুড্ডি পণ্য না থাকলে সাধারণ হোম; অন্য পণ্যের /p/ পেজে গুড্ডির লেখা যায় না", async () => {
+    await project("guddi", "live");
+    const home = await (await new Browser().get("/")).text();
+    expect(home).not.toContain('id="order-form"');
+    const other = await (await new Browser().get("/p/wooden-wall-shelf")).text();
+    expect(other).toContain('id="order-form"');
+    expect(other).not.toContain("gd-hero");
+    expect(other).not.toContain("সরাসরি ভারত থেকে আনা");
+  });
+
+  it("হোম থেকে অর্ডার হয় আর ধন্যবাদ পেজে সাইজ, মোট দেখায়", async () => {
+    await guddi(["34", "36"]);
+    await project("guddi", "live");
+    const v = (await DB.prepare("SELECT id FROM product_variants WHERE product_id = 2 AND label = '36'").first<{ id: number }>())!;
+    const b = new Browser();
+    const bad = await b.order({ product_id: 2, phone: "12", variant_id: v.id });
+    expect(bad.status).toBe(422);
+    expect(await bad.text()).toContain("gd-pick");
+    const ok = await b.order({ product_id: 2, variant_id: v.id });
+    expect(ok.status).toBe(303);
+    const ty = await (await b.get(ok.headers.get("location")!.replace("https://shop.test", ""))).text();
+    expect(ty).toContain("ধন্যবাদ, অর্ডার পেয়েছি");
+    expect(ty).toContain("36");
+  });
+});

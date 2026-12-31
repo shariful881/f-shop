@@ -1,0 +1,325 @@
+/**
+ * গুড্ডি — এক পণ্যের সাইট (রজনী ফ্যাশন)।
+ * ক্রম: ছবি আর দাম → রঙের সেট → কেন এখান থেকে → কাছ থেকে দেখুন → সাইজ → অর্ডার ফর্ম → কীভাবে পাবেন → রিভিউ (আসল) → প্রশ্নোত্তর।
+ * দাম, ছবি, সাইজ, রং, ডেলিভারি চার্জ আর বিবরণ সব অ্যাডমিন থেকে আসে। লেখাগুলো নিচের T-তে।
+ * মোঃ-এর নিয়ম: "গরমে আরাম" দাবি নয়, বানানো রিভিউ বা নকল কাউন্টডাউন নয়, মোবাইলে পাশে সোয়াইপ নয়।
+ */
+import { raw } from "hono/html";
+import { bn, discountPercent, imageUrl, taka } from "../../lib/format";
+import { parseGallery } from "../../lib/products";
+import { deliveryCharge } from "../../lib/settings";
+import { sanitizeHtml } from "../../lib/sanitize";
+import { MadeBy, waHref } from "../../views/pro";
+import { ASSET_VERSION } from "../../views/layout";
+import { fillThanks, LandingPage, OrderForm } from "../../views/shop";
+import { AREA_LABEL } from "../../lib/orders";
+import type { Settings } from "../../lib/settings";
+import type { CustomThemeViews, FooterProps, HeaderProps, LandingProps, ThanksProps } from "../types";
+
+const T = {
+  bar: "সারা বাংলাদেশে ক্যাশ অন ডেলিভারি",
+  kicker: "সরাসরি ভারত থেকে আনা",
+  points: ["হাতে পেয়ে টাকা দিন", "সাইজ না মিললে বদলানো যায়", "বাইরে থেকে বোঝা যায় না এমন প্যাকেট"],
+  whyTitle: "দোকানে গিয়ে সাইজ বলতে অস্বস্তি লাগে?",
+  whySub: "এখানে ঘরে বসে নিজের মতো করে বাছুন।",
+  why: [
+    ["india", "ইন্ডিয়ান গুড্ডি", "আমরা নিজেরা সরাসরি ভারত থেকে আনি।"],
+    ["size", "সাইজ মিলিয়ে তবে পাঠাই", "পাঠানোর আগে কল করে আপনার সাইজ আরেকবার জেনে নিই।"],
+    ["swap", "না মিললে বদল", "সাইজ ঠিক না হলে কল করুন, বদলের ব্যবস্থা করে দেব।"],
+    ["lock", "গোপন থাকে", "প্যাকেটের গায়ে পণ্যের নাম বা ছবি থাকে না।"],
+  ] as [string, string, string][],
+  closeTitle: "কাছ থেকে দেখুন",
+  sizeTitle: "সাইজ বুঝবেন যেভাবে",
+  size: [
+    ["এখন যেটা পরেন, সেই সাইজটাই নিন", "যেমন এখন ৩৬ পরলে এখানেও ৩৬ বাছুন।"],
+    ["সাইজ মনে নেই?", "পুরনো ব্রার পেছনের লেবেলে সংখ্যাটা লেখা থাকে।"],
+    ["লেবেল মুছে গেছে?", "কাছাকাছি একটা সাইজ বেছে নোটে \"সাইজ জানি না\" লিখুন। আমরা কল করে ঠিক করে নেব।"],
+  ] as [string, string][],
+  orderTitle: "অর্ডার করুন",
+  orderSub: "আগে কোনো টাকা দিতে হবে না",
+  stepsTitle: "অর্ডারের পর যা হবে",
+  steps: [
+    ["আমরা কল করব", "সাইজ, রং আর ঠিকানা মিলিয়ে নিতে।"],
+    ["প্যাকেট পাঠাব", "সাধারণ প্যাকেটে, কুরিয়ারে।"],
+    ["হাতে পেয়ে টাকা দেবেন", "ডেলিভারিম্যানের কাছে।"],
+  ] as [string, string][],
+  faqTitle: "যা জানতে চান",
+  faqs: [
+    ["আগে কি টাকা দিতে হবে?", "না। পণ্য হাতে পেয়ে ডেলিভারিম্যানকে টাকা দেবেন।"],
+    ["৪টা কি আলাদা সাইজের নেওয়া যায়?", "একটা কম্বোর ৪টাই এক সাইজের। আলাদা সাইজ লাগলে নোটে লিখে দিন, কল করে জানাব দেওয়া যাবে কিনা।"],
+    ["সাইজ না মিললে কী করব?", "আমাদের কল করুন। সাইজ বদলের ব্যবস্থা করে দেব।"],
+    ["প্যাকেট দেখে কি কেউ বুঝবে?", "না। সাধারণ প্যাকেটে পাঠানো হয়, গায়ে পণ্যের নাম বা ছবি থাকে না।"],
+  ] as [string, string][],
+  callHours: "সকাল ১০টা থেকে রাত ৮টার",
+};
+
+/** কম্বোতে কয় পিস — নাম থেকে ("৪ পিস") */
+const PIECES = /([\d০-৯]+)\s*(?:পিস|pcs?|piece)/i;
+const pieces = (name: string) => {
+  const m = PIECES.exec(name)?.[1];
+  return m ? parseInt(m.replace(/[০-৯]/g, (d) => String("০১২৩৪৫৬৭৮৯".indexOf(d))), 10) : 0;
+};
+const SAMPLE = `/custom-themes/guddi/img/sample.svg?v=${ASSET_VERSION}`;
+const pic = (k?: string | null) => (k ? imageUrl(k) : SAMPLE);
+const tel = (s: Settings) => (s.contact_phone || "").replace(/[^\d+]/g, "");
+
+const ICON: Record<string, string> = {
+  india: '<path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/>',
+  size: '<rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/>',
+  swap: '<path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"/>',
+  lock: '<rect x="4.5" y="11" width="15" height="9.5" rx="2"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/>',
+  phone: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>',
+};
+const Ico = ({ n }: { n: string }) => raw(`<svg class="gd-ic" viewBox="0 0 24 24" aria-hidden="true">${ICON[n] ?? ""}</svg>`);
+
+/* ---------- রং ---------- */
+const COLORS: [RegExp, string][] = [
+  [/কালো|black/i, "#1c1a1b"], [/সাদা|white/i, "#ffffff"], [/মেরুন|maroon/i, "#7b1e2b"], [/গোলাপি|পিংক|pink/i, "#e58ba6"], [/স্কিন|নুড|বেইজ|skin|nude/i, "#dcae8c"],
+  [/লাল|red/i, "#c62828"], [/নেভি|navy/i, "#1f2a56"], [/আকাশি|sky/i, "#7fb8dc"], [/নীল|blue/i, "#1e5bb8"], [/সবুজ|green/i, "#2e7d32"], [/বেগুনি|purple/i, "#7b3fa0"],
+  [/গোল্ডেন|সোনালি|golden/i, "#c79a3b"], [/পিচ|peach/i, "#f2b79a"], [/ধূসর|ছাই|gr[ae]y|ash/i, "#9e9e9e"], [/কফি|বাদামি|coffee|brown/i, "#6d4433"],
+];
+const swatch = (n: string) => COLORS.find(([r]) => r.test(n))?.[1];
+/** "কালো, স্কিন, মেরুন" → চেনা রংগুলো; একটাও না চিনলে খালি */
+const dots = (label: string) => label.split(/[,+\-–·]/).map((x) => swatch(x.trim())).filter((x): x is string => !!x);
+const Dots = ({ of }: { of: string }) => <>{dots(of).map((x) => <i style={`background:${x}`}></i>)}</>;
+
+/** ভ্যারিয়েন্ট "36" বা "36 / কালো, স্কিন, মেরুন, গোলাপি" → সাইজ আর রঙের সারি */
+const isSize = (x: string) => /^([\d০-৯]{2}[A-Da-d]{0,2}|X{0,3}S|M|X{0,4}L)$/i.test(x);
+function split(labels: string[]) {
+  const parts = labels.map((l) => l.split(" / ").map((x) => x.trim()));
+  if (!parts.length || parts.some((p) => !isSize(p[0]!) || p.length > 2 || p.length !== parts[0]!.length)) return null;
+  const uniq = (i: number) => [...new Set(parts.map((p) => p[i]).filter((x): x is string => !!x))];
+  return { sizes: uniq(0), sets: uniq(1) };
+}
+
+/* ---------- হেডার আর ফুটার ---------- */
+const Header = ({ s }: HeaderProps) => (
+  <>
+    <div class="gd-bar">{T.bar}</div>
+    <header class="gd-head">
+      <div class="gd-wrap">
+        <a href="/" class="gd-logo">{s.logo ? <img src={imageUrl(s.logo)} alt="" height="38" /> : null}<span>{s.site_name || "রজনী ফ্যাশন"}</span></a>
+        {tel(s) && <a href={`tel:${tel(s)}`} class="gd-call"><Ico n="phone" /><span>{s.contact_phone}</span></a>}
+      </div>
+    </header>
+  </>
+);
+
+const Footer = ({ s, pages = [] }: FooterProps) => {
+  const wa = waHref(s);
+  return (
+    <footer class="gd-foot">
+      <div class="gd-wrap">
+        <b>{s.site_name || "রজনী ফ্যাশন"}</b>
+        <div class="gd-foot-c">
+          {tel(s) && <a href={`tel:${tel(s)}`}>{s.contact_phone}</a>}
+          {wa && <a href={wa} target="_blank" rel="noopener">WhatsApp</a>}
+          {s.facebook_page && <a href={s.facebook_page} target="_blank" rel="noopener">ফেসবুক পেজ</a>}
+        </div>
+        <nav aria-label="ফুটার লিংক">
+          <a href="/track">অর্ডার ট্র্যাক করুন</a>
+          {pages.map((x) => <a href={x.href ?? `/page/${x.slug}`}>{x.title}</a>)}
+        </nav>
+        <small>© {bn(new Date().getFullYear())} {s.site_name || "রজনী ফ্যাশন"}</small>
+        <MadeBy />
+      </div>
+    </footer>
+  );
+};
+
+/* ---------- ব্রাউজারের কোড: ছবি বদল, সাইজ-রং বাছাই, নিচের বাটন ---------- */
+const JS = `(function(){
+var main=document.querySelector("[data-gd-main]");
+document.querySelectorAll("[data-gd-thumb]").forEach(function(b,i,all){b.addEventListener("click",function(){main.src=b.dataset.gdThumb;all.forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false")})})});
+var bar=document.querySelector(".gd-sticky"),seen=[];
+if(bar&&window.IntersectionObserver){var io=new IntersectionObserver(function(es){es.forEach(function(e){seen=seen.filter(function(x){return x!==e.target});if(e.isIntersecting)seen.push(e.target)});bar.classList.toggle("off",seen.length>0)},{rootMargin:"0px 0px -40px 0px"});
+document.querySelectorAll("#order,.gd-hero .gd-btn").forEach(function(x){io.observe(x)})}
+var f=document.getElementById("order-form"),w=document.querySelector("[data-gd-pick]");if(!f||!w)return;
+var box=f.querySelector("[data-vt]");if(!box)return;box.classList.add("gd-hide");w.hidden=false;
+var two=w.dataset.two==="1",sel={size:"",set:""},msg=w.querySelector("[data-gd-msg]");
+var radios=[].slice.call(f.querySelectorAll("input[name=variant_id]"));
+function find(a,b){var l=two?a+" / "+b:a;return radios.filter(function(r){return r.dataset.label===l})[0]}
+function draw(){
+w.querySelectorAll("[data-k]").forEach(function(b){var on=sel[b.dataset.k]===b.dataset.v;b.setAttribute("aria-pressed",on?"true":"false");
+var r=two?(b.dataset.k==="size"?(sel.set&&find(b.dataset.v,sel.set)):(sel.size&&find(sel.size,b.dataset.v))):find(b.dataset.v);
+b.classList.toggle("no",!!(two?(b.dataset.k==="size"?sel.set:sel.size):1)&&(!r||r.disabled))});
+radios.forEach(function(r){r.checked=false});msg.textContent="";msg.className="gd-msg";
+if(!sel.size||(two&&!sel.set))return;
+var hit=find(sel.size,sel.set);
+if(hit&&!hit.disabled){hit.checked=true;hit.dispatchEvent(new Event("change",{bubbles:true}))}
+else{msg.textContent=two?"এই সাইজে এই রং এখন নেই। অন্যটা বাছুন।":"এই সাইজ এখন নেই। অন্যটা বাছুন।";msg.className="gd-msg bad"}}
+w.addEventListener("click",function(e){var b=e.target.closest("[data-k]");if(!b)return;sel[b.dataset.k]=b.dataset.v;draw()});
+var c=radios.filter(function(r){return r.checked})[0];if(c){var p=c.dataset.label.split(" / ");sel.size=p[0];sel.set=p[1]||""}draw();
+f.addEventListener("submit",function(e){if(radios.some(function(r){return r.checked}))return;e.preventDefault();e.stopImmediatePropagation();
+if(!msg.textContent){msg.textContent=!sel.size?"আগে আপনার সাইজটা বাছুন।":"রঙের সেটটা বাছুন।";msg.className="gd-msg bad"}w.scrollIntoView({behavior:"smooth",block:"center"})},true);
+})();`;
+
+/* ---------- পণ্যের পেজ (হোম) ---------- */
+const Landing = (props: LandingProps) => {
+  const { p, variants = [], settings: s, form, closed, cfg, reviews } = props;
+  // গুড্ডি ছাড়া অন্য পণ্য: মূল ল্যান্ডিং, যাতে গুড্ডির লেখা সেখানে না যায়
+  if (!p.slug.includes("guddi")) return <LandingPage {...props} />;
+  const gallery = parseGallery(p.gallery_json).filter((k) => k !== p.image);
+  const shots = [p.image, ...gallery].slice(0, 5);
+  const off = discountPercent(p.price, p.compare_price);
+  const n = pieces(p.name);
+  const opt = split(variants.map((v) => v.label));
+  const fd = p.free_delivery === 1;
+  const charge = (a: "inside" | "outside") => (fd ? "ফ্রি" : taka(deliveryCharge(s, a, undefined, fd)));
+  const soldOut = (x: string) => !variants.some((v) => v.active && v.label.split(" / ").some((y) => y.trim() === x));
+  const Price = () => (
+    <div class="gd-price">
+      <b>{taka(p.price)}</b>
+      {off > 0 && <del>{taka(p.compare_price!)}</del>}
+      {n > 1 && <span>{bn(n)} পিস একসাথে</span>}
+    </div>
+  );
+  return (
+    <div class="gd">
+      <section class="gd-hero">
+        <div class="gd-wrap">
+          <div class="gd-shots">
+            <img class="gd-main" data-gd-main src={pic(shots[0])} alt={p.name} width="800" height="800" fetchpriority="high" />
+            {shots.length > 1 && (
+              <div class="gd-thumbs">{shots.map((k, i) => <button type="button" data-gd-thumb={pic(k)} aria-pressed={i ? "false" : "true"} aria-label={`ছবি ${bn(i + 1)}`}><img src={pic(k)} alt="" width="120" height="120" loading="lazy" /></button>)}</div>
+            )}
+          </div>
+          <div class="gd-intro">
+            <p class="gd-kicker">{T.kicker}</p>
+            <h1>{p.headline || p.name}</h1>
+            {p.short_desc && <p class="gd-lead">{p.short_desc}</p>}
+            <Price />
+            {opt && opt.sizes.length > 1 && <p class="gd-range">সাইজ {opt.sizes.map((x) => bn(x)).join(", ")}</p>}
+            <a href="#order" class="gd-btn">অর্ডার করুন</a>
+            <ul class="gd-points">{T.points.map((x) => <li><Ico n="check" />{x}</li>)}</ul>
+          </div>
+        </div>
+      </section>
+
+      {opt && opt.sets.length > 0 && (
+        <section class="gd-sec">
+          <div class="gd-wrap">
+            <h2>{opt.sets.length > 1 ? "কোন রঙের সেটটা নেবেন?" : "এই রংগুলো পাবেন"}</h2>
+            <div class="gd-sets">{opt.sets.map((x) => <div><span class="gd-big"><Dots of={x} /></span><b>{x}</b></div>)}</div>
+          </div>
+        </section>
+      )}
+
+      <section class="gd-sec gd-tint">
+        <div class="gd-wrap">
+          <h2>{T.whyTitle}</h2>
+          <p class="gd-sub">{T.whySub}</p>
+          <div class="gd-why">{T.why.map(([i, t, d]) => <div><Ico n={i} /><h3>{t}</h3><p>{d}</p></div>)}</div>
+        </div>
+      </section>
+
+      {(gallery.length > 1 || p.details_html) && (
+        <section class="gd-sec">
+          <div class="gd-wrap">
+            <h2>{T.closeTitle}</h2>
+            {gallery.length > 1 && <div class="gd-close">{gallery.slice(0, 6).map((k) => <img src={pic(k)} alt={p.name} width="500" height="500" loading="lazy" />)}</div>}
+            {p.details_html && <div class="gd-details" dangerouslySetInnerHTML={{ __html: sanitizeHtml(p.details_html) }} />}
+          </div>
+        </section>
+      )}
+
+      <section class="gd-sec gd-tint">
+        <div class="gd-wrap gd-narrow">
+          <h2>{T.sizeTitle}</h2>
+          <dl class="gd-size">{T.size.map(([a, b]) => <div><dt>{a}</dt><dd>{b}</dd></div>)}</dl>
+        </div>
+      </section>
+
+      <section id="order" class="gd-order">
+        <div class="gd-wrap gd-narrow">
+          <h2>{T.orderTitle}</h2>
+          <p class="gd-sub">{T.orderSub}</p>
+          <div class="gd-form">
+            <div class="gd-item"><img src={pic(p.image)} alt="" width="72" height="72" loading="lazy" /><div><b>{p.name}</b><Price /></div></div>
+            {closed ? <div class="alert alert-error">{closed}</div> : (
+              <>
+                {opt && (
+                  <div class="gd-pick" data-gd-pick data-two={opt.sets.length ? "1" : "0"} hidden>
+                    <b class="gd-label">আপনার সাইজ</b>
+                    <div class="gd-sizes">{opt.sizes.map((x) => <button type="button" data-k="size" data-v={x} aria-pressed="false" class={soldOut(x) ? "no" : ""}>{bn(x)}</button>)}</div>
+                    {opt.sets.length > 0 && (
+                      <>
+                        <b class="gd-label">রঙের সেট</b>
+                        <div class="gd-opts">{opt.sets.map((x) => <button type="button" data-k="set" data-v={x} aria-pressed="false"><span><Dots of={x} /></span>{x}</button>)}</div>
+                      </>
+                    )}
+                    <p class="gd-msg" data-gd-msg aria-live="polite"></p>
+                  </div>
+                )}
+                <OrderForm settings={s} subtotal={p.price} basePrice={p.price} productId={p.id} source="landing" form={form} variants={variants} variantStyle="pills" freeDelivery={fd} />
+              </>
+            )}
+          </div>
+        </div>
+      </section>
+
+      <section class="gd-sec">
+        <div class="gd-wrap gd-narrow">
+          <h2>{T.stepsTitle}</h2>
+          <ol class="gd-steps">{T.steps.map(([a, b], i) => <li><i>{bn(i + 1)}</i><div><b>{a}</b><span>{b}</span></div></li>)}</ol>
+          <div class="gd-ship">
+            <div><span>ঢাকার ভিতরে</span><b>{charge("inside")}</b>{s.delivery_time_inside && <small>{s.delivery_time_inside}</small>}</div>
+            <div><span>ঢাকার বাইরে</span><b>{charge("outside")}</b>{s.delivery_time_outside && <small>{s.delivery_time_outside}</small>}</div>
+          </div>
+        </div>
+      </section>
+
+      {reviews ? <section class="gd-sec"><div class="gd-wrap gd-narrow">{reviews}</div></section> : null}
+
+      <section class="gd-sec gd-tint">
+        <div class="gd-wrap gd-narrow">
+          <h2>{T.faqTitle}</h2>
+          {T.faqs.map(([q, a]) => <details class="gd-faq"><summary>{q}</summary><p>{a}</p></details>)}
+        </div>
+      </section>
+
+      {!closed && <a href="#order" class="gd-sticky"><span>{taka(p.price)}</span>অর্ডার করুন</a>}
+      <script dangerouslySetInnerHTML={{ __html: JS }} />
+    </div>
+  );
+};
+
+/* ---------- ধন্যবাদ পেজ ---------- */
+const Thanks = ({ order: o, items, settings: s, images = {} }: ThanksProps) => {
+  const advance = o.pay_trx ? o.advance_amount ?? 0 : 0;
+  const wa = waHref(s);
+  return (
+    <div class="gd gd-ty">
+      <div class="gd-wrap gd-narrow">
+        <span class="gd-ok"><Ico n="check" /></span>
+        <h1>ধন্যবাদ, অর্ডার পেয়েছি</h1>
+        <p class="gd-sub">অর্ডার নম্বর <b>{o.order_no}</b></p>
+        <div class="gd-next">
+          <h2>আমরা আপনাকে কল করব</h2>
+          <p>{T.callHours} মধ্যে <b>{o.phone}</b> নম্বরে কল করে সাইজ আর ঠিকানা মিলিয়ে নেব, তারপর পাঠাব।</p>
+          {s.thanks_message && <p>{fillThanks(s.thanks_message, o, s)}</p>}
+          <div class="gd-next-b">
+            {tel(s) && <a href={`tel:${tel(s)}`} class="gd-btn">এখনই কল করুন</a>}
+            {wa && <a href={wa} target="_blank" rel="noopener" class="gd-btn gd-ghost">WhatsApp</a>}
+          </div>
+        </div>
+        <div class="gd-form">
+          {items.map((i) => (
+            <div class="gd-item"><img src={pic(i.product_id ? images[i.product_id] : null)} alt="" width="72" height="72" /><div><b>{i.product_name}</b><small>{i.variant_label}{(i.qty || 1) > 1 ? ` × ${bn(i.qty)}` : ""}</small></div><strong>{taka(i.price * (i.qty || 1))}</strong></div>
+          ))}
+          <dl class="gd-sum">
+            <div><dt>ডেলিভারি ({AREA_LABEL[o.area]})</dt><dd>{taka(o.delivery_charge)}</dd></div>
+            {o.discount > 0 && <div><dt>ছাড়</dt><dd>-{taka(o.discount)}</dd></div>}
+            {advance > 0 && <div><dt>অগ্রিম পাঠিয়েছেন</dt><dd>-{taka(advance)}</dd></div>}
+            <div class="gd-total"><dt>হাতে পেয়ে দেবেন</dt><dd>{taka(Math.max(0, o.total - advance))}</dd></div>
+          </dl>
+          <p class="gd-addr">{o.name}<br />{o.address}</p>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const views: CustomThemeViews = { Header, Footer, Landing, Thanks };
+export default views;

@@ -8,8 +8,9 @@ import namuna from "./namuna/theme";
 import semiz from "./semiz/theme";
 import femitex from "./femitex/theme";
 import dreamdolna from "./dreamdolna/theme";
+import guddi from "./guddi/theme";
 
-const VIEWS: Record<string, CustomThemeViews> = { namuna, semiz, femitex, dreamdolna };
+const VIEWS: Record<string, CustomThemeViews> = { namuna, semiz, femitex, dreamdolna, guddi };
 
 export type CustomTheme = CustomThemeMeta & CustomThemeViews;
 

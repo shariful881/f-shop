@@ -161,8 +161,9 @@ function productData(c: Ctx, products: Product[]): CustomData {
 shop.get("/", async (c) => {
   const s = c.var.settings;
   // এক পণ্যের কাস্টম সাইট: হোম পেজেই সেই পণ্যের ল্যান্ডিং + অর্ডার ফর্ম
-  if (customMetaOf(s)?.single) {
-    const one = await c.env.DB.prepare("SELECT * FROM products WHERE is_active = 1 ORDER BY sort_order, id LIMIT 1").first<Product>();
+  const ctm = customMetaOf(s);
+  if (ctm?.single) {
+    const one = await c.env.DB.prepare("SELECT * FROM products WHERE is_active = 1 AND instr(slug, ?) > 0 ORDER BY sort_order, id LIMIT 1").bind(ctm.featured ?? "").first<Product>();
     if (one) return renderLanding(c, one, undefined, 200, true);
   }
   const sections = await homeSections(c.env.DB);
