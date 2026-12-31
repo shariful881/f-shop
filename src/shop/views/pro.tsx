@@ -141,7 +141,7 @@ export const StoreHeader = ({ s, cfg, cartCount, nav, q, pages = [], drawer }: {
           {search && <div class="px-only-desktop px-search-wrap"><SearchBox q={q} /></div>}
           {on(cfg, "header_call") && s.contact_phone && <a href={phoneHref(s)} class="px-call px-only-desktop"><Icon name="phone" size={18} /> {enNum(s.contact_phone)}</a>}
           <a href="/cart" class="cart-link" aria-label="কার্ট">
-            <Icon name={cartIco(cfg)} size={20} /> কার্ট <span class="cart-count" data-cart-count>{bn(cartCount)}</span>
+            <Icon name={cartIco(cfg)} size={20} /> কার্ট <span class="cart-count" data-cart-count data-n={String(cartCount)}>{bn(cartCount)}</span>
           </a>
         </div>
         {search && <div class="wrap px-only-mobile px-search-mobile"><SearchBox q={q} /></div>}

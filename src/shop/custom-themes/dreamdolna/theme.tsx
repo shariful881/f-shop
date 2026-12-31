@@ -71,16 +71,16 @@ const Menu = ({ s, nav, pages = [], cartCount }: HeaderProps) => {
     </>
   );
 };
-/** মোবাইলে নিচের স্থির মেনু, অ্যাপের মতো। অর্ডার ফর্মের পাতায় CSS লুকায় */
+/** মোবাইলে নিচের স্থির মেনু: মাঝে উঁচু কমলা বোতামে "সব দোলনা" (মোঃ নকশা ১ বেছেছেন)। অর্ডার ফর্মের পাতায় CSS লুকায় */
 const Tabs = ({ s }: { s: Settings }) => {
   const wa = waHref(s), phone = tel(s.contact_phone);
   return (
     <nav class="dd-tabs" aria-label="নিচের মেনু">
       <a href="/" class="t-home">{svg('<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>')}হোম</a>
-      <a href="/products" class="t-list">{svg('<path d="M12 3v3M12 6L6 13M12 6l6 7M5 13h14a7 7 0 0 1-14 0zM9 20v1.500M15 20v1.500"/>')}সব দোলনা</a>
       <a href="/track">{svg('<path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8"/>')}আমার অর্ডার</a>
-      {wa && <a href={wa} target="_blank" rel="noopener">{svg(CHAT)}WhatsApp</a>}
-      {phone && <a href={`tel:${phone}`}>{svg('<path d="M6 4h3.500l1.500 4.500-2 1.500a11 11 0 0 0 5 5l1.500-2 4.500 1.500V18a2 2 0 0 1-2 2A14 14 0 0 1 4 6a2 2 0 0 1 2-2z"/>')}কল করুন</a>}
+      <a href="/products" class="t-list"><i>{svg('<path d="M12 3v3M12 6L6 13M12 6l6 7M5 13h14a7 7 0 0 1-14 0zM9 20v1.500M15 20v1.500"/>')}</i>সব দোলনা</a>
+      {wa && <a href={wa} target="_blank" rel="noopener" class="t-wa">{svg(CHAT)}WhatsApp</a>}
+      {phone && <a href={`tel:${phone}`}>{svg('<path d="M6 4h3.500l1.500 4.500-2 1.500a11 11 0 0 0 5 5l1.500-2 4.500 1.500V18a2 2 0 0 1-2 2A14 14 0 0 1 4 6a2 2 0 0 1 2-2z"/>')}কল</a>}
     </nav>
   );
 };
@@ -91,7 +91,7 @@ const Header = (p: HeaderProps) => (
   </>
 );
 const svg = (d: string) => <svg viewBox="0 0 24 24" aria-hidden="true">{raw(d)}</svg>;
-const CHAT = '<path d="M4 20l1.300-4A8 8 0 1 1 8.500 19zM9 11h6M9 14h4"/>';
+const CHAT = '<path d="M3.500 20.500l1.400-4.600A8.500 8.500 0 1 1 8.200 19.200z"/><path d="M9 8.300c-.8 1.700.2 3.600 1.500 4.900s3.200 2.200 4.800 1.400l.2-1.500-1.900-.9-1 .9c-.9-.4-1.700-1.200-2.100-2.100l.9-1-.9-1.900z"/>';
 const BACK = '<path d="M14.500 5l-7 7 7 7"/>';
 
 /* ---------- হোম ---------- */
@@ -170,7 +170,7 @@ const MobileBar = ({ title, cartCount }: { title: string; cartCount: number }) =
   <div class="dd-bar">
     <a href="/" aria-label="হোমে ফিরুন" data-dd-back>{svg(BACK)}</a>
     <b>{title}</b>
-    <a href="/cart" aria-label="কার্ট"><Icon name="shopping-cart" />{cartCount > 0 && <em data-cart-count>{bn(cartCount)}</em>}</a>
+    <a href="/cart" aria-label="কার্ট"><Icon name="shopping-cart" /><em data-cart-count data-n={String(cartCount)}>{bn(cartCount)}</em></a>
   </div>
 );
 const Listing = ({ title, products, nav, activeId, cartCount, pageNo, pages, image, description }: ListingProps) => {

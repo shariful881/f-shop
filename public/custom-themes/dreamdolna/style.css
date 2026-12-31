@@ -318,44 +318,53 @@ body.ct-dreamdolna:has(.dd-home, .dd-list) { background: var(--dd-ground) !impor
   .dd .wrap { padding-left: 12px; padding-right: 12px; }
   /* উপরের বার: লোগো বাঁয়ে, মেনু আর কার্ট ডানে; কালো সারি আর খোঁজার ঘর মেনুতে আছে */
   .ct-dreamdolna .px-topbar, .ct-dreamdolna .site-header .px-search-mobile { display: none; }
-  .ct-dreamdolna .site-header .header-inner { display: flex; height: 60px; min-height: 60px; padding: 0 6px 0 14px; }
-  .ct-dreamdolna .site-header .logo { margin-right: auto; order: -1; }
-  .ct-dreamdolna .site-header .logo-img { height: 48px; }
-  .ct-dreamdolna .site-header .cart-link { position: relative; width: 46px; height: 46px; padding: 0; display: grid; place-items: center; font-size: 0; border: 0; background: none; }
+  .ct-dreamdolna .site-header .header-inner { grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; height: 64px; min-height: 64px; padding: 0 12px; border-radius: 0 0 20px 20px; }
+  .ct-dreamdolna .site-header .px-icon-btn { width: 44px; height: 44px; margin: 0; padding: 0; display: grid; place-items: center; border-radius: 14px; background: #fff; color: var(--dd-act); }
+  .ct-dreamdolna .site-header .px-icon-btn svg { width: 26px; height: 26px; stroke-width: 2.4; }
+  .ct-dreamdolna .site-header .logo { justify-self: center; }
+  .ct-dreamdolna .site-header .logo-img { height: 50px; }
+  .ct-dreamdolna .site-header .cart-link { position: relative; width: 44px; height: 44px; padding: 0; display: grid; place-items: center; font-size: 0; border: 0; border-radius: 14px; background: #fff; color: var(--dd-act); }
   .ct-dreamdolna .site-header .cart-link svg { width: 26px; height: 26px; }
-  .ct-dreamdolna .site-header .cart-count { position: absolute; right: 1px; top: 1px; font-size: .78rem; }
+  .ct-dreamdolna .site-header .cart-count, .dd-bar em { position: absolute; right: -5px; top: -5px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 99px; background: var(--dd-ink); color: #fff; font-style: normal; font-size: .8rem; font-weight: 700; line-height: 20px; text-align: center; }
+  .ct-dreamdolna .cart-count[data-n="0"], .dd-bar em[data-n="0"] { display: none; }
   .ct-dreamdolna .px-floats, .ct-dreamdolna .px-top { display: none; }
   .ct-dreamdolna .px-search-page.dup { display: flex; margin: 4px 0 14px; } /* হেডারের খোঁজার ঘর নেই, তাই খোঁজার পাতায় এটাই */
   /* নিচের মেনু */
-  .dd-tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); height: calc(66px + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); background: #fff; border-top: 1px solid #e5e0dc; }
-  .dd-tabs a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--dd-ink); text-decoration: none; font-size: .8rem; font-weight: 600; line-height: 1.2; white-space: nowrap; }
-  .dd-tabs svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  body:has(.dd-home) .dd-tabs .t-home, body:has(.dd-list) .dd-tabs .t-list { color: var(--dd-act); }
-  body.ct-dreamdolna { padding-bottom: calc(66px + env(safe-area-inset-bottom)); }
+  .dd-tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: grid; grid-template-columns: 1fr 1.15fr 1.15fr 1.1fr 1fr; height: calc(70px + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); background: #fff; border-radius: 24px 24px 0 0; box-shadow: 0 -4px 20px rgba(27, 34, 48, .16); }
+  .dd-tabs a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--dd-ink); text-decoration: none; font-size: clamp(.74rem, 3.6vw, .88rem); font-weight: 600; line-height: 1.2; white-space: nowrap; }
+  .dd-tabs svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .dd-tabs .t-wa svg { color: #128c4a; }
+  .dd-tabs .t-list { position: relative; justify-content: flex-end; padding-bottom: 11px; color: var(--dd-act); font-weight: 700; }
+  .dd-tabs .t-list i { position: absolute; left: 50%; top: -24px; width: 62px; height: 62px; margin-left: -31px; display: grid; place-items: center; border: 5px solid #fff; border-radius: 50%; background: var(--brand); color: #fff; box-shadow: 0 5px 14px rgba(255, 87, 51, .42); }
+  .dd-tabs .t-list svg { width: 32px; height: 32px; }
+  body:has(.dd-home) .dd-tabs .t-home { color: var(--dd-act); }
+  body:has(.dd-home) .dd-tabs .t-home svg { fill: #ffd9cd; }
+  body:has(.dd-list) .dd-tabs .t-list i { background: var(--dd-act); }
+  body.ct-dreamdolna { padding-bottom: calc(70px + env(safe-area-inset-bottom)); }
   body.ct-dreamdolna:has([data-order-form], .dd-p) .dd-tabs { display: none; }
   body.ct-dreamdolna:has([data-order-form]):not(:has(.dd-p)) { padding-bottom: 0; }
   body.ct-dreamdolna:has(.dd-p) { padding-bottom: calc(75px + env(safe-area-inset-bottom)); }
   .ct-dreamdolna .toast { bottom: 88px; }
 
-  .dd-top { padding: 11px 0 12px; border-radius: 0 0 22px 22px; text-align: left; }
+  .dd-top { margin-top: -20px; padding: 30px 0 12px; border-radius: 0 0 22px 22px; text-align: left; }
   .dd-top ul { margin-top: 8px; gap: 8px; text-align: center; }
   .dd-top li { padding: 6px 4px; }
   .dd-cards { grid-template-columns: 1fr; gap: 14px; padding-top: 10px; }
   /* পর্দার উচ্চতা ধরে: পুরো দোলনা, দাম আর অর্ডার বাটন একসাথে */
-  .dd-cards .dd-pic img { aspect-ratio: auto; height: clamp(330px, calc(100svh - 434px), 480px); }
+  .dd-cards .dd-pic img { aspect-ratio: auto; height: clamp(330px, calc(100svh - 464px), 480px); }
   .dd-duo { grid-template-columns: 1fr; gap: 14px; margin-top: 14px; margin-bottom: 0; }
   .dd-about { padding: 20px 16px; }
   .dd-how { padding: 18px 14px; }
 
   /* তালিকা আর পণ্যের পেজে সাইটের হেডারের জায়গায় নিজের বার */
   body:has(.dd-list) .site-header, body:has(.dd-p) .site-header { display: none; }
-  .dd-bar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; height: 60px; padding: 0 6px 0 2px; background: var(--brand); color: #fff; }
-  .dd-bar a { position: relative; width: 48px; height: 48px; display: grid; place-items: center; color: #fff; }
+  .dd-bar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 12px; height: 64px; padding: 0 12px; border-radius: 0 0 20px 20px; background: var(--brand); color: #fff; }
+  .dd-bar a { position: relative; flex: none; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 14px; background: #fff; color: var(--dd-act); }
   .dd-bar svg { width: 26px; height: 26px; }
   .dd-bar b { flex: 1; min-width: 0; font-size: 1.36rem; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .dd-bar em { position: absolute; right: 2px; top: 2px; min-width: 20px; padding: 0 5px; border-radius: 99px; background: var(--dd-ink); font-style: normal; font-size: .78rem; font-weight: 700; text-align: center; }
+
   .dd-list-h { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .dd-chips { background: #fff; padding: 10px 12px; }
+  .dd-chips { margin-top: -20px; background: #fff; padding: 30px 12px 10px; }
   .dd-chips a { flex: 1; background: #f1efed; }
   .dd-items { grid-template-columns: 1fr; gap: 14px; }
 
@@ -407,7 +416,7 @@ body.ct-dreamdolna:has(.dd-home, .dd-list) { background: var(--dd-ground) !impor
 }
 /* JS আসার আগেই ফর্ম লুকানো, যাতে পেজের নিচে একবার দেখা দিয়ে না যায় */
 @media (max-width: 767px) and (scripting: enabled) { html:not(.sheet-open) .dd-order { display: none; } }
-@media (max-width: 359px) { .dd-btns { grid-template-columns: 1fr 1.35fr; } .dd-cost b { font-size: 1.3rem; } .dd-tabs a { font-size: .72rem; } .dd-pills i { font-size: .82rem; } }
+@media (max-width: 359px) { .dd-btns { grid-template-columns: 1fr 1.35fr; } .dd-cost b { font-size: 1.3rem; } .dd-pills i { font-size: .82rem; } }
 @keyframes dd-up { from { transform: translateY(100%); } to { transform: none; } }
 @keyframes dd-nudge { 0%, 55%, 75%, 100% { transform: none; } 65%, 85% { transform: translateX(6px); } }
 @keyframes dd-ring { 0%, 50% { box-shadow: 0 3px 12px rgba(27, 34, 48, .3), 0 0 0 0 rgba(255, 87, 51, .55); } 90%, 100% { box-shadow: 0 3px 12px rgba(27, 34, 48, .3), 0 0 0 15px rgba(255, 87, 51, 0); } }

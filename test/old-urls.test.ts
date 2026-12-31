@@ -262,7 +262,7 @@ describe("পুরনো সাইটের লিংক (StoreX → SellxBD)",
     expect(home).toContain('data-dd-link="#order"');
     expect(home).not.toContain('data-dd-link="true"');
     expect(home).toContain("/demo-img/dd-full-26-red.jpg"); // পোস্টারের বদলে পুরো দোলনার ছবি
-    expect(home).toMatch(/dd-tabs[^]*href="\/products"[^]*href="\/order-tracking"/);
+    expect(home).toMatch(/dd-tabs[^]*href="\/order-tracking"[^]*href="\/products"/);
     const all = await (await b.get("/products")).text();
     expect(all.match(/class="wrap dd-group"/g)).toHaveLength(2);
     expect(all.match(/<article class="dd-card">/g)).toHaveLength(9);
