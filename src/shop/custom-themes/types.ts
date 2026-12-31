@@ -67,7 +67,9 @@ export type HomeProps = { s: Settings; cfg: Cfg; sections: HomeSection[]; picked
 export type LandingProps = { p: Product; variants?: Variant[]; settings: Settings; form?: FormState; closed?: string; cfg?: Cfg; reviews?: unknown; siblings?: Product[] };
 export type CardProps = { p: Product; cfg?: Cfg };
 /** ধন্যবাদ পেজ (/thanks) — images: পণ্যের id → ছবির চাবি (না থাকলে null) */
-export type ThanksProps = { order: Order; items: OrderItem[]; settings: Settings; images?: Record<number, string | null> };
+export type ThanksProps = { order: Order; items: OrderItem[]; settings: Settings; images?: Record<number, string | null>; /** চালু পণ্যগুলো ("urls" ধরনের দোকানে) */ others?: Product[] };
+/** ক্যাটাগরি আর সব পণ্যের তালিকা (খোঁজার ফল মূল থিমের) — activeId না থাকলে সব পণ্য */
+export type ListingProps = { title: string; products: Product[]; nav: NavCat[]; activeId?: number; cartCount: number; pageNo: number; pages: number; image?: string | null; description?: string };
 
 /** ভিউ — যেটা দেওয়া নেই সেটা মূল থিমের */
 export type CustomThemeViews = {
@@ -76,5 +78,6 @@ export type CustomThemeViews = {
   Home?: FC<HomeProps>;
   Card?: FC<CardProps>;
   Landing?: FC<LandingProps>;
+  Listing?: FC<ListingProps>;
   Thanks?: FC<ThanksProps>;
 };

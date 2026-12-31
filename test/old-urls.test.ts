@@ -8,6 +8,7 @@ import migration0046 from "../migrations/shop/0046_dreamdolna_logo2.sql";
 import migration0047 from "../migrations/shop/0047_dreamdolna_included.sql";
 import migration0050 from "../migrations/shop/0050_dreamdolna_facts.sql";
 import migration0048 from "../migrations/shop/0048_dreamdolna_26_photos.sql";
+import migration0053 from "../migrations/shop/0053_dreamdolna_app_design.sql";
 import { oldPath, rewriteLinks } from "../src/shop/lib/old-urls";
 
 /** dreamdolna.com-এর আগের sitemap-এর সব লিংক — একটাও ভাঙা চলবে না */
@@ -200,20 +201,21 @@ describe("পুরনো সাইটের লিংক (StoreX → SellxBD)",
     expect(html).toContain('href="/demo-img/dreamdolna-icon.png"');
   });
 
-  it("সাথে কী কী থাকে: ১৮ আর ২৬ ইঞ্চির তথ্য; রং বাছাই নেই; মেনু থিমের নিজের", async () => {
+  it("সাথে কী কী থাকে: ১৮ আর ২৬ ইঞ্চির তথ্য; মেনু থিমের নিজের", async () => {
     await DB.prepare("UPDATE products SET features = 'ম্যাটেরিয়াল: ১০০% কটন সুতা', details_html = '<ul><li>আরামদায়ক গদি</li><li>উন্নতমানের রশি</li></ul>' WHERE category_id = ?").bind(cat[1]).run();
     await DB.prepare("UPDATE products SET features = 'ম্যাটেরিয়াল: ১০০% কটন সুতা', details_html = '<ul><li>দোলনা ঝুলানোর জন্য এস হুক আর শিকল</li></ul>' WHERE category_id = ?").bind(cat[2]).run();
-    for (let i = 0; i < 2; i++) for (const q of `${migration0047}\n${migration0050}`.replace(/^--.*$/gm, "").split(";").map((x) => x.trim()).filter(Boolean)) await DB.prepare(q).run();
+    for (let i = 0; i < 2; i++) for (const q of `${migration0047}\n${migration0050}\n${migration0053}`.replace(/^--.*$/gm, "").split(";").map((x) => x.trim()).filter(Boolean)) await DB.prepare(q).run();
     clearShopCache();
     const b = new Browser();
     const small = await (await b.get("/products/Read-18-Inch-Bany-Dolna")).text();
     expect(small.match(/১৬ মিলি রডের ২টা রাউন্ড ফ্রেম/g)).toHaveLength(1); // দুবার চালালেও একবার
     expect(small).toContain("ব্লু কালারের ১টি বসার গদি");
     expect(small).toContain("প্রায় ৬ ফিট চায়না রশি");
+    expect(small.match(/<dt>উচ্চতা<\/dt>/g)).toHaveLength(1);
+    expect(small).not.toContain('name="note"');
     expect(small).toMatch(/demo-img\/dd-frame-18-\w+\.jpg[^]*demo-img\/dd-godi-18-\w+\.jpg/);
-    expect(small).not.toMatch(/লাল কালারের|ফ্রি:|ফ্রেম: /);
+    expect(small).not.toMatch(/লাল কালারের ২টি|ফ্রি:|ফ্রেম: /);
     expect(small).not.toMatch(/পণ্যের বিস্তারিত|ডেলিভারি আর পেমেন্ট/);
-    expect(small).not.toContain("dd-colors");
     expect(small).toContain("dd-menu");
     expect(small.match(/class="px-drawer[ "]/g)).toHaveLength(1);
     const big = await (await b.get("/products/read-dolna26")).text();
@@ -226,22 +228,52 @@ describe("পুরনো সাইটের লিংক (StoreX → SellxBD)",
     expect(big).not.toMatch(/৬ ফিট|ব্লু কালারের/);
   });
 
-  it("অন্য কালারের দোলনা: ১৮-এ বাকি ৪টা, ২৬-এ বাকি ৩টা আর একই রঙের ১৮ ইঞ্চি", async () => {
+  it("অন্য কালারের দোলনা: বাকি কালারগুলো, নিচে একই রঙের অন্য মাপ", async () => {
     await DB.prepare("UPDATE products SET name = 'হলুদ কালার 18 ইঞ্চি দোলনা' WHERE sku = 'dolna129'").run();
     await DB.prepare("UPDATE products SET name = 'হলুদ কালার ২৬ ইঞ্চি দোলনা', price = 2899 WHERE sku = 'dolna123'").run();
     clearShopCache();
     const part = async (u: string) => (await (await new Browser().get(u)).text()).match(/<section class="dd-others">[^]*?<\/section>/)![0];
     const links = (h: string) => [...h.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
     const small = await part("/products/Marun-18-inch-Baby-Dolna");
-    expect(links(small)).toEqual(["/products/blu-18-inch", "/products/Holud-18-Inch-Baby-Dolna", "/products/Read-18-Inch-Bany-Dolna", "/products/Golapi-18-Inch-baby-Dolna"]);
+    expect(links(small)).toEqual(["/products/blu-18-inch", "/products/Holud-18-Inch-Baby-Dolna", "/products/Read-18-Inch-Bany-Dolna", "/products/Golapi-18-Inch-baby-Dolna", "/products/blu-26-inch"]);
     expect(small).toContain("<b>হলুদ কালার</b>");
     const big = await part("/products/holud-26-inch");
     expect(links(big)).toEqual(["/products/blu-26-inch", "/products/golapi-26-inch", "/products/read-dolna26", "/products/Holud-18-Inch-Baby-Dolna"]);
-    expect(big).toContain("<i>১৮ ইঞ্চি</i>");
+    expect(big).toContain("ছোটদের জন্য লাগবে?");
+    expect(big).toContain("১৮ ইঞ্চি দোলনা, ৳১,৩৯৯");
     expect(big).not.toContain("একই দাম"); // দাম আলাদা হলে লেখে না
     await DB.prepare("UPDATE products SET stock_status = 'out' WHERE sku = 'dolna127'").run();
     clearShopCache();
     expect(await part("/products/Marun-18-inch-Baby-Dolna")).not.toContain("blu-18-inch");
+  });
+
+  it("নতুন ডিজাইন: হোমে সব পণ্যের লিংক, তালিকায় মাপ ধরে ভাগ, পণ্যে ফর্মের শিট, ভুল হলে শিট খোলা, ধন্যবাদে অন্য কালার", async () => {
+    await DB.prepare("UPDATE products SET name = 'লাল কালার ২৬ ইঞ্চি চেয়ার দোলনা', image = 'demo/dreamdolna-26c-red.jpg' WHERE sku = 'dolna128'").run();
+    clearShopCache();
+    const b = new Browser();
+    const home = await (await b.get("/")).text();
+    for (const [slug] of PRODUCTS) expect(home, slug).toContain(`href="/products/${slug}"`);
+    expect(home).toContain('data-dd-link="#order"');
+    expect(home).not.toContain('data-dd-link="true"');
+    expect(home).toContain("/demo-img/dd-full-26-red.jpg"); // পোস্টারের বদলে পুরো দোলনার ছবি
+    expect(home).toMatch(/dd-tabs[^]*href="\/products"[^]*href="\/order-tracking"/);
+    const all = await (await b.get("/products")).text();
+    expect(all.match(/class="wrap dd-group"/g)).toHaveLength(2);
+    expect(all.match(/<article class="dd-card">/g)).toHaveLength(9);
+    const one = await (await b.get("/categories/chair-dolna")).text();
+    expect(one.match(/<article class="dd-card">/g)).toHaveLength(4);
+    expect(one).toMatch(/href="\/categories\/chair-dolna" class="on"/);
+    const p = await (await b.get("/products/read-dolna26")).text();
+    expect(p).toContain('data-sheet=""');
+    expect(p).toContain(">১/২<"); // পুরো দোলনা + পোস্টার
+    const { id } = (await DB.prepare("SELECT id FROM products WHERE sku = 'dolna128'").first<{ id: number }>())!;
+    const send = (phone: string) => b.post("/order", { source: "landing", product_id: String(id), name: "রহিম", phone, address: "বাসা ১২, রোড ৩, ধানমন্ডি, ঢাকা", area: "outside" });
+    expect(await (await send("123")).text()).toContain('data-sheet="open"');
+    expect((await send("01712345678")).status).toBe(303);
+    const ty = await (await b.get("/thanks")).text();
+    expect(ty).toContain("dd-thanks");
+    expect(ty).toContain("/products/blu-26-inch");
+    expect(ty).not.toContain('href="/products/read-dolna26"');
   });
 
   it("২৬ ইঞ্চির নতুন ছবি প্রথমে, আগের ছবিগুলো পরে থাকে", async () => {

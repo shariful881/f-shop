@@ -319,14 +319,17 @@ async function renderCategory(c: Ctx, find: (x: Category) => boolean) {
   const subcats = all.filter((x) => x.parent_id === top.id && withProducts.has(x.id)).map((x) => ({ id: x.id, name: x.name, image: x.image }));
   const s = c.var.settings;
   const heading = cat.title || cat.name;
+  const Custom = customThemeOf(s)?.Listing;
   const desc = cat.description ? sanitizeHtml(cat.description) : "";
   return page(c,
     <Layout title={cat.meta_title || `${heading} — ${s.site_name || ""}`} settings={s} cartCount={readCart(c).length} head={pixel(c)} nav={c.var.navCats} pages={c.var.navPages}
       description={cat.meta_description || (cat.description ? desc.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 160) : "") || undefined}
       ogImage={cat.image ? new URL(imageUrl(cat.image), publicUrl(c)).toString() : undefined}>
-      <ListingPage title={heading} products={results} nav={c.var.navCats ?? []} activeId={top.id} cfg={themeConfig(s)} sort={sort} total={total} lp={lp}
-        parent={parent ? { id: parent.id, name: parent.name } : null} subcats={subcats} subActive={parent ? cat.id : undefined}
-        image={cat.image} description={desc} />
+      {Custom && !subcats.length
+        ? <Custom title={heading} products={results} nav={c.var.navCats ?? []} activeId={top.id} cartCount={readCart(c).length} pageNo={lp.pageNo} pages={Math.ceil(total / lp.per)} image={cat.image} description={desc} />
+        : <ListingPage title={heading} products={results} nav={c.var.navCats ?? []} activeId={top.id} cfg={themeConfig(s)} sort={sort} total={total} lp={lp}
+          parent={parent ? { id: parent.id, name: parent.name } : null} subcats={subcats} subActive={parent ? cat.id : undefined}
+          image={cat.image} description={desc} />}
     </Layout>,
   );
 }
@@ -358,9 +361,13 @@ shop.get("/products", async (c, next) => {
     c.env.DB.prepare(`${LISTING_SQL}${lp.where} ORDER BY ${ORDER_SQL[sort]} LIMIT ? OFFSET ?`).bind(lp.per, lp.offset),
     c.env.DB.prepare(`SELECT COUNT(*) n FROM products p WHERE p.is_active = 1${lp.where}`),
   ]);
+  const total = (cnt!.results[0] as { n: number }).n;
+  const Custom = customThemeOf(s)?.Listing;
   return page(c,
     <Layout title={`সব পণ্য — ${s.site_name || ""}`} settings={s} cartCount={readCart(c).length} head={pixel(c)} nav={c.var.navCats} pages={c.var.navPages}>
-      <ListingPage title="সব পণ্য" products={rows!.results as Product[]} nav={c.var.navCats ?? []} cfg={themeConfig(s)} sort={sort} total={(cnt!.results[0] as { n: number }).n} lp={lp} />
+      {Custom
+        ? <Custom title="সব দোলনা" products={rows!.results as Product[]} nav={c.var.navCats ?? []} cartCount={readCart(c).length} pageNo={lp.pageNo} pages={Math.ceil(total / lp.per)} />
+        : <ListingPage title="সব পণ্য" products={rows!.results as Product[]} nav={c.var.navCats ?? []} cfg={themeConfig(s)} sort={sort} total={total} lp={lp} />}
     </Layout>,
   );
 });
@@ -1121,6 +1128,7 @@ shop.get("/thanks", async (c) => {
   }]);
   const CustomThanks = customThemeOf(s)?.Thanks;
   let images: Record<number, string | null> | undefined;
+  const others = CustomThanks && oldUrls(s) ? (await c.env.DB.prepare("SELECT * FROM products WHERE is_active = 1 ORDER BY sort_order, id LIMIT 24").all<Product>()).results : undefined;
   if (CustomThanks) {
     const ids = [...new Set(data.items.map((i) => i.product_id).filter((x): x is number => !!x))].slice(0, 20);
     images = {};
@@ -1147,7 +1155,7 @@ shop.get("/thanks", async (c) => {
   }
   return page(c,
     <Layout title="ধন্যবাদ" settings={s} cartCount={readCart(c).length} head={<>{head}{aw}</>} nav={c.var.navCats} pages={c.var.navPages}>
-      {CustomThanks ? <CustomThanks order={data.order} items={data.items} settings={s} images={images} /> : <ThanksPage order={data.order} items={data.items} settings={s} />}
+      {CustomThanks ? <CustomThanks order={data.order} items={data.items} settings={s} images={images} others={others} /> : <ThanksPage order={data.order} items={data.items} settings={s} />}
     </Layout>,
   );
 });

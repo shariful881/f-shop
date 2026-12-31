@@ -1,25 +1,47 @@
 /**
- * Dream Dolna — হোম: ছোট হিরো + দুই ক্যাটাগরির কার্ড → ক্যাটাগরি ধরে পণ্য → দুই মাপের তুলনা → কেন আমরা → কল।
- * পণ্যের পেজ: ছবি, দাম, ছোট তথ্যের তালিকা (features), অন্য কালারের দোলনা, অর্ডার ফর্ম। বিবরণ আর ডেলিভারির আলাদা ঘর মোঃ বাদ দিয়েছেন (৩১ ডিসেম্বর ২০২৬)।
- * হেডার, ফুটার আর কার্ড মূল থিমের; চেহারা public/custom-themes/dreamdolna/style.css-এ।
- * লেখার তথ্যগুলো dreamdolna.com-এর আগের সাইট থেকে (ওজন, মাপ, সাথে কী থাকে)।
+ * Dream Dolna — ২০২৭-এর নতুন চেহারা (মোঃ নমুনা দেখে রাজি, ৩১ ডিসেম্বর ২০২৬): মোবাইলে অ্যাপের মতো।
+ * হোম: প্রতি ক্যাটাগরিতে একটা বড় কার্ড, কালার বোতামে ছবি আর লিংক বদলায় (public/js/app.js [data-dd-card])।
+ * তালিকা: /products আর /categories/slug, সব সময় ১ কলাম (মোবাইল)। পণ্যের পেজ: পুরো দোলনার ছবি, তথ্য, অন্য কালার;
+ * মোবাইলে অর্ডার ফর্ম নিচ থেকে ওঠে (#order, app.js [data-sheet]), কম্পিউটারে পেজেই থাকে।
+ * ছবিতে দোলনার মাথা কাটা চলবে না: ঘর লম্বা, আর তথ্য লেখা পোস্টারের বদলে fullImage()।
  */
 import { raw } from "hono/html";
-import { bn, discountPercent, imageUrl, logoOnDark, taka, youtubeId } from "../../lib/format";
+import { bn, discountPercent, enNum, imageUrl, logoOnDark, taka, youtubeId } from "../../lib/format";
 import { trackId } from "../../lib/old-urls";
 import { parseFeatures, parseGallery, type Product } from "../../lib/products";
-import { OrderForm, ProductCard } from "../../views/shop";
+import { deliveryCharge, deliveryPromise, oneArea, type Settings } from "../../lib/settings";
+import { fillThanks, OrderForm } from "../../views/shop";
 import { StoreHeader, waHref } from "../../views/pro";
 import { Icon } from "../../views/icons";
-import type { CustomThemeViews, HeaderProps, HomeProps, LandingProps } from "../types";
+import type { CustomThemeViews, HeaderProps, HomeProps, LandingProps, ListingProps, ThanksProps } from "../types";
 
 const tel = (n?: string) => (n || "").replace(/[^\d+]/g, "");
+
+/* ---------- দোলনার তথ্য ---------- */
+/** মাপ ধরে ছোট তথ্য; ক্যাটাগরির নাম বা লিংক থেকে চেনা */
+const SIZES = {
+  baby: { size: "১৮ ইঞ্চি", load: "৫০-৬০ কেজি", free: "গদি, রশি ফ্রি", ask: "ছোটদের জন্য লাগবে?" },
+  chair: { size: "২৬ ইঞ্চি", load: "১৫০-২০০ কেজি", free: "২টা গদি, হুক ফ্রি", ask: "বড়দের জন্য লাগবে?" },
+} as const;
+const sizeOf = (name?: string | null) => (/baby|বেবি/i.test(name ?? "") ? SIZES.baby : /chair|চেয়ার/i.test(name ?? "") ? SIZES.chair : null);
+const COLORS: [RegExp, string][] = [[/ব্লু|নীল/, "#1f55c4"], [/হলুদ/, "#f0c419"], [/লাল/, "#c0182b"], [/গোলাপি/, "#ee5f9b"], [/মেরুন/, "#8c1d4f"]];
+const inches = (p: Product) => bn(p.name.match(/([০-৯\d]+)\s*ইঞ্চি/)?.[1] ?? "");
+const colorName = (p: Product) => p.name.match(/^(.+?)\s*কালার/)?.[0] ?? p.name;
+/** নামের কালার আর মাপ বাদে বাকিটা, যেমন "বেবি চেয়ার দোলনা" */
+const kindName = (p: Product) => p.name.replace(/^.+?কালার\s*/, "").replace(/[০-৯\d]+\s*ইঞ্চি\s*/, "").trim() || p.name;
+const isOut = (p: Product) => p.stock_status === "out" || (p.track_stock === 1 && (p.stock ?? 0) <= 0);
+/** তথ্য লেখা ২৬ ইঞ্চির পোস্টারের জায়গায় মাথা থেকে ঝালর পর্যন্ত শুধু দোলনার ছবি; দোকানদার অন্য ছবি দিলে সেটাই */
+const fullKey = (k: string) => k.replace(/^demo\/dreamdolna-26c-(\w+)\.jpg$/, "demo/dd-full-26-$1.jpg");
+const fullImage = (p: Product) => (p.image ? imageUrl(fullKey(p.image)) : imageUrl(null));
+const quick = (t?: string) => (t || "").replace(/দিন$/, "দিনে");
+/** হোমে আর তালিকায় ছবির মাপ লেখা থাকে, লোড হওয়ার সময় পাতা লাফায় না */
+const Swing = ({ p, first }: { p: Product; first?: boolean }) => <img src={fullImage(p)} alt={p.name} width="800" height="800" {...(first ? { fetchpriority: "high" as const } : { loading: "lazy" as const })} />;
 
 /* ---------- হেডার: মূল হেডার + মোবাইলে ক্যাটাগরির বোতাম (মেনু না খুলেই) ---------- */
 /** আমাদের আঁকা লোগো থাকলে হেডারে তার নড়া রূপ (দোলনা একটু দোলে, তারপর থামে); দোকানদার অন্য লোগো দিলে সেটাই */
 const headerLogo = (s: HeaderProps["s"]) => (s.logo === "demo/dreamdolna2-logo.svg" ? { ...s, logo: "demo/dreamdolna2-anim.svg" } : s);
 /** মেনুতে ক্যাটাগরির নামের নিচে এক লাইনে মাপ আর ওজন */
-const menuInfo = (name: string) => (/baby|বেবি/i.test(name) ? "১৮ ইঞ্চি · ৫০-৬০ কেজি" : /chair|চেয়ার/i.test(name) ? "২৬ ইঞ্চি · ১৫০-২০০ কেজি" : "");
+const menuInfo = (name: string) => { const z = sizeOf(name); return z ? `${z.size} · ${z.load}` : ""; };
 /** মোবাইলের পাশের মেনু: ক্যাটাগরি, কেনাকাটা, তথ্যের পেজ, নিচে কল আর WhatsApp */
 const Menu = ({ s, nav, pages = [], cartCount }: HeaderProps) => {
   const wa = waHref(s);
@@ -49,105 +71,157 @@ const Menu = ({ s, nav, pages = [], cartCount }: HeaderProps) => {
     </>
   );
 };
+/** মোবাইলে নিচের স্থির মেনু, অ্যাপের মতো। অর্ডার ফর্মের পাতায় CSS লুকায় */
+const Tabs = ({ s }: { s: Settings }) => {
+  const wa = waHref(s), phone = tel(s.contact_phone);
+  return (
+    <nav class="dd-tabs" aria-label="নিচের মেনু">
+      <a href="/" class="t-home">{svg('<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>')}হোম</a>
+      <a href="/products" class="t-list">{svg('<path d="M12 3v3M12 6L6 13M12 6l6 7M5 13h14a7 7 0 0 1-14 0zM9 20v1.500M15 20v1.500"/>')}সব দোলনা</a>
+      <a href="/track">{svg('<path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8"/>')}আমার অর্ডার</a>
+      {wa && <a href={wa} target="_blank" rel="noopener">{svg(CHAT)}WhatsApp</a>}
+      {phone && <a href={`tel:${phone}`}>{svg('<path d="M6 4h3.500l1.500 4.500-2 1.500a11 11 0 0 0 5 5l1.500-2 4.500 1.500V18a2 2 0 0 1-2 2A14 14 0 0 1 4 6a2 2 0 0 1 2-2z"/>')}কল করুন</a>}
+    </nav>
+  );
+};
 const Header = (p: HeaderProps) => (
   <>
     <StoreHeader {...p} s={headerLogo(p.s)} drawer={<Menu {...p} />} />
-    {p.nav.length > 0 && (
-      <nav class="dd-mcats" aria-label="ক্যাটাগরি">{p.nav.slice(0, 4).map((x) => <a href={`/c/${x.id}`}>{x.name}</a>)}</nav>
-    )}
+    <Tabs s={p.s} />
   </>
 );
+const svg = (d: string) => <svg viewBox="0 0 24 24" aria-hidden="true">{raw(d)}</svg>;
+const CHAT = '<path d="M4 20l1.300-4A8 8 0 1 1 8.500 19zM9 11h6M9 14h4"/>';
+const BACK = '<path d="M14.500 5l-7 7 7 7"/>';
+const NEXT = '<path d="M4 12h15M13 6l6 6-6 6"/>';
 
 /* ---------- হোম ---------- */
-const WHY = [
-  ["নিজস্ব কারখানায় তৈরি", "আমরা শুধু নিজেদের তৈরি দোলনাই বিক্রি করি"],
-  ["রডের ফ্রেম, কটন সুতা", "১৬ মিলি রডের ২টা রাউন্ডে ১০০% কটন সুতায় হাতে বোনা"],
-  ["দেখে তারপর টাকা", "হাতে পেয়ে পছন্দ হলে তবেই মূল্য দিন"],
-  ["সারা বাংলাদেশে ডেলিভারি", "ক্যাশ অন ডেলিভারিতে ঘরে পৌঁছে যাবে"],
-] as const;
-
-/** দুই মাপের তুলনা — ক্যাটাগরির লিংক ধরে */
-const SIZES = {
-  "baby-dolna": { size: "১৮ ইঞ্চি", seat: "১৮ ইঞ্চি রাউন্ড", load: "৫০-৬০ কেজি", height: "৬০ ইঞ্চি", frame: "১৬ মিলি রডের ২টা রাউন্ড", with: "ব্লু কালারের ১টি গদি আর ঝুলানোর ৬ ফিট চায়না রশি" },
-  "chair-dolna": { size: "২৬ ইঞ্চি", seat: "২৬ ইঞ্চি রাউন্ড", load: "১৫০-২০০ কেজি", height: "৬০ ইঞ্চি", frame: "১৬ মিলি রডের ২টা রাউন্ড", with: "লাল কালারের ২টি গদি, ৩ ফিট এসএস শিকল আর এস হুক" },
-} as const;
-const sizeOf = (slug?: string | null) => (slug && slug in SIZES ? SIZES[slug as keyof typeof SIZES] : null);
-
-/** ছোট ঘরে তথ্য লেখা ছবি পড়া যায় না, তাই গ্যালারির পরিষ্কার ছবিটা */
-const tileImage = (p?: Product) => (p?.image?.startsWith("demo/dreamdolna-26") ? parseGallery(p.gallery_json)[0] : undefined) ?? p?.image ?? null;
-const Home = ({ s, cfg, sections }: HomeProps) => {
-  const low = (list: Product[]) => Math.min(...list.map((x) => x.price));
-  const rows = sections.map((x) => ({ ...x, z: sizeOf(x.category.slug) })).filter((x) => x.z);
+/** শুরুতে যে কালারটা দেখায় (নমুনায় যেমন ছিল); না থাকলে প্রথমটা */
+const FIRST = ["dolna132", "dolna123"];
+const HomeCard = ({ name, products, first }: { name: string; products: Product[]; first: boolean }) => {
+  const list = products.filter((x) => !isOut(x));
+  const all = list.length ? list : products;
+  const p = all.find((x) => FIRST.includes(x.sku ?? "")) ?? all[0]!;
+  const z = sizeOf(name);
   return (
-    <div class="dd">
-      <section class="dd-hero">
-        <div class="wrap dd-hero-in">
-          <div class="dd-hero-text">
-            <h1>নিজস্ব কারখানায় হাতে বোনা দোলনা</h1>
-            <p>সারা বাংলাদেশে ক্যাশ অন ডেলিভারি। হাতে পেয়ে, দেখে তারপর টাকা দিন।</p>
+    <article class="dd-card" data-dd-card>
+      <a href={`/p/${p.slug}`} class="dd-pic" data-dd-link="">
+        <Swing p={p} first={first} />
+        {z && <b class="dd-tag">{z.size}</b>}
+        {z && <span class="dd-pills"><i>{z.load}</i><i>{z.free}</i><i>রডের ফ্রেম</i></span>}
+      </a>
+      <div class="dd-card-in">
+        <div class="dd-row"><div><small>{name}</small><h2>{kindName(p)}</h2></div><div class="dd-cost"><b data-dd-price>{taka(p.price)}</b><del data-dd-old>{p.compare_price && p.compare_price > p.price ? taka(p.compare_price) : ""}</del></div></div>
+        {all.length > 1 && (
+          <div class="dd-dots">
+            {all.map((x) => {
+              const hex = COLORS.find(([re]) => re.test(colorName(x)))?.[1];
+              return <a href={`/p/${x.slug}`} class={x.id === p.id ? "on" : ""} title={colorName(x)} aria-label={colorName(x)} data-dd-pick={fullImage(x)} data-price={taka(x.price)} data-old={x.compare_price && x.compare_price > x.price ? taka(x.compare_price) : ""}><i style={hex ? `background:${hex}` : `background:center/cover url(${fullImage(x)})`}></i></a>;
+            })}
+            <span data-dd-name aria-live="polite">{colorName(p)}</span>
           </div>
-          {sections.length > 0 && (
-            <div class="dd-cats">
-              {sections.slice(0, 4).map((x, i) => (
-                <a href={`/c/${x.category.id}`} class="dd-cat">
-                  <img src={imageUrl(x.category.image || tileImage(x.products[0]))} alt={x.category.name} width="480" height="480" {...(i === 0 ? { fetchpriority: "high" as const } : {})} />
-                  <span><b>{x.category.name}</b><small>{sizeOf(x.category.slug) ? `${sizeOf(x.category.slug)!.size} · ` : ""}{taka(low(x.products))}</small></span>
-                </a>
-              ))}
-            </div>
-          )}
+        )}
+        <div class="dd-btns"><a href={`/p/${p.slug}`} class="btn btn-outline" data-dd-link="">বিস্তারিত</a><a href={`/p/${p.slug}#order`} class="btn btn-primary" data-dd-link="#order">অর্ডার করুন</a></div>
+      </div>
+    </article>
+  );
+};
+const Home = ({ s, sections }: HomeProps) => {
+  const phone = tel(s.contact_phone);
+  const time = s.delivery_time_outside;
+  return (
+    <div class="dd dd-home">
+      <section class="dd-top">
+        <div class="wrap">
+          <h1>নিজেদের কারখানায় হাতে বোনা দোলনা</h1>
+          <ul>
+            <li><b>আড়াই বছর</b>ধরে ব্যবসায়</li>
+            <li><b>আগে দেখুন</b>তারপর টাকা</li>
+            <li>{time ? <><b>{quick(time)}</b>{oneArea(s) ? "সারা দেশে" : "ডেলিভারি"}</> : <><b>সারা দেশে</b>ডেলিভারি</>}</li>
+          </ul>
         </div>
       </section>
-
-      <div id="products">
-        {sections.map((x) => (
-          <section class="wrap dd-sec">
-            <div class="dd-head"><h2>{x.category.name}</h2><a href={`/c/${x.category.id}`} class="btn btn-primary">সব দেখুন</a></div>
-            <div class="grid px-grid">{x.products.map((p) => <ProductCard p={p} cfg={cfg} />)}</div>
-          </section>
-        ))}
+      <div class="wrap dd-cards" id="products">{sections.map((x, i) => <HomeCard name={x.category.name} products={x.products} first={i === 0} />)}</div>
+      <div class="wrap dd-duo">
+        <section class="dd-about">
+          <h2>আড়াই বছর ধরে আমরা শুধু দোলনাই বানাই</h2>
+          <p>নিজেদের কারখানায় বানাই, নিজেরাই বিক্রি করি। তাই দাম আর মান, দুটোই আমাদের হাতে।</p>
+          <ol>
+            <li><i>১</i><span><b>রডের ফ্রেম।</b> ১৬ মিলি রডের ২টা রাউন্ড, উপরে একটা, নিচে একটা।</span></li>
+            <li><i>২</i><span><b>কটন সুতা।</b> ১০০% কটন, রঙের গ্যারান্টি সহ।</span></li>
+            <li><i>৩</i><span><b>হাতে বোনা।</b> প্রতিটা দোলনা কারিগর হাতে বোনেন।</span></li>
+          </ol>
+        </section>
+        <section class="dd-how">
+          <h2>অর্ডার করা খুব সহজ</h2>
+          <ol>
+            <li><i>১</i>নাম, নম্বর, ঠিকানা দিন</li>
+            <li><i>২</i>{time ? `${quick(time)} বাসায় পৌঁছাবে` : "বাসায় পৌঁছে যাবে"}</li>
+            <li><i>৩</i>দেখে পছন্দ হলে টাকা দিন</li>
+          </ol>
+          {phone && <a href={`tel:${phone}`} class="btn btn-outline">বুঝতে না পারলে কল করুন: {s.contact_phone}</a>}
+        </section>
       </div>
+    </div>
+  );
+};
 
-      {rows.length > 1 && (
-        <section class="dd-soft">
-          <div class="wrap dd-narrow">
-            <h2 class="dd-title">কোন মাপটা আপনার জন্য?</h2>
-            <table class="dd-cmp">
-              <thead><tr><th></th>{rows.map((x) => <th><a href={`/c/${x.category.id}`}>{x.z!.size}</a></th>)}</tr></thead>
-              <tbody>
-                {([["বসার জায়গা", "seat"], ["ভেতরের ফ্রেম", "frame"], ["ওজন নেয়", "load"], ["উচ্চতা", "height"], ["সাথে ফ্রি", "with"]] as const).map(([label, k]) => (
-                  <tr><th>{label}</th>{rows.map((x) => <td>{x.z![k]}</td>)}</tr>
-                ))}
-                <tr class="dd-cmp-price"><th>দাম</th>{rows.map((x) => <td>{taka(low(x.products))}</td>)}</tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
+/* ---------- সব দোলনা আর ক্যাটাগরি: মোবাইলে সব সময় ১ কলাম ---------- */
+const MobileBar = ({ title, cartCount }: { title: string; cartCount: number }) => (
+  <div class="dd-bar">
+    <a href="/" aria-label="হোমে ফিরুন" data-dd-back>{svg(BACK)}</a>
+    <b>{title}</b>
+    <a href="/cart" aria-label="কার্ট"><Icon name="shopping-cart" />{cartCount > 0 && <em data-cart-count>{bn(cartCount)}</em>}</a>
+  </div>
+);
+const Listing = ({ title, products, nav, activeId, cartCount, pageNo, pages, image, description }: ListingProps) => {
+  const groups = activeId
+    ? [{ name: nav.find((n) => n.id === activeId)?.name ?? title, list: products }]
+    : [...nav.map((n) => ({ name: n.name, list: products.filter((p) => p.category_id === n.id) })), { name: "অন্যান্য", list: products.filter((p) => !nav.some((n) => n.id === p.category_id)) }].filter((g) => g.list.length > 0);
+  let first = true;
+  return (
+    <div class="dd dd-list">
+      <MobileBar title={title} cartCount={cartCount} />
+      <h1 class="dd-list-h">{title}</h1>
+      {nav.length > 1 && (
+        <nav class="dd-chips" aria-label="মাপ বাছুন">
+          <a href="/products" class={activeId ? "" : "on"} aria-current={activeId ? undefined : "page"}>সব</a>
+          {nav.map((n) => <a href={`/c/${n.id}`} class={n.id === activeId ? "on" : ""} aria-current={n.id === activeId ? "page" : undefined}>{sizeOf(n.name)?.size ?? n.name}</a>)}
+        </nav>
       )}
-
-      <section class="wrap dd-sec">
-        <h2 class="dd-title">কেন ড্রিম দোলনা?</h2>
-        <div class="dd-why">{WHY.map(([t, d]) => <div><b>{t}</b><p>{d}</p></div>)}</div>
-      </section>
-
-      {s.contact_phone && (
-        <section class="dd-call">
-          <div class="wrap"><div><b>কোনটা নেবেন বুঝতে পারছেন না?</b><p>কল করুন, আমরা সাহায্য করব।</p></div><a href={`tel:${tel(s.contact_phone)}`} class="btn btn-lg">{s.contact_phone}</a></div>
-        </section>
-      )}
+      {image && <div class="wrap"><img src={imageUrl(image)} alt="" class="dd-list-img" loading="lazy" /></div>}
+      {groups.map((g) => {
+        const z = sizeOf(g.name), same = g.list.every((p) => p.price === g.list[0]!.price), colors = g.list.every((p) => /কালার/.test(p.name));
+        return (
+          <section class="wrap dd-group">
+            <h2>{z ? `${z.size} ${kindName(g.list[0]!)}` : g.name}</h2>
+            <p>{bn(g.list.length)}টা {colors ? "কালার" : "পণ্য"}{same && g.list.length > 1 ? ", একই দাম" : ""}।{z && ` ${z.load} ওজন নেয়, ${z.free}।`}</p>
+            <div class="dd-items">
+              {g.list.map((p) => {
+                const off = discountPercent(p.price, p.compare_price), out = isOut(p), eager = first;
+                first = false;
+                return (
+                  <article class="dd-card">
+                    <a href={`/p/${p.slug}`} class="dd-pic"><Swing p={p} first={eager} />{out ? <b class="dd-tag">স্টক শেষ</b> : off > 0 && <b class="dd-tag">{bn(off)}% ছাড়</b>}</a>
+                    <div class="dd-card-in">
+                      <div class="dd-row"><h3><a href={`/p/${p.slug}`}>{colorName(p)}</a></h3><div class="dd-cost">{p.compare_price && p.compare_price > p.price ? <del>{taka(p.compare_price)}</del> : null}<b>{taka(p.price)}</b></div></div>
+                      <div class="dd-btns"><a href={`/p/${p.slug}`} class="btn btn-outline">বিস্তারিত</a>{!out && <a href={`/p/${p.slug}#order`} class="btn btn-primary">অর্ডার করুন</a>}</div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </section>
+        );
+      })}
+      {groups.length === 0 && <div class="empty"><p>এখানে এখনো কোনো পণ্য নেই।</p><a href="/" class="btn btn-primary">হোমে যান</a></div>}
+      {description && <div class="wrap details" dangerouslySetInnerHTML={{ __html: description }} />}
+      {pages > 1 && <nav class="px-pager" aria-label="পাতা">{Array.from({ length: pages }, (_, i) => i + 1).map((n) => (n === pageNo ? <span class="on">{bn(n)}</span> : <a href={`?page=${n}`}>{bn(n)}</a>))}</nav>}
     </div>
   );
 };
 
 /* ---------- পণ্যের পেজ ---------- */
-const FACT_ICONS: [RegExp, string][] = [
-  [/বসার জায়গা/, '<ellipse cx="12" cy="12" rx="9" ry="5"/><path d="M6 12h12M8.5 10L6 12l2.5 2M15.5 10L18 12l-2.5 2"/>'],
-  [/ওজন/, '<circle cx="12" cy="5.5" r="2.5"/><path d="M7 8h10a2 2 0 0 1 2 1.600l1.700 8.900a2 2 0 0 1-2 2.500H5.300a2 2 0 0 1-2-2.500L5 9.600A2 2 0 0 1 7 8z"/>'],
-  [/সুতা|ম্যাটেরিয়াল/, '<path d="M12 21v-6M12 15c-1.5 2-5.5 1.5-6.5-.5S5.5 10 7.5 10C7 6.5 9.5 4 12 5.5 14.5 4 17 6.5 16.5 10c2 0 3 2.5 2 4.500s-5 2.5-6.5.5z"/>'],
-  [/কালার|রং/, '<path d="M12 3l8 3v6c0 4.800-3.400 7.800-8 9-4.600-1.200-8-4.200-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>'],
-  [/উচ্চতা/, '<path d="M12 3v18M8.5 6.500L12 3l3.5 3.500M8.5 17.500L12 21l3.5-3.5"/>'],
-];
-const svg = (d: string) => <svg viewBox="0 0 24 24" aria-hidden="true">{raw(d)}</svg>;
 /** দোলনার নিজের রঙের আসল ছবি (SKU ধরে): [ফাইল, নিচের রাউন্ড ছবির কত % নিচে] */
 const FRAME_PHOTOS: Record<string, [string, number]> = {
   dolna127: ["18-blue", 60], dolna129: ["18-yellow", 68], dolna131: ["18-red", 73], dolna132: ["18-pink", 71], dolna133: ["18-maroon", 69],
@@ -172,7 +246,7 @@ const FreePhoto = ({ text, sku }: { text: string; sku?: string | null }) => {
 };
 /**
  * পণ্যের ছোট তথ্য, প্যানেলের "মূল বৈশিষ্ট্য" ঘর থেকে (প্রতি লাইনে "নাম: তথ্য | ছোট ব্যাখ্যা")।
- * "ফ্রেম:" উপরে ছবিসহ, "ফ্রি:" নিচের "সাথে ফ্রি পাচ্ছেন" ঘরে, বাকিগুলো আইকনসহ ছোট ঘরে।
+ * "ফ্রেম:" ছবিসহ, "ফ্রি:" নিচের "সাথে ফ্রি পাচ্ছেন" ঘরে, বাকিগুলো উপরে ছোট ঘরে।
  */
 const Facts = ({ list, p }: { list: string[]; p: Product }) => {
   const rows = list.map((f) => {
@@ -185,113 +259,156 @@ const Facts = ({ list, p }: { list: string[]; p: Product }) => {
   const rest = rows.filter((r) => r !== frame && r.k !== "ফ্রি");
   return (
     <>
-      {frame && <div class="dd-frame"><FramePhoto p={p} /><div><small>ভেতরের ফ্রেম</small><b>{frame.v}</b>{FRAME_PHOTOS[p.sku ?? ""] && <ol><li><i>১</i>উপরের রাউন্ড</li><li><i>২</i>নিচের রাউন্ড</li></ol>}{frame.note && <p>{frame.note}</p>}</div></div>}
       {rest.length > 0 && (
-        <ul class="dd-facts">{rest.map((r) => <li>{svg(FACT_ICONS.find(([re]) => re.test(r.k || r.v))?.[1] ?? '<path d="M5 12.500l4.5 4.500L19 7.5"/>')}<span>{r.k && <small>{r.k}</small>}<b>{r.v}</b></span></li>)}</ul>
+        <dl class="dd-facts">{rest.map((r) => <div>{r.k && <dt>{r.k}</dt>}<dd>{r.v}</dd></div>)}</dl>
       )}
+      {frame && <div class="dd-frame"><FramePhoto p={p} /><div><small>ভেতরের ফ্রেম</small><b>{frame.v}</b>{FRAME_PHOTOS[p.sku ?? ""] && <ol><li><i>১</i>উপরের রাউন্ড</li><li><i>২</i>নিচের রাউন্ড</li></ol>}{frame.note && <p>{frame.note}</p>}</div></div>}
       {free.length > 0 && (
         <div class="dd-free"><h2>সাথে ফ্রি পাচ্ছেন</h2><ul>{free.map((r) => <li><FreePhoto text={r.v} sku={p.sku} /><span><b>{r.v}</b>{r.note && <small>{r.note}</small>}</span></li>)}</ul></div>
       )}
     </>
   );
 };
-const sizeName = (p: Product) => bn(p.name.match(/([০-৯\d]+)\s*ইঞ্চি/)?.[1] ?? "");
-const colorName = (p: Product) => p.name.match(/^(.+?)\s*কালার/)?.[0] ?? p.name;
-const isOut = (p: Product) => p.stock_status === "out" || (p.track_stock === 1 && (p.stock ?? 0) <= 0);
-/** একই মাপের অন্য কালার (৪টা); কম পড়লে অন্য মাপের, আগে একই রঙেরটা, ছবিতে মাপ লেখা */
+/** পাশে সরিয়ে দেখার বড় ছবির সারি; কম্পিউটারে পাশাপাশি */
+const Strip = ({ list, small }: { list: Product[]; small?: boolean }) => (
+  <div class={small ? "dd-strip small" : "dd-strip"}>
+    {list.map((x) => (
+      <a href={`/p/${x.slug}`}>
+        <Swing p={x} />
+        <span><b>{colorName(x)}</b><em>{taka(x.price)}</em>{!small && <u>এই কালারটা দেখুন</u>}</span>
+      </a>
+    ))}
+  </div>
+);
+/** একই মাপের অন্য কালার, নিচে অন্য মাপের একটা (আগে একই রঙেরটা) */
 const Others = ({ p, all }: { p: Product; all: Product[] }) => {
   const rest = all.filter((x) => x.id !== p.id && !isOut(x));
-  const same = rest.filter((x) => x.category_id === p.category_id).slice(0, 4);
-  const other = rest.filter((x) => x.category_id !== p.category_id);
-  const fill = [...other.filter((x) => colorName(x) === colorName(p)), ...other.filter((x) => colorName(x) !== colorName(p))].slice(0, same.length % 2);
-  if (!same.length) return null;
-  const size = sizeName(p);
+  const same = rest.filter((x) => x.category_id === p.category_id).slice(0, 8);
+  const diff = rest.filter((x) => x.category_id !== p.category_id);
+  const other = diff.find((x) => colorName(x) === colorName(p)) ?? diff[0];
+  if (!same.length && !other) return null;
+  const z = other && (inches(other) === "১৮" ? SIZES.baby : inches(other) === "২৬" ? SIZES.chair : null);
   return (
     <section class="dd-others">
       <div class="wrap">
-        <h2>অন্য কালারের দোলনা</h2>
-        <p>{size && `একই ${size} ইঞ্চি${same.every((x) => x.price === p.price) ? ", একই দাম" : ""}। `}পছন্দের কালারে চাপ দিন।</p>
-        <div class="dd-others-grid">
-          {[...same, ...fill].map((x) => {
-            const f = FRAME_PHOTOS[x.sku ?? ""]?.[0];
-            return (
-              <a href={`/p/${x.slug}`}>
-                <img src={imageUrl(f ? `demo/dd-frame-${f}.jpg` : x.image)} alt={x.name} width="360" height="360" loading="lazy" />
-                {x.category_id !== p.category_id && sizeName(x) && <i>{sizeName(x)} ইঞ্চি</i>}
-                <span><b>{colorName(x)}</b><em>{taka(x.price)}</em></span>
-              </a>
-            );
-          })}
-        </div>
+        {same.length > 0 && <>
+          <h2>অন্য কালারের দোলনা</h2>
+          <p><span>{same.every((x) => x.price === p.price) ? "একই মাপ, একই দাম" : "একই মাপ"}</span>{same.length > 1 && <b>পাশে সরান {svg(NEXT)}</b>}</p>
+          <Strip list={same} />
+        </>}
+        {other && <a href={`/p/${other.slug}`} class="dd-other"><img src={closeUp(other)} alt="" width="360" height="360" loading="lazy" /><span><b>{z ? z.ask : "এটাও দেখতে পারেন"}</b>{inches(other) ? `${inches(other)} ইঞ্চি দোলনা` : other.name}, {taka(other.price)}{z && <small>{z.load} ওজন নেয়</small>}</span>{svg('<path d="M9.500 5l7 7-7 7"/>')}</a>}
       </div>
     </section>
   );
 };
+/** কাছ থেকে তোলা চারকোনা ছবি: ছোট ঘরের জন্য */
+const closeUp = (p: Product) => { const f = FRAME_PHOTOS[p.sku ?? ""]?.[0]; return imageUrl(f ? `demo/dd-frame-${f}.jpg` : p.image); };
+
 const Landing = ({ p, variants = [], settings: s, form, closed, cfg, reviews, siblings = [] }: LandingProps) => {
   const imgs = [p.image, ...parseGallery(p.gallery_json)].filter((k, i, a): k is string => !!k && a.indexOf(k) === i).slice(0, 8);
+  // পোস্টারের আগে পুরো দোলনার ছবি; পোস্টারটা দ্বিতীয় ছবি হিসেবে থাকে
+  if (imgs[0] && fullKey(imgs[0]) !== imgs[0]) imgs.unshift(fullKey(imgs[0]));
   const off = discountPercent(p.price, p.compare_price);
   const yt = youtubeId(p.youtube_url);
-  const features = parseFeatures(p.features);
   const phone = tel(s.contact_phone);
+  const wa = waHref(s);
   const fd = p.free_delivery === 1;
+  const charge = deliveryCharge(s, "outside", p.price, fd);
+  const colors = [p, ...siblings.filter((x) => x.id !== p.id && x.category_id === p.category_id && !isOut(x))].sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0) || a.id - b.id);
   return (
     <div class="dd dd-p">
-      <div class="wrap">
-        <div class="dd-p-top">
-          <div class="pp-gallery" data-pp-gallery>
-            {imgs.length > 1 ? (
-              <div class="pp-main-img">
-                <div class="dd-slides" data-pp-slides tabindex={0} role="group" aria-label="পণ্যের ছবি">{imgs.map((k, i) => <img src={imageUrl(k)} alt={i ? `${p.name}, ছবি ${bn(i + 1)}` : p.name} width="800" height="800" {...(i ? { loading: "lazy" as const } : { fetchpriority: "high" as const })} />)}</div>
-                <span class="dd-count" data-pp-count aria-hidden="true">{bn(1)}/{bn(imgs.length)}</span>
-              </div>
-            ) : (
-              <div class="pp-main-img"><img src={imageUrl(imgs[0] || null)} alt={p.name} width="800" height="800" fetchpriority="high" /></div>
-            )}
-            {imgs.length > 1 && (
-              <div class="pp-thumbs">{imgs.map((k, i) => <button type="button" class={i ? "" : "on"} data-pp-thumb={imageUrl(k)} aria-label={`ছবি ${bn(i + 1)}`}><img src={imageUrl(k)} alt="" width="80" height="80" loading="lazy" /></button>)}</div>
-            )}
-          </div>
-          <div class="dd-p-info">
-            <h1>{p.name}</h1>
-            <div class="dd-price"><b>{taka(p.price)}</b>{p.compare_price && p.compare_price > p.price && <del>{taka(p.compare_price)}</del>}{off > 0 && <span>{bn(off)}% ছাড়</span>}</div>
-            <Facts list={features} p={p} />
+      <a href={p.category_id ? `/c/${p.category_id}` : "/products"} class="dd-back" aria-label="আগের পাতায় ফিরুন" data-dd-back>{svg(BACK)}</a>
+      <div class="wrap dd-p-top">
+        <div class="pp-gallery" data-pp-gallery>
+          {imgs.length > 1 ? (
+            <div class="pp-main-img">
+              <div class="dd-slides" data-pp-slides tabindex={0} role="group" aria-label="পণ্যের ছবি">{imgs.map((k, i) => <img src={imageUrl(k)} alt={i ? `${p.name}, ছবি ${bn(i + 1)}` : p.name} width="800" height="800" {...(i ? { loading: "lazy" as const } : { fetchpriority: "high" as const })} />)}</div>
+              <span class="dd-count" data-pp-count aria-hidden="true">{bn(1)}/{bn(imgs.length)}</span>
+            </div>
+          ) : (
+            <div class="pp-main-img"><div class="dd-slides"><img src={fullImage(p)} alt={p.name} width="800" height="800" fetchpriority="high" /></div></div>
+          )}
+          {imgs.length > 1 && (
+            <div class="pp-thumbs">{imgs.map((k, i) => <button type="button" class={i ? "" : "on"} data-pp-thumb={imageUrl(k)} aria-label={`ছবি ${bn(i + 1)}`}><img src={imageUrl(k)} alt="" width="80" height="80" loading="lazy" /></button>)}</div>
+          )}
+        </div>
+        <div class="dd-p-info">
+          <h1>{p.name}</h1>
+          <div class="dd-price"><b>{taka(p.price)}</b>{p.compare_price && p.compare_price > p.price && <del>{taka(p.compare_price)}</del>}{off > 0 && <span>{bn(off)}% ছাড়</span>}</div>
+          {colors.length > 1 && (
+            <nav class="dd-colors" aria-label="কালার বাছুন"><b>কালার বাছুন</b><div>{colors.map((x) => <a href={`/p/${x.slug}`} class={x.id === p.id ? "on" : ""} aria-current={x.id === p.id ? "page" : undefined}><img src={closeUp(x)} alt="" width="72" height="72" loading="lazy" />{colorName(x).replace(/\s*কালার$/, "")}</a>)}</div></nav>
+          )}
+          <div class="dd-cod"><b>হাতে পেয়ে, দেখে তারপর টাকা দিন।</b><span>{s.delivery_time_outside ? `${quick(s.delivery_time_outside)} ডেলিভারি, ` : ""}{charge ? `চার্জ ${taka(charge)}` : "ডেলিভারি ফ্রি"}{oneArea(s) ? ", সারা বাংলাদেশে।" : "।"}</span></div>
+          <div class="dd-p-act">
             {!closed && <a href="#order" class="btn btn-primary btn-block btn-lg">অর্ডার করুন</a>}
             {phone && <a href={`tel:${phone}`} class="btn btn-outline btn-block btn-lg">কল করে অর্ডার করুন: {s.contact_phone}</a>}
-            <p class="dd-note">প্রথমে হাতে পাবেন, দেখে পছন্দ হলে তবেই মূল্য পরিশোধ করুন।</p>
           </div>
+          <Facts list={parseFeatures(p.features)} p={p} />
         </div>
       </div>
       <Others p={p} all={siblings} />
-      <div class="wrap">
-        <div class="dd-p-main">
-          <section id="order" class="dd-order">
-            <h2>অর্ডার করতে নিচের তথ্য দিন</h2>
-            <div class="order-product">
-              <img src={imageUrl(p.image)} alt="" width="64" height="64" loading="lazy" />
-              <div><strong>{p.name}</strong><br />{taka(p.price)}</div>
-            </div>
-            {closed ? <div class="alert alert-error">{closed}</div> : (
-              <>
-                <OrderForm settings={s} subtotal={p.price} basePrice={p.price} productId={p.id} trackId={trackId(s, p)} source="landing" form={form} variants={variants} variantStyle={cfg?.pd_variant_style} freeDelivery={fd} />
-                {!variants.length && (
-                  <form method="post" action="/cart/add" class="dd-more">
-                    <input type="hidden" name="product_id" value={String(p.id)} />
-                    <button type="submit" class="btn-link">একসাথে একাধিক দোলনা নিতে চান? কার্টে যোগ করুন</button>
-                  </form>
-                )}
-              </>
-            )}
-          </section>
-          <div class="dd-p-side">
-            {yt && <div class="video" data-yt={yt}><button type="button" class="video-thumb" aria-label="ভিডিও চালান"><img src={`https://i.ytimg.com/vi/${yt}/hqdefault.jpg`} alt="ভিডিও" loading="lazy" width="480" height="360" /><span class="play">▶</span></button></div>}
-            {reviews ? <>{reviews}</> : null}
-          </div>
-        </div>
+      <div class="wrap dd-p-more">
+        {yt && <div class="video" data-yt={yt}><button type="button" class="video-thumb" aria-label="ভিডিও চালান"><img src={`https://i.ytimg.com/vi/${yt}/hqdefault.jpg`} alt="ভিডিও" loading="lazy" width="480" height="360" /><span class="play">▶</span></button></div>}
+        <section class="dd-hang"><h2>কীভাবে ঝুলাবেন</h2><p>মজবুত হুক বা বিমে ঝুলান। বসার আগে হাত দিয়ে টেনে দেখে নিন। বাচ্চা বসলে পাশে বড় কেউ থাকুন।</p></section>
+        <section class="dd-us"><b>আড়াই বছর ধরে আমরা শুধু দোলনাই বানাই</b><p>নিজেদের কারখানায় তৈরি।{s.store_address ? ` ${s.store_address}।` : ""}</p>{phone && <a href={`tel:${phone}`}>কল করুন: {s.contact_phone}</a>}</section>
+        {reviews ? <>{reviews}</> : null}
       </div>
-      {!closed && <a href="#order" class="sticky-order">অর্ডার করুন — {taka(p.price)}</a>}
+      {/* মোবাইলে নিচ থেকে ওঠা ফর্ম; JS না চললে পেজের নিচে সাধারণ ফর্ম */}
+      <section id="order" class="dd-order" data-sheet={form ? "open" : ""} aria-label="অর্ডার ফর্ম">
+        <button type="button" class="dd-scrim" data-sheet-close tabindex={-1} aria-hidden="true"></button>
+        <div class="dd-sheet">
+          <h2>অর্ডার করতে নিচের তথ্য দিন</h2>
+          <div class="dd-sum"><img src={closeUp(p)} alt="" width="64" height="64" loading="lazy" /><div><b>{p.name}</b><span>{taka(p.price)}</span></div><button type="button" class="dd-x" data-sheet-close aria-label="বন্ধ করুন">{svg('<path d="M6 6l12 12M18 6L6 18"/>')}</button></div>
+          {closed ? <div class="alert alert-error">{closed}</div> : (
+            <>
+              <OrderForm settings={s} subtotal={p.price} basePrice={p.price} productId={p.id} trackId={trackId(s, p)} source="landing" form={form} variants={variants} variantStyle={cfg?.pd_variant_style} freeDelivery={fd} />
+              {!variants.length && (
+                <form method="post" action="/cart/add" class="dd-more">
+                  <input type="hidden" name="product_id" value={String(p.id)} />
+                  <button type="submit" class="btn-link">একাধিক দোলনা নিতে চান? কার্টে যোগ করুন</button>
+                </form>
+              )}
+            </>
+          )}
+        </div>
+      </section>
+      <div class="dd-buy">
+        {wa && <a href={wa} target="_blank" rel="noopener" class="wa" aria-label="WhatsApp-এ জিজ্ঞেস করুন">{svg(CHAT)}</a>}
+        {closed ? <a href={phone ? `tel:${phone}` : "/"} class="btn btn-primary">কল করুন</a> : <a href="#order" class="btn btn-primary">অর্ডার করুন, {taka(p.price)}</a>}
+      </div>
     </div>
   );
 };
 
-const views: CustomThemeViews = { Header, Home, Landing };
+/* ---------- ধন্যবাদ ---------- */
+const Thanks = ({ order: o, items, settings: s, others = [] }: ThanksProps) => {
+  const phone = tel(s.contact_phone);
+  const mine = others.find((x) => x.id === items[0]?.product_id);
+  const more = others.filter((x) => !isOut(x) && x.category_id === mine?.category_id && !items.some((i) => i.product_id === x.id)).slice(0, 8);
+  const left = Math.max(0, o.total - (o.pay_trx ? o.advance_amount ?? 0 : 0));
+  return (
+    <div class="dd dd-thanks">
+      <div class="wrap">
+        <svg viewBox="0 0 80 80" width="72" height="72" aria-hidden="true">{raw('<circle cx="40" cy="40" r="40" fill="#14733f"/><path d="M23 41l12 12 23-25" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>')}</svg>
+        <h1>ধন্যবাদ, আপনার অর্ডার পেয়েছি</h1>
+        <p class="order-no">অর্ডার নম্বর: <strong>{o.order_no}</strong></p>
+        <div class="dd-cod"><b>এরপর কী হবে</b><span>{s.thanks_message ? fillThanks(s.thanks_message, o, s) : <>আমরা {enNum(o.phone)} নম্বরে কল করে অর্ডারটি কনফার্ম করব। {deliveryPromise(s.delivery_time_outside)}। খুলে দেখে পছন্দ হলে টাকা দিন।</>}</span></div>
+        <div class="summary">
+          {items.map((i) => <div><span>{i.product_name}{i.variant_label ? ` (${i.variant_label})` : ""}{(i.qty || 1) > 1 ? ` × ${bn(i.qty)}` : ""}</span><span>{taka(i.price * (i.qty || 1))}</span></div>)}
+          <div><span>ডেলিভারি চার্জ</span><span>{taka(o.delivery_charge)}</span></div>
+          {o.discount > 0 && <div><span>{o.coupon_code ? `কুপন ছাড় (${o.coupon_code})` : "ছাড়"}</span><span>-{taka(o.discount)}</span></div>}
+          {o.pay_trx && <div><span>অগ্রিম পাঠিয়েছেন (TrxID {o.pay_trx})</span><span>-{taka(o.advance_amount ?? 0)}</span></div>}
+          <div class="summary-total"><span>{o.pay_trx ? "বাকি (হাতে পেয়ে দেবেন)" : "মোট (হাতে পেয়ে দেবেন)"}</span><span>{taka(left)}</span></div>
+        </div>
+        {o.pay_trx && <p class="small">আপনার অগ্রিম পেমেন্ট মিলিয়ে দেখে অর্ডার কনফার্ম করা হবে।</p>}
+        <p class="muted">ঠিকানা: {o.address}</p>
+        {phone && <p>প্রশ্ন থাকলে কল করুন: <a href={`tel:${phone}`}>{s.contact_phone}</a></p>}
+      </div>
+      {more.length > 0 && <section class="dd-others"><div class="wrap"><h2>অন্য কালারগুলোও দেখুন</h2><Strip list={more} small /></div></section>}
+      <div class="wrap"><a href="/" class="btn btn-outline btn-block btn-lg">হোমে ফিরে যান</a></div>
+    </div>
+  );
+};
+
+const views: CustomThemeViews = { Header, Home, Listing, Landing, Thanks };
 export default views;

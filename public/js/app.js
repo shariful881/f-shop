@@ -566,3 +566,60 @@ document.addEventListener("click", function (e) {
     });
   });
 })();
+
+/* কাস্টম থিম: হোমের কার্ডে কালার বোতামে চাপলে ছবি, দাম আর বোতামের লিংক বদলায় (JS না চললে ওই পণ্যের পেজ খোলে) */
+document.querySelectorAll("[data-dd-card]").forEach(function (card) {
+  card.addEventListener("click", function (e) {
+    var a = e.target.closest("[data-dd-pick]");
+    if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    var img = card.querySelector("[data-dd-link] img");
+    img.src = a.dataset.ddPick; img.alt = a.title;
+    card.querySelector("[data-dd-price]").textContent = a.dataset.price;
+    card.querySelector("[data-dd-old]").textContent = a.dataset.old;
+    card.querySelector("[data-dd-name]").textContent = a.title;
+    card.querySelectorAll("[data-dd-link]").forEach(function (l) { l.href = a.href + l.dataset.ddLink; });
+    card.querySelectorAll("[data-dd-pick]").forEach(function (x) { x.classList.toggle("on", x === a); });
+  });
+});
+
+/* কাস্টম থিম: ফেরার তীর — এই সাইটেরই আগের পাতায়, না থাকলে লিংকে */
+document.addEventListener("click", function (e) {
+  var a = e.target.closest && e.target.closest("[data-dd-back]");
+  if (!a || history.length < 2 || document.referrer.indexOf(location.origin + "/") !== 0) return;
+  e.preventDefault();
+  history.back();
+});
+
+/* কাস্টম থিম: মোবাইলে #order লিংকে অর্ডার ফর্ম নিচ থেকে ওঠে; ফোনের Back বোতামে, বাইরে চাপলে বা × দিলে বন্ধ */
+(function () {
+  var box = document.querySelector("[data-sheet]");
+  if (!box || !window.matchMedia) return;
+  var mq = matchMedia("(max-width: 767px)"), root = document.documentElement, hash = "#" + box.id;
+  var panel = box.querySelector(".dd-sheet"), from = null, pushed = false;
+  root.classList.add("has-sheet");
+  function sync() {
+    var on = mq.matches && location.hash === hash, was = root.classList.contains("sheet-open");
+    root.classList.toggle("sheet-open", on);
+    if (on) { box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); } else { box.removeAttribute("role"); box.removeAttribute("aria-modal"); }
+    if (on && !was) { panel.scrollTop = 0; box.querySelector(".dd-x").focus({ preventScroll: true }); }
+    if (!on && was) { pushed = false; if (from && from.isConnected) from.focus({ preventScroll: true }); }
+  }
+  function close() {
+    if (pushed) { history.back(); return; }
+    history.replaceState(history.state, "", location.pathname + location.search);
+    sync();
+  }
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest('a[href="' + hash + '"]');
+    if (a && mq.matches && location.hash !== hash) { from = a; pushed = true; }
+    if (e.target.closest && e.target.closest("[data-sheet-close]")) close();
+  });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && root.classList.contains("sheet-open")) close(); });
+  window.addEventListener("hashchange", sync);
+  window.addEventListener("popstate", sync);
+  if (mq.addEventListener) mq.addEventListener("change", sync);
+  if (box.dataset.sheet === "open" && mq.matches) history.replaceState(history.state, "", location.pathname + location.search + hash);
+  sync();
+  if (box.dataset.sheet === "open" && root.classList.contains("sheet-open")) { var bad = panel.querySelector(".error, .alert-error"); if (bad) bad.scrollIntoView({ block: "center" }); }
+})();

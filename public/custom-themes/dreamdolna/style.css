@@ -8,74 +8,12 @@
 .ct-dreamdolna .btn-outline { color: var(--dd-ink); border-color: #c9c5c2; background: #fff; }
 .ct-dreamdolna h1, .ct-dreamdolna h2 { text-wrap: balance; }
 
-/* মোবাইলে ক্যাটাগরির বোতাম */
-.dd-mcats { display: none; }
-
-/* হিরো */
-.dd-hero { background: var(--dd-soft); padding: 36px 0; }
-.dd-hero-in { display: grid; grid-template-columns: 1fr 1.15fr; gap: 40px; align-items: center; }
-.dd-hero h1 { font-size: clamp(1.6rem, 3.6vw, 2.9rem); line-height: 1.3; margin: 0 0 12px; }
-.dd-hero p { font-size: 1.12rem; color: #44403c; margin: 0; max-width: 34ch; }
-.dd-cats { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-.dd-cat { display: block; background: #fff; border-radius: 10px; overflow: hidden; color: var(--dd-ink); text-decoration: none; border: 1px solid var(--dd-line); }
-.dd-cat:hover { border-color: var(--brand); }
-.dd-cat img { width: 100%; aspect-ratio: 1; object-fit: cover; }
-.dd-cat span { display: block; padding: 10px 14px 12px; }
-.dd-cat b { display: block; font-size: 1.05rem; }
-.dd-cat small { color: #57534e; font-size: .95rem; }
-
-/* সেকশন */
-.dd-sec { padding-top: 38px; padding-bottom: 10px; }
-.dd-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
-.dd-head h2 { margin: 0; font-size: clamp(1.3rem, 2.4vw, 1.8rem); text-transform: uppercase; }
-.dd-title { text-align: center; font-size: clamp(1.3rem, 2.4vw, 1.8rem); margin: 0 0 20px; }
 .ct-dreamdolna .card { border-radius: 6px; border: 1px solid var(--dd-line); }
 .ct-dreamdolna .card-title { font-size: 1.05rem; }
 .ct-dreamdolna .card .price { font-size: 1.12rem; }
 .ct-dreamdolna .card-actions .btn { padding: 12px 6px; font-size: 1rem; }
 .ct-dreamdolna .card .badge { left: 10px; top: 10px; border-radius: 999px; padding: 3px 12px; }
 
-/* তুলনা */
-.dd-soft { background: var(--dd-soft); padding: 38px 0; margin-top: 36px; }
-.ct-dreamdolna .dd-narrow { max-width: 820px; }
-.dd-cmp { width: 100%; border-collapse: collapse; background: #fff; border-radius: 10px; overflow: hidden; table-layout: fixed; }
-.dd-cmp th, .dd-cmp td { padding: 12px 14px; border-bottom: 1px solid var(--dd-line); text-align: left; vertical-align: top; }
-.dd-cmp thead th { background: var(--dd-ink); font-size: 1.1rem; }
-.dd-cmp thead a { color: #fff; text-decoration: none; }
-.dd-cmp tbody th { font-weight: 600; color: #57534e; }
-.dd-cmp tr:last-child > * { border-bottom: 0; }
-.dd-cmp-price td { font-weight: 700; font-size: 1.15rem; }
-
-.dd-why { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
-.dd-why > div { border: 1px solid var(--dd-line); border-radius: 10px; padding: 16px; }
-.dd-why b { font-size: 1.05rem; }
-.dd-why p { margin: 4px 0 0; color: #57534e; }
-
-.dd-call { background: var(--brand); color: #fff; margin-top: 34px; padding: 24px 0; }
-.dd-call .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-.dd-call b { font-size: 1.3rem; }
-.dd-call p { margin: 2px 0 0; font-size: 1.05rem; }
-.dd-call .btn { background: #fff; color: var(--dd-ink); border-color: #fff; }
-
-/* পণ্যের পেজ */
-.dd-p { padding: 22px 0 40px; }
-.dd-p-top { display: grid; grid-template-columns: 1fr 1fr; gap: 34px; align-items: start; }
-.dd-p .pp-gallery { position: static; }
-.dd-p .pp-main-img { border: 1px solid var(--dd-line); border-radius: 10px; }
-.dd-p-info h1 { font-size: clamp(1.35rem, 2.6vw, 2rem); line-height: 1.35; margin: 0 0 8px; }
-.dd-p-info .btn { margin-top: 10px; }
-.dd-price { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
-.dd-price b { font-size: 1.9rem; }
-.dd-price del { color: #78716c; font-size: 1.15rem; }
-.dd-price span { background: var(--dd-ink); color: #fff; border-radius: 999px; padding: 2px 12px; font-weight: 700; font-size: .95rem; }
-.dd-note { color: #57534e; margin: 12px 0 0; }
-.dd-p-main { display: grid; gap: 20px; max-width: 640px; margin: 32px auto 0; }
-.dd-p-side:empty { display: none; }
-.dd-order { border: 2px solid var(--brand); border-radius: 12px; padding: 20px; background: #fff; scroll-margin-top: 90px; }
-.dd-order h2 { margin: 0 0 14px; font-size: 1.3rem; }
-.dd-order h2 { text-align: center; }
-.dd-more { text-align: center; margin: 12px 0 0; }
-.dd-more .btn-link { color: #57534e; text-decoration: underline; min-height: 40px; }
 .ct-dreamdolna .sticky-submit [data-submit] { position: static; box-shadow: none; }
 
 /* /categories */
@@ -85,27 +23,7 @@
 .ou-cat b, .ou-cat small { display: block; padding: 0 14px; }
 
 @media (max-width: 767px) {
-  .dd-mcats { display: grid; grid-template-columns: 1fr 1fr; background: var(--brand); border-top: 1px solid rgba(255,255,255,.45); }
-  .dd-mcats a { color: #fff; font-weight: 700; text-align: center; text-decoration: none; padding: 11px 6px; text-transform: uppercase; }
-  .dd-mcats a + a { border-left: 1px solid rgba(255,255,255,.45); }
   .ct-dreamdolna .site-header .logo-img { height: 50px; width: auto; max-width: 190px; }
-  .dd-hero { padding: 18px 0; }
-  .dd-hero-in { grid-template-columns: 1fr; gap: 14px; }
-  .dd-hero-text { text-align: center; }
-  .dd-hero p { font-size: 1rem; margin: 0 auto; }
-  .dd-hero h1 { margin-bottom: 6px; }
-  .dd-cats { gap: 10px; }
-  .dd-cat span { padding: 8px 10px 10px; }
-  .dd-sec { padding-top: 26px; }
-  .dd-head { margin-bottom: 12px; }
-  .dd-cmp th, .dd-cmp td { padding: 10px 8px; font-size: .96rem; }
-  .dd-why { grid-template-columns: 1fr 1fr; gap: 10px; }
-  .dd-why > div { padding: 12px; }
-  .dd-call .wrap { justify-content: center; text-align: center; }
-  .dd-p { padding-top: 12px; }
-  .dd-p-top { grid-template-columns: 1fr; gap: 16px; }
-  .dd-p-main { margin-top: 22px; }
-  .dd-order { padding: 16px 14px; }
 }
 
 /* মূল থিমের খুঁটিনাটি */
@@ -115,7 +33,6 @@ body.ct-dreamdolna { background: #fff !important; }
 .ct-dreamdolna .px-listing .px-chips { display: none; }
 .ct-dreamdolna .px-copy { padding-bottom: 0; }
 .ct-dreamdolna .px-footer .made-by { padding-top: 6px; margin-top: 0; }
-.dd-call + * { margin-top: 0; }
 /* নিচের গাঢ় অংশে লোগো সাদা, তাই পেছনে সাদা ঘর লাগে না */
 .ct-dreamdolna .px-footer-logo img { height: 60px; background: none; padding: 0; border-radius: 0; }
 .ct-dreamdolna .px-list-head { margin-bottom: 12px; }
@@ -199,18 +116,9 @@ body.ct-dreamdolna .grid .card .card-actions { grid-template-columns: 1fr; }
 /* সাদা ব্যাজ গাঢ় আর হালকা দুই ধরনের ছবিতেই ফোটে */
 .ct-dreamdolna .card .badge { left: 7px; top: 7px; padding: 2px 9px; font-size: .85rem; background: #fff; color: #b93413; font-weight: 700; }
 /* পণ্যের ছোট তথ্য: ফ্রেম, আইকনের ঘর, সাথে ফ্রি */
-.dd-frame { display: flex; align-items: center; gap: 14px; padding: 10px; background: var(--dd-ink); color: #fff; border-radius: 12px; }
 .dd-frame small { display: block; color: #ffd66b; font-size: .9rem; }
 .dd-frame b { display: block; font-size: 1.12rem; line-height: 1.35; }
 .dd-frame p { margin: 3px 0 0; color: #d6dbe4; font-size: .95rem; line-height: 1.45; }
-.dd-facts { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.dd-facts li { display: flex; align-items: center; gap: 10px; padding: 9px 11px; border: 1px solid var(--dd-line); border-radius: 10px; min-width: 0; }
-.dd-facts li:last-child:nth-child(odd) { grid-column: 1 / -1; }
-.dd-facts svg { width: 28px; height: 28px; flex: none; fill: none; stroke: var(--brand); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-.dd-facts small { display: block; color: #57534e; font-size: .88rem; line-height: 1.3; }
-.dd-facts b { display: block; line-height: 1.35; }
-.dd-free { margin: 12px 0 6px; padding: 12px 14px; background: var(--dd-soft); border: 1px solid #f3c4b6; border-radius: 12px; }
-.dd-free h2 { margin: 0 0 8px; font-size: 1.08rem; color: #b93413; }
 .dd-free ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .dd-free li { display: flex; align-items: center; gap: 12px; }
 .dd-free img, .dd-free em { width: 96px; height: 72px; flex: none; border-radius: 9px; object-fit: cover; border: 1px solid #f3c4b6; background: #fff; }
@@ -224,25 +132,257 @@ body.ct-dreamdolna .grid .card .card-actions { grid-template-columns: 1fr; }
 .dd-frame ol { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; }
 .dd-frame ol li { display: flex; align-items: center; gap: 7px; }
 @media (max-width: 380px) { .dd-frame { gap: 11px; } .dd-frame-pic { width: 128px; } }
-/* পণ্যের ছবির স্লাইড */
-.dd-slides { display: flex; height: 100%; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
-.dd-slides::-webkit-scrollbar { display: none; }
-.dd-slides img { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; }
-.dd-count { position: absolute; left: 10px; bottom: 10px; padding: 3px 11px; border-radius: 999px; background: rgba(15, 22, 36, .72); color: #fff; font-size: .9rem; font-weight: 600; line-height: 1.4; pointer-events: none; }
-/* অন্য কালারের দোলনা: অর্ডার ফর্মের উপরে আলাদা সেকশন */
-.dd-others { margin-top: 32px; padding: 30px 0 34px; background: var(--dd-soft); border: solid #f3c4b6; border-width: 1px 0; }
-.dd-others h2 { margin: 0; text-align: center; font-size: 1.7rem; line-height: 1.3; }
-.dd-others p { margin: 3px 0 18px; text-align: center; color: #57534e; font-size: 1.08rem; }
-.dd-others-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; max-width: 1000px; margin: 0 auto; }
-.dd-others a { position: relative; display: block; background: #fff; border: 1px solid var(--dd-line); border-radius: 10px; overflow: hidden; color: var(--dd-ink); text-decoration: none; }
-.dd-others a:hover { border-color: var(--brand); }
-.dd-others img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; }
-.dd-others i { position: absolute; left: 8px; top: 8px; padding: 2px 10px; border-radius: 999px; background: var(--dd-ink); color: #fff; font-style: normal; font-weight: 700; font-size: .9rem; }
-.dd-others span { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 8px; padding: 8px 10px; }
-.dd-others em { font-style: normal; color: #44403c; }
+
+/* ==================== নতুন ডিজাইন (২০২৭): অ্যাপের মতো ==================== */
+.ct-dreamdolna { --dd-soft: #fff1ec; --dd-tint: #ffe9e1; --dd-ink: #1b2230; --dd-ground: #f6f4f2; --dd-mute: #4b4f5a; --dd-act: #b93413; }
+body.ct-dreamdolna:has(.dd-home, .dd-list) { background: var(--dd-ground) !important; }
+.dd h1, .dd h2, .dd h3 { font-weight: 800; line-height: 1.28; margin: 0; color: var(--dd-ink); }
+.dd svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.dd .btn { border-radius: 14px; min-height: 52px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 1.05rem; }
+.dd .btn-primary { font-size: 1.18rem; }
+.dd .btn-outline { border: 2px solid #d9d4d0; }
+.dd p { margin: 0; }
+.dd ol { list-style: none; margin: 0; padding: 0; }
+.dd-tabs, .dd-bar, .dd-back, .dd-buy { display: none; }
+
+/* হোমের উপরের অংশ */
+.dd-top { background: #fff; padding: 30px 0 26px; text-align: center; }
+.dd-top h1 { font-size: clamp(1.32rem, 5.6vw, 2.5rem); }
+.dd-top ul { list-style: none; margin: 16px auto 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; max-width: 640px; }
+.dd-top li { background: var(--dd-soft); border-radius: 14px; padding: 8px 4px; font-size: .92rem; line-height: 1.35; color: var(--dd-mute); }
+.dd-top li b { display: block; font-size: 1.08rem; color: var(--dd-ink); }
+
+/* পণ্যের কার্ড */
+.dd-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 460px)); justify-content: center; gap: 24px; padding-top: 24px; }
+.dd-card { background: #fff; border-radius: 22px; overflow: hidden; min-width: 0; }
+.dd-pic { position: relative; display: block; background: #e9e5e2; }
+.dd-pic img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; }
+.dd-tag { position: absolute; left: 12px; top: 12px; padding: 3px 14px; border-radius: 999px; background: var(--dd-ink); color: #fff; font-size: .98rem; }
+.dd-pills { position: absolute; right: 10px; top: 12px; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.dd-pills i { padding: 3px 11px; border-radius: 999px; background: rgba(255, 255, 255, .94); color: var(--dd-ink); font-style: normal; font-size: .9rem; font-weight: 600; }
+.dd-card-in { padding: 10px 14px 14px; display: grid; gap: 9px; }
+.dd-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; }
+.dd-row small { display: block; font-size: .86rem; font-weight: 600; color: #5b5f69; letter-spacing: .03em; text-transform: uppercase; line-height: 1.3; }
+.dd-row h2, .dd-row h3 { font-size: 1.36rem; font-weight: 700; }
+.dd-row h3 a { color: inherit; text-decoration: none; }
+.dd-cost { text-align: right; line-height: 1.15; white-space: nowrap; }
+.dd-cost b { font-size: 1.5rem; }
+.dd-cost del { display: block; font-size: .95rem; color: #6a6e78; }
+.dd-dots { display: flex; flex-wrap: wrap; align-items: center; margin-left: -6px; }
+.dd-dots a { width: 44px; height: 44px; display: grid; place-items: center; }
+.dd-dots i { width: 29px; height: 29px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(27, 34, 48, .18); }
+.dd-dots a.on i { box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--dd-ink); }
+.dd-dots span { margin-left: 8px; font-weight: 600; white-space: nowrap; }
+.dd-btns { display: grid; grid-template-columns: 1fr 1.5fr; gap: 8px; }
+.dd-btns a:only-child { grid-column: 1 / -1; }
+.dd-btns .btn { padding: 0 6px; }
+
+/* আমরা কারা, অর্ডারের ধাপ */
+.dd-duo { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 24px; margin-bottom: 34px; }
+.dd-about { background: var(--dd-ink); color: #fff; border-radius: 22px; padding: 24px 22px; }
+.dd-about h2, .dd-us b { color: #fff; }
+.dd-about h2 { font-size: 1.62rem; }
+.dd-about p { margin: 8px 0 16px; color: #d5d9e2; }
+.dd-about li { display: flex; gap: 12px; }
+.dd-about li + li { margin-top: 12px; }
+.dd-about i { flex: none; width: 32px; height: 32px; border-radius: 50%; background: #ffd66b; color: var(--dd-ink); display: grid; place-items: center; font-style: normal; font-weight: 700; }
+.dd-how { background: #fff; border-radius: 22px; padding: 24px 18px; }
+.dd-how h2 { font-size: 1.5rem; margin-bottom: 14px; }
+.dd-how ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; text-align: center; line-height: 1.4; }
+.dd-how i { display: grid; place-items: center; width: 44px; height: 44px; margin: 0 auto 6px; border-radius: 50%; background: var(--dd-soft); color: var(--dd-act); font-style: normal; font-weight: 700; font-size: 1.25rem; }
+.dd-how .btn { margin-top: 18px; min-height: 48px; font-size: 1rem; }
+
+/* তালিকা */
+.dd-list { padding-bottom: 30px; }
+.dd-list-h { text-align: center; padding-top: 26px; font-size: 2rem; text-transform: uppercase; }
+.dd-chips { display: flex; gap: 8px; justify-content: center; padding: 14px 12px; }
+.dd-chips a { flex: 0 1 150px; height: 46px; display: grid; place-items: center; border-radius: 12px; background: #fff; color: var(--dd-ink); font-weight: 700; text-decoration: none; }
+.dd-chips a.on { background: var(--dd-ink); color: #fff; }
+.dd-list-img { width: 100%; border-radius: 18px; }
+.dd-group { padding-top: 16px; }
+.dd-group > h2 { font-size: 1.5rem; }
+.dd-group > p { color: var(--dd-mute); margin: 2px 0 14px; }
+.dd-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 20px; }
+.dd-items .dd-row { align-items: center; }
+.dd-items .dd-cost { display: flex; align-items: baseline; gap: 6px; }
+
+/* পণ্যের পেজ */
+.ct-dreamdolna main:has(> .dd-p) { padding-bottom: 0; }
+.dd-p-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 36px; align-items: start; padding-top: 26px; }
+.dd-p .pp-gallery { position: sticky; top: 90px; }
+.dd-p .pp-main-img { position: relative; border: 0; border-radius: 20px; overflow: hidden; aspect-ratio: auto; background: var(--dd-ground); }
+.dd-slides { display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; aspect-ratio: 39 / 50; }
+.dd-slides::-webkit-scrollbar, .dd-strip::-webkit-scrollbar { display: none; }
+.dd-slides img { flex: 0 0 100%; width: 100%; height: 100%; min-width: 0; object-fit: contain; scroll-snap-align: start; scroll-snap-stop: always; }
+.dd-slides img:first-child { object-fit: cover; }
+.dd-count { position: absolute; left: 12px; bottom: 12px; padding: 3px 11px; border-radius: 999px; background: rgba(15, 22, 36, .72); color: #fff; font-size: .9rem; font-weight: 600; line-height: 1.4; pointer-events: none; }
+.dd-p-info { display: grid; gap: 16px; }
+.dd-p-info > * { min-width: 0; }
+.dd-p-info h1 { font-size: clamp(1.55rem, 2.6vw, 2.1rem); }
+.dd-price { display: flex; align-items: center; gap: 11px; flex-wrap: wrap; margin-top: -10px; }
+.dd-price b { font-size: 1.95rem; line-height: 1.25; }
+.dd-price del { color: #6a6e78; font-size: 1.08rem; }
+.dd-price span { background: var(--dd-ink); color: #fff; border-radius: 999px; padding: 2px 12px; font-weight: 700; font-size: .95rem; }
+.dd-colors > div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.dd-colors a { width: 64px; text-align: center; font-size: .9rem; font-weight: 600; color: var(--dd-ink); text-decoration: none; line-height: 1.5; }
+.dd-colors img { display: block; width: 64px; height: 64px; border-radius: 14px; object-fit: cover; border: 1px solid #e5e0dc; }
+.dd-colors a.on img { border: 3px solid var(--dd-ink); }
+.dd-cod { background: var(--dd-soft); border-radius: 16px; padding: 12px 14px; }
+.dd-cod b, .dd-cod span { display: block; }
+.dd-cod span { color: var(--dd-mute); }
+.dd-p-act { display: grid; gap: 10px; }
+.dd-facts { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: #e5e0dc; border: 1px solid #e5e0dc; border-radius: 16px; overflow: hidden; }
+.dd-facts > div { background: #fff; padding: 10px 14px; }
+.dd-facts > div:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.dd-facts dt { font-size: .94rem; color: #5b5f69; }
+.dd-facts dd { margin: 0; font-weight: 700; }
+.dd-frame { display: flex; align-items: center; gap: 14px; padding: 10px; background: var(--dd-ink); color: #fff; border-radius: 18px; }
+.dd-frame-pic img { border-radius: 12px; }
+.dd-free h2 { font-size: 1.2rem; margin-bottom: 10px; }
+.dd-free img, .dd-free em { border-color: #e5e0dc; border-radius: 12px; }
+
+/* অন্য কালারের দোলনা */
+.dd-others { margin-top: 30px; padding: 26px 0; background: var(--dd-tint); }
+.dd-others h2 { font-size: 1.62rem; }
+.dd-others p { display: flex; justify-content: space-between; align-items: center; margin: 2px 0 14px; }
+.dd-others p b { display: none; align-items: center; gap: 6px; color: #9c2b0f; font-weight: 600; }
+.dd-others p svg { width: 20px; height: 20px; }
+.dd-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 290px)); gap: 16px; scrollbar-width: none; }
+.dd-strip a { display: block; border-radius: 20px; overflow: hidden; background: #fff; color: var(--dd-ink); text-decoration: none; }
+.dd-strip img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; }
+.dd-strip span { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 8px; padding: 9px 14px 14px; font-size: 1.16rem; }
+.dd-strip em { font-style: normal; font-weight: 700; }
+.dd-strip u { flex: 0 0 100%; display: grid; place-items: center; height: 46px; margin-top: 8px; border-radius: 12px; background: var(--dd-ink); color: #fff; font-weight: 700; font-size: 1rem; text-decoration: none; }
+.dd-other { display: flex; align-items: center; gap: 14px; max-width: 460px; margin-top: 16px; padding: 10px; border-radius: 18px; background: #fff; color: var(--dd-ink); text-decoration: none; line-height: 1.45; }
+.dd-other img { width: 92px; height: 92px; border-radius: 12px; object-fit: cover; }
+.dd-other span { flex: 1; min-width: 0; }
+.dd-other b, .dd-other small { display: block; }
+.dd-other b { font-size: 1.12rem; }
+.dd-other small { color: var(--dd-mute); font-size: 1rem; }
+.dd-other svg { width: 22px; height: 22px; flex: none; }
+.dd-p-more { display: grid; gap: 18px; max-width: 760px; padding-top: 24px; padding-bottom: 24px; }
+.ct-dreamdolna .dd-p-more { max-width: 760px; }
+.dd-hang h2 { font-size: 1.25rem; }
+.dd-hang p { margin-top: 4px; color: var(--dd-mute); }
+.dd-us { background: var(--dd-ink); color: #fff; border-radius: 18px; padding: 16px; }
+.dd-us b { font-size: 1.14rem; }
+.dd-us p { margin: 4px 0 0; color: #d5d9e2; }
+.dd-us a { display: inline-flex; align-items: center; min-height: 44px; color: #ffd66b; font-weight: 600; }
+
+/* অর্ডার ফর্ম */
+.dd-order { scroll-margin-top: 90px; padding: 0 16px 40px; }
+.dd-scrim, .dd-x { display: none; }
+.dd-sheet { max-width: 600px; margin: 0 auto; padding: 22px; border: 2px solid var(--brand); border-radius: 22px; background: #fff; }
+.dd-sheet > h2 { font-size: 1.4rem; text-align: center; margin-bottom: 14px; }
+.dd-sum { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.dd-sum img { width: 62px; height: 62px; border-radius: 14px; object-fit: cover; }
+.dd-sum div { flex: 1; min-width: 0; line-height: 1.35; }
+.dd-sum b, .dd-sum span { display: block; }
+.dd-order .order-form { display: flex; flex-direction: column; gap: 12px; border: 0; padding: 0; margin: 0; box-shadow: none; background: none; }
+.dd-order .field input:not([type=radio]), .dd-order .field textarea { border: 1.5px solid #bdb7b2; border-radius: 14px; padding: 12px 14px; font-size: 1.05rem; }
+.dd-order .field input:not([type=radio]) { min-height: 52px; }
+.dd-order .summary { background: var(--dd-ground); border: 0; border-radius: 14px; }
+.dd-order [data-submit] { min-height: 56px; }
+.dd-order .coupon-box { order: 2; margin: 0; border: 0; text-align: center; }
+.dd-order .coupon-box summary { color: var(--dd-mute); font-weight: 500; }
+.dd-more { text-align: center; margin: 6px 0 0; }
+.dd-more .btn-link { color: var(--dd-mute); text-decoration: underline; min-height: 44px; }
+
+/* ধন্যবাদ */
+.dd-thanks { text-align: center; padding: 26px 0 30px; }
+.ct-dreamdolna .dd-thanks > .wrap { max-width: 640px; display: grid; gap: 10px; justify-items: center; }
+.dd-thanks h1 { font-size: 1.6rem; }
+.dd-thanks .dd-cod, .dd-thanks .summary { justify-self: stretch; text-align: left; margin: 0; }
+.dd-thanks .dd-others { margin: 18px 0; text-align: left; }
+.dd-thanks .dd-others h2 { margin-bottom: 10px; font-size: 1.4rem; }
+.dd-strip.small { grid-template-columns: repeat(auto-fit, minmax(170px, 210px)); }
+.dd-strip.small span { padding: 6px 11px 9px; font-size: 1rem; }
+
 @media (max-width: 767px) {
-  .dd-others { margin-top: 22px; padding: 20px 0 22px; }
-  .dd-others h2 { font-size: 1.35rem; }
-  .dd-others p { font-size: 1rem; margin: 2px 0 14px; }
-  .dd-others-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .dd .wrap { padding-left: 12px; padding-right: 12px; }
+  /* উপরের বার: লোগো বাঁয়ে, মেনু আর কার্ট ডানে; কালো সারি আর খোঁজার ঘর মেনুতে আছে */
+  .ct-dreamdolna .px-topbar, .ct-dreamdolna .site-header .px-search-mobile { display: none; }
+  .ct-dreamdolna .site-header .header-inner { display: flex; height: 60px; min-height: 60px; padding: 0 6px 0 14px; }
+  .ct-dreamdolna .site-header .logo { margin-right: auto; order: -1; }
+  .ct-dreamdolna .site-header .logo-img { height: 48px; }
+  .ct-dreamdolna .site-header .cart-link { position: relative; width: 46px; height: 46px; padding: 0; display: grid; place-items: center; font-size: 0; border: 0; background: none; }
+  .ct-dreamdolna .site-header .cart-link svg { width: 26px; height: 26px; }
+  .ct-dreamdolna .site-header .cart-count { position: absolute; right: 1px; top: 1px; font-size: .78rem; }
+  .ct-dreamdolna .px-floats { display: none; }
+  .ct-dreamdolna .px-search-page.dup { display: flex; margin: 4px 0 14px; } /* হেডারের খোঁজার ঘর নেই, তাই খোঁজার পাতায় এটাই */
+  /* নিচের মেনু */
+  .dd-tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); height: calc(66px + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); background: #fff; border-top: 1px solid #e5e0dc; }
+  .dd-tabs a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--dd-ink); text-decoration: none; font-size: .8rem; font-weight: 600; line-height: 1.2; white-space: nowrap; }
+  .dd-tabs svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  body:has(.dd-home) .dd-tabs .t-home, body:has(.dd-list) .dd-tabs .t-list { color: var(--dd-act); }
+  body.ct-dreamdolna { padding-bottom: calc(66px + env(safe-area-inset-bottom)); }
+  body.ct-dreamdolna:has([data-order-form], .dd-p) .dd-tabs { display: none; }
+  body.ct-dreamdolna:has([data-order-form]):not(:has(.dd-p)) { padding-bottom: 0; }
+  body.ct-dreamdolna:has(.dd-p) { padding-bottom: calc(75px + env(safe-area-inset-bottom)); }
+  .ct-dreamdolna .toast { bottom: 88px; }
+
+  .dd-top { padding: 11px 0 12px; border-radius: 0 0 22px 22px; text-align: left; }
+  .dd-top ul { margin-top: 8px; gap: 8px; text-align: center; }
+  .dd-top li { padding: 6px 4px; }
+  .dd-cards { grid-template-columns: 1fr; gap: 14px; padding-top: 10px; }
+  /* পর্দার উচ্চতা ধরে: পুরো দোলনা, দাম আর অর্ডার বাটন একসাথে */
+  .dd-cards .dd-pic img { aspect-ratio: auto; height: clamp(330px, calc(100svh - 434px), 480px); }
+  .dd-duo { grid-template-columns: 1fr; gap: 14px; margin-top: 14px; margin-bottom: 0; }
+  .dd-about { padding: 20px 16px; }
+  .dd-how { padding: 18px 14px; }
+
+  /* তালিকা আর পণ্যের পেজে সাইটের হেডারের জায়গায় নিজের বার */
+  body:has(.dd-list) .site-header, body:has(.dd-p) .site-header { display: none; }
+  .dd-bar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; height: 60px; padding: 0 6px 0 2px; background: var(--brand); color: #fff; }
+  .dd-bar a { position: relative; width: 48px; height: 48px; display: grid; place-items: center; color: #fff; }
+  .dd-bar svg { width: 26px; height: 26px; }
+  .dd-bar b { flex: 1; min-width: 0; font-size: 1.36rem; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dd-bar em { position: absolute; right: 2px; top: 2px; min-width: 20px; padding: 0 5px; border-radius: 99px; background: var(--dd-ink); font-style: normal; font-size: .78rem; font-weight: 700; text-align: center; }
+  .dd-list-h { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .dd-chips { background: #fff; padding: 10px 12px; }
+  .dd-chips a { flex: 1; background: #f1efed; }
+  .dd-items { grid-template-columns: 1fr; gap: 14px; }
+
+  .dd-back { position: absolute; left: 12px; top: 12px; z-index: 5; width: 46px; height: 46px; border-radius: 50%; background: #fff; color: var(--dd-ink); display: grid; place-items: center; box-shadow: 0 2px 10px rgba(27, 34, 48, .25); }
+  .dd-back svg { width: 24px; height: 24px; }
+  .dd-p { position: relative; }
+  .dd-p-top { grid-template-columns: 1fr; gap: 0; padding: 0 !important; }
+  .dd-p .pp-gallery { position: static; min-width: 0; }
+  .dd-p .pp-main-img { border-radius: 0; }
+  .dd-slides { aspect-ratio: auto; height: min(136vw, 66svh); }
+  .dd-p .pp-thumbs { padding: 8px 16px 0; margin: 0; }
+  .dd-p-info { padding: 14px 16px 0; }
+  .dd-p-act { display: none; }
+  .dd-others { padding: 22px 0 20px; margin-top: 24px; }
+  .dd-others .wrap { padding-left: 16px; padding-right: 16px; }
+  .dd-others p b { display: flex; }
+  .dd-strip, .dd-strip.small { display: flex; gap: 12px; margin: 0 -16px; padding: 0 16px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-left: 16px; overscroll-behavior-x: contain; }
+  .dd-strip a { flex: 0 0 min(262px, 72vw); scroll-snap-align: start; }
+  .dd-strip.small a { flex-basis: 184px; }
+  .dd .dd-p-more { padding: 22px 16px; }
+
+  /* নিচের স্থির অর্ডার বার */
+  .dd-buy { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: flex; gap: 10px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid #e5e0dc; }
+  .dd-buy .wa { flex: none; width: 54px; height: 54px; display: grid; place-items: center; border: 2px solid #d9d4d0; border-radius: 14px; color: #14733f; }
+  .dd-buy .wa svg { width: 27px; height: 27px; }
+  .dd-buy .btn { flex: 1; min-height: 54px; margin: 0; }
+
+  /* নিচ থেকে ওঠা ফর্ম */
+  .has-sheet .dd-order { display: none; }
+  .has-sheet.sheet-open .dd-order { display: block; position: fixed; inset: 0; z-index: 90; padding: 0; }
+  .sheet-open, .sheet-open body { overflow: hidden; }
+  .has-sheet .dd-scrim { display: block; position: absolute; inset: 0; width: 100%; border: 0; background: rgba(27, 34, 48, .55); }
+  .has-sheet .dd-sheet { position: absolute; left: 0; right: 0; bottom: 0; max-width: none; max-height: 94dvh; overflow-y: auto; overscroll-behavior: contain; border: 0; border-radius: 24px 24px 0 0; padding: 12px 16px calc(14px + env(safe-area-inset-bottom)); animation: dd-up .26s ease-out; }
+  .has-sheet .dd-sheet > h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .has-sheet .dd-sheet::before { content: ""; display: block; width: 44px; height: 5px; margin: 0 auto 10px; border-radius: 9px; background: #cfc9c4; }
+  .has-sheet .dd-x { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border: 0; border-radius: 50%; background: #f1efed; color: var(--dd-ink); }
+  .dd-x svg { width: 20px; height: 20px; }
+  .dd-order .order-form { gap: 9px; }
+  .dd-order .one-area { display: none; }
+  .dd-order .summary { padding: 8px 14px; margin: 0; }
 }
+/* JS আসার আগেই ফর্ম লুকানো, যাতে পেজের নিচে একবার দেখা দিয়ে না যায় */
+@media (max-width: 767px) and (scripting: enabled) { html:not(.sheet-open) .dd-order { display: none; } }
+@media (max-width: 359px) { .dd-btns { grid-template-columns: 1fr 1.35fr; } .dd-cost b { font-size: 1.3rem; } .dd-tabs a { font-size: .72rem; } .dd-pills i { font-size: .82rem; } }
+@keyframes dd-up { from { transform: translateY(100%); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .has-sheet .dd-sheet { animation: none; } }
