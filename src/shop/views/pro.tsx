@@ -313,12 +313,12 @@ export const StoreFooter = ({ s, cfg, nav, pages = [] }: { s: Settings; cfg: Cfg
           </div>
           {nav.length > 0 && (
             <div>
-              <h4>ক্যাটাগরি</h4>
+              <h4 aria-level={3}>ক্যাটাগরি</h4>
               <ul>{nav.slice(0, 8).map((c) => <li><a href={`/c/${c.id}`}>{c.name}</a></li>)}</ul>
             </div>
           )}
           <div>
-            <h4>কেনাকাটা</h4>
+            <h4 aria-level={3}>কেনাকাটা</h4>
             <ul>
               <li><a href="/">সব পণ্য</a></li>
               <li><a href="/cart">আমার কার্ট</a></li>
@@ -328,7 +328,7 @@ export const StoreFooter = ({ s, cfg, nav, pages = [] }: { s: Settings; cfg: Cfg
             </ul>
           </div>
           <div>
-            <h4>যোগাযোগ</h4>
+            <h4 aria-level={3}>যোগাযোগ</h4>
             <ul>
               {s.contact_phone && <li><a href={phoneHref(s)}>📞 {enNum(s.contact_phone)}</a></li>}
               {wa && <li><a href={wa} target="_blank" rel="noopener">💬 WhatsApp</a></li>}
