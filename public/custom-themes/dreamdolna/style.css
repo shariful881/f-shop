@@ -250,7 +250,7 @@ body.ct-dreamdolna:has(.dd-home, .dd-list) { background: var(--dd-ground) !impor
 .dd-others h2 { font-size: 1.62rem; margin-bottom: 14px; }
 .dd-slide { position: relative; }
 .dd-slide button { display: none; }
-.dd-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 290px)); gap: 16px; scrollbar-width: none; }
+.dd-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 290px)); gap: 16px; scrollbar-width: none; }
 .dd-strip a { display: block; border-radius: 20px; overflow: hidden; background: #fff; color: var(--dd-ink); text-decoration: none; }
 .dd-strip img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; }
 .dd-strip span { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 8px; padding: 9px 14px 14px; font-size: 1.16rem; }
