@@ -267,7 +267,7 @@ const Landing = (props: LandingProps) => {
               <>
                 {opt && (
                   <div class="gd-pick" data-gd-pick data-two={opt.sets.length ? "1" : "0"} hidden>
-                    <b class="gd-label">আপনার সাইজ</b>
+                    <b class="gd-label">আপনার ব্রা সাইজ নির্বাচন করুন</b>
                     <div class="gd-sizes">{opt.sizes.map((x) => <button type="button" data-k="size" data-v={x} aria-pressed="false" class={soldOut(x) ? "no" : ""}>{bn(x)}</button>)}</div>
                     {opt.sets.length > 0 && (
                       <>
