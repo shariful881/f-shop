@@ -365,7 +365,7 @@ const Landing = ({ p, variants = [], settings: s, form, closed, cfg, reviews, si
       <section id="order" class="dd-order" data-sheet={form ? "open" : ""} aria-label="অর্ডার ফর্ম">
         <button type="button" class="dd-scrim" data-sheet-close tabindex={-1} aria-hidden="true"></button>
         <div class="dd-sheet">
-          <h2>অর্ডার করতে নিচের তথ্য দিন</h2>
+          <h2>অর্ডার কনফার্ম করতে নিচের ফর্মে তথ্যগুলো দিন</h2>
           <div class="dd-sum"><img src={closeUp(p)} alt="" width="64" height="64" loading="lazy" /><div><b>{p.name}</b><span>{taka(p.price)}</span></div><button type="button" class="dd-x" data-sheet-close aria-label="বন্ধ করুন">{svg('<path d="M6 6l12 12M18 6L6 18"/>')}</button></div>
           {closed ? <div class="alert alert-error">{closed}</div> : (
             <>

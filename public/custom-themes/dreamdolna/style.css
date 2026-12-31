@@ -392,7 +392,7 @@ body.ct-dreamdolna:has(.dd-home, .dd-list) { background: var(--dd-ground) !impor
   .sheet-open, .sheet-open body { overflow: hidden; }
   .has-sheet .dd-scrim { display: block; position: absolute; inset: 0; width: 100%; border: 0; background: rgba(27, 34, 48, .55); }
   .has-sheet .dd-sheet { position: absolute; left: 0; right: 0; bottom: 0; max-width: none; max-height: 94dvh; overflow-y: auto; overscroll-behavior: contain; border: 0; border-radius: 24px 24px 0 0; padding: 12px 16px calc(14px + env(safe-area-inset-bottom)); animation: dd-up .26s ease-out; }
-  .has-sheet .dd-sheet > h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .dd-sheet > h2 { font-size: clamp(1.02rem, 4.7vw, 1.25rem); padding-bottom: 10px; margin-bottom: 11px; border-bottom: 1px solid #eeeae6; }
   .has-sheet .dd-sheet::before { content: ""; display: block; width: 44px; height: 5px; margin: 0 auto 10px; border-radius: 9px; background: #cfc9c4; }
   .has-sheet .dd-x { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border: 0; border-radius: 50%; background: #f1efed; color: var(--dd-ink); }
   .dd-x svg { width: 20px; height: 20px; }
