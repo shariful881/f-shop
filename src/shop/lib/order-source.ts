@@ -84,3 +84,18 @@ export function orderSrc(pageUrl: string | null | undefined, cookie: OrderSrc | 
 }
 
 export const srcLabel = (s: string | null | undefined) => (s ? SRC_LABEL[s] ?? s : "");
+
+/** Google বিজ্ঞাপনের ক্লিকের চিহ্ন: "gclid:<মান>" (gbraid/wbraid-ও) — ৯০ দিনের কুকি sx_gc */
+export const CLICK_COOKIE = "sx_gc";
+export const CLICK_DAYS = 90;
+export function clickIdFromUrl(url: string | null | undefined): string | null {
+  if (!url) return null;
+  let q: URLSearchParams;
+  try { q = new URL(url).searchParams; } catch { return null; }
+  for (const k of ["gclid", "gbraid", "wbraid"]) {
+    const v = (q.get(k) || "").trim();
+    if (/^[A-Za-z0-9_-]{6,200}$/.test(v)) return `${k}:${v}`;
+  }
+  return null;
+}
+export const validClickId = (v: string | null | undefined) => (v && /^(gclid|gbraid|wbraid):[A-Za-z0-9_-]{6,200}$/.test(v) ? v : null);

@@ -32,6 +32,8 @@ export type Variables = {
   fbc: string | null;
   /** অর্ডারের উৎসের কুকি (Google/Facebook …) */
   src?: import("./lib/order-source").OrderSrc | null;
+  /** Google বিজ্ঞাপনের ক্লিকের চিহ্ন ("gclid:…") */
+  clickId?: string | null;
   settings: Record<string, string>;
   admin?: { id: number; email: string; name: string; role: import("./lib/auth").Role };
   shopState: ShopState;

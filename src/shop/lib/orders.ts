@@ -33,6 +33,7 @@ export type Order = {
   source_url: string | null;
   src?: string | null;
   src_campaign?: string | null;
+  click_id?: string | null;
   confirmed_at: string | null;
   purchase_sent_at: string | null;
   purchase_response: string | null;
@@ -120,6 +121,8 @@ export type NewOrder = {
   sourceUrl: string;
   /** অর্ডারের উৎস (Google/Facebook …); প্যানেল থেকে লেখা অর্ডারে নেই */
   src?: import("./order-source").OrderSrc | null;
+  /** Google বিজ্ঞাপনের ক্লিকের চিহ্ন */
+  clickId?: string | null;
   couponId?: number | null;
   couponCode?: string | null;
   discount?: number;
@@ -151,13 +154,13 @@ export async function createOrder(db: D1Database, o: NewOrder, products: Product
     db
       .prepare(
         `INSERT INTO orders (order_no, name, phone, address, area, note, subtotal, delivery_charge, total, status,
-           device_id, ip, user_agent, fbp, fbc, source_url, coupon_code, discount, email, extra_json, geo_city, src, src_campaign)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'new', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+           device_id, ip, user_agent, fbp, fbc, source_url, coupon_code, discount, email, extra_json, geo_city, src, src_campaign, click_id)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'new', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       )
       .bind(tmp, o.name, o.phone, o.address, o.area, o.note || null, subtotal, o.deliveryCharge, total,
         o.deviceId, o.ip, o.userAgent, o.fbp, o.fbc, o.sourceUrl, discount ? o.couponCode ?? null : null, discount,
         o.email || null, o.extras?.length ? JSON.stringify(o.extras) : null, o.city ? String(o.city).slice(0, 60) : null,
-        o.src?.src ?? null, o.src?.camp ?? null),
+        o.src?.src ?? null, o.src?.camp ?? null, o.clickId ?? null),
     ...products.map((p) =>
       db
         .prepare(

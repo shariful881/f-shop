@@ -38,6 +38,24 @@ describe("Google Ads কনভার্সন", () => {
     expect(thanks).not.toContain("'Purchase'");
   });
 
+  it("Enhanced conversions: ফোনের হ্যাশ যায়, আসল নম্বর না; gclid অর্ডারে জমা থাকে", async () => {
+    await set({ gads_id: "AW-1234567890", gads_label: "AbC-D_efG12" });
+    const b = new Browser();
+    await b.get("/?utm_source=google&gclid=Cj0KCQtest_123-abc");
+    await b.get("/"); // চিহ্ন ছাড়া পাতা ঘুরে
+    await b.order({ phone: "01712345692" });
+    const thanks = await (await b.get("/thanks")).text();
+    const hash = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("+8801712345692")))].map((x) => x.toString(16).padStart(2, "0")).join("");
+    expect(thanks).toContain(`gtag('set','user_data',{"sha256_phone_number":"${hash}"})`);
+    expect(thanks.indexOf("user_data")).toBeLessThan(thanks.indexOf("'conversion'"));
+    expect(thanks).not.toContain("+8801712345692");
+    const o = (await DB.prepare("SELECT click_id FROM orders ORDER BY id DESC LIMIT 1").first<{ click_id: string | null }>())!;
+    expect(o.click_id).toBe("gclid:Cj0KCQtest_123-abc");
+    const a = await adminBrowser();
+    const id = (await DB.prepare("SELECT id FROM orders ORDER BY id DESC LIMIT 1").first<{ id: number }>())!.id;
+    expect(await (await a.get(`/admin/orders/${id}`)).text()).toContain("Google ক্লিক আইডি");
+  });
+
   it("লেবেল না থাকলে conversion যায় না", async () => {
     await set({ gads_id: "AW-1234567890", gads_label: "" });
     const b = new Browser();

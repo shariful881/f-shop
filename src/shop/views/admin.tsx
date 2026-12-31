@@ -803,6 +803,7 @@ export const OrderDetailPage = (p: { blockCancelled?: boolean; notes?: OrderNote
             <dt>fbp</dt><dd><code>{o.fbp || "—"}</code></dd>
             <dt>fbc</dt><dd><code>{o.fbc || "—"}</code></dd>
             {o.src && <><dt>উৎস</dt><dd>{srcLabel(o.src)}{o.src_campaign ? ` · ক্যাম্পেইন: ${o.src_campaign}` : ""}</dd></>}
+            {o.src === "google" && <><dt>Google ক্লিক আইডি</dt><dd>{o.click_id ? <span class="pill pill-ok">আছে · {o.click_id.split(":")[0]}</span> : <span class="pill pill-warn">নেই — Google ফোন নম্বর দিয়ে মেলানোর চেষ্টা করবে</span>}</dd></>}
             <dt>পেজ URL</dt><dd class="break">{o.source_url || "—"}</dd>
             <dt>ব্রাউজার</dt><dd class="break">{o.user_agent || "—"}</dd>
             <dt>কনফার্ম</dt><dd>{dhakaTime(o.confirmed_at)}</dd>

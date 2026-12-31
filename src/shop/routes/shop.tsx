@@ -1,4 +1,4 @@
-import { orderSrc } from "../lib/order-source";
+import { clickIdFromUrl, orderSrc } from "../lib/order-source";
 import { orderEmailTargets, sendOrderEmail } from "../lib/order-email";
 import { liveOrder } from "../lib/live";
 import { enqueueOrderCall } from "../lib/autocall";
@@ -14,6 +14,7 @@ import { customThemeOf } from "../custom-themes";
 import { customMetaOf } from "../custom-themes/meta";
 import { ComingSoonPage, ListingPage, SORTS, StoreHome, TrackPage } from "../views/pro";
 import { normalizePhone } from "../lib/phone";
+import { sha256Hex } from "../lib/auth";
 import { InvoicePage } from "../views/invoice";
 import { sanitizeHtml } from "../lib/sanitize";
 import { adminToken } from "../middleware/admin-auth";
@@ -792,6 +793,7 @@ shop.post("/order", async (c) => {
       fbc: c.var.fbc ?? null,
       sourceUrl: (c.req.header("referer") || publicUrl(c)).slice(0, 1000),
       src: orderSrc(c.req.header("referer"), c.var.src ?? null),
+      clickId: clickIdFromUrl(c.req.header("referer")) ?? c.var.clickId ?? null,
       couponId: coupon?.id ?? null,
       couponCode: coupon?.code ?? null,
       discount: coupon?.discount ?? 0,
@@ -1130,9 +1132,19 @@ shop.get("/thanks", async (c) => {
   // Google Ads কনভার্সন — ধন্যবাদ পাতায়, স্প্যাম ছাড়া সব অর্ডারে। Purchase গার্ড শুধু Facebook-এর জন্য
   // (Facebook-এ কনফার্মের পরে সার্ভার থেকে যায়; Google-এ সার্ভার থেকে পাঠানোর ব্যবস্থা নেই, তাই গার্ড চালু থাকলেও এখানেই পাঠাতে হয়)।
   // অর্ডার নম্বর (transaction_id) দিয়ে Google নিজেই ডুপ্লিকেট বাদ দেয়।
-  const aw = !o.spam && GADS_RE.test(s.gads_id || "") && GADS_LABEL_RE.test(s.gads_label || "")
-    ? <script dangerouslySetInnerHTML={{ __html: `if(window.gtag)gtag('event','conversion',${JSON.stringify({ send_to: `${s.gads_id}/${s.gads_label}`, value: o.total, currency: "BDT", transaction_id: o.order_no }).replace(/</g, "\\u003c")});` }} />
-    : null;
+  // Enhanced conversions: ক্রেতার ফোন (আর ইমেইল থাকলে) SHA-256 করে — ক্লিকের চিহ্ন হারালেও Google মেলাতে পারে।
+  // আসল নম্বর পাতায় যায় না, শুধু হ্যাশ। Google Ads-এ "Enhanced conversions" চালু (শর্তে রাজি) থাকলে কাজে লাগে।
+  let aw = null;
+  if (!o.spam && GADS_RE.test(s.gads_id || "") && GADS_LABEL_RE.test(s.gads_label || "")) {
+    const ud: Record<string, string> = {};
+    const ph = normalizePhone(o.phone || "");
+    if (ph) ud.sha256_phone_number = await sha256Hex(`+880${ph.slice(1)}`);
+    const em = (o.email || "").trim().toLowerCase();
+    if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) ud.sha256_email_address = await sha256Hex(em);
+    const conv = JSON.stringify({ send_to: `${s.gads_id}/${s.gads_label}`, value: o.total, currency: "BDT", transaction_id: o.order_no }).replace(/</g, "\\u003c");
+    const set = Object.keys(ud).length ? `gtag('set','user_data',${JSON.stringify(ud)});` : "";
+    aw = <script dangerouslySetInnerHTML={{ __html: `if(window.gtag){${set}gtag('event','conversion',${conv});}` }} />;
+  }
   return page(c,
     <Layout title="ধন্যবাদ" settings={s} cartCount={readCart(c).length} head={<>{head}{aw}</>} nav={c.var.navCats} pages={c.var.navPages}>
       {CustomThanks ? <CustomThanks order={data.order} items={data.items} settings={s} images={images} /> : <ThanksPage order={data.order} items={data.items} settings={s} />}
