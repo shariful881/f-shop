@@ -233,6 +233,11 @@ describe("পুরনো সাইটের লিংক (StoreX → SellxBD)",
     const r = await DB.prepare("SELECT image, gallery_json FROM products WHERE sku = 'dolna128'").first<{ image: string; gallery_json: string }>();
     expect(r!.image).toBe("demo/dreamdolna-26-red.jpg");
     expect(JSON.parse(r!.gallery_json)).toEqual(["x/a.webp", "x/b.webp", "x/c.webp"]);
+    clearShopCache();
+    const page = await (await new Browser().get("/products/read-dolna26")).text();
+    expect(page).toContain("data-pp-slides");
+    expect(page).toContain(">১/৪<");
+    expect(page.match(/data-pp-thumb=/g)).toHaveLength(4);
     expect((await DB.prepare("SELECT image FROM products WHERE sku = 'dolna127'").first<{ image: string }>())!.image).toBe("x/d.webp");
   });
 

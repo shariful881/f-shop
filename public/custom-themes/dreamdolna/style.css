@@ -224,3 +224,8 @@ body.ct-dreamdolna .grid .card .card-actions { grid-template-columns: 1fr; }
 .dd-frame ol { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; }
 .dd-frame ol li { display: flex; align-items: center; gap: 7px; }
 @media (max-width: 380px) { .dd-frame { gap: 11px; } .dd-frame-pic { width: 128px; } }
+/* পণ্যের ছবির স্লাইড */
+.dd-slides { display: flex; height: 100%; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+.dd-slides::-webkit-scrollbar { display: none; }
+.dd-slides img { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; }
+.dd-count { position: absolute; right: 10px; bottom: 10px; padding: 3px 11px; border-radius: 999px; background: rgba(15, 22, 36, .72); color: #fff; font-size: .9rem; font-weight: 600; line-height: 1.4; pointer-events: none; }

@@ -274,6 +274,65 @@
   track.addEventListener("touchstart", function () { clearInterval(t); }, { passive: true });
 })();
 
+/* পণ্যের ছবি: আঙুলে সরানো যায়, নিজে একবার ঘুরে প্রথম ছবিতে থামে; ক্রেতা নিজে ছবি বদলালে বা চাপলে আর নিজে চলে না */
+(function () {
+  var track = document.querySelector("[data-pp-slides]");
+  if (!track) return;
+  var n = track.children.length, count = document.querySelector("[data-pp-count]");
+  var thumbs = document.querySelectorAll("[data-pp-thumb]");
+  var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var D = "০১২৩৪৫৬৭৮৯";
+  function bn(s) { return String(s).replace(/[0-9]/g, function (d) { return D[d]; }); }
+  function idx() { return Math.min(n - 1, Math.max(0, Math.round(track.scrollLeft / (track.clientWidth || 1)))); }
+  function go(i) { track.scrollTo({ left: i * track.clientWidth, behavior: calm ? "auto" : "smooth" }); }
+  var shown = 0;
+  track.addEventListener("scroll", function () {
+    var i = idx();
+    if (i === shown) return;
+    shown = i;
+    if (count) count.textContent = bn(i + 1) + "/" + bn(n);
+    thumbs.forEach(function (t, k) { t.classList.toggle("on", k === i); });
+    var t = thumbs[i];
+    if (t) t.parentNode.scrollLeft = t.offsetLeft - t.parentNode.offsetLeft - t.parentNode.clientWidth / 2 + t.offsetWidth / 2;
+  }, { passive: true });
+
+  var done = calm, inView = false, held = false, loaded = false, timer = null;
+  function arm() {
+    clearTimeout(timer); timer = null;
+    if (done || !inView || held || !loaded || document.hidden) return;
+    timer = setTimeout(function () {
+      var next = (idx() + 1) % n, img = track.children[next];
+      if (!img.complete) { arm(); return; }
+      go(next);
+      if (next === 0) done = true; else arm();
+    }, idx() === 0 ? 6000 : 4000);
+  }
+  function stop() { done = true; clearTimeout(timer); }
+  function hold(v) { return function () { held = v; arm(); }; }
+  thumbs.forEach(function (t, k) { t.addEventListener("click", function () { stop(); go(k); }); });
+  track.addEventListener("click", stop);
+  track.addEventListener("keydown", stop);
+  track.addEventListener("wheel", function (e) { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) stop(); }, { passive: true });
+  var x0 = 0, y0 = 0;
+  track.addEventListener("touchstart", function (e) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; hold(true)(); }, { passive: true });
+  track.addEventListener("touchmove", function (e) {
+    var dx = Math.abs(e.touches[0].clientX - x0), dy = Math.abs(e.touches[0].clientY - y0);
+    if (dx > 8 && dx > dy) stop(); // শুধু পেজ নিচে নামালে থামে না
+  }, { passive: true });
+  track.addEventListener("touchend", hold(false), { passive: true });
+  track.addEventListener("touchcancel", hold(false), { passive: true });
+  track.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") hold(true)(); });
+  track.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") hold(false)(); });
+  document.addEventListener("visibilitychange", arm);
+  if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { inView = es[es.length - 1].intersectionRatio >= 0.5; arm(); }, { threshold: [0, 0.5] }).observe(track);
+  function ready() {
+    loaded = true;
+    for (var i = 1; i < n; i++) track.children[i].loading = "eager";
+    arm();
+  }
+  if (document.readyState === "complete") ready(); else window.addEventListener("load", ready);
+})();
+
 /* অফারের পপআপ (দিনে একবার), উপরে যান বাটন, সাজানো বদলালে সাথে সাথে */
 (function () {
   var pop = document.querySelector("[data-popup]");

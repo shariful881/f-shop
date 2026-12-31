@@ -207,7 +207,14 @@ const Landing = ({ p, variants = [], settings: s, form, closed, cfg, reviews }: 
       <div class="wrap">
         <div class="dd-p-top">
           <div class="pp-gallery" data-pp-gallery>
-            <div class="pp-main-img"><img src={imageUrl(imgs[0] || null)} alt={p.name} width="800" height="800" fetchpriority="high" data-pp-big /></div>
+            {imgs.length > 1 ? (
+              <div class="pp-main-img">
+                <div class="dd-slides" data-pp-slides tabindex={0} role="group" aria-label="পণ্যের ছবি">{imgs.map((k, i) => <img src={imageUrl(k)} alt={i ? `${p.name}, ছবি ${bn(i + 1)}` : p.name} width="800" height="800" {...(i ? { loading: "lazy" as const } : { fetchpriority: "high" as const })} />)}</div>
+                <span class="dd-count" data-pp-count aria-hidden="true">{bn(1)}/{bn(imgs.length)}</span>
+              </div>
+            ) : (
+              <div class="pp-main-img"><img src={imageUrl(imgs[0] || null)} alt={p.name} width="800" height="800" fetchpriority="high" /></div>
+            )}
             {imgs.length > 1 && (
               <div class="pp-thumbs">{imgs.map((k, i) => <button type="button" class={i ? "" : "on"} data-pp-thumb={imageUrl(k)} aria-label={`ছবি ${bn(i + 1)}`}><img src={imageUrl(k)} alt="" width="80" height="80" loading="lazy" /></button>)}</div>
             )}
