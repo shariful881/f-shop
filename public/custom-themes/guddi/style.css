@@ -27,21 +27,35 @@ body.ct-guddi main { padding: 0; }
 .ct-guddi .gd-thumbs button { padding: 0; border: 2px solid var(--line); border-radius: 8px; overflow: hidden; background: #fff; cursor: pointer; }
 .ct-guddi .gd-thumbs button[aria-pressed=true] { border-color: var(--g); }
 .ct-guddi .gd-thumbs img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; }
-.ct-guddi .gd-verified { display: inline-flex; align-items: center; gap: 7px; color: var(--g-d); font-weight: 700; }
+.ct-guddi .gd-verified { display: inline-flex; align-items: center; gap: 6px; padding: 4px 14px 4px 5px; border-radius: 999px; background: #fff; color: var(--g-d); font-weight: 700; font-size: .95rem; box-shadow: inset 0 0 0 1px var(--line); }
 .ct-guddi .gd-tick { width: 26px; height: 26px; color: var(--g); flex: none; }
 .ct-guddi .gd h1 { font-size: 1.75rem; line-height: 1.3; margin-top: 2px; text-wrap: balance; }
-.ct-guddi .gd-lead { color: var(--mute); font-size: 1.05rem; line-height: 1.65; margin-top: 8px !important; }
 .ct-guddi .gd-price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; margin-top: 12px; }
 .ct-guddi .gd-price b { font-size: 2.5rem; line-height: 1.1; color: var(--g); }
 .ct-guddi .gd-price del { color: var(--mute); font-size: 1.1rem; }
 .ct-guddi .gd-price span { font-weight: 600; }
-.ct-guddi .gd-range { color: var(--mute); margin-top: 6px !important; }
 .ct-guddi .gd-btn { display: flex; align-items: center; justify-content: center; min-height: 54px; padding: 0 28px; margin-top: 18px; border-radius: 10px; background: var(--g); color: #fff; font-weight: 700; font-size: 1.12rem; text-decoration: none; }
 .ct-guddi .gd-btn:hover { background: var(--g-d); color: #fff; }
 .ct-guddi .gd-btn.gd-ghost { background: #fff; color: var(--g-d); box-shadow: inset 0 0 0 2px var(--g); }
-.ct-guddi .gd-points { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 8px; }
-.ct-guddi .gd-points li { display: flex; gap: 8px; align-items: center; }
-.ct-guddi .gd-points .gd-ic { color: var(--g); stroke-width: 2.4; }
+
+.ct-guddi .gd-intro { text-align: center; }
+.ct-guddi .gd-intro h1 { margin-top: 12px; }
+.ct-guddi .gd-lead { color: var(--mute); margin-top: 6px !important; }
+.ct-guddi .gd-hues { list-style: none; margin: 14px auto 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); max-width: 340px; font-size: .92rem; font-weight: 600; }
+.ct-guddi .gd-hues i { display: block; width: 40px; height: 40px; margin: 0 auto 6px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 1px var(--line); }
+.ct-guddi .gd-offer { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0 16px; margin-top: 18px; padding: 16px; background: #fff; border-radius: 16px; box-shadow: inset 0 0 0 1px var(--line); text-align: left; }
+.ct-guddi .gd-offer-p { display: flex; align-items: flex-start; color: var(--g); line-height: 1; }
+.ct-guddi .gd-offer-p small { font-size: 1.5rem; font-weight: 700; margin: .2em 3px 0 0; }
+.ct-guddi .gd-offer-p b { font-size: 3.3rem; letter-spacing: -.01em; }
+.ct-guddi .gd-offer-p del { align-self: flex-end; margin-left: 8px; color: var(--mute); font-size: 1.05rem; }
+.ct-guddi .gd-offer-n { border-left: 1px solid var(--line); padding-left: 16px; line-height: 1.45; }
+.ct-guddi .gd-offer-n b { display: block; font-size: 1.12rem; }
+.ct-guddi .gd-offer-n span { color: var(--mute); }
+.ct-guddi .gd-offer .gd-btn { grid-column: 1 / -1; margin-top: 14px; min-width: 0; }
+.ct-guddi .gd-points { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); }
+.ct-guddi .gd-points li { padding: 0 6px; font-size: .92rem; font-weight: 600; line-height: 1.4; }
+.ct-guddi .gd-points li + li { border-left: 1px solid var(--line); }
+.ct-guddi .gd-points .gd-ic { display: block; width: 26px; height: 26px; margin: 0 auto 6px; color: var(--g); }
 
 .ct-guddi .gd figure { margin: 0; }
 .ct-guddi .gd-turn { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 10px; margin-top: 18px; }
@@ -145,7 +159,10 @@ body.ct-guddi main { padding: 0; }
   .ct-guddi .gd h1 { font-size: 2.5rem; }
   .ct-guddi .gd-price b { font-size: 3.2rem; }
   .ct-guddi .gd-item .gd-price b { font-size: 1.4rem; }
-  .ct-guddi .gd-hero .gd-btn { display: inline-flex; min-width: 260px; }
+  .ct-guddi .gd-intro { text-align: left; }
+  .ct-guddi .gd-hues { margin-left: 0; text-align: center; }
+  .ct-guddi .gd-offer { max-width: 440px; padding: 20px; }
+  .ct-guddi .gd-points { max-width: 440px; text-align: center; }
   .ct-guddi .gd-why { grid-template-columns: repeat(4, 1fr); gap: 28px; }
   .ct-guddi .gd-close, .ct-guddi .gd-turn { grid-template-columns: repeat(4, 1fr); gap: 18px; }
   .ct-guddi .gd-form { padding: 26px; }

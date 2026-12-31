@@ -19,12 +19,12 @@ import type { CustomThemeViews, FooterProps, HeaderProps, LandingProps, ThanksPr
 const T = {
   bar: "সারা বাংলাদেশে ক্যাশ অন ডেলিভারি",
   verified: "১০০% ইন্ডিয়ান গুড্ডি",
-  lead: "কালো, লাল, মেরুন ও গোল্ডেন। এক কম্বোতেই ৪টি সুন্দর কালার।",
+  lead: "এক কম্বোতেই ৪টি সুন্দর কালার",
   colorsTitle: "এই চারটা রংই পাবেন",
   colorsSub: "প্রতিটা রঙের একটা করে। সামনে, পাশে আর পেছনে ঘুরিয়ে দেখুন।",
   /** [ফাইলের নাম, রং] — ভিডিও আর ছবি public/custom-themes/guddi/img/ */
   colors: [["black", "কালো"], ["red", "লাল"], ["maroon", "মেরুন"], ["golden", "গোল্ডেন"]] as [string, string][],
-  points: ["হাতে পেয়ে টাকা দিন", "সাইজ না মিললে বদলানো যায়", "বাইরে থেকে বোঝা যায় না এমন প্যাকেট"],
+  points: [["cash", "হাতে পেয়ে টাকা"], ["swap", "সাইজ বদলানো যায়"], ["lock", "গোপন প্যাকেট"]] as [string, string][],
   whyTitle: "দোকানে গিয়ে সাইজ বলতে অস্বস্তি লাগে?",
   whySub: "এখানে ঘরে বসে নিজের মতো করে বাছুন।",
   why: [
@@ -84,6 +84,7 @@ const ICON: Record<string, string> = {
   swap: '<path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"/>',
   lock: '<rect x="4.5" y="11" width="15" height="9.5" rx="2"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/>',
   phone: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>',
+  cash: '<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.8"/><path d="M6 9.500v5M18 9.500v5"/>',
   check: '<path d="M20 6 9 17l-5-5"/>',
 };
 const TICK = raw('<svg class="gd-tick" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="m12 1.5 2.7 2 3.3-.2 1 3.2 2.8 1.8L20.700 11.500 21.800 14.700 19 16.500l-1 3.200-3.300-.2-2.700 2-2.700-2-3.300.2-1-3.200-2.800-1.800 1.100-3.200-1.100-3.200L5 6.500l1-3.200 3.300.2z"/><path d="m8 11.800 2.800 2.800 5.200-5.400" fill="none" stroke="#fff" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg>');
@@ -210,11 +211,15 @@ const Landing = (props: LandingProps) => {
           <div class="gd-intro">
             <p class="gd-verified">{TICK}{T.verified}</p>
             <h1>{p.headline || p.name}</h1>
-            <p class="gd-lead">{p.short_desc || T.lead}</p>
-            <Price />
-            {opt && opt.sizes.length > 1 && <p class="gd-range">সাইজ {opt.sizes.map((x) => bn(x)).join(", ")}</p>}
-            <a href="#order" class="gd-btn">অর্ডার করুন</a>
-            <ul class="gd-points">{T.points.map((x) => <li><Ico n="check" />{x}</li>)}</ul>
+            {/* রঙের কথা দাগ দিয়ে — পণ্যের ছোট বিবরণে একই কথা, তাই এখানে আর লেখা হয় না। সাইজও শুধু অর্ডার ফর্মে (মোঃ) */}
+            <p class="gd-lead">{T.lead}</p>
+            <ul class="gd-hues">{T.colors.map(([, n]) => <li><i style={`background:${swatch(n)}`}></i>{n}</li>)}</ul>
+            <div class="gd-offer">
+              <div class="gd-offer-p"><small>৳</small><b>{taka(p.price).replace("৳", "")}</b>{off > 0 && <del>{taka(p.compare_price!)}</del>}</div>
+              {n > 1 && <div class="gd-offer-n"><b>{bn(n)} পিস একসাথে</b><span>প্রতিটা প্রায় {taka(Math.round(p.price / n))}</span></div>}
+              <a href="#order" class="gd-btn">অর্ডার করুন</a>
+            </div>
+            <ul class="gd-points">{T.points.map(([i, x]) => <li><Ico n={i} />{x}</li>)}</ul>
           </div>
         </div>
       </section>
