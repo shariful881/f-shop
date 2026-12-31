@@ -213,6 +213,7 @@ describe("পুরনো সাইটের লিংক (StoreX → SellxBD)",
     expect(small).toContain("প্রায় ৬ ফিট চায়না রশি");
     expect(small.match(/<dt>উচ্চতা<\/dt>/g)).toHaveLength(1);
     expect(small).toContain("<b>৫০-৬০</b><small>কেজি</small>");
+    expect(small).toMatch(/dd-cod[^]{0,400}সারা বাংলাদেশে[^]{0,120}href="#order"[^>]*>এখনই অর্ডার করুন/);
     expect(small).toContain("১০০% কালার গ্যারান্টি</li>");
     expect(small).not.toMatch(/কালার বাছুন|কীভাবে ঝুলাবেন|আড়াই বছর/);
     expect(small).not.toContain('name="note"');

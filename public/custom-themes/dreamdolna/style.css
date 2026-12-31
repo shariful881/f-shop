@@ -226,7 +226,7 @@ body.ct-dreamdolna:has(.dd-home, .dd-list) { background: var(--dd-ground) !impor
 .dd-cod { background: var(--dd-soft); border-radius: 16px; padding: 12px 14px; }
 .dd-cod b, .dd-cod span { display: block; }
 .dd-cod span { color: var(--dd-mute); }
-.dd-p-act { display: grid; gap: 10px; }
+.dd-cod .btn { margin-top: 11px; }
 /* মাপ আর গুণ */
 .dd-spec { border-radius: 18px; background: var(--dd-ground); overflow: hidden; }
 .dd-spec dl { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin: 0; padding: 16px 0 14px; text-align: center; }
@@ -349,7 +349,7 @@ body.ct-dreamdolna:has(.dd-home, .dd-list) { background: var(--dd-ground) !impor
   .dd-slides { aspect-ratio: auto; height: min(136vw, 66svh); }
   .dd-p .pp-thumbs { padding: 8px 16px 0; margin: 0; }
   .dd-p-info { padding: 14px 16px 0; }
-  .dd-p-act { display: none; }
+  .dd .dd-p-call { display: none; }
   .dd-others { padding: 22px 0 20px; margin-top: 24px; }
   .dd-others .wrap { padding-left: 16px; padding-right: 16px; }
   .dd-strip, .dd-strip.small { display: flex; gap: 12px; margin: 0 -16px; padding: 0 16px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-left: 16px; overscroll-behavior-x: contain; }

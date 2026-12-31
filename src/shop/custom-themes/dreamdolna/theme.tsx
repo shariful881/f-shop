@@ -347,11 +347,12 @@ const Landing = ({ p, variants = [], settings: s, form, closed, cfg, reviews, si
         <div class="dd-p-info">
           <h1>{p.name}</h1>
           <div class="dd-price"><b>{taka(p.price)}</b>{p.compare_price && p.compare_price > p.price && <del>{taka(p.compare_price)}</del>}{off > 0 && <span>{bn(off)}% ছাড়</span>}</div>
-          <div class="dd-cod"><b>হাতে পেয়ে, দেখে তারপর টাকা দিন।</b><span>{s.delivery_time_outside ? `${quick(s.delivery_time_outside)} ডেলিভারি, ` : ""}{charge ? `চার্জ ${taka(charge)}` : "ডেলিভারি ফ্রি"}{oneArea(s) ? ", সারা বাংলাদেশে।" : "।"}</span></div>
-          <div class="dd-p-act">
-            {!closed && <a href="#order" class="btn btn-primary btn-block btn-lg">অর্ডার করুন</a>}
-            {phone && <a href={`tel:${phone}`} class="btn btn-outline btn-block btn-lg">কল করে অর্ডার করুন: {s.contact_phone}</a>}
+          <div class="dd-cod">
+            <b>হাতে পেয়ে, দেখে তারপর টাকা দিন।</b>
+            <span>{s.delivery_time_outside ? `${quick(s.delivery_time_outside)} ডেলিভারি। ` : ""}{oneArea(s) ? "সারা বাংলাদেশে " : ""}ডেলিভারি {charge ? `চার্জ ${taka(charge)}` : "ফ্রি"}।</span>
+            {!closed && <a href="#order" class="btn btn-primary btn-block">এখনই অর্ডার করুন</a>}
           </div>
+          {phone && <a href={`tel:${phone}`} class="btn btn-outline btn-block btn-lg dd-p-call">কল করে অর্ডার করুন: {s.contact_phone}</a>}
           <Facts list={parseFeatures(p.features)} p={p} />
         </div>
       </div>
