@@ -48,7 +48,7 @@ const lightUrl = (key: string | null | undefined, small = false) => {
 const fullImage = (p: Product, small = false) => lightUrl(p.image && fullKey(p.image), small);
 const quick = (t?: string) => (t || "").replace(/দিন$/, "দিনে");
 /** হোমে আর তালিকায় ছবির মাপ লেখা থাকে, লোড হওয়ার সময় পাতা লাফায় না */
-const Swing = ({ p, first, small }: { p: Product; first?: boolean; small?: boolean }) => <img src={fullImage(p, small)} alt={p.name} width="800" height="800" {...(first ? { fetchpriority: "high" as const } : { loading: "lazy" as const })} />;
+const Swing = ({ p, first, small }: { p: Product; first?: boolean; small?: boolean }) => <img src={fullImage(p, small)} alt={p.name} width="800" height="800" {...(first ? { fetchpriority: "high" as const } : { loading: "lazy" as const, fetchpriority: "low" as const })} />;
 
 /* ---------- হেডার: মূল হেডার + মোবাইলে ক্যাটাগরির বোতাম (মেনু না খুলেই) ---------- */
 /** আমাদের আঁকা লোগো থাকলে হেডারে তার নড়া রূপ (দোলনা একটু দোলে, তারপর থামে); দোকানদার অন্য লোগো দিলে সেটাই */
