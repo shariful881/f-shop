@@ -109,7 +109,7 @@ body.ct-guddi main { padding: 0; }
 @media (prefers-reduced-motion: reduce) { .ct-guddi .gd-pick, .ct-guddi .gd-pick.err { animation: none; } }
 .ct-guddi .gd-label { display: block; margin: 0 0 8px; }
 .ct-guddi .gd-sizes + .gd-label { margin-top: 16px; }
-.ct-guddi .gd-sizes { display: grid; grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); gap: 8px; }
+.ct-guddi .gd-sizes { display: grid; grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); gap: 10px; }
 .ct-guddi .gd-pick button { font: inherit; font-weight: 700; color: var(--ink); background: #fff; border: 2px solid var(--line); border-radius: 10px; min-height: 50px; cursor: pointer; }
 .ct-guddi .gd-sizes button { font-size: 1.3rem; min-height: 56px; }
 .ct-guddi .gd-opts { display: grid; gap: 8px; }
@@ -118,6 +118,8 @@ body.ct-guddi main { padding: 0; }
 .ct-guddi .gd-opts i { width: 26px; height: 26px; border-radius: 50%; box-shadow: 0 0 0 2px #fff, inset 0 0 0 1px rgba(0,0,0,.15); }
 .ct-guddi .gd-opts i + i { margin-left: -7px; }
 .ct-guddi .gd-pick button[aria-pressed=true] { border-color: var(--g); background: var(--g); color: #fff; }
+.ct-guddi .gd-pick button { position: relative; }
+.ct-guddi .gd-pick button[aria-pressed=true]:not(.no)::after { content: ""; position: absolute; top: -9px; right: -8px; box-sizing: border-box; width: 24px; height: 24px; border-radius: 50%; border: 2px solid #fff; background: #1c7a43 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5.500 12.500 4.300 4.300 8.700-9.300'/%3E%3C/svg%3E") center / 15px no-repeat; }
 .ct-guddi .gd-pick button.no { color: #8d7479; background: #f7f2f4; text-decoration: line-through; }
 .ct-guddi .gd-pick button.no[aria-pressed=true] { background: #f7f2f4; color: var(--ink); }
 .ct-guddi .gd-msg { margin-top: 10px !important; text-align: center; }
@@ -142,7 +144,7 @@ body.ct-guddi main { padding: 0; }
 .ct-guddi .area-card-in small { color: var(--mute); }
 .ct-guddi .area-card input:checked + .area-card-in { border-color: var(--g); background: var(--bg); }
 .ct-guddi .area-card input:checked + .area-card-in strong { color: var(--g); }
-.ct-guddi .area-card input:checked + .area-card-in::after { border: 6px solid var(--g); }
+.ct-guddi .area-card input:checked + .area-card-in::after { border-color: #1c7a43; background: #1c7a43 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5.500 12.500 4.300 4.300 8.700-9.300'/%3E%3C/svg%3E") center / 15px no-repeat; }
 .ct-guddi .area-card input:focus-visible + .area-card-in { outline: 3px solid var(--ink); outline-offset: 2px; }
 .ct-guddi .gd-form .order-form .btn-primary { background: var(--g); border-color: var(--g); color: #fff; border-radius: 12px; min-height: 60px; font-size: 1.15rem; font-weight: 700; position: static; box-shadow: none; }
 .ct-guddi .gd-form .order-form .btn-primary:hover { background: var(--g-d); }
