@@ -199,10 +199,7 @@ body.ct-dreamdolna .grid .card .card-actions { grid-template-columns: 1fr; }
 /* সাদা ব্যাজ গাঢ় আর হালকা দুই ধরনের ছবিতেই ফোটে */
 .ct-dreamdolna .card .badge { left: 7px; top: 7px; padding: 2px 9px; font-size: .85rem; background: #fff; color: #b93413; font-weight: 700; }
 /* পণ্যের ছোট তথ্য: ফ্রেম, আইকনের ঘর, সাথে ফ্রি */
-.dd-frame { display: flex; align-items: center; gap: 14px; padding: 12px 14px; background: var(--dd-ink); color: #fff; border-radius: 12px; }
-.dd-frame-art { width: 104px; flex: none; fill: none; stroke-linecap: round; }
-.dd-frame-art .rod { stroke: #ffd66b; stroke-width: 5.5; }
-.dd-frame-art .thread { stroke: rgba(255, 255, 255, .42); stroke-width: 1.6; }
+.dd-frame { display: flex; align-items: center; gap: 14px; padding: 10px; background: var(--dd-ink); color: #fff; border-radius: 12px; }
 .dd-frame small { display: block; color: #ffd66b; font-size: .9rem; }
 .dd-frame b { display: block; font-size: 1.12rem; line-height: 1.35; }
 .dd-frame p { margin: 3px 0 0; color: #d6dbe4; font-size: .95rem; line-height: 1.45; }
@@ -216,6 +213,14 @@ body.ct-dreamdolna .grid .card .card-actions { grid-template-columns: 1fr; }
 .dd-free h2 { margin: 0 0 8px; font-size: 1.08rem; color: #b93413; }
 .dd-free ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .dd-free li { display: flex; align-items: center; gap: 12px; }
-.dd-free svg { width: 48px; height: 40px; flex: none; }
+.dd-free img, .dd-free em { width: 96px; height: 72px; flex: none; border-radius: 9px; object-fit: cover; border: 1px solid #f3c4b6; background: #fff; }
+.dd-free em { display: grid; place-items: center; font-style: normal; font-weight: 700; font-size: 1.15rem; color: #b93413; }
 .dd-free b { display: block; line-height: 1.35; }
 .dd-free small { display: block; color: #57534e; font-size: .92rem; line-height: 1.4; }
+.dd-frame-pic { position: relative; width: 150px; flex: none; }
+.dd-frame-pic img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 8px; }
+.dd-frame i { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #ffd66b; color: var(--dd-ink); font-style: normal; font-weight: 700; font-size: .88rem; line-height: 1; flex: none; }
+.dd-frame-pic i { position: absolute; left: 50%; transform: translate(-50%, -50%); box-shadow: 0 0 0 2px var(--dd-ink); }
+.dd-frame ol { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.dd-frame ol li { display: flex; align-items: center; gap: 7px; }
+@media (max-width: 380px) { .dd-frame { gap: 11px; } .dd-frame-pic { width: 128px; } }

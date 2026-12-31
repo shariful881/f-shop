@@ -148,28 +148,33 @@ const FACT_ICONS: [RegExp, string][] = [
   [/উচ্চতা/, '<path d="M12 3v18M8.5 6.500L12 3l3.5 3.500M8.5 17.500L12 21l3.5-3.5"/>'],
 ];
 const svg = (d: string) => <svg viewBox="0 0 24 24" aria-hidden="true">{raw(d)}</svg>;
-/** দুই রাউন্ডের রডের ফ্রেম, মাঝে সুতা */
-const FrameArt = () => (
-  <svg class="dd-frame-art" viewBox="0 0 120 92" aria-hidden="true">
-    <path class="thread" d="M12 26L30 70M30 36L42 74M48 41L54 77M72 41L66 77M90 36L78 74M108 26L90 70M12 26L42 74M30 36L54 77M48 41L66 77M72 41L54 77M90 36L66 77M108 26L78 74" />
-    <ellipse class="rod" cx="60" cy="26" rx="50" ry="17" /><ellipse class="rod" cx="60" cy="68" rx="32" ry="11" />
-  </svg>
-);
-const FreeArt = ({ text }: { text: string }) => {
-  if (/গদি/.test(text)) {
-    const c = /লাল/.test(text) ? "#d3202f" : "#2447c4";
-    const two = /২টি|২টা/.test(text);
-    return <svg viewBox="0 0 48 40" aria-hidden="true">{two && <rect x="20" y="3" width="25" height="25" rx="5" fill={c} opacity=".72" />}<ellipse cx={two ? 19 : 24} cy="25" rx={two ? 17 : 21} ry={two ? 11 : 13} fill={c} /><path d={two ? "M19 25l-9-5M19 25l9-5M19 25l-9 5M19 25l9 5" : "M24 25l-12-6M24 25l12-6M24 25l-12 6M24 25l12 6"} stroke="#fff" stroke-width="1.5" opacity=".6" /></svg>;
-  }
-  return /শিকল|চেইন/.test(text)
-    ? <svg viewBox="0 0 48 40" aria-hidden="true" fill="none" stroke="#64748b" stroke-width="3" stroke-linecap="round"><path d="M5 12a5.5 5.5 0 0 1 11 0c0 7-7 9-7 16a5.5 5.5 0 0 0 11 0" /><rect x="31" y="3" width="8" height="13" rx="4" /><path d="M35 13v14" /><rect x="31" y="24" width="8" height="13" rx="4" /></svg>
-    : <svg viewBox="0 0 48 40" aria-hidden="true" fill="none" stroke="#a16207" stroke-width="3" stroke-linecap="round"><ellipse cx="24" cy="20" rx="17" ry="12" /><ellipse cx="24" cy="20" rx="10.5" ry="6.5" /><path d="M38 27l6 8" /></svg>;
+/** দোলনার নিজের রঙের আসল ছবি (SKU ধরে): [ফাইল, নিচের রাউন্ড ছবির কত % নিচে] */
+const FRAME_PHOTOS: Record<string, [string, number]> = {
+  dolna127: ["18-blue", 60], dolna129: ["18-yellow", 68], dolna131: ["18-red", 73], dolna132: ["18-pink", 71], dolna133: ["18-maroon", 69],
+  dolna122: ["26-blue", 68], dolna123: ["26-yellow", 75], dolna125: ["26-pink", 70], dolna128: ["26-red", 80],
+};
+const FramePhoto = ({ p }: { p: Product }) => {
+  const f = FRAME_PHOTOS[p.sku ?? ""];
+  if (!f) return p.image ? <span class="dd-frame-pic"><img src={imageUrl(p.image)} alt="" width="360" height="360" loading="lazy" /></span> : null;
+  return (
+    <span class="dd-frame-pic">
+      <img src={imageUrl(`demo/dd-frame-${f[0]}.jpg`)} alt="দোলনার উপরের আর নিচের রাউন্ড ফ্রেম" width="360" height="360" loading="lazy" />
+      <i style="top:9%">১</i><i style={`top:${f[1]}%`}>২</i>
+    </span>
+  );
+};
+/** ফ্রি জিনিসের আসল ছবি; যেটার ছবি নেই (চায়না রশি) সেখানে মাপটা লেখা থাকে */
+const FreePhoto = ({ text, sku }: { text: string; sku?: string | null }) => {
+  const f = FRAME_PHOTOS[sku ?? ""]?.[0];
+  const file = /গদি/.test(text) ? (/লাল/.test(text) ? "dd-godi-26" : `dd-godi-${f?.startsWith("18") ? f : "18-pink"}`) : /শিকল|চেইন/.test(text) ? "dd-shikol" : null;
+  if (file) return <img src={imageUrl(`demo/${file}.jpg`)} alt="" width="240" height="180" loading="lazy" />;
+  return <em>{text.match(/[০-৯\d]+\s*(ফিট|ফুট|টি|টা)/)?.[0] ?? "ফ্রি"}</em>;
 };
 /**
  * পণ্যের ছোট তথ্য, প্যানেলের "মূল বৈশিষ্ট্য" ঘর থেকে (প্রতি লাইনে "নাম: তথ্য | ছোট ব্যাখ্যা")।
  * "ফ্রেম:" উপরে ছবিসহ, "ফ্রি:" নিচের "সাথে ফ্রি পাচ্ছেন" ঘরে, বাকিগুলো আইকনসহ ছোট ঘরে।
  */
-const Facts = ({ list }: { list: string[] }) => {
+const Facts = ({ list, p }: { list: string[]; p: Product }) => {
   const rows = list.map((f) => {
     const [main = "", note = ""] = f.split("|").map((x) => x.trim());
     const i = main.indexOf(":");
@@ -180,12 +185,12 @@ const Facts = ({ list }: { list: string[] }) => {
   const rest = rows.filter((r) => r !== frame && r.k !== "ফ্রি");
   return (
     <>
-      {frame && <div class="dd-frame"><FrameArt /><div><small>ভেতরের ফ্রেম</small><b>{frame.v}</b>{frame.note && <p>{frame.note}</p>}</div></div>}
+      {frame && <div class="dd-frame"><FramePhoto p={p} /><div><small>ভেতরের ফ্রেম</small><b>{frame.v}</b>{FRAME_PHOTOS[p.sku ?? ""] && <ol><li><i>১</i>উপরের রাউন্ড</li><li><i>২</i>নিচের রাউন্ড</li></ol>}{frame.note && <p>{frame.note}</p>}</div></div>}
       {rest.length > 0 && (
         <ul class="dd-facts">{rest.map((r) => <li>{svg(FACT_ICONS.find(([re]) => re.test(r.k || r.v))?.[1] ?? '<path d="M5 12.500l4.5 4.500L19 7.5"/>')}<span>{r.k && <small>{r.k}</small>}<b>{r.v}</b></span></li>)}</ul>
       )}
       {free.length > 0 && (
-        <div class="dd-free"><h2>সাথে ফ্রি পাচ্ছেন</h2><ul>{free.map((r) => <li><FreeArt text={r.v} /><span><b>{r.v}</b>{r.note && <small>{r.note}</small>}</span></li>)}</ul></div>
+        <div class="dd-free"><h2>সাথে ফ্রি পাচ্ছেন</h2><ul>{free.map((r) => <li><FreePhoto text={r.v} sku={p.sku} /><span><b>{r.v}</b>{r.note && <small>{r.note}</small>}</span></li>)}</ul></div>
       )}
     </>
   );
@@ -210,7 +215,7 @@ const Landing = ({ p, variants = [], settings: s, form, closed, cfg, reviews }: 
           <div class="dd-p-info">
             <h1>{p.name}</h1>
             <div class="dd-price"><b>{taka(p.price)}</b>{p.compare_price && p.compare_price > p.price && <del>{taka(p.compare_price)}</del>}{off > 0 && <span>{bn(off)}% ছাড়</span>}</div>
-            <Facts list={features} />
+            <Facts list={features} p={p} />
             {!closed && <a href="#order" class="btn btn-primary btn-block btn-lg">অর্ডার করুন</a>}
             {phone && <a href={`tel:${phone}`} class="btn btn-outline btn-block btn-lg">কল করে অর্ডার করুন: {s.contact_phone}</a>}
             <p class="dd-note">প্রথমে হাতে পাবেন, দেখে পছন্দ হলে তবেই মূল্য পরিশোধ করুন।</p>

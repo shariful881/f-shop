@@ -210,6 +210,7 @@ describe("পুরনো সাইটের লিংক (StoreX → SellxBD)",
     expect(small.match(/১৬ মিলি রডের ২টা রাউন্ড ফ্রেম/g)).toHaveLength(1); // দুবার চালালেও একবার
     expect(small).toContain("ব্লু কালারের ১টি বসার গদি");
     expect(small).toContain("প্রায় ৬ ফিট চায়না রশি");
+    expect(small).toMatch(/demo-img\/dd-frame-18-\w+\.jpg[^]*demo-img\/dd-godi-18-\w+\.jpg/);
     expect(small).not.toMatch(/লাল কালারের|ফ্রি:|ফ্রেম: /);
     expect(small).not.toMatch(/পণ্যের বিস্তারিত|ডেলিভারি আর পেমেন্ট/);
     expect(small).not.toContain("dd-colors");
@@ -218,6 +219,9 @@ describe("পুরনো সাইটের লিংক (StoreX → SellxBD)",
     const big = await (await b.get("/products/read-dolna26")).text();
     expect(big).toContain("১৬ মিলি রডের ২টা রাউন্ড ফ্রেম");
     expect(big).toContain("লাল কালারের ২টি গদি");
+    expect(big).toMatch(/demo-img\/dd-frame-26-\w+\.jpg/);
+    expect(big).toContain("/demo-img/dd-godi-26.jpg");
+    expect(big).toContain("/demo-img/dd-shikol.jpg");
     expect(big).toContain("৩ ফিট এসএস শিকল আর ১টি এস হুক");
     expect(big).not.toMatch(/৬ ফিট|ব্লু কালারের/);
   });
