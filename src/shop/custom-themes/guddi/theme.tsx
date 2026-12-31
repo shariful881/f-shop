@@ -37,11 +37,11 @@ const T = {
   closeSub: "সেলাই, ফিতা আর হুক কেমন, দেখে নিন",
   /** শুধু ছবিতে যা দেখা যায় */
   close: [
-    ["d-strap", "ফিতা ছোট-বড় করা যায়", "নিজের মাপমতো ঠিক করে নিন"],
-    ["d-hook", "পেছনে দুই সারি হুক", "ওপরে আর নিচে, দুই জায়গায় আটকায়"],
-    ["d-cup", "পুরো ঢাকা কাপ", "সামনে আর পাশে পুরোটা ঢাকে"],
-    ["d-band", "নিচে চওড়া ব্যান্ড", "বুকের নিচে চওড়া হয়ে বসে"],
-  ] as [string, string, string][],
+    ["d-strap", "ফিতা ছোট-বড় করা যায়"],
+    ["d-hook", "পেছনে দুই সারি হুক"],
+    ["d-cup", "পুরো ঢাকা কাপ"],
+    ["d-band", "নিচে চওড়া ব্যান্ড"],
+  ] as [string, string][],
   sizeTitle: "সাইজ বুঝবেন যেভাবে",
   size: [
     ["এখন যেটা পরেন, সেই সাইজটাই নিন", "যেমন এখন ৩৬ পরলে এখানেও ৩৬ বাছুন।"],
@@ -249,10 +249,10 @@ const Landing = (props: LandingProps) => {
           <h2>{T.closeTitle}</h2>
           <p class="gd-sub">{T.closeSub}</p>
           <div class="gd-close">
-            {T.close.map(([f, x, d]) => (
+            {T.close.map(([f, x]) => (
               <figure class="gd-card">
                 <img src={own(`${f}.webp`)} alt="" width="560" height="560" loading="lazy" />
-                <figcaption><b>{x}</b><span>{d}</span></figcaption>
+                <figcaption>{x}</figcaption>
               </figure>
             ))}
           </div>

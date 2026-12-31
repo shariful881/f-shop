@@ -75,9 +75,7 @@ body.ct-guddi main { padding: 0; }
 .ct-guddi .gd-why p { color: var(--mute); font-size: .95rem; line-height: 1.6; }
 
 .ct-guddi .gd-close img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; background: #fff; border-bottom: 1px solid var(--line); }
-.ct-guddi .gd-close figcaption { padding: 11px 10px 13px; text-align: center; line-height: 1.4; }
-.ct-guddi .gd-close b { display: block; font-size: 1.02rem; text-wrap: balance; }
-.ct-guddi .gd-close span { display: block; margin-top: 3px; color: var(--mute); font-size: .9rem; text-wrap: balance; }
+.ct-guddi .gd-close figcaption { display: grid; place-items: center; flex: 1; padding: 12px 10px; text-align: center; font-weight: 700; font-size: 1.02rem; line-height: 1.4; text-wrap: balance; }
 .ct-guddi .gd-details { margin-top: 18px; line-height: 1.75; max-width: 68ch; }
 .ct-guddi .gd-details :first-child { margin-top: 0; }
 
