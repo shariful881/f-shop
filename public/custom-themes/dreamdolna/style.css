@@ -180,7 +180,7 @@ body.ct-dreamdolna:has(.dd-home, .dd-list) { background: var(--dd-ground) !impor
 /* আমরা কারা, অর্ডারের ধাপ */
 .dd-duo { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 24px; margin-bottom: 34px; }
 .dd-about { background: var(--dd-ink); color: #fff; border-radius: 22px; padding: 24px 22px; }
-.dd-about h2, .dd-us b { color: #fff; }
+.dd-about h2 { color: #fff; }
 .dd-about h2 { font-size: 1.62rem; }
 .dd-about p { margin: 8px 0 16px; color: #d5d9e2; }
 .dd-about li { display: flex; gap: 12px; }
@@ -223,19 +223,23 @@ body.ct-dreamdolna:has(.dd-home, .dd-list) { background: var(--dd-ground) !impor
 .dd-price b { font-size: 1.95rem; line-height: 1.25; }
 .dd-price del { color: #6a6e78; font-size: 1.08rem; }
 .dd-price span { background: var(--dd-ink); color: #fff; border-radius: 999px; padding: 2px 12px; font-weight: 700; font-size: .95rem; }
-.dd-colors > div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
-.dd-colors a { width: 64px; text-align: center; font-size: .9rem; font-weight: 600; color: var(--dd-ink); text-decoration: none; line-height: 1.5; }
-.dd-colors img { display: block; width: 64px; height: 64px; border-radius: 14px; object-fit: cover; border: 1px solid #e5e0dc; }
-.dd-colors a.on img { border: 3px solid var(--dd-ink); }
 .dd-cod { background: var(--dd-soft); border-radius: 16px; padding: 12px 14px; }
 .dd-cod b, .dd-cod span { display: block; }
 .dd-cod span { color: var(--dd-mute); }
 .dd-p-act { display: grid; gap: 10px; }
-.dd-facts { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: #e5e0dc; border: 1px solid #e5e0dc; border-radius: 16px; overflow: hidden; }
-.dd-facts > div { background: #fff; padding: 10px 14px; }
-.dd-facts > div:last-child:nth-child(odd) { grid-column: 1 / -1; }
-.dd-facts dt { font-size: .94rem; color: #5b5f69; }
-.dd-facts dd { margin: 0; font-weight: 700; }
+/* মাপ আর গুণ */
+.dd-spec { border-radius: 18px; background: var(--dd-ground); overflow: hidden; }
+.dd-spec dl { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin: 0; padding: 16px 0 14px; text-align: center; }
+.dd-spec dl > div { display: flex; flex-direction: column; align-items: center; padding: 0 4px; }
+.dd-spec dl > div + div { border-left: 1px solid #dcd6d1; }
+.dd-spec dl svg { width: 28px; height: 28px; color: var(--brand); stroke-width: 1.8; }
+.dd-spec dd { margin: 5px 0 0; line-height: 1.2; }
+.dd-spec dd b { display: block; font-family: inherit; font-size: clamp(1.32rem, 6.4vw, 1.7rem); font-weight: 700; white-space: nowrap; }
+.dd-spec dd small { display: block; font-size: 1rem; font-weight: 600; }
+.dd-spec dt { margin-top: 3px; font-size: .9rem; color: #5b5f69; }
+.dd-spec ul { list-style: none; margin: 0; padding: 11px 10px; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 20px; background: var(--dd-tint); font-weight: 600; }
+.dd-spec li { display: flex; align-items: center; gap: 7px; }
+.dd-spec li svg { width: 19px; height: 19px; color: #14733f; stroke-width: 3; }
 .dd-frame { display: flex; align-items: center; gap: 14px; padding: 10px; background: var(--dd-ink); color: #fff; border-radius: 18px; }
 .dd-frame-pic img { border-radius: 12px; }
 .dd-free h2 { font-size: 1.2rem; margin-bottom: 10px; }
@@ -243,10 +247,9 @@ body.ct-dreamdolna:has(.dd-home, .dd-list) { background: var(--dd-ground) !impor
 
 /* অন্য কালারের দোলনা */
 .dd-others { margin-top: 30px; padding: 26px 0; background: var(--dd-tint); }
-.dd-others h2 { font-size: 1.62rem; }
-.dd-others p { display: flex; justify-content: space-between; align-items: center; margin: 2px 0 14px; }
-.dd-others p b { display: none; align-items: center; gap: 6px; color: #9c2b0f; font-weight: 600; }
-.dd-others p svg { width: 20px; height: 20px; }
+.dd-others h2 { font-size: 1.62rem; margin-bottom: 14px; }
+.dd-slide { position: relative; }
+.dd-slide button { display: none; }
 .dd-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 290px)); gap: 16px; scrollbar-width: none; }
 .dd-strip a { display: block; border-radius: 20px; overflow: hidden; background: #fff; color: var(--dd-ink); text-decoration: none; }
 .dd-strip img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; }
@@ -262,15 +265,9 @@ body.ct-dreamdolna:has(.dd-home, .dd-list) { background: var(--dd-ground) !impor
 .dd-other svg { width: 22px; height: 22px; flex: none; }
 .dd-p-more { display: grid; gap: 18px; max-width: 760px; padding-top: 24px; padding-bottom: 24px; }
 .ct-dreamdolna .dd-p-more { max-width: 760px; }
-.dd-hang h2 { font-size: 1.25rem; }
-.dd-hang p { margin-top: 4px; color: var(--dd-mute); }
-.dd-us { background: var(--dd-ink); color: #fff; border-radius: 18px; padding: 16px; }
-.dd-us b { font-size: 1.14rem; }
-.dd-us p { margin: 4px 0 0; color: #d5d9e2; }
-.dd-us a { display: inline-flex; align-items: center; min-height: 44px; color: #ffd66b; font-weight: 600; }
 
 /* অর্ডার ফর্ম */
-.dd-order { scroll-margin-top: 90px; padding: 0 16px 40px; }
+.dd-order { scroll-margin-top: 90px; padding: 34px 16px 40px; }
 .dd-scrim, .dd-x { display: none; }
 .dd-sheet { max-width: 600px; margin: 0 auto; padding: 22px; border: 2px solid var(--brand); border-radius: 22px; background: #fff; }
 .dd-sheet > h2 { font-size: 1.4rem; text-align: center; margin-bottom: 14px; }
@@ -308,7 +305,7 @@ body.ct-dreamdolna:has(.dd-home, .dd-list) { background: var(--dd-ground) !impor
   .ct-dreamdolna .site-header .cart-link { position: relative; width: 46px; height: 46px; padding: 0; display: grid; place-items: center; font-size: 0; border: 0; background: none; }
   .ct-dreamdolna .site-header .cart-link svg { width: 26px; height: 26px; }
   .ct-dreamdolna .site-header .cart-count { position: absolute; right: 1px; top: 1px; font-size: .78rem; }
-  .ct-dreamdolna .px-floats { display: none; }
+  .ct-dreamdolna .px-floats, .ct-dreamdolna .px-top { display: none; }
   .ct-dreamdolna .px-search-page.dup { display: flex; margin: 4px 0 14px; } /* হেডারের খোঁজার ঘর নেই, তাই খোঁজার পাতায় এটাই */
   /* নিচের মেনু */
   .dd-tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); height: calc(66px + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); background: #fff; border-top: 1px solid #e5e0dc; }
@@ -355,10 +352,19 @@ body.ct-dreamdolna:has(.dd-home, .dd-list) { background: var(--dd-ground) !impor
   .dd-p-act { display: none; }
   .dd-others { padding: 22px 0 20px; margin-top: 24px; }
   .dd-others .wrap { padding-left: 16px; padding-right: 16px; }
-  .dd-others p b { display: flex; }
   .dd-strip, .dd-strip.small { display: flex; gap: 12px; margin: 0 -16px; padding: 0 16px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-left: 16px; overscroll-behavior-x: contain; }
   .dd-strip a { flex: 0 0 min(262px, 72vw); scroll-snap-align: start; }
   .dd-strip.small a { flex-basis: 184px; }
+  .dd-slide { margin: 0 -16px; }
+  .dd-slide .dd-strip { margin: 0; }
+  .dd-slide button:not([hidden]) { position: absolute; top: calc(min(262px, 72vw) * 4 / 6 - 24px); display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: #fff; color: var(--dd-ink); box-shadow: 0 3px 12px rgba(27, 34, 48, .3); }
+  .dd-slide:has(.small) button:not([hidden]) { top: 99px; }
+  .dd-slide button svg { width: 26px; height: 26px; stroke-width: 2.8; }
+  .dd-slide .prev { left: 8px; }
+  .dd-slide .next { right: 8px; }
+  .dd-slide .next:not([hidden]) { background: var(--brand); color: #fff; animation: dd-ring 2.2s ease-out infinite; }
+  .dd-slide .next svg { animation: dd-nudge 2.2s ease-in-out infinite; }
+  .dd-slide.used .next:not([hidden]), .dd-slide.used .next svg { animation: none; }
   .dd .dd-p-more { padding: 22px 16px; }
 
   /* নিচের স্থির অর্ডার বার */
@@ -385,4 +391,6 @@ body.ct-dreamdolna:has(.dd-home, .dd-list) { background: var(--dd-ground) !impor
 @media (max-width: 767px) and (scripting: enabled) { html:not(.sheet-open) .dd-order { display: none; } }
 @media (max-width: 359px) { .dd-btns { grid-template-columns: 1fr 1.35fr; } .dd-cost b { font-size: 1.3rem; } .dd-tabs a { font-size: .72rem; } .dd-pills i { font-size: .82rem; } }
 @keyframes dd-up { from { transform: translateY(100%); } to { transform: none; } }
-@media (prefers-reduced-motion: reduce) { .has-sheet .dd-sheet { animation: none; } }
+@keyframes dd-nudge { 0%, 55%, 75%, 100% { transform: none; } 65%, 85% { transform: translateX(6px); } }
+@keyframes dd-ring { 0%, 50% { box-shadow: 0 3px 12px rgba(27, 34, 48, .3), 0 0 0 0 rgba(255, 87, 51, .55); } 90%, 100% { box-shadow: 0 3px 12px rgba(27, 34, 48, .3), 0 0 0 15px rgba(255, 87, 51, 0); } }
+@media (prefers-reduced-motion: reduce) { .has-sheet .dd-sheet, .dd-slide .next:not([hidden]), .dd-slide .next svg { animation: none; } }

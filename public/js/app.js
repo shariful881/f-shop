@@ -623,3 +623,36 @@ document.addEventListener("click", function (e) {
   sync();
   if (box.dataset.sheet === "open" && root.classList.contains("sheet-open")) { var bad = panel.querySelector(".error, .alert-error"); if (bad) bad.scrollIntoView({ block: "center" }); }
 })();
+
+/* কাস্টম থিম: পাশে সরানোর সারি — নিজে একটার পর একটা আসে, দুই পাশে তীর; ক্রেতা হাত দিলে ৮ সেকেন্ড থামে */
+document.querySelectorAll("[data-dd-strip]").forEach(function (box) {
+  var row = box.firstElementChild, prev = box.querySelector(".prev"), next = box.querySelector(".next");
+  var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var timer = null, seen = false, held = false;
+  function max() { return row.scrollWidth - row.clientWidth; }
+  function step() { var a = row.children[0], b = row.children[1]; return b ? b.offsetLeft - a.offsetLeft : row.clientWidth; }
+  function go(x) { row.scrollTo({ left: x, behavior: calm ? "auto" : "smooth" }); }
+  function sync() { prev.hidden = row.scrollLeft < 20; next.hidden = row.scrollLeft > max() - 20; }
+  function arm(ms) {
+    clearTimeout(timer);
+    if (calm || !seen || held || document.hidden || max() < 20) return;
+    timer = setTimeout(function () {
+      if (row.scrollLeft > max() - 20) go(0); else go((Math.round(row.scrollLeft / step()) + 1) * step());
+      arm(3500);
+    }, ms);
+  }
+  function used() { box.classList.add("used"); arm(8000); }
+  prev.addEventListener("click", function () { go((Math.round(row.scrollLeft / step()) - 1) * step()); used(); });
+  next.addEventListener("click", function () { go((Math.round(row.scrollLeft / step()) + 1) * step()); used(); });
+  row.addEventListener("scroll", sync, { passive: true });
+  var x0 = 0;
+  row.addEventListener("touchstart", function (e) { x0 = e.touches[0].clientX; held = true; clearTimeout(timer); }, { passive: true });
+  ["touchend", "touchcancel"].forEach(function (n) {
+    row.addEventListener(n, function (e) { held = false; if (Math.abs(e.changedTouches[0].clientX - x0) > 12) used(); else arm(3500); }, { passive: true });
+  });
+  box.addEventListener("focusin", function () { arm(8000); });
+  window.addEventListener("resize", sync);
+  document.addEventListener("visibilitychange", function () { arm(3500); });
+  if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { seen = es[es.length - 1].intersectionRatio >= 0.4; arm(3000); }, { threshold: [0, 0.4] }).observe(box);
+  sync();
+});

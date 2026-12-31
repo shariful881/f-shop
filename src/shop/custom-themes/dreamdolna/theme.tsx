@@ -93,7 +93,6 @@ const Header = (p: HeaderProps) => (
 const svg = (d: string) => <svg viewBox="0 0 24 24" aria-hidden="true">{raw(d)}</svg>;
 const CHAT = '<path d="M4 20l1.300-4A8 8 0 1 1 8.500 19zM9 11h6M9 14h4"/>';
 const BACK = '<path d="M14.500 5l-7 7 7 7"/>';
-const NEXT = '<path d="M4 12h15M13 6l6 6-6 6"/>';
 
 /* ---------- হোম ---------- */
 /** শুরুতে যে কালারটা দেখায় (নমুনায় যেমন ছিল); না থাকলে প্রথমটা */
@@ -244,9 +243,14 @@ const FreePhoto = ({ text, sku }: { text: string; sku?: string | null }) => {
   if (file) return <img src={imageUrl(`demo/${file}.jpg`)} alt="" width="240" height="180" loading="lazy" />;
   return <em>{text.match(/[০-৯\d]+\s*(ফিট|ফুট|টি|টা)/)?.[0] ?? "ফ্রি"}</em>;
 };
+const SPEC_ICONS: [RegExp, string][] = [
+  [/বসার জায়গা/, '<ellipse cx="12" cy="12" rx="9.500" ry="5.500"/><path d="M6.500 12h11M9 9.800L6.500 12 9 14.200M15 9.800l2.500 2.200-2.500 2.200"/>'],
+  [/ওজন/, '<circle cx="12" cy="5.500" r="2.500"/><path d="M7 8h10a2 2 0 0 1 2 1.600l1.700 8.900a2 2 0 0 1-2 2.500H5.300a2 2 0 0 1-2-2.500L5 9.600A2 2 0 0 1 7 8z"/>'],
+  [/উচ্চতা/, '<path d="M12 3v18M8.500 6.500L12 3l3.500 3.500M8.500 17.500L12 21l3.500-3.500"/>'],
+];
 /**
  * পণ্যের ছোট তথ্য, প্যানেলের "মূল বৈশিষ্ট্য" ঘর থেকে (প্রতি লাইনে "নাম: তথ্য | ছোট ব্যাখ্যা")।
- * "ফ্রেম:" ছবিসহ, "ফ্রি:" নিচের "সাথে ফ্রি পাচ্ছেন" ঘরে, বাকিগুলো উপরে ছোট ঘরে।
+ * "ফ্রেম:" ছবিসহ, "ফ্রি:" নিচের "সাথে ফ্রি পাচ্ছেন" ঘরে, বাকিগুলো উপরে (মাপ আর গুণ)।
  */
 const Facts = ({ list, p }: { list: string[]; p: Product }) => {
   const rows = list.map((f) => {
@@ -257,10 +261,16 @@ const Facts = ({ list, p }: { list: string[]; p: Product }) => {
   const frame = rows.find((r) => r.k === "ফ্রেম");
   const free = rows.filter((r) => r.k === "ফ্রি");
   const rest = rows.filter((r) => r !== frame && r.k !== "ফ্রি");
+  // মাপগুলো বড় সংখ্যায় পাশাপাশি, বাকিগুলো (সুতা, গ্যারান্টি) নিচে টিক দিয়ে
+  const sizes = rest.filter((r) => SPEC_ICONS.some(([re]) => re.test(r.k)) && /^[০-৯\d]/.test(r.v));
+  const plain = rest.filter((r) => !sizes.includes(r));
   return (
     <>
       {rest.length > 0 && (
-        <dl class="dd-facts">{rest.map((r) => <div>{r.k && <dt>{r.k}</dt>}<dd>{r.v}</dd></div>)}</dl>
+        <div class="dd-spec">
+          {sizes.length > 0 && <dl>{sizes.map((r) => { const [, n = r.v, unit = ""] = r.v.match(/^([০-৯\d.,-]+)\s*(.*)$/) ?? []; return <div>{svg(SPEC_ICONS.find(([re]) => re.test(r.k))![1])}<dd><b>{n}</b>{unit && <small>{unit}</small>}</dd><dt>{r.k}</dt></div>; })}</dl>}
+          {plain.length > 0 && <ul>{plain.map((r) => <li>{svg('<path d="M5 12.500l4.500 4.500L19 7.500"/>')}{r.k ? `${r.v} ${r.k}` : r.v}</li>)}</ul>}
+        </div>
       )}
       {frame && <div class="dd-frame"><FramePhoto p={p} /><div><small>ভেতরের ফ্রেম</small><b>{frame.v}</b>{FRAME_PHOTOS[p.sku ?? ""] && <ol><li><i>১</i>উপরের রাউন্ড</li><li><i>২</i>নিচের রাউন্ড</li></ol>}{frame.note && <p>{frame.note}</p>}</div></div>}
       {free.length > 0 && (
@@ -269,15 +279,19 @@ const Facts = ({ list, p }: { list: string[]; p: Product }) => {
     </>
   );
 };
-/** পাশে সরিয়ে দেখার বড় ছবির সারি; কম্পিউটারে পাশাপাশি */
+/** বড় ছবির সারি: মোবাইলে নিজে সরে, দুই পাশে তীর, আঙুলেও টানা যায় (app.js [data-dd-strip]); কম্পিউটারে পাশাপাশি */
 const Strip = ({ list, small }: { list: Product[]; small?: boolean }) => (
-  <div class={small ? "dd-strip small" : "dd-strip"}>
-    {list.map((x) => (
-      <a href={`/p/${x.slug}`}>
-        <Swing p={x} />
-        <span><b>{colorName(x)}</b><em>{taka(x.price)}</em>{!small && <u>এই কালারটা দেখুন</u>}</span>
-      </a>
-    ))}
+  <div class="dd-slide" data-dd-strip>
+    <div class={small ? "dd-strip small" : "dd-strip"}>
+      {list.map((x) => (
+        <a href={`/p/${x.slug}`}>
+          <Swing p={x} />
+          <span><b>{colorName(x)}</b><em>{taka(x.price)}</em>{!small && <u>এই কালারটা দেখুন</u>}</span>
+        </a>
+      ))}
+    </div>
+    <button type="button" class="prev" aria-label="আগের কালার" hidden>{svg(BACK)}</button>
+    <button type="button" class="next" aria-label="পরের কালার" hidden>{svg('<path d="M9.500 5l7 7-7 7"/>')}</button>
   </div>
 );
 /** একই মাপের অন্য কালার, নিচে অন্য মাপের একটা (আগে একই রঙেরটা) */
@@ -293,7 +307,6 @@ const Others = ({ p, all }: { p: Product; all: Product[] }) => {
       <div class="wrap">
         {same.length > 0 && <>
           <h2>অন্য কালারের দোলনা</h2>
-          <p><span>{same.every((x) => x.price === p.price) ? "একই মাপ, একই দাম" : "একই মাপ"}</span>{same.length > 1 && <b>পাশে সরান {svg(NEXT)}</b>}</p>
           <Strip list={same} />
         </>}
         {other && <a href={`/p/${other.slug}`} class="dd-other"><img src={closeUp(other)} alt="" width="360" height="360" loading="lazy" /><span><b>{z ? z.ask : "এটাও দেখতে পারেন"}</b>{inches(other) ? `${inches(other)} ইঞ্চি দোলনা` : other.name}, {taka(other.price)}{z && <small>{z.load} ওজন নেয়</small>}</span>{svg('<path d="M9.500 5l7 7-7 7"/>')}</a>}
@@ -314,7 +327,6 @@ const Landing = ({ p, variants = [], settings: s, form, closed, cfg, reviews, si
   const wa = waHref(s);
   const fd = p.free_delivery === 1;
   const charge = deliveryCharge(s, "outside", p.price, fd);
-  const colors = [p, ...siblings.filter((x) => x.id !== p.id && x.category_id === p.category_id && !isOut(x))].sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0) || a.id - b.id);
   return (
     <div class="dd dd-p">
       <a href={p.category_id ? `/c/${p.category_id}` : "/products"} class="dd-back" aria-label="আগের পাতায় ফিরুন" data-dd-back>{svg(BACK)}</a>
@@ -335,9 +347,6 @@ const Landing = ({ p, variants = [], settings: s, form, closed, cfg, reviews, si
         <div class="dd-p-info">
           <h1>{p.name}</h1>
           <div class="dd-price"><b>{taka(p.price)}</b>{p.compare_price && p.compare_price > p.price && <del>{taka(p.compare_price)}</del>}{off > 0 && <span>{bn(off)}% ছাড়</span>}</div>
-          {colors.length > 1 && (
-            <nav class="dd-colors" aria-label="কালার বাছুন"><b>কালার বাছুন</b><div>{colors.map((x) => <a href={`/p/${x.slug}`} class={x.id === p.id ? "on" : ""} aria-current={x.id === p.id ? "page" : undefined}><img src={closeUp(x)} alt="" width="72" height="72" loading="lazy" />{colorName(x).replace(/\s*কালার$/, "")}</a>)}</div></nav>
-          )}
           <div class="dd-cod"><b>হাতে পেয়ে, দেখে তারপর টাকা দিন।</b><span>{s.delivery_time_outside ? `${quick(s.delivery_time_outside)} ডেলিভারি, ` : ""}{charge ? `চার্জ ${taka(charge)}` : "ডেলিভারি ফ্রি"}{oneArea(s) ? ", সারা বাংলাদেশে।" : "।"}</span></div>
           <div class="dd-p-act">
             {!closed && <a href="#order" class="btn btn-primary btn-block btn-lg">অর্ডার করুন</a>}
@@ -347,12 +356,12 @@ const Landing = ({ p, variants = [], settings: s, form, closed, cfg, reviews, si
         </div>
       </div>
       <Others p={p} all={siblings} />
-      <div class="wrap dd-p-more">
-        {yt && <div class="video" data-yt={yt}><button type="button" class="video-thumb" aria-label="ভিডিও চালান"><img src={`https://i.ytimg.com/vi/${yt}/hqdefault.jpg`} alt="ভিডিও" loading="lazy" width="480" height="360" /><span class="play">▶</span></button></div>}
-        <section class="dd-hang"><h2>কীভাবে ঝুলাবেন</h2><p>মজবুত হুক বা বিমে ঝুলান। বসার আগে হাত দিয়ে টেনে দেখে নিন। বাচ্চা বসলে পাশে বড় কেউ থাকুন।</p></section>
-        <section class="dd-us"><b>আড়াই বছর ধরে আমরা শুধু দোলনাই বানাই</b><p>নিজেদের কারখানায় তৈরি।{s.store_address ? ` ${s.store_address}।` : ""}</p>{phone && <a href={`tel:${phone}`}>কল করুন: {s.contact_phone}</a>}</section>
-        {reviews ? <>{reviews}</> : null}
-      </div>
+      {(yt || reviews) && (
+        <div class="wrap dd-p-more">
+          {yt && <div class="video" data-yt={yt}><button type="button" class="video-thumb" aria-label="ভিডিও চালান"><img src={`https://i.ytimg.com/vi/${yt}/hqdefault.jpg`} alt="ভিডিও" loading="lazy" width="480" height="360" /><span class="play">▶</span></button></div>}
+          {reviews ? <>{reviews}</> : null}
+        </div>
+      )}
       {/* মোবাইলে নিচ থেকে ওঠা ফর্ম; JS না চললে পেজের নিচে সাধারণ ফর্ম */}
       <section id="order" class="dd-order" data-sheet={form ? "open" : ""} aria-label="অর্ডার ফর্ম">
         <button type="button" class="dd-scrim" data-sheet-close tabindex={-1} aria-hidden="true"></button>

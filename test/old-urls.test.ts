@@ -212,6 +212,9 @@ describe("পুরনো সাইটের লিংক (StoreX → SellxBD)",
     expect(small).toContain("ব্লু কালারের ১টি বসার গদি");
     expect(small).toContain("প্রায় ৬ ফিট চায়না রশি");
     expect(small.match(/<dt>উচ্চতা<\/dt>/g)).toHaveLength(1);
+    expect(small).toContain("<b>৫০-৬০</b><small>কেজি</small>");
+    expect(small).toContain("১০০% কালার গ্যারান্টি</li>");
+    expect(small).not.toMatch(/কালার বাছুন|কীভাবে ঝুলাবেন|আড়াই বছর/);
     expect(small).not.toContain('name="note"');
     expect(small).toMatch(/demo-img\/dd-frame-18-\w+\.jpg[^]*demo-img\/dd-godi-18-\w+\.jpg/);
     expect(small).not.toMatch(/লাল কালারের ২টি|ফ্রি:|ফ্রেম: /);
@@ -241,7 +244,7 @@ describe("পুরনো সাইটের লিংক (StoreX → SellxBD)",
     expect(links(big)).toEqual(["/products/blu-26-inch", "/products/golapi-26-inch", "/products/read-dolna26", "/products/Holud-18-Inch-Baby-Dolna"]);
     expect(big).toContain("ছোটদের জন্য লাগবে?");
     expect(big).toContain("১৮ ইঞ্চি দোলনা, ৳১,৩৯৯");
-    expect(big).not.toContain("একই দাম"); // দাম আলাদা হলে লেখে না
+    expect(big).toContain("data-dd-strip");
     await DB.prepare("UPDATE products SET stock_status = 'out' WHERE sku = 'dolna127'").run();
     clearShopCache();
     expect(await part("/products/Marun-18-inch-Baby-Dolna")).not.toContain("blu-18-inch");
