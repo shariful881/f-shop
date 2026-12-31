@@ -21,7 +21,7 @@ const T = {
   verified: "১০০% ইন্ডিয়ান গুড্ডি",
   lead: "এক কম্বোতেই ৪টি সুন্দর কালার",
   colorsTitle: "এই চারটা রংই পাবেন",
-  colorsSub: "প্রতিটা রঙের একটা করে। সামনে, পাশে আর পেছনে ঘুরিয়ে দেখুন।",
+  colorsSub: "প্রতিটা রঙের একটা করে, চারপাশ ঘুরিয়ে দেখুন",
   /** [ফাইলের নাম, রং] — ভিডিও আর ছবি public/custom-themes/guddi/img/ */
   colors: [["black", "কালো"], ["red", "লাল"], ["maroon", "মেরুন"], ["golden", "গোল্ডেন"]] as [string, string][],
   points: [["cash", "হাতে পেয়ে টাকা"], ["swap", "সাইজ বদলানো যায়"], ["lock", "গোপন প্যাকেট"]] as [string, string][],
@@ -34,13 +34,14 @@ const T = {
     ["lock", "গোপন থাকে", "প্যাকেটের গায়ে পণ্যের নাম বা ছবি থাকে না।"],
   ] as [string, string, string][],
   closeTitle: "কাছ থেকে দেখুন",
+  closeSub: "সেলাই, ফিতা আর হুক কেমন, দেখে নিন",
   /** শুধু ছবিতে যা দেখা যায় */
   close: [
-    ["d-strap", "ফিতা ছোট-বড় করা যায়"],
-    ["d-hook", "পেছনে দুই সারি হুক"],
-    ["d-cup", "পুরো ঢাকা কাপ"],
-    ["d-band", "নিচে চওড়া ব্যান্ড"],
-  ] as [string, string][],
+    ["d-strap", "ফিতা ছোট-বড় করা যায়", "নিজের মাপমতো ঠিক করে নিন"],
+    ["d-hook", "পেছনে দুই সারি হুক", "ওপরে আর নিচে, দুই জায়গায় আটকায়"],
+    ["d-cup", "পুরো ঢাকা কাপ", "সামনে আর পাশে পুরোটা ঢাকে"],
+    ["d-band", "নিচে চওড়া ব্যান্ড", "বুকের নিচে চওড়া হয়ে বসে"],
+  ] as [string, string, string][],
   sizeTitle: "সাইজ বুঝবেন যেভাবে",
   size: [
     ["এখন যেটা পরেন, সেই সাইজটাই নিন", "যেমন এখন ৩৬ পরলে এখানেও ৩৬ বাছুন।"],
@@ -85,6 +86,7 @@ const ICON: Record<string, string> = {
   lock: '<rect x="4.5" y="11" width="15" height="9.5" rx="2"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/>',
   phone: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>',
   cash: '<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.8"/><path d="M6 9.500v5M18 9.500v5"/>',
+  turn: '<path d="M20.500 12a8.500 8.500 0 1 1-2.600-6.100"/><path d="M20.500 3v4.500H16"/>',
   check: '<path d="M20 6 9 17l-5-5"/>',
 };
 const TICK = raw('<svg class="gd-tick" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="m12 1.5 2.7 2 3.3-.2 1 3.2 2.8 1.8L20.700 11.500 21.800 14.700 19 16.500l-1 3.200-3.300-.2-2.700 2-2.700-2-3.300.2-1-3.200-2.800-1.800 1.100-3.200-1.100-3.200L5 6.500l1-3.200 3.300.2z"/><path d="m8 11.800 2.800 2.800 5.200-5.400" fill="none" stroke="#fff" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg>');
@@ -230,8 +232,11 @@ const Landing = (props: LandingProps) => {
           <p class="gd-sub">{T.colorsSub}</p>
           <div class="gd-turn">
             {T.colors.map(([k, n]) => (
-              <figure>
-                <video data-gd-video={own(`${k}.mp4`)} poster={own(`${k}.webp`)} width="480" height="600" muted loop playsinline preload="none" aria-label={`${n} রঙের ব্রা, চারপাশ ঘুরিয়ে দেখানো`}></video>
+              <figure class="gd-card">
+                <div class="gd-vid">
+                  <video data-gd-video={own(`${k}.mp4`)} poster={own(`${k}.webp`)} width="480" height="600" muted loop playsinline preload="none" aria-label={`${n} রঙের ব্রা, চারপাশ ঘুরিয়ে দেখানো`}></video>
+                  <span class="gd-360" aria-hidden="true"><Ico n="turn" />৩৬০°</span>
+                </div>
                 <figcaption><i style={`background:${swatch(n)}`}></i>{n}</figcaption>
               </figure>
             ))}
@@ -242,7 +247,15 @@ const Landing = (props: LandingProps) => {
       <section class="gd-sec gd-tint">
         <div class="gd-wrap">
           <h2>{T.closeTitle}</h2>
-          <div class="gd-close">{T.close.map(([f, x]) => <figure><img src={own(`${f}.webp`)} alt="" width="560" height="560" loading="lazy" /><figcaption>{x}</figcaption></figure>)}</div>
+          <p class="gd-sub">{T.closeSub}</p>
+          <div class="gd-close">
+            {T.close.map(([f, x, d]) => (
+              <figure class="gd-card">
+                <img src={own(`${f}.webp`)} alt="" width="560" height="560" loading="lazy" />
+                <figcaption><b>{x}</b><span>{d}</span></figcaption>
+              </figure>
+            ))}
+          </div>
           {p.details_html && <div class="gd-details" dangerouslySetInnerHTML={{ __html: sanitizeHtml(p.details_html) }} />}
         </div>
       </section>
