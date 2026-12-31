@@ -6,6 +6,7 @@ import migration0044 from "../migrations/shop/0044_dreamdolna_delivery_time.sql"
 import migration0045 from "../migrations/shop/0045_dreamdolna_logo.sql";
 import migration0046 from "../migrations/shop/0046_dreamdolna_logo2.sql";
 import migration0047 from "../migrations/shop/0047_dreamdolna_included.sql";
+import migration0050 from "../migrations/shop/0050_dreamdolna_facts.sql";
 import migration0048 from "../migrations/shop/0048_dreamdolna_26_photos.sql";
 import { oldPath, rewriteLinks } from "../src/shop/lib/old-urls";
 
@@ -202,19 +203,23 @@ describe("পুরনো সাইটের লিংক (StoreX → SellxBD)",
   it("সাথে কী কী থাকে: ১৮ আর ২৬ ইঞ্চির তথ্য; রং বাছাই নেই; মেনু থিমের নিজের", async () => {
     await DB.prepare("UPDATE products SET features = 'ম্যাটেরিয়াল: ১০০% কটন সুতা', details_html = '<ul><li>আরামদায়ক গদি</li><li>উন্নতমানের রশি</li></ul>' WHERE category_id = ?").bind(cat[1]).run();
     await DB.prepare("UPDATE products SET features = 'ম্যাটেরিয়াল: ১০০% কটন সুতা', details_html = '<ul><li>দোলনা ঝুলানোর জন্য এস হুক আর শিকল</li></ul>' WHERE category_id = ?").bind(cat[2]).run();
-    for (let i = 0; i < 2; i++) for (const q of migration0047.replace(/^--.*$/gm, "").split(";").map((x) => x.trim()).filter(Boolean)) await DB.prepare(q).run();
+    for (let i = 0; i < 2; i++) for (const q of `${migration0047}\n${migration0050}`.replace(/^--.*$/gm, "").split(";").map((x) => x.trim()).filter(Boolean)) await DB.prepare(q).run();
     clearShopCache();
     const b = new Browser();
     const small = await (await b.get("/products/Read-18-Inch-Bany-Dolna")).text();
-    expect(small.match(/৬ ফিট \(চায়না\)/g)).toHaveLength(1); // দুবার চালালেও একবার
-    expect(small).toContain("ব্লু কালারের ১টি");
+    expect(small.match(/১৬ মিলি রডের ২টা রাউন্ড ফ্রেম/g)).toHaveLength(1); // দুবার চালালেও একবার
+    expect(small).toContain("ব্লু কালারের ১টি বসার গদি");
+    expect(small).toContain("প্রায় ৬ ফিট চায়না রশি");
+    expect(small).not.toMatch(/লাল কালারের|ফ্রি:|ফ্রেম: /);
     expect(small).not.toMatch(/পণ্যের বিস্তারিত|ডেলিভারি আর পেমেন্ট/);
     expect(small).not.toContain("dd-colors");
     expect(small).toContain("dd-menu");
     expect(small.match(/class="px-drawer[ "]/g)).toHaveLength(1);
     const big = await (await b.get("/products/read-dolna26")).text();
-    expect(big).toContain("৩ ফিট এসএস, সাথে এস হুক");
-    expect(big).not.toContain("৬ ফিট");
+    expect(big).toContain("১৬ মিলি রডের ২টা রাউন্ড ফ্রেম");
+    expect(big).toContain("লাল কালারের ২টি গদি");
+    expect(big).toContain("৩ ফিট এসএস শিকল আর ১টি এস হুক");
+    expect(big).not.toMatch(/৬ ফিট|ব্লু কালারের/);
   });
 
   it("২৬ ইঞ্চির নতুন ছবি প্রথমে, আগের ছবিগুলো পরে থাকে", async () => {

@@ -4,6 +4,7 @@
  * হেডার, ফুটার আর কার্ড মূল থিমের; চেহারা public/custom-themes/dreamdolna/style.css-এ।
  * লেখার তথ্যগুলো dreamdolna.com-এর আগের সাইট থেকে (ওজন, মাপ, সাথে কী থাকে)।
  */
+import { raw } from "hono/html";
 import { bn, discountPercent, imageUrl, logoOnDark, taka, youtubeId } from "../../lib/format";
 import { trackId } from "../../lib/old-urls";
 import { parseFeatures, parseGallery, type Product } from "../../lib/products";
@@ -60,15 +61,15 @@ const Header = (p: HeaderProps) => (
 /* ---------- হোম ---------- */
 const WHY = [
   ["নিজস্ব কারখানায় তৈরি", "আমরা শুধু নিজেদের তৈরি দোলনাই বিক্রি করি"],
-  ["১০০% কটন সুতা", "হাতে বোনা, রঙের গ্যারান্টি সহ"],
+  ["রডের ফ্রেম, কটন সুতা", "১৬ মিলি রডের ২টা রাউন্ডে ১০০% কটন সুতায় হাতে বোনা"],
   ["দেখে তারপর টাকা", "হাতে পেয়ে পছন্দ হলে তবেই মূল্য দিন"],
   ["সারা বাংলাদেশে ডেলিভারি", "ক্যাশ অন ডেলিভারিতে ঘরে পৌঁছে যাবে"],
 ] as const;
 
 /** দুই মাপের তুলনা — ক্যাটাগরির লিংক ধরে */
 const SIZES = {
-  "baby-dolna": { size: "১৮ ইঞ্চি", seat: "১৮ ইঞ্চি রাউন্ড", load: "৫০-৬০ কেজি", height: "৬০ ইঞ্চি", with: "ব্লু কালারের গদি আর ঝুলানোর ৬ ফিট চায়না রশি" },
-  "chair-dolna": { size: "২৬ ইঞ্চি", seat: "২৬ ইঞ্চি রাউন্ড", load: "১৫০-২০০ কেজি", height: "৬০ ইঞ্চি", with: "২টি গদি, ৩ ফিট এসএস শিকল আর এস হুক" },
+  "baby-dolna": { size: "১৮ ইঞ্চি", seat: "১৮ ইঞ্চি রাউন্ড", load: "৫০-৬০ কেজি", height: "৬০ ইঞ্চি", frame: "১৬ মিলি রডের ২টা রাউন্ড", with: "ব্লু কালারের ১টি গদি আর ঝুলানোর ৬ ফিট চায়না রশি" },
+  "chair-dolna": { size: "২৬ ইঞ্চি", seat: "২৬ ইঞ্চি রাউন্ড", load: "১৫০-২০০ কেজি", height: "৬০ ইঞ্চি", frame: "১৬ মিলি রডের ২টা রাউন্ড", with: "লাল কালারের ২টি গদি, ৩ ফিট এসএস শিকল আর এস হুক" },
 } as const;
 const sizeOf = (slug?: string | null) => (slug && slug in SIZES ? SIZES[slug as keyof typeof SIZES] : null);
 
@@ -114,7 +115,7 @@ const Home = ({ s, cfg, sections }: HomeProps) => {
             <table class="dd-cmp">
               <thead><tr><th></th>{rows.map((x) => <th><a href={`/c/${x.category.id}`}>{x.z!.size}</a></th>)}</tr></thead>
               <tbody>
-                {([["বসার জায়গা", "seat"], ["ওজন নেয়", "load"], ["উচ্চতা", "height"], ["সাথে পাবেন", "with"]] as const).map(([label, k]) => (
+                {([["বসার জায়গা", "seat"], ["ভেতরের ফ্রেম", "frame"], ["ওজন নেয়", "load"], ["উচ্চতা", "height"], ["সাথে ফ্রি", "with"]] as const).map(([label, k]) => (
                   <tr><th>{label}</th>{rows.map((x) => <td>{x.z![k]}</td>)}</tr>
                 ))}
                 <tr class="dd-cmp-price"><th>দাম</th>{rows.map((x) => <td>{taka(low(x.products))}</td>)}</tr>
@@ -139,6 +140,56 @@ const Home = ({ s, cfg, sections }: HomeProps) => {
 };
 
 /* ---------- পণ্যের পেজ ---------- */
+const FACT_ICONS: [RegExp, string][] = [
+  [/বসার জায়গা/, '<ellipse cx="12" cy="12" rx="9" ry="5"/><path d="M6 12h12M8.5 10L6 12l2.5 2M15.5 10L18 12l-2.5 2"/>'],
+  [/ওজন/, '<circle cx="12" cy="5.5" r="2.5"/><path d="M7 8h10a2 2 0 0 1 2 1.600l1.700 8.900a2 2 0 0 1-2 2.500H5.300a2 2 0 0 1-2-2.500L5 9.600A2 2 0 0 1 7 8z"/>'],
+  [/সুতা|ম্যাটেরিয়াল/, '<path d="M12 21v-6M12 15c-1.5 2-5.5 1.5-6.5-.5S5.5 10 7.5 10C7 6.5 9.5 4 12 5.5 14.5 4 17 6.5 16.5 10c2 0 3 2.5 2 4.500s-5 2.5-6.5.5z"/>'],
+  [/কালার|রং/, '<path d="M12 3l8 3v6c0 4.800-3.400 7.800-8 9-4.600-1.200-8-4.200-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>'],
+  [/উচ্চতা/, '<path d="M12 3v18M8.5 6.500L12 3l3.5 3.500M8.5 17.500L12 21l3.5-3.5"/>'],
+];
+const svg = (d: string) => <svg viewBox="0 0 24 24" aria-hidden="true">{raw(d)}</svg>;
+/** দুই রাউন্ডের রডের ফ্রেম, মাঝে সুতা */
+const FrameArt = () => (
+  <svg class="dd-frame-art" viewBox="0 0 120 92" aria-hidden="true">
+    <path class="thread" d="M12 26L30 70M30 36L42 74M48 41L54 77M72 41L66 77M90 36L78 74M108 26L90 70M12 26L42 74M30 36L54 77M48 41L66 77M72 41L54 77M90 36L66 77M108 26L78 74" />
+    <ellipse class="rod" cx="60" cy="26" rx="50" ry="17" /><ellipse class="rod" cx="60" cy="68" rx="32" ry="11" />
+  </svg>
+);
+const FreeArt = ({ text }: { text: string }) => {
+  if (/গদি/.test(text)) {
+    const c = /লাল/.test(text) ? "#d3202f" : "#2447c4";
+    const two = /২টি|২টা/.test(text);
+    return <svg viewBox="0 0 48 40" aria-hidden="true">{two && <rect x="20" y="3" width="25" height="25" rx="5" fill={c} opacity=".72" />}<ellipse cx={two ? 19 : 24} cy="25" rx={two ? 17 : 21} ry={two ? 11 : 13} fill={c} /><path d={two ? "M19 25l-9-5M19 25l9-5M19 25l-9 5M19 25l9 5" : "M24 25l-12-6M24 25l12-6M24 25l-12 6M24 25l12 6"} stroke="#fff" stroke-width="1.5" opacity=".6" /></svg>;
+  }
+  return /শিকল|চেইন/.test(text)
+    ? <svg viewBox="0 0 48 40" aria-hidden="true" fill="none" stroke="#64748b" stroke-width="3" stroke-linecap="round"><path d="M5 12a5.5 5.5 0 0 1 11 0c0 7-7 9-7 16a5.5 5.5 0 0 0 11 0" /><rect x="31" y="3" width="8" height="13" rx="4" /><path d="M35 13v14" /><rect x="31" y="24" width="8" height="13" rx="4" /></svg>
+    : <svg viewBox="0 0 48 40" aria-hidden="true" fill="none" stroke="#a16207" stroke-width="3" stroke-linecap="round"><ellipse cx="24" cy="20" rx="17" ry="12" /><ellipse cx="24" cy="20" rx="10.5" ry="6.5" /><path d="M38 27l6 8" /></svg>;
+};
+/**
+ * পণ্যের ছোট তথ্য, প্যানেলের "মূল বৈশিষ্ট্য" ঘর থেকে (প্রতি লাইনে "নাম: তথ্য | ছোট ব্যাখ্যা")।
+ * "ফ্রেম:" উপরে ছবিসহ, "ফ্রি:" নিচের "সাথে ফ্রি পাচ্ছেন" ঘরে, বাকিগুলো আইকনসহ ছোট ঘরে।
+ */
+const Facts = ({ list }: { list: string[] }) => {
+  const rows = list.map((f) => {
+    const [main = "", note = ""] = f.split("|").map((x) => x.trim());
+    const i = main.indexOf(":");
+    return { k: i > 0 ? main.slice(0, i).trim() : "", v: i > 0 ? main.slice(i + 1).trim() : main, note };
+  });
+  const frame = rows.find((r) => r.k === "ফ্রেম");
+  const free = rows.filter((r) => r.k === "ফ্রি");
+  const rest = rows.filter((r) => r !== frame && r.k !== "ফ্রি");
+  return (
+    <>
+      {frame && <div class="dd-frame"><FrameArt /><div><small>ভেতরের ফ্রেম</small><b>{frame.v}</b>{frame.note && <p>{frame.note}</p>}</div></div>}
+      {rest.length > 0 && (
+        <ul class="dd-facts">{rest.map((r) => <li>{svg(FACT_ICONS.find(([re]) => re.test(r.k || r.v))?.[1] ?? '<path d="M5 12.500l4.5 4.500L19 7.5"/>')}<span>{r.k && <small>{r.k}</small>}<b>{r.v}</b></span></li>)}</ul>
+      )}
+      {free.length > 0 && (
+        <div class="dd-free"><h2>সাথে ফ্রি পাচ্ছেন</h2><ul>{free.map((r) => <li><FreeArt text={r.v} /><span><b>{r.v}</b>{r.note && <small>{r.note}</small>}</span></li>)}</ul></div>
+      )}
+    </>
+  );
+};
 const Landing = ({ p, variants = [], settings: s, form, closed, cfg, reviews }: LandingProps) => {
   const imgs = [p.image, ...parseGallery(p.gallery_json)].filter((k, i, a): k is string => !!k && a.indexOf(k) === i).slice(0, 8);
   const off = discountPercent(p.price, p.compare_price);
@@ -159,7 +210,7 @@ const Landing = ({ p, variants = [], settings: s, form, closed, cfg, reviews }: 
           <div class="dd-p-info">
             <h1>{p.name}</h1>
             <div class="dd-price"><b>{taka(p.price)}</b>{p.compare_price && p.compare_price > p.price && <del>{taka(p.compare_price)}</del>}{off > 0 && <span>{bn(off)}% ছাড়</span>}</div>
-            {features.length > 0 && <ul class="dd-spec">{features.map((f) => { const i = f.indexOf(":"); return i > 0 ? <li><span>{f.slice(0, i)}</span><b>{f.slice(i + 1).trim()}</b></li> : <li><b>{f}</b></li>; })}</ul>}
+            <Facts list={features} />
             {!closed && <a href="#order" class="btn btn-primary btn-block btn-lg">অর্ডার করুন</a>}
             {phone && <a href={`tel:${phone}`} class="btn btn-outline btn-block btn-lg">কল করে অর্ডার করুন: {s.contact_phone}</a>}
             <p class="dd-note">প্রথমে হাতে পাবেন, দেখে পছন্দ হলে তবেই মূল্য পরিশোধ করুন।</p>
