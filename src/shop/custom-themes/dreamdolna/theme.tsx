@@ -331,7 +331,8 @@ const Others = ({ p, all }: { p: Product; all: Product[] }) => {
           <h2>অন্য কালারের দোলনা</h2>
           <Strip list={same} />
         </>}
-        {other && <a href={`/p/${other.slug}`} class="dd-other"><img src={closeUp(other)} alt="" width="360" height="360" loading="lazy" /><span><b>{z ? z.ask : "এটাও দেখতে পারেন"}</b>{inches(other) ? `${inches(other)} ইঞ্চি দোলনা` : other.name}, {taka(other.price)}{z && <small>{z.load} ওজন নেয়</small>}</span>{svg('<path d="M9.500 5l7 7-7 7"/>')}</a>}
+        {/* অন্য মাপের পুরো ক্যাটাগরিতে যায়, যাতে সব কালার একসাথে দেখা যায় */}
+        {other && <a href={other.category_id ? `/c/${other.category_id}` : `/p/${other.slug}`} class="dd-other"><img src={closeUp(other)} alt="" width="360" height="360" loading="lazy" /><span><b>{z ? z.ask : "এটাও দেখতে পারেন"}</b>{inches(other) ? `${inches(other)} ইঞ্চি দোলনা` : other.name}, {taka(other.price)}{z && <small>{z.load} ওজন নেয়, সব কালার দেখুন</small>}</span>{svg('<path d="M9.500 5l7 7-7 7"/>')}</a>}
       </div>
     </section>
   );

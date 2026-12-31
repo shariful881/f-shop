@@ -241,10 +241,10 @@ describe("পুরনো সাইটের লিংক (StoreX → SellxBD)",
     const part = async (u: string) => (await (await new Browser().get(u)).text()).match(/<section class="dd-others">[^]*?<\/section>/)![0];
     const links = (h: string) => [...h.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
     const small = await part("/products/Marun-18-inch-Baby-Dolna");
-    expect(links(small)).toEqual(["/products/blu-18-inch", "/products/Holud-18-Inch-Baby-Dolna", "/products/Read-18-Inch-Bany-Dolna", "/products/Golapi-18-Inch-baby-Dolna", "/products/blu-26-inch"]);
+    expect(links(small)).toEqual(["/products/blu-18-inch", "/products/Holud-18-Inch-Baby-Dolna", "/products/Read-18-Inch-Bany-Dolna", "/products/Golapi-18-Inch-baby-Dolna", "/categories/chair-dolna"]);
     expect(small).toContain("<b>হলুদ কালার</b>");
     const big = await part("/products/holud-26-inch");
-    expect(links(big)).toEqual(["/products/blu-26-inch", "/products/golapi-26-inch", "/products/read-dolna26", "/products/Holud-18-Inch-Baby-Dolna"]);
+    expect(links(big)).toEqual(["/products/blu-26-inch", "/products/golapi-26-inch", "/products/read-dolna26", "/categories/baby-dolna"]);
     expect(big).toContain("ছোটদের জন্য লাগবে?");
     expect(big).toContain("১৮ ইঞ্চি দোলনা, ৳১,৩৯৯");
     expect(big).toContain("data-dd-strip");
