@@ -78,7 +78,7 @@ export type HeaderProps = { s: Settings; cfg: Cfg; cartCount: number; nav: NavCa
 export type FooterProps = { s: Settings; cfg: Cfg; nav: NavCat[]; pages?: NavPage[] };
 export type HomeProps = { s: Settings; cfg: Cfg; sections: HomeSection[]; picked: Map<number, Product>; latest: Product[]; all?: Product[]; buyer?: Buyer | null; rules?: Map<number, Rule> };
 /** ল্যান্ডিং পেজ (/p/slug, আর single থিমে হোম পেজ) — অর্ডার ফর্ম ভুল হলে এটাই আবার আসে */
-export type LandingProps = { p: Product; variants?: Variant[]; settings: Settings; form?: FormState; closed?: string; cfg?: Cfg; reviews?: unknown; siblings?: Product[] };
+export type LandingProps = { p: Product; variants?: Variant[]; settings: Settings; form?: FormState; closed?: string; cfg?: Cfg; reviews?: unknown; siblings?: Product[]; /** single থিমে হোম পেজে দেখানো হচ্ছে */ home?: boolean };
 export type CardProps = { p: Product; cfg?: Cfg };
 /** ধন্যবাদ পেজ (/thanks) — images: পণ্যের id → ছবির চাবি (না থাকলে null) */
 export type ThanksProps = { order: Order; items: OrderItem[]; settings: Settings; images?: Record<number, string | null>; /** চালু পণ্যগুলো ("urls" ধরনের দোকানে) */ others?: Product[] };

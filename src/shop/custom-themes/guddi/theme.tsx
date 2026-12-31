@@ -191,7 +191,7 @@ if(!msg.textContent){msg.textContent=!sel.size?"আগে আপনার সা
 
 /* ---------- পণ্যের পেজ (হোম) ---------- */
 const Landing = (props: LandingProps) => {
-  const { p, variants = [], settings: s, form, closed, cfg, reviews } = props;
+  const { p, variants = [], settings: s, form, closed, cfg, reviews, home } = props;
   // গুড্ডি ছাড়া অন্য পণ্য: মূল ল্যান্ডিং, যাতে গুড্ডির লেখা সেখানে না যায়
   if (!p.slug.includes("guddi")) return <LandingPage {...props} />;
   const gallery = parseGallery(p.gallery_json).filter((k) => k !== p.image);
@@ -208,6 +208,25 @@ const Landing = (props: LandingProps) => {
       {off > 0 && <del>{taka(p.compare_price!)}</del>}
       {n > 1 && <span>{bn(n)} পিস একসাথে</span>}
     </div>
+  );
+  /** হোমে অর্ডার ফর্মের আগে, ল্যান্ডিং লিংকে (/p/slug) একদম নিচে — বিজ্ঞাপনের ক্রেতা যেন ছবি দেখেই ফর্ম পায় (মোঃ) */
+  const tips = (
+    <>
+      <section class="gd-sec">
+        <div class="gd-wrap">
+          <h2>{T.whyTitle}</h2>
+          <p class="gd-sub">{T.whySub}</p>
+          <div class="gd-why">{T.why.map(([i, t, d]) => <div><Ico n={i} /><h3>{t}</h3><p>{d}</p></div>)}</div>
+        </div>
+      </section>
+
+      <section class="gd-sec gd-tint">
+        <div class="gd-wrap gd-narrow">
+          <h2>{T.sizeTitle}</h2>
+          <dl class="gd-size">{T.size.map(([a, b]) => <div><dt>{a}</dt><dd>{b}</dd></div>)}</dl>
+        </div>
+      </section>
+    </>
   );
   return (
     <div class="gd">
@@ -269,20 +288,7 @@ const Landing = (props: LandingProps) => {
         </div>
       </section>
 
-      <section class="gd-sec">
-        <div class="gd-wrap">
-          <h2>{T.whyTitle}</h2>
-          <p class="gd-sub">{T.whySub}</p>
-          <div class="gd-why">{T.why.map(([i, t, d]) => <div><Ico n={i} /><h3>{t}</h3><p>{d}</p></div>)}</div>
-        </div>
-      </section>
-
-      <section class="gd-sec gd-tint">
-        <div class="gd-wrap gd-narrow">
-          <h2>{T.sizeTitle}</h2>
-          <dl class="gd-size">{T.size.map(([a, b]) => <div><dt>{a}</dt><dd>{b}</dd></div>)}</dl>
-        </div>
-      </section>
+      {home && tips}
 
       <section id="order" class="gd-order">
         <div class="gd-wrap gd-narrow">
@@ -331,6 +337,8 @@ const Landing = (props: LandingProps) => {
           {T.faqs.map(([q, a]) => <details class="gd-faq"><summary>{q}</summary><p>{a}</p></details>)}
         </div>
       </section>
+
+      {!home && tips}
 
       {!closed && <a href="#order" class="gd-sticky"><span>{taka(p.price)}</span>অর্ডার করুন</a>}
       <script dangerouslySetInnerHTML={{ __html: JS }} />

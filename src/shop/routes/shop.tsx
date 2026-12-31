@@ -225,7 +225,7 @@ async function renderLanding(c: Ctx, p: Product, form?: FormState, status: 200 |
   return page(c,
     <Layout title={home ? s.seo_title || p.meta_title || p.headline || p.name : p.meta_title || p.headline || p.name} settings={s} cartCount={readCart(c).length} head={head} nav={c.var.navCats} pages={c.var.navPages} bare {...landingChrome(p.landing_json)}
       description={p.meta_description || p.short_desc || undefined} ogImage={new URL((!p.image && ctm?.share) || imageUrl(p.image), publicUrl(c)).toString()}>
-      <Landing p={p} variants={variants} settings={s} form={form} cfg={cfg} siblings={siblings}
+      <Landing p={p} variants={variants} settings={s} form={form} cfg={cfg} siblings={siblings} home={home}
         reviews={reviewsOn(c) && cfg.rv_landing === "1" && (p.rating_count ?? 0) > 0 ? <ReviewsBlock reviews={await productReviews(c.env.DB, p.id, reviewLimit(cfg))} avg={p.rating_avg ?? 0} count={p.rating_count ?? 0} slug={p.slug} cfg={cfg} /> : undefined} closed={!c.var.shopState.accepting ? ordersClosedMessage(s.contact_phone || "") : soldOut(p) ? SOLD_OUT_MSG : undefined} />
     </Layout>,
     status,

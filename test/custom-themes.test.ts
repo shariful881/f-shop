@@ -570,6 +570,20 @@ describe("গুড্ডি (এক পণ্য, featured)", () => {
     expect(await bad.text()).toContain("ডেলিভারি এলাকা বাছাই করুন");
   });
 
+  it("ল্যান্ডিং লিংকে কাছ থেকে দেখুন-এর পরেই অর্ডার ফর্ম, দুই সাইজ-অংশ একদম নিচে; হোমে আগের ক্রম", async () => {
+    await guddi(["34", "36"]);
+    await project("innermohol", "live");
+    const slug = (await DB.prepare("SELECT slug FROM products WHERE id = 2").first<{ slug: string }>())!.slug;
+    const order = async (path: string) => {
+      const html = await (await new Browser().get(path)).text();
+      const at = { close: "কাছ থেকে দেখুন</h2>", why: "সাইজ বলতে অস্বস্তি", size: "সাইজ বুঝবেন যেভাবে", form: 'id="order"', faq: "যা জানতে চান" };
+      for (const x of Object.values(at)) expect(html.split(x).length).toBe(2);
+      return Object.entries(at).sort((a, b) => html.indexOf(a[1]) - html.indexOf(b[1])).map(([x]) => x);
+    };
+    expect(await order(`/p/${slug}`)).toEqual(["close", "form", "faq", "why", "size"]);
+    expect(await order("/")).toEqual(["close", "why", "size", "form", "faq"]);
+  });
+
   it("গুড্ডি পণ্য না থাকলে সাধারণ হোম; অন্য পণ্যের /p/ পেজে গুড্ডির লেখা যায় না", async () => {
     await project("guddi", "live");
     const home = await (await new Browser().get("/")).text();
