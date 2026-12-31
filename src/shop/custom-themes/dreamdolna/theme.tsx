@@ -248,18 +248,30 @@ const SPEC_ICONS: [RegExp, string][] = [
   [/ওজন/, '<circle cx="12" cy="5.500" r="2.500"/><path d="M7 8h10a2 2 0 0 1 2 1.600l1.700 8.900a2 2 0 0 1-2 2.500H5.300a2 2 0 0 1-2-2.500L5 9.600A2 2 0 0 1 7 8z"/>'],
   [/উচ্চতা/, '<path d="M12 3v18M8.500 6.500L12 3l3.500 3.500M8.500 17.500L12 21l3.500-3.500"/>'],
 ];
-/**
- * পণ্যের ছোট তথ্য, প্যানেলের "মূল বৈশিষ্ট্য" ঘর থেকে (প্রতি লাইনে "নাম: তথ্য | ছোট ব্যাখ্যা")।
- * "ফ্রেম:" ছবিসহ, "ফ্রি:" নিচের "সাথে ফ্রি পাচ্ছেন" ঘরে, বাকিগুলো উপরে (মাপ আর গুণ)।
- */
-const Facts = ({ list, p }: { list: string[]; p: Product }) => {
-  const rows = list.map((f) => {
+const factRows = (list: string[]) =>
+  list.map((f) => {
     const [main = "", note = ""] = f.split("|").map((x) => x.trim());
     const i = main.indexOf(":");
     return { k: i > 0 ? main.slice(0, i).trim() : "", v: i > 0 ? main.slice(i + 1).trim() : main, note };
   });
+/** "সাথে ফ্রি পাচ্ছেন": শিরোনামসহ টেবিল, দামের নিচে আর অর্ডার বোতামের উপরে */
+const Free = ({ list, p }: { list: string[]; p: Product }) => {
+  const free = factRows(list).filter((r) => r.k === "ফ্রি");
+  if (!free.length) return null;
+  return (
+    <table class="dd-free">
+      <caption>{svg('<path d="M4 11.500h16V20H4zM3 7.500h18v4H3zM12 7.500V20M12 7.500C9 7.500 7 6.300 7 4.800S9.500 2.700 12 7.500zM12 7.500c3 0 5-1.200 5-2.700S14.500 2.700 12 7.500z"/>')}সাথে ফ্রি পাচ্ছেন</caption>
+      <tbody>{free.map((r) => <tr><td class="pic"><FreePhoto text={r.v} sku={p.sku} /></td><th scope="row">{r.v}{r.note && <small>{r.note}</small>}</th><td class="tag"><i>ফ্রি</i></td></tr>)}</tbody>
+    </table>
+  );
+};
+/**
+ * পণ্যের ছোট তথ্য, প্যানেলের "মূল বৈশিষ্ট্য" ঘর থেকে (প্রতি লাইনে "নাম: তথ্য | ছোট ব্যাখ্যা")।
+ * "ফ্রেম:" ছবিসহ, "ফ্রি:" আলাদা টেবিলে (Free), বাকিগুলো উপরে (মাপ আর গুণ)।
+ */
+const Facts = ({ list, p }: { list: string[]; p: Product }) => {
+  const rows = factRows(list);
   const frame = rows.find((r) => r.k === "ফ্রেম");
-  const free = rows.filter((r) => r.k === "ফ্রি");
   const rest = rows.filter((r) => r !== frame && r.k !== "ফ্রি");
   // মাপগুলো বড় সংখ্যায় পাশাপাশি, বাকিগুলো (সুতা, গ্যারান্টি) নিচে টিক দিয়ে
   const sizes = rest.filter((r) => SPEC_ICONS.some(([re]) => re.test(r.k)) && /^[০-৯\d]/.test(r.v));
@@ -273,9 +285,6 @@ const Facts = ({ list, p }: { list: string[]; p: Product }) => {
         </div>
       )}
       {frame && <div class="dd-frame"><FramePhoto p={p} /><div><small>ভেতরের ফ্রেম</small><b>{frame.v}</b>{FRAME_PHOTOS[p.sku ?? ""] && <ol><li><i>১</i>উপরের রাউন্ড</li><li><i>২</i>নিচের রাউন্ড</li></ol>}{frame.note && <p>{frame.note}</p>}</div></div>}
-      {free.length > 0 && (
-        <div class="dd-free"><h2>সাথে ফ্রি পাচ্ছেন</h2><ul>{free.map((r) => <li><FreePhoto text={r.v} sku={p.sku} /><span><b>{r.v}</b>{r.note && <small>{r.note}</small>}</span></li>)}</ul></div>
-      )}
     </>
   );
 };
@@ -346,6 +355,7 @@ const Landing = ({ p, variants = [], settings: s, form, closed, cfg, reviews, si
         <div class="dd-p-info">
           <h1>{p.name}</h1>
           <div class="dd-price"><b>{taka(p.price)}</b>{p.compare_price && p.compare_price > p.price && <del>{taka(p.compare_price)}</del>}{off > 0 && <span>{bn(off)}% ছাড়</span>}</div>
+          <Free list={parseFeatures(p.features)} p={p} />
           <div class="dd-cod">
             <b>হাতে পেয়ে, দেখে তারপর টাকা দিন।</b>
             {!closed && <a href="#order" class="btn btn-primary btn-block">এখনই অর্ডার করুন</a>}

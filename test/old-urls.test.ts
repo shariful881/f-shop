@@ -219,7 +219,7 @@ describe("পুরনো সাইটের লিংক (StoreX → SellxBD)",
     expect(small).toContain("১০০% কালার গ্যারান্টি</li>");
     expect(small).not.toMatch(/কালার বাছুন|কীভাবে ঝুলাবেন|আড়াই বছর/);
     expect(small).not.toContain('name="note"');
-    expect(small).toMatch(/demo-img\/dd-frame-18-\w+\.jpg[^]*demo-img\/dd-godi-18-\w+\.jpg/);
+    expect(small).toMatch(/dd-free[^]*সাথে ফ্রি পাচ্ছেন[^]*demo-img\/dd-godi-18-\w+\.jpg[^]*এখনই অর্ডার করুন[^]*demo-img\/dd-frame-18-\w+\.jpg/); // ফ্রি জিনিস অর্ডার বোতামের উপরে
     expect(small).not.toMatch(/লাল কালারের ২টি|ফ্রি:|ফ্রেম: /);
     expect(small).not.toMatch(/পণ্যের বিস্তারিত|ডেলিভারি আর পেমেন্ট/);
     expect(small).toContain("dd-menu");
