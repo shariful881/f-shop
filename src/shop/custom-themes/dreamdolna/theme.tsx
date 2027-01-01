@@ -117,7 +117,8 @@ const HomeCard = ({ name, products, first }: { name: string; products: Product[]
   const z = sizeOf(name);
   return (
     <article class="dd-card" data-dd-card>
-      <a href={`/p/${p.slug}`} class="dd-pic" data-dd-link="">
+      {/* ছবি চাপলে পুরো ক্যাটাগরি (সব কালার); "বিস্তারিত" আর "অর্ডার করুন" বাছাই করা কালারের পণ্যে */}
+      <a href={p.category_id ? `/c/${p.category_id}` : `/p/${p.slug}`} class="dd-pic" aria-label={`${name}, সব কালার দেখুন`}>
         <Swing p={p} first={first} />
         {z && <b class="dd-tag">{z.size}</b>}
         {z && <span class="dd-pills"><i>{z.load}</i><i>{z.free}</i><i>রডের ফ্রেম</i></span>}
@@ -147,7 +148,7 @@ const Home = ({ s, sections }: HomeProps) => {
         <div class="wrap">
           <h1>নিজেদের কারখানায় হাতে বোনা দোলনা</h1>
           <ul>
-            <li><b>আড়াই বছর</b>ধরে ব্যবসায়</li>
+            <li><b>৫ বছর</b>ধরে ব্যবসায়</li>
             <li><b>আগে দেখুন</b>তারপর টাকা</li>
             <li>{time ? <><b>{quick(time)}</b>{oneArea(s) ? "সারা দেশে" : "ডেলিভারি"}</> : <><b>সারা দেশে</b>ডেলিভারি</>}</li>
           </ul>
@@ -156,7 +157,7 @@ const Home = ({ s, sections }: HomeProps) => {
       <div class="wrap dd-cards" id="products">{sections.map((x, i) => <HomeCard name={x.category.name} products={x.products} first={i === 0} />)}</div>
       <div class="wrap dd-duo">
         <section class="dd-about">
-          <h2>আড়াই বছর ধরে আমরা শুধু দোলনাই বানাই</h2>
+          <h2>৫ বছর ধরে আমরা শুধু দোলনাই তৈরি করি, শুধু দোলনাই বিক্রি করি</h2>
           <p>নিজেদের কারখানায় বানাই, নিজেরাই বিক্রি করি। তাই দাম আর মান, দুটোই আমাদের হাতে।</p>
           <ol>
             <li><i>১</i><span><b>রডের ফ্রেম।</b> ১৬ মিলি রডের ২টা রাউন্ড, উপরে একটা, নিচে একটা।</span></li>

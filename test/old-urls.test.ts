@@ -217,7 +217,7 @@ describe("পুরনো সাইটের লিংক (StoreX → SellxBD)",
     expect(small).toContain("<b>৫০-৬০</b><small>কেজি</small>");
     expect(small).toMatch(/dd-cod[^]{0,200}href="#order"[^>]*>এখনই অর্ডার করুন/);
     expect(small).toContain("১০০% কালার গ্যারান্টি</li>");
-    expect(small).not.toMatch(/কালার বাছুন|কীভাবে ঝুলাবেন|আড়াই বছর/);
+    expect(small).not.toMatch(/কালার বাছুন|কীভাবে ঝুলাবেন|৫ বছর/);
     expect(small).not.toContain('name="note"');
     expect(small).toMatch(/dd-free[^]*সাথে ফ্রি পাচ্ছেন[^]*demo-img\/dd-godi-18-\w+\.webp[^]*এখনই অর্ডার করুন[^]*demo-img\/dd-frame-18-\w+\.webp/); // ফ্রি জিনিস অর্ডার বোতামের উপরে
     expect(small).not.toMatch(/লাল কালারের ২টি|ফ্রি:|ফ্রেম: /);
@@ -260,6 +260,8 @@ describe("পুরনো সাইটের লিংক (StoreX → SellxBD)",
     const home = await (await b.get("/")).text();
     for (const [slug] of PRODUCTS) expect(home, slug).toContain(`href="/products/${slug}"`);
     expect(home).toContain('data-dd-link="#order"');
+    // ছবি চাপলে ক্যাটাগরি, বোতাম চাপলে পণ্য
+    expect(home).toMatch(/href="\/categories\/chair-dolna" class="dd-pic"/);
     expect(home).not.toContain('data-dd-link="true"');
     expect(home).toContain("/demo-img/dd-full-26-red.webp"); // পোস্টারের বদলে পুরো দোলনার ছবি
     // দ্রুত লোড: দরকারি CSS ভেতরে, পুরোটা পরে; ফন্ট নিজের সার্ভার থেকে

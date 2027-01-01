@@ -573,7 +573,7 @@ document.querySelectorAll("[data-dd-card]").forEach(function (card) {
     var a = e.target.closest("[data-dd-pick]");
     if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
     e.preventDefault();
-    var img = card.querySelector("[data-dd-link] img");
+    var img = card.querySelector(".dd-pic img");
     img.src = a.dataset.ddPick; img.alt = a.title;
     card.querySelector("[data-dd-price]").textContent = a.dataset.price;
     card.querySelector("[data-dd-old]").textContent = a.dataset.old;
