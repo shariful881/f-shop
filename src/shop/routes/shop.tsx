@@ -464,9 +464,12 @@ async function renderPage(c: Ctx) {
   if (!pg) return notFound(c);
   if (pg.kind === "post") return c.redirect(`/blog/${pg.slug}`, 301);
   const s = c.var.settings;
+  // এডিটরের উপশিরোনাম h3; পেজের h1-এর পরেই h3 এলে ধাপ লাফ দেয় (Lighthouse heading-order), তাই h2 না থাকলে h3-ই h2 হয়, চেহারা একই
+  const body = sanitizeHtml(pg.content);
+  const lift = /<h3[\s>]/i.test(body) && !/<h2[\s>]/i.test(body);
   return page(c,
     <Layout title={`${pg.title} — ${s.site_name || ""}`} settings={s} cartCount={readCart(c).length} head={pixel(c)} nav={c.var.navCats} pages={c.var.navPages}>
-      <div class="wrap narrow px-page"><h1 class="page-title">{pg.title}</h1><div class="details" dangerouslySetInnerHTML={{ __html: sanitizeHtml(pg.content) }} /></div>
+      <div class="wrap narrow px-page"><h1 class="page-title">{pg.title}</h1><div class={lift ? "details h3-look" : "details"} dangerouslySetInnerHTML={{ __html: lift ? body.replace(/<(\/?)h3(?=[\s>])/gi, "<$1h2") : body }} /></div>
     </Layout>,
   );
 }

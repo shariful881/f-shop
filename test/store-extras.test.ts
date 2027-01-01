@@ -106,7 +106,7 @@ describe("বাকি অপশন", () => {
     expect((await a.post("/admin/pages", { title: "আমাদের সম্পর্কে", slug: "Bad Slug!", content: "x" })).status).toBe(422);
     expect((await a.post("/admin/pages", { title: "আমাদের সম্পর্কে", slug: "about-us", content: "<h3>আমরা</h3><script>x()</script>", in_menu: "1", is_active: "1" })).status).toBe(303);
     const page = await get("/page/about-us");
-    expect(page).toContain("<h3>আমরা</h3>");
+    expect(page).toContain("<h2>আমরা</h2>");
     expect(page).not.toContain("x()");
     expect(await get("/")).toContain('href="/page/about-us"');
   });

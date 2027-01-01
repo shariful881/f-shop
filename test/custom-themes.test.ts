@@ -598,6 +598,13 @@ describe("গুড্ডি (এক পণ্য, featured)", () => {
     expect(bad).toMatch(/<details class="coupon-box" open[^>]*><summary>নোট লিখবেন/);
   });
 
+  it("লেখার পেজে h2 না থাকলে h3 হয় h2 (শিরোনামের ধাপ ঠিক থাকে)", async () => {
+    await DB.prepare("INSERT INTO pages (title, slug, content, is_active) VALUES ('ক', 'h-test', '<h3>এক</h3><p>x</p>', 1), ('খ', 'h-test2', '<h2>এক</h2><h3>দুই</h3>', 1)").run();
+    expect(await (await new Browser().get("/page/h-test")).text()).toContain('<div class="details h3-look"><h2>এক</h2><p>x</p>');
+    expect(await (await new Browser().get("/page/h-test2")).text()).toContain("<h2>এক</h2><h3>দুই</h3>");
+    await DB.prepare("DELETE FROM pages WHERE slug IN ('h-test', 'h-test2')").run();
+  });
+
   it("গুড্ডি পণ্য না থাকলে সাধারণ হোম; অন্য পণ্যের /p/ পেজে গুড্ডির লেখা যায় না", async () => {
     await project("guddi", "live");
     const home = await (await new Browser().get("/")).text();

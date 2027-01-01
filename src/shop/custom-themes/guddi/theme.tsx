@@ -159,6 +159,9 @@ var vs=[].slice.call(document.querySelectorAll("[data-gd-video]")),calm=matchMed
 function run(v){v.muted=true;var p=v.play();if(p&&p.catch)p.catch(function(){})}
 function load(v){if(v._l)return v._l;return v._l=fetch(v.dataset.gdVideo).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(b){v.src=URL.createObjectURL(new Blob([b],{type:"video/mp4"}))}).catch(function(){v._l=null})}
 vs.forEach(function(v){v.addEventListener("click",function(){if(v.paused){v._stop=false;load(v).then(function(){run(v)})}else{v._stop=true;v.pause()}})});
+// পোস্টার কাছে এলে নামে, যাতে প্রথম ছবির সাথে নেট নিয়ে টানাটানি না হয়
+function ps(v){if(v.dataset.gdPoster){v.poster=v.dataset.gdPoster;v.removeAttribute("data-gd-poster")}}
+if(window.IntersectionObserver){var po=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){ps(e.target);po.unobserve(e.target)}})},{rootMargin:"500px 0px"});addEventListener("load",function(){vs.forEach(function(v){po.observe(v)})})}else vs.forEach(ps);
 if(window.IntersectionObserver&&!calm){var vo=new IntersectionObserver(function(es){es.forEach(function(e){var v=e.target;v._in=e.isIntersecting;if(v._in)load(v).then(function(){if(v._in&&!v._stop)run(v)});else v.pause()})},{rootMargin:"120px 0px"});vs.forEach(function(v){vo.observe(v)})}
 var bar=document.querySelector(".gd-sticky"),seen=[];
 if(bar&&window.IntersectionObserver){var io=new IntersectionObserver(function(es){es.forEach(function(e){seen=seen.filter(function(x){return x!==e.target});if(e.isIntersecting)seen.push(e.target)});bar.classList.toggle("off",seen.length>0)},{rootMargin:"0px 0px -40px 0px"});
@@ -235,7 +238,7 @@ const Landing = (props: LandingProps) => {
       <section class="gd-hero">
         <div class="gd-wrap">
           <div class="gd-shots">
-            <img class="gd-main" data-gd-main src={shots[0]} srcset={p.image ? undefined : `${own("combo-720.webp")} 720w, ${own("combo.webp")} 1000w`} sizes={p.image ? undefined : "(min-width: 860px) 540px, 100vw"} alt={p.name} width="800" height="800" fetchpriority="high" />
+            <img class="gd-main" data-gd-main src={shots[0]} srcset={p.image ? undefined : `${own("combo-720.webp")} 720w, ${own("combo.webp")} 1000w`} sizes={p.image ? undefined : "(min-width: 860px) 540px, 97vw"} alt={p.name} width="800" height="800" fetchpriority="high" />
             {shots.length > 1 && (
               <div class="gd-thumbs">{shots.map((k, i) => <button type="button" data-gd-thumb={k} aria-pressed={i ? "false" : "true"} aria-label={`ছবি ${bn(i + 1)}`}><img src={small(k)} alt="" width="120" height="120" loading="lazy" /></button>)}</div>
             )}
@@ -264,7 +267,7 @@ const Landing = (props: LandingProps) => {
             {T.colors.map(([k, n]) => (
               <figure class="gd-card">
                 <div class="gd-vid">
-                  <video data-gd-video={own(`${k}.mp4`)} poster={own(`${k}.webp`)} width="480" height="600" muted loop playsinline preload="none" aria-label={`${n} রঙের ব্রা, চারপাশ ঘুরিয়ে দেখানো`}></video>
+                  <video data-gd-video={own(`${k}.mp4`)} data-gd-poster={own(`${k}.webp`)} width="480" height="600" muted loop playsinline preload="none" aria-label={`${n} রঙের ব্রা, চারপাশ ঘুরিয়ে দেখানো`}></video>
                   <span class="gd-360" aria-hidden="true"><Ico n="turn" />৩৬০°</span>
                 </div>
                 <figcaption><i style={`background:${swatch(n)}`}></i>{n}</figcaption>

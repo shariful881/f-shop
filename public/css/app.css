@@ -82,7 +82,7 @@ main { min-height: 60vh; padding-bottom: 90px; }
 .play { position: absolute; inset: 0; margin: auto; width: 68px; height: 48px; border-radius: 12px; background: #dc2626; color: #fff; font-size: 24px; display: grid; place-items: center; }
 .details { background: #fff; border-radius: var(--radius); padding: 14px 16px; margin: 18px 0; border: 1px solid var(--line); }
 .details img { border-radius: 8px; }
-.details h1 { font-size: 1.45rem; margin: .6em 0 .4em; } .details h2 { font-size: 1.25rem; margin: .6em 0 .4em; } .details h3 { font-size: 1.08rem; margin: .6em 0 .35em; }
+.details h1 { font-size: 1.45rem; margin: .6em 0 .4em; } .details h2 { font-size: 1.25rem; margin: .6em 0 .4em; } .details h3, .details.h3-look h2 { font-size: 1.08rem; margin: .6em 0 .35em; }
 .details blockquote { margin: .8em 0; padding: 8px 14px; border-left: 4px solid var(--primary, #0f766e); background: #f8fafc; border-radius: 0 8px 8px 0; }
 .details pre { background: #0f172a; color: #e2e8f0; padding: 12px 14px; border-radius: 8px; overflow-x: auto; font-size: .85rem; white-space: pre-wrap; }
 .details code { background: #f1f5f9; padding: 1px 5px; border-radius: 4px; font-size: .9em; } .details pre code { background: none; padding: 0; }
