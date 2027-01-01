@@ -76,6 +76,8 @@ const pieces = (name: string) => {
 };
 /** থিমের নিজের ছবি-ভিডিও */
 const own = (f: string) => `/custom-themes/guddi/img/${f}?v=${ASSET_VERSION}`;
+/** ছোট ঘরের (৭২-১২০px) জন্য থিমের ছবির হালকা রূপ `<নাম>-s.webp`; অ্যাডমিনের ছবি যেমন আছে */
+const small = (u: string) => (u.startsWith("/custom-themes/guddi/img/") ? u.replace(".webp", "-s.webp") : u);
 /** অ্যাডমিনে ছবি না থাকলে অফারের ছবিটা */
 const pic = (k?: string | null) => (k ? imageUrl(k) : own("combo.webp"));
 const tel = (s: Settings) => (s.contact_phone || "").replace(/[^\d+]/g, "");
@@ -119,7 +121,7 @@ const Header = ({ s }: HeaderProps) => (
     <div class="gd-bar">{T.bar}</div>
     <header class="gd-head">
       <div class="gd-wrap">
-        <a href="/" class="gd-logo">{!s.logo && customMetaOf(s)?.logo ? <img class="gd-lockup" src={`${customMetaOf(s)!.logo}?v=${ASSET_VERSION}`} alt={s.site_name || ""} height="42" /> : <>{s.logo ? <img src={imageUrl(s.logo)} alt="" height="38" /> : null}<span>{s.site_name || "দোকান"}</span></>}</a>
+        <a href="/" class="gd-logo">{!s.logo && customMetaOf(s)?.logo ? <img class="gd-lockup" src={`${customMetaOf(s)!.logo}?v=${ASSET_VERSION}`} alt={s.site_name || ""} width="163" height="42" /> : <>{s.logo ? <img src={imageUrl(s.logo)} alt="" height="38" /> : null}<span>{s.site_name || "দোকান"}</span></>}</a>
         {tel(s) && <a href={`tel:${tel(s)}`} class="gd-call"><Ico n="phone" /><span>{s.contact_phone}</span></a>}
       </div>
     </header>
@@ -151,7 +153,7 @@ const Footer = ({ s, pages = [] }: FooterProps) => {
 /* ---------- ব্রাউজারের কোড: ছবি বদল, সাইজ-রং বাছাই, নিচের বাটন ---------- */
 const JS = `(function(){
 var main=document.querySelector("[data-gd-main]");
-document.querySelectorAll("[data-gd-thumb]").forEach(function(b,i,all){b.addEventListener("click",function(){main.src=b.dataset.gdThumb;all.forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false")})})});
+document.querySelectorAll("[data-gd-thumb]").forEach(function(b,i,all){b.addEventListener("click",function(){main.removeAttribute("srcset");main.src=b.dataset.gdThumb;all.forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false")})})});
 // ভিডিও: কাছে এলে নামে, চোখের সামনে থাকলে ঘোরে। iPhone-এ Range ছাড়া সরাসরি mp4 চলে না, তাই blob করে বসানো। চাপলে থামে/চলে।
 var vs=[].slice.call(document.querySelectorAll("[data-gd-video]")),calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
 function run(v){v.muted=true;var p=v.play();if(p&&p.catch)p.catch(function(){})}
@@ -233,9 +235,9 @@ const Landing = (props: LandingProps) => {
       <section class="gd-hero">
         <div class="gd-wrap">
           <div class="gd-shots">
-            <img class="gd-main" data-gd-main src={shots[0]} alt={p.name} width="800" height="800" fetchpriority="high" />
+            <img class="gd-main" data-gd-main src={shots[0]} srcset={p.image ? undefined : `${own("combo-720.webp")} 720w, ${own("combo.webp")} 1000w`} sizes={p.image ? undefined : "(min-width: 860px) 540px, 100vw"} alt={p.name} width="800" height="800" fetchpriority="high" />
             {shots.length > 1 && (
-              <div class="gd-thumbs">{shots.map((k, i) => <button type="button" data-gd-thumb={k} aria-pressed={i ? "false" : "true"} aria-label={`ছবি ${bn(i + 1)}`}><img src={k} alt="" width="120" height="120" loading="lazy" /></button>)}</div>
+              <div class="gd-thumbs">{shots.map((k, i) => <button type="button" data-gd-thumb={k} aria-pressed={i ? "false" : "true"} aria-label={`ছবি ${bn(i + 1)}`}><img src={small(k)} alt="" width="120" height="120" loading="lazy" /></button>)}</div>
             )}
           </div>
           <div class="gd-intro">
@@ -279,7 +281,7 @@ const Landing = (props: LandingProps) => {
           <div class="gd-close">
             {T.close.map(([f, x]) => (
               <figure class="gd-card">
-                <img src={own(`${f}.webp`)} alt="" width="560" height="560" loading="lazy" />
+                <img src={own(`${f}.webp`)} srcset={`${own(`${f}-360.webp`)} 360w, ${own(`${f}.webp`)} 560w`} sizes="(min-width: 860px) 250px, 46vw" alt="" width="560" height="560" loading="lazy" />
                 <figcaption>{x}</figcaption>
               </figure>
             ))}
@@ -295,7 +297,7 @@ const Landing = (props: LandingProps) => {
           <h2>{T.orderTitle}</h2>
           <p class="gd-sub">{T.orderSub}</p>
           <div class="gd-form">
-            <div class="gd-item"><img src={pic(p.image)} alt="" width="72" height="72" loading="lazy" /><div><b>{p.name}</b><Price /></div></div>
+            <div class="gd-item"><img src={small(pic(p.image))} alt="" width="72" height="72" loading="lazy" /><div><b>{p.name}</b><Price /></div></div>
             {closed ? <div class="alert alert-error">{closed}</div> : (
               <>
                 {opt && (
@@ -367,7 +369,7 @@ const Thanks = ({ order: o, items, settings: s, images = {} }: ThanksProps) => {
         </div>
         <div class="gd-form">
           {items.map((i) => (
-            <div class="gd-item"><img src={pic(i.product_id ? images[i.product_id] : null)} alt="" width="72" height="72" /><div><b>{i.product_name}</b><small>{i.variant_label}{(i.qty || 1) > 1 ? ` × ${bn(i.qty)}` : ""}</small></div><strong>{taka(i.price * (i.qty || 1))}</strong></div>
+            <div class="gd-item"><img src={small(pic(i.product_id ? images[i.product_id] : null))} alt="" width="72" height="72" /><div><b>{i.product_name}</b><small>{i.variant_label}{(i.qty || 1) > 1 ? ` × ${bn(i.qty)}` : ""}</small></div><strong>{taka(i.price * (i.qty || 1))}</strong></div>
           ))}
           <dl class="gd-sum">
             <div><dt>ডেলিভারি ({AREA_LABEL[o.area]})</dt><dd>{taka(o.delivery_charge)}</dd></div>
