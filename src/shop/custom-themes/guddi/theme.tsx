@@ -169,7 +169,7 @@ var radios=[].slice.call(f.querySelectorAll("input[name=variant_id]"));
 var st=w.querySelector("[data-gd-state]"),sum=f.querySelector(".summary"),rec=document.createElement("div"),rb=document.createElement("button");
 rec.className="gd-recap";rec.innerHTML="<span>আপনার ব্রা সাইজ</span>";rb.type="button";rec.appendChild(rb);if(sum)sum.insertBefore(rec,sum.firstChild);
 function up(){w.scrollIntoView({behavior:"smooth",block:"center"})}rb.addEventListener("click",up);
-function tell(ok){var b=ok&&w.querySelector('[data-k=size][aria-pressed=true]'),x=b?b.textContent:"";w.classList.toggle("done",!!ok);st.textContent=ok?"আপনি "+x+" সাইজ বেছেছেন":"সাইজ এখনো বাছেননি";rec.classList.toggle("ok",!!ok);rb.innerHTML=ok?"<b>"+x+"</b> বদলান":"বাছা হয়নি, এখন বাছুন"}
+function tell(ok){var b=ok&&w.querySelector('[data-k=size][aria-pressed=true]'),x=b?b.textContent:"";w.classList.toggle("done",!!ok);st.textContent=ok?"আপনি "+x+" সাইজ বেছেছেন":"সাইজ এখনো বাছেননি";rec.classList.toggle("ok",!!ok);rb.innerHTML=ok?"<b>"+x+"</b> বদলান":"এখন বাছুন"}
 function find(a,b){var l=two?a+" / "+b:a;return radios.filter(function(r){return r.dataset.label===l})[0]}
 function draw(){
 w.querySelectorAll("[data-k]").forEach(function(b){var on=sel[b.dataset.k]===b.dataset.v;b.setAttribute("aria-pressed",on?"true":"false");

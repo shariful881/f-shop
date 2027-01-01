@@ -134,7 +134,7 @@ body.ct-guddi main { padding: 0; }
 .ct-guddi .gd-form [name=name], .ct-guddi .gd-form [name=phone], .ct-guddi .gd-form [name=address] { padding-left: 45px !important; }
 .ct-guddi .gd-form [name=name] { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c2185b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 20.500a8 8 0 0 1 16 0'/%3E%3C/svg%3E"); }
 .ct-guddi .gd-form [name=phone] { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c2185b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='6.500' y='2.500' width='11' height='19' rx='2.500'/%3E%3Cpath d='M11 18.500h2'/%3E%3C/svg%3E"); }
-.ct-guddi .gd-form [name=address] { min-height: 64px !important; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c2185b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21.500s-7-6.300-7-11.500a7 7 0 0 1 14 0c0 5.200-7 11.500-7 11.500z'/%3E%3Ccircle cx='12' cy='10' r='2.500'/%3E%3C/svg%3E"); }
+.ct-guddi .gd-form [name=address] { resize: none; field-sizing: content; min-height: 64px !important; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c2185b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21.500s-7-6.300-7-11.500a7 7 0 0 1 14 0c0 5.200-7 11.500-7 11.500z'/%3E%3Ccircle cx='12' cy='10' r='2.500'/%3E%3C/svg%3E"); }
 .ct-guddi .gd-form .area-cards { display: grid; grid-template-columns: auto auto; gap: 8px; }
 .ct-guddi .gd-form .area-cards legend { padding: 0; margin-bottom: 6px; }
 .ct-guddi .gd-form .area-cards .error { grid-column: 1 / -1; }
@@ -149,6 +149,15 @@ body.ct-guddi main { padding: 0; }
 .ct-guddi .area-card input:checked + .area-card-in strong { color: var(--g); }
 .ct-guddi .area-card input:checked + .area-card-in::after { border-color: #1c7a43; background: #1c7a43 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5.500 12.500 4.300 4.300 8.700-9.300'/%3E%3C/svg%3E") center / 15px no-repeat; }
 .ct-guddi .area-card input:focus-visible + .area-card-in { outline: 3px solid var(--ink); outline-offset: 2px; }
+/* মোবাইল: গোল দাগের জায়গা বাঁচিয়ে এলাকা আর খরচ এক লাইনে (ফোনের Noto Sans Bengali চওড়া), বাছলে সাইজের মতোই কোনায় টিক */
+@media (max-width: 480px) {
+  .ct-guddi .area-card-in { justify-content: center; gap: 0 5px; min-height: 46px; padding: 4px 5px; }
+  .ct-guddi .area-card-in b { font-size: .92rem; }
+  .ct-guddi .area-card-in strong { margin-left: 0; font-size: .96rem; }
+  .ct-guddi .area-card-in small { text-align: center; }
+  .ct-guddi .area-card-in::after { display: none; }
+  .ct-guddi .area-card input:checked + .area-card-in::after { display: block; position: absolute; top: -9px; right: -6px; width: 22px; height: 22px; border-color: #fff; }
+}
 .ct-guddi .form-extras { display: flex; flex-wrap: wrap; gap: 0 22px; }
 .ct-guddi .form-extras summary { padding: 6px 0; }
 .ct-guddi .form-extras details[open] { flex: 0 0 100%; min-width: 0; }
@@ -161,6 +170,7 @@ body.ct-guddi main { padding: 0; }
 .ct-guddi .gd-form .summary-total { font-size: 1.25rem; padding-top: 11px; border-top: 1px solid var(--line); }
 .ct-guddi .gd-form .summary-total span:last-child { color: var(--g); }
 .ct-guddi .gd-recap { align-items: center; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.ct-guddi .gd-recap span, .ct-guddi .gd-recap button { white-space: nowrap; }
 .ct-guddi .gd-recap button { font: inherit; font-weight: 700; min-height: 34px; padding: 2px 12px; border: 0; border-radius: 999px; background: #c4122f; color: #fff; cursor: pointer; }
 .ct-guddi .gd-recap.ok button { background: none; padding: 0; color: var(--g-d); text-decoration: underline; text-underline-offset: 3px; }
 .ct-guddi .gd-recap.ok b { display: inline-block; margin-right: 8px; padding: 2px 12px; border-radius: 999px; background: #1c7a43; color: #fff; }
