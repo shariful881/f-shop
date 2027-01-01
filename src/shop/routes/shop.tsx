@@ -177,14 +177,15 @@ shop.get("/", async (c) => {
     for (const p of results) picked.set(p.id, p);
   }
   // কয়েকটা পণ্যের কাস্টম সাইট: হোমে সব চালু পণ্য
-  const all = customMetaOf(s)?.catalog
+  const all = ctm?.catalog || ctm?.homeAll
     ? (await c.env.DB.prepare(`${LISTING_SQL} ORDER BY p.sort_order, p.id LIMIT 60`).all<Product>()).results
     : undefined;
   const latest = on("latest")
     ? (await c.env.DB.prepare(`${LISTING_SQL} ORDER BY p.id DESC LIMIT ?`).bind(Math.min(12, parseInt(cfg.latest_count || "8", 10))).all<Product>()).results
     : [];
   return page(c,
-    <Layout title={s.seo_title || s.site_name || "দোকান"} settings={s} cartCount={readCart(c).length} head={pixel(c)} nav={c.var.navCats} pages={c.var.navPages}>
+    <Layout title={s.seo_title || s.site_name || "দোকান"} settings={s} cartCount={readCart(c).length} head={pixel(c)} nav={c.var.navCats} pages={c.var.navPages}
+      ogImage={!s.seo_image && ctm?.share ? new URL(ctm.share, publicUrl(c)).toString() : undefined}>
       {(() => { const Home = customThemeOf(s)?.Home ?? StoreHome; return <Home s={s} cfg={cfg} sections={sections} picked={picked} latest={latest} all={all} />; })()}
     </Layout>,
   );

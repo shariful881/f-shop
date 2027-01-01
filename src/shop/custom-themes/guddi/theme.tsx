@@ -70,17 +70,17 @@ const T = {
 
 /** কম্বোতে কয় পিস — নাম থেকে ("৪ পিস") */
 const PIECES = /([\d০-৯]+)\s*(?:পিস|pcs?|piece)/i;
-const pieces = (name: string) => {
+export const pieces = (name: string) => {
   const m = PIECES.exec(name)?.[1];
   return m ? parseInt(m.replace(/[০-৯]/g, (d) => String("০১২৩৪৫৬৭৮৯".indexOf(d))), 10) : 0;
 };
 /** থিমের নিজের ছবি-ভিডিও */
-const own = (f: string) => `/custom-themes/guddi/img/${f}?v=${ASSET_VERSION}`;
+export const own = (f: string) => `/custom-themes/guddi/img/${f}?v=${ASSET_VERSION}`;
 /** ছোট ঘরের (৭২-১২০px) জন্য থিমের ছবির হালকা রূপ `<নাম>-s.webp`; অ্যাডমিনের ছবি যেমন আছে */
 const small = (u: string) => (u.startsWith("/custom-themes/guddi/img/") ? u.replace(".webp", "-s.webp") : u);
 /** অ্যাডমিনে ছবি না থাকলে অফারের ছবিটা */
-const pic = (k?: string | null) => (k ? imageUrl(k) : own("combo.webp"));
-const tel = (s: Settings) => (s.contact_phone || "").replace(/[^\d+]/g, "");
+export const pic = (k?: string | null) => (k ? imageUrl(k) : own("combo.webp"));
+export const tel = (s: Settings) => (s.contact_phone || "").replace(/[^\d+]/g, "");
 
 const ICON: Record<string, string> = {
   india: '<path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/>',
@@ -93,7 +93,7 @@ const ICON: Record<string, string> = {
   check: '<path d="M20 6 9 17l-5-5"/>',
 };
 const TICK = raw('<svg class="gd-tick" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="m12 1.5 2.7 2 3.3-.2 1 3.2 2.8 1.8L20.700 11.500 21.800 14.700 19 16.500l-1 3.200-3.300-.2-2.700 2-2.700-2-3.300.2-1-3.200-2.800-1.800 1.100-3.200-1.100-3.200L5 6.500l1-3.200 3.300.2z"/><path d="m8 11.800 2.800 2.800 5.200-5.400" fill="none" stroke="#fff" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg>');
-const Ico = ({ n }: { n: string }) => raw(`<svg class="gd-ic" viewBox="0 0 24 24" aria-hidden="true">${ICON[n] ?? ""}</svg>`);
+export const Ico = ({ n }: { n: string }) => raw(`<svg class="gd-ic" viewBox="0 0 24 24" aria-hidden="true">${ICON[n] ?? ""}</svg>`);
 
 /* ---------- রং ---------- */
 const COLORS: [RegExp, string][] = [

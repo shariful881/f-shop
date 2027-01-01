@@ -547,7 +547,7 @@ describe("গুড্ডি (এক পণ্য, featured)", () => {
   it("ইনারমহল: একই চেহারা, নিজের key", async () => {
     await guddi(["34", "36"]);
     await project("innermohol", "live");
-    const html = await (await new Browser().get("/")).text();
+    const html = await (await new Browser().get("/p/indian-guddi-bra-4-piece-combo")).text();
     expect(html).toContain("ct-site ct-guddi");
     expect(html).toContain("/custom-themes/guddi/style.css");
     expect(html).toContain('data-k="size" data-v="36"');
@@ -561,7 +561,7 @@ describe("গুড্ডি (এক পণ্য, featured)", () => {
     await project("innermohol", "live");
     await DB.prepare("INSERT INTO settings (key, value) VALUES ('default_area', 'none') ON CONFLICT(key) DO UPDATE SET value = 'none'").run();
     const b = new Browser();
-    const html = await (await b.get("/")).text();
+    const html = await (await b.get("/p/indian-guddi-bra-4-piece-combo")).text();
     expect(html).toContain(">এলাকা বাছুন</span>");
     expect(html).not.toMatch(/name="area" value="inside" checked/);
     const v = (await DB.prepare("SELECT id FROM product_variants WHERE product_id = 2 LIMIT 1").first<{ id: number }>())!;
@@ -581,6 +581,8 @@ describe("গুড্ডি (এক পণ্য, featured)", () => {
       return Object.entries(at).sort((a, b) => html.indexOf(a[1]) - html.indexOf(b[1])).map(([x]) => x);
     };
     expect(await order(`/p/${slug}`)).toEqual(["close", "form", "faq", "why", "size"]);
+    await env.PLATFORM_DB.prepare("UPDATE custom_projects SET key = 'guddi'").run();
+    clearShopCache();
     expect(await order("/")).toEqual(["close", "why", "size", "form", "faq"]);
   });
 
@@ -588,7 +590,7 @@ describe("গুড্ডি (এক পণ্য, featured)", () => {
     await guddi(["34", "36"]);
     await project("innermohol", "live");
     const b = new Browser();
-    const html = await (await b.get("/")).text();
+    const html = await (await b.get("/p/indian-guddi-bra-4-piece-combo")).text();
     expect(html).toContain("ডেলিভারি এলাকা ও খরচ *");
     expect(html).toContain("form-extras");
     expect(html.match(/name="note"/g)).toHaveLength(1);
@@ -603,6 +605,23 @@ describe("গুড্ডি (এক পণ্য, featured)", () => {
     expect(await (await new Browser().get("/page/h-test")).text()).toContain('<div class="details h3-look"><h2>এক</h2><p>x</p>');
     expect(await (await new Browser().get("/page/h-test2")).text()).toContain("<h2>এক</h2><h3>দুই</h3>");
     await DB.prepare("DELETE FROM pages WHERE slug IN ('h-test', 'h-test2')").run();
+  });
+
+  it("ইনারমহলের হোম: সব পণ্য সাজানো, অর্ডার ফর্ম নেই; /p/ লিংক নিজের জায়গায় থাকে", async () => {
+    await guddi(["34", "36"]);
+    await project("innermohol", "live");
+    const b = new Browser();
+    const html = await (await b.get("/")).text();
+    expect(html).not.toContain('id="order-form"');
+    expect(html).toContain('href="/p/indian-guddi-bra-4-piece-combo"');
+    expect(html).toContain('href="/p/wooden-wall-shelf"');
+    expect(html).toContain("/custom-themes/innermohol/share.jpg");
+    const p = await b.get("/p/indian-guddi-bra-4-piece-combo");
+    expect(p.status).toBe(200);
+    expect(await p.text()).toContain('id="order-form"');
+    await DB.prepare("UPDATE products SET show_on_home = 0 WHERE id = 1").run();
+    expect(await (await b.get("/")).text()).not.toContain('href="/p/wooden-wall-shelf"');
+    await DB.prepare("UPDATE products SET show_on_home = 1 WHERE id = 1").run();
   });
 
   it("গুড্ডি পণ্য না থাকলে সাধারণ হোম; অন্য পণ্যের /p/ পেজে গুড্ডির লেখা যায় না", async () => {

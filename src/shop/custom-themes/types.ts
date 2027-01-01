@@ -44,6 +44,8 @@ export type CustomThemeMeta = {
    * (/p/slug আর /product/slug দুটোই) = থিমের Landing, সাথে অন্য পণ্যগুলো (`siblings`)। নতুন পণ্য যোগ করলে নিজে আসে।
    */
   catalog?: boolean;
+  /** হোমে সব চালু পণ্য (Home পায় `all`), কিন্তু পণ্যের লিংক /p/slug-ই থাকে */
+  homeAll?: boolean;
   /**
    * পাইকারি (B2B) সাইট: দাম আর অর্ডার শুধু নিবন্ধিত দোকানদারের জন্য; এক পণ্যের অনেক সাইজ-রং একসাথে,
    * সর্বনিম্ন পিস আর দামের ধাপ। কোড: lib/wholesale.ts, routes/wholesale.tsx, views/wholesale.tsx।
