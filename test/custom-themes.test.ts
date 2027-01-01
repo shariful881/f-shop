@@ -584,6 +584,20 @@ describe("গুড্ডি (এক পণ্য, featured)", () => {
     expect(await order("/")).toEqual(["close", "why", "size", "form", "faq"]);
   });
 
+  it("ছোট অর্ডার ফর্ম: খরচ এলাকার পাশে, নোট আর কুপন এক লাইনে; নোট লেখা থাকলে খোলা থাকে", async () => {
+    await guddi(["34", "36"]);
+    await project("innermohol", "live");
+    const b = new Browser();
+    const html = await (await b.get("/")).text();
+    expect(html).toContain("ডেলিভারি এলাকা ও খরচ *");
+    expect(html).toContain("form-extras");
+    expect(html.match(/name="note"/g)).toHaveLength(1);
+    expect(html.match(/name="coupon"/g)).toHaveLength(1);
+    const v = (await DB.prepare("SELECT id FROM product_variants WHERE product_id = 2 LIMIT 1").first<{ id: number }>())!;
+    const bad = await (await b.order({ product_id: 2, variant_id: v.id, phone: "12", note: "সাইজ জানি না" })).text();
+    expect(bad).toMatch(/<details class="coupon-box" open[^>]*><summary>নোট লিখবেন/);
+  });
+
   it("গুড্ডি পণ্য না থাকলে সাধারণ হোম; অন্য পণ্যের /p/ পেজে গুড্ডির লেখা যায় না", async () => {
     await project("guddi", "live");
     const home = await (await new Browser().get("/")).text();

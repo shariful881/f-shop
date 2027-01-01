@@ -169,6 +169,16 @@ export const OrderForm = (p: {
   const freeMin = p.freeDelivery ? 0 : freeDeliveryMin(p.settings);
   const isFree = freeMin > 0 && p.subtotal >= freeMin;
   const s = p.settings;
+  const coupon = (
+    <details class="coupon-box" open={!!v.coupon || !!e.coupon}>
+      <summary>কুপন কোড আছে?</summary>
+      <div class="coupon-row">
+        <input type="text" name="coupon" value={v.coupon ?? ""} placeholder="কুপন কোড" maxlength={30} autocomplete="off" data-coupon />
+        <button type="button" class="btn btn-outline" data-coupon-apply>প্রয়োগ</button>
+      </div>
+      <small data-coupon-msg class={e.coupon ? "error" : "muted"}>{e.coupon ?? ""}</small>
+    </details>
+  );
   return (
     <form method="post" action="/order" class={`order-form ${s0.sticky_submit !== "0" ? "sticky-submit" : ""}`} id="order-form" data-order-form
       data-subtotal={String(p.subtotal)} data-inside={String(inside)} data-outside={String(outside)} data-free-min={String(freeMin)}
@@ -248,7 +258,7 @@ export const OrderForm = (p: {
         </div>
       ) : p.areaCards ? (
         <fieldset class="field area-cards">
-          <legend>ডেলিভারি এলাকা *</legend>
+          <legend>ডেলিভারি এলাকা ও খরচ *</legend>
           {([["inside", inside, s.delivery_time_inside], ["outside", outside, s.delivery_time_outside]] as const).map(([k, charge, time]) => (
             <label class="area-card">
               <input type="radio" name="area" value={k} checked={area === k} />
@@ -265,19 +275,27 @@ export const OrderForm = (p: {
           {e.area && <small class="error">{e.area}</small>}
         </fieldset>
       )}
-      <details class="coupon-box" open={!!v.coupon || !!e.coupon}>
-        <summary>কুপন কোড আছে?</summary>
-        <div class="coupon-row">
-          <input type="text" name="coupon" value={v.coupon ?? ""} placeholder="কুপন কোড" maxlength={30} autocomplete="off" data-coupon />
-          <button type="button" class="btn btn-outline" data-coupon-apply>প্রয়োগ</button>
+      {p.areaCards ? (
+        // ছোট ফর্ম: কুপন আর নোট এক লাইনে, চাপলে খোলে
+        <div class="form-extras">
+          {coupon}
+          {s.show_note !== "0" && (
+            <details class="coupon-box" open={!!v.note}>
+              <summary>নোট লিখবেন?</summary>
+              <div class="field"><input type="text" name="note" value={v.note ?? ""} maxlength={300} aria-label="নোট (ঐচ্ছিক)" /></div>
+            </details>
+          )}
         </div>
-        <small data-coupon-msg class={e.coupon ? "error" : "muted"}>{e.coupon ?? ""}</small>
-      </details>
-      {s.show_note !== "0" && (
-        <label class="field">
-          <span>নোট (ঐচ্ছিক)</span>
-          <input type="text" name="note" value={v.note ?? ""} maxlength={300} />
-        </label>
+      ) : (
+        <>
+          {coupon}
+          {s.show_note !== "0" && (
+            <label class="field">
+              <span>নোট (ঐচ্ছিক)</span>
+              <input type="text" name="note" value={v.note ?? ""} maxlength={300} />
+            </label>
+          )}
+        </>
       )}
 
       <AdvanceBox s={s} area={area} total={p.subtotal + (isFree ? 0 : area === "outside" ? outside : area === "inside" ? inside : 0)} delivery={isFree ? 0 : area === "outside" ? outside : inside} form={p.form} />
