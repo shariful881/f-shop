@@ -570,20 +570,16 @@ describe("গুড্ডি (এক পণ্য, featured)", () => {
     expect(await bad.text()).toContain("ডেলিভারি এলাকা বাছাই করুন");
   });
 
-  it("ল্যান্ডিং লিংকে কাছ থেকে দেখুন-এর পরেই অর্ডার ফর্ম, দুই সাইজ-অংশ একদম নিচে; হোমে আগের ক্রম", async () => {
+  it("ল্যান্ডিং লিংকে কাছ থেকে দেখুন-এর পরে অর্ডার ফর্ম, তার নিচে কিছু নেই; এক পণ্যের হোমে আগের সব অংশ", async () => {
     await guddi(["34", "36"]);
-    await project("innermohol", "live");
-    const slug = (await DB.prepare("SELECT slug FROM products WHERE id = 2").first<{ slug: string }>())!.slug;
+    await project("guddi", "live");
+    const at = { close: "কাছ থেকে দেখুন</h2>", why: "সাইজ বলতে অস্বস্তি", size: "সাইজ বুঝবেন যেভাবে", form: 'id="order"', steps: "অর্ডারের পর যা হবে", faq: "যা জানতে চান" };
     const order = async (path: string) => {
       const html = await (await new Browser().get(path)).text();
-      const at = { close: "কাছ থেকে দেখুন</h2>", why: "সাইজ বলতে অস্বস্তি", size: "সাইজ বুঝবেন যেভাবে", form: 'id="order"', faq: "যা জানতে চান" };
-      for (const x of Object.values(at)) expect(html.split(x).length).toBe(2);
-      return Object.entries(at).sort((a, b) => html.indexOf(a[1]) - html.indexOf(b[1])).map(([x]) => x);
+      return Object.entries(at).filter(([, x]) => html.includes(x)).sort((a, b) => html.indexOf(a[1]) - html.indexOf(b[1])).map(([x]) => x);
     };
-    expect(await order(`/p/${slug}`)).toEqual(["close", "form", "faq", "why", "size"]);
-    await env.PLATFORM_DB.prepare("UPDATE custom_projects SET key = 'guddi'").run();
-    clearShopCache();
-    expect(await order("/")).toEqual(["close", "why", "size", "form", "faq"]);
+    expect(await order("/p/indian-guddi-bra-4-piece-combo")).toEqual(["close", "form"]);
+    expect(await order("/")).toEqual(["close", "why", "size", "form", "steps", "faq"]);
   });
 
   it("ছোট অর্ডার ফর্ম: খরচ এলাকার পাশে, নোট আর কুপন এক লাইনে; নোট লেখা থাকলে খোলা থাকে", async () => {

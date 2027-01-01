@@ -214,7 +214,7 @@ const Landing = (props: LandingProps) => {
       {n > 1 && <span>{bn(n)} পিস একসাথে</span>}
     </div>
   );
-  /** হোমে অর্ডার ফর্মের আগে, ল্যান্ডিং লিংকে (/p/slug) একদম নিচে — বিজ্ঞাপনের ক্রেতা যেন ছবি দেখেই ফর্ম পায় (মোঃ) */
+  /** শুধু হোমে, অর্ডার ফর্মের আগে — ল্যান্ডিং লিংকে (/p/slug) নেই (মোঃ) */
   const tips = (
     <>
       <section class="gd-sec">
@@ -323,27 +323,30 @@ const Landing = (props: LandingProps) => {
         </div>
       </section>
 
-      <section class="gd-sec">
-        <div class="gd-wrap gd-narrow">
-          <h2>{T.stepsTitle}</h2>
-          <ol class="gd-steps">{T.steps.map(([a, b], i) => <li><i>{bn(i + 1)}</i><div><b>{a}</b><span>{b}</span></div></li>)}</ol>
-          <div class="gd-ship">
-            <div><span>ঢাকার ভিতরে</span><b>{charge("inside")}</b>{s.delivery_time_inside && <small>{s.delivery_time_inside}</small>}</div>
-            <div><span>ঢাকার বাইরে</span><b>{charge("outside")}</b>{s.delivery_time_outside && <small>{s.delivery_time_outside}</small>}</div>
-          </div>
-        </div>
-      </section>
+      {/* ল্যান্ডিং লিংকে অর্ডার ফর্মই শেষ (মোঃ); এগুলো শুধু হোমে */}
+      {home && (
+        <>
+          <section class="gd-sec">
+            <div class="gd-wrap gd-narrow">
+              <h2>{T.stepsTitle}</h2>
+              <ol class="gd-steps">{T.steps.map(([a, b], i) => <li><i>{bn(i + 1)}</i><div><b>{a}</b><span>{b}</span></div></li>)}</ol>
+              <div class="gd-ship">
+                <div><span>ঢাকার ভিতরে</span><b>{charge("inside")}</b>{s.delivery_time_inside && <small>{s.delivery_time_inside}</small>}</div>
+                <div><span>ঢাকার বাইরে</span><b>{charge("outside")}</b>{s.delivery_time_outside && <small>{s.delivery_time_outside}</small>}</div>
+              </div>
+            </div>
+          </section>
 
-      {reviews ? <section class="gd-sec"><div class="gd-wrap gd-narrow">{reviews}</div></section> : null}
+          {reviews ? <section class="gd-sec"><div class="gd-wrap gd-narrow">{reviews}</div></section> : null}
 
-      <section class="gd-sec gd-tint">
-        <div class="gd-wrap gd-narrow">
-          <h2>{T.faqTitle}</h2>
-          {T.faqs.map(([q, a]) => <details class="gd-faq"><summary>{q}</summary><p>{a}</p></details>)}
-        </div>
-      </section>
-
-      {!home && tips}
+          <section class="gd-sec gd-tint">
+            <div class="gd-wrap gd-narrow">
+              <h2>{T.faqTitle}</h2>
+              {T.faqs.map(([q, a]) => <details class="gd-faq"><summary>{q}</summary><p>{a}</p></details>)}
+            </div>
+          </section>
+        </>
+      )}
 
       {!closed && <a href="#order" class="gd-sticky"><span>{taka(p.price)}</span>অর্ডার করুন</a>}
       <script dangerouslySetInnerHTML={{ __html: JS }} />
