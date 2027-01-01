@@ -213,7 +213,7 @@ export const OrderForm = (p: {
 
       <label class="field">
         <span>আপনার নাম *</span>
-        <input type="text" name="name" value={v.name ?? ""} required maxlength={100} autocomplete="name" />
+        <input type="text" name="name" value={v.name ?? ""} required maxlength={100} autocomplete="name" placeholder={p.areaCards ? "আপনার পুরো নাম লিখুন" : undefined} />
         {e.name && <small class="error">{e.name}</small>}
       </label>
       <label class="field">

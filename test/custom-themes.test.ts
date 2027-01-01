@@ -588,6 +588,7 @@ describe("গুড্ডি (এক পণ্য, featured)", () => {
     const b = new Browser();
     const html = await (await b.get("/p/indian-guddi-bra-4-piece-combo")).text();
     expect(html).toContain("ডেলিভারি এলাকা ও খরচ *");
+    expect(html).toContain('placeholder="আপনার পুরো নাম লিখুন"');
     expect(html).toContain("form-extras");
     expect(html.match(/name="note"/g)).toHaveLength(1);
     expect(html.match(/name="coupon"/g)).toHaveLength(1);
