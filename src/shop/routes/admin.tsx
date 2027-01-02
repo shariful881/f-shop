@@ -8,6 +8,7 @@ import { Hono } from "hono";
 import { deleteCookie, getCookie, setCookie } from "hono/cookie";
 import { imageStorageKey, type AppEnv, type Ctx } from "../env";
 import { freeShopUrl, safeShopPath, storeOrigin } from "../lib/store-origin";
+import { GADS_CONV_DEFAULT, GADS_CONV_NAME_RE, GADS_FEED_KEY_RE, gadsFeedOrders, newGadsFeedKey } from "../lib/gads-offline";
 import { priceEditable } from "../views/admin";
 import { AdminLayout, BlacklistPage, BulkImagesPage, CategoriesPage, CategoryFormPage, type DomainSaleView, LoginPage, OrderDetailPage, OrdersPage, ProductFormPage, ProductsPage, STATUS_TABS, type BlacklistRow, type Flash } from "../views/admin";
 import { adminToken, requireAdmin } from "../middleware/admin-auth";
@@ -2100,7 +2101,14 @@ const SET_PAGES: Record<string, { title: string; view: (c: Ctx) => unknown }> = 
   checkout: { title: "অর্ডার ফর্ম", view: (c) => <SettingsCheckoutPage s={c.var.settings} /> },
   payment: { title: "অগ্রিম পেমেন্ট", view: (c) => <SettingsPaymentPage s={c.var.settings} /> },
   seo: { title: "SEO", view: async (c) => <SettingsSeoPage s={c.var.settings} url={await storeOrigin(c)} /> },
-  tracking: { title: "পিক্সেল ও ট্র্যাকিং", view: (c) => <SettingsTrackingPage s={c.var.settings} /> },
+  tracking: {
+    title: "পিক্সেল ও ট্র্যাকিং",
+    view: async (c) => {
+      const key = c.var.settings.gads_feed_key || "";
+      const feed = GADS_FEED_KEY_RE.test(key) ? { url: `${await storeOrigin(c)}/gads/${key}.csv`, count: (await gadsFeedOrders(c.env.DB)).length } : null;
+      return <SettingsTrackingPage s={c.var.settings} feed={feed} />;
+    },
+  },
 };
 
 /* থিম কাস্টমাইজ — শুধু দোকানে চালু থিমের সেটিংস (প্রতিটা থিমের সেটিংস আলাদা সেভ থাকে) */
@@ -2272,6 +2280,12 @@ async function saveSettingsForm(c: Ctx, section: string) {
   if (has("ga4_id")) { const x = str(b.ga4_id, 20).toUpperCase(); v.ga4_id = GA4_RE.test(x) ? x : ""; }
   if (has("gads_id")) { const x = str(b.gads_id, 20).toUpperCase().replace(/\s/g, ""); v.gads_id = GADS_RE.test(x) ? x : ""; }
   if (has("gads_label")) { const x = str(b.gads_label, 40).trim(); v.gads_label = GADS_LABEL_RE.test(x) ? x : ""; }
+  if (has("gads_conv_name")) {
+    const x = str(b.gads_conv_name, 100).trim();
+    v.gads_conv_name = GADS_CONV_NAME_RE.test(x) ? x : GADS_CONV_DEFAULT;
+    // লিংক প্রথমবার নিজে তৈরি হয়; "নতুন লিংক" চাপলে আগেরটা আর কাজ করে না
+    if (b.gads_feed_regen || !GADS_FEED_KEY_RE.test(c.var.settings.gads_feed_key || "")) v.gads_feed_key = newGadsFeedKey();
+  }
   if (has("gtm_id")) { const x = str(b.gtm_id, 20).toUpperCase(); v.gtm_id = GTM_RE.test(x) ? x : ""; }
   if (has("tiktok_pixel_id")) { const x = str(b.tiktok_pixel_id, 30).toUpperCase(); v.tiktok_pixel_id = TIKTOK_RE.test(x) ? x : ""; }
   // ভাষা: দোকানের ওয়েবসাইট আর অ্যাডমিন প্যানেল আলাদা (ডিফল্ট বাংলা)

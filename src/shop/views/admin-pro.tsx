@@ -634,7 +634,7 @@ export const SettingsSeoPage = ({ s, url }: { s: Settings; url: string }) => (
   </>
 );
 
-export const SettingsTrackingPage = ({ s }: { s: Settings }) => (
+export const SettingsTrackingPage = ({ s, feed }: { s: Settings; feed?: { url: string; count: number } | null }) => (
   <>
     <Tabs active="tracking" />
     <SettingsForm section="tracking" action="/admin/settings/tracking">
@@ -674,6 +674,28 @@ export const SettingsTrackingPage = ({ s }: { s: Settings }) => (
         <F label="Google Analytics 4 — Measurement ID" hint="যেমন G-XXXXXXXXXX"><input type="text" name="ga4_id" value={s.ga4_id ?? ""} maxlength={20} placeholder="G-XXXXXXXXXX" /></F>
         <F label="Google Ads — কনভার্সন ID" hint="যেমন AW-1234567890 (Google Ads → Goals → Conversions → Purchase → Tag setup)"><input type="text" name="gads_id" value={s.gads_id ?? ""} maxlength={20} placeholder="AW-XXXXXXXXXX" /></F>
         <F label="Google Ads — কনভার্সন লেবেল" hint="send_to-এর / এর পরের অংশ, যেমন AbC-D_efG12। দুটো দিলে প্রতিটা অর্ডারে টাকা আর অর্ডার নম্বরসহ Google Ads-এ বিক্রি গোনা হবে।"><input type="text" name="gads_label" value={s.gads_label ?? ""} maxlength={40} placeholder="AbC-D_efG12" /></F>
+        <div class="gof wide">
+          <b>সার্ভার থেকে কনফার্ম অর্ডার Google Ads-এ (অফলাইন কনভার্সন)</b>
+          <p>ব্রাউজারের কোড অনেক সময় বিক্রি পাঠাতে পারে না (পাতা আগে বন্ধ, নেট দুর্বল)। এই লিংক থেকে Google প্রতিদিন নিজে <b>শুধু কনফার্ম আর শিপড</b> হওয়া অর্ডার নিয়ে যায় — যেগুলো Google বিজ্ঞাপনে ক্লিক করে এসেছে। ফেক/বাতিল অর্ডার যায় না, একই অর্ডার দুবার গোনা হয় না।</p>
+          <F label="Google Ads-এ কনভার্সনের নাম" hint="Google Ads-এ যে নামে কনভার্সন বানাবেন, হুবহু সেই নাম (বড়-ছোট হাতের অক্ষরসহ)"><input type="text" name="gads_conv_name" value={s.gads_conv_name || "Confirmed Order"} maxlength={100} /></F>
+          {feed ? (
+            <>
+              <label class="gof-url">গোপন লিংক (Google Ads-এ বসাবেন, আর কাউকে দেবেন না)
+                <input type="text" readonly value={feed.url} onclick="this.select()" />
+              </label>
+              <div class={`track-status ${feed.count ? "ok" : "warn"}`}>{feed.count ? `✓ এখন লিংকে ${feed.count}টা কনফার্ম অর্ডার আছে (শেষ ৬০ দিন)` : "এখনো কোনো কনফার্ম Google অর্ডার নেই — অর্ডার কনফার্ম করলেই লিংকে আসবে"}</div>
+              <label class="small-check"><input type="checkbox" name="gads_feed_regen" value="1" /> নতুন লিংক বানান (আগের লিংক আর কাজ করবে না)</label>
+            </>
+          ) : <div class="track-status warn">সেভ করলে গোপন লিংক তৈরি হবে</div>}
+          <details class="gof-steps"><summary>Google Ads-এ কীভাবে বসাবেন</summary>
+            <ol>
+              <li>Goals → Conversions → <b>New conversion action</b> → <b>Import</b> → "Other data sources or CRMs" → "Track conversions from clicks"।</li>
+              <li>ক্যাটাগরি <b>Purchase</b>, নাম উপরের নামটা হুবহু, Value: "Use different values" (ডিফল্ট ৳), Count: <b>Every</b>।</li>
+              <li>Goals → Conversions → <b>Uploads</b> → Schedules → নতুন → Source <b>HTTPS</b> → উপরের লিংক → প্রতিদিন।</li>
+              <li>কয়েক দিন ঠিকঠাক এলে পুরনো ব্রাউজারের "Purchase" কনভার্সনটা <b>Secondary</b> করে দিন, নাহলে একই বিক্রি দুবার গোনা হবে।</li>
+            </ol>
+          </details>
+        </div>
         <F label="Google Tag Manager — Container ID" hint="যেমন GTM-XXXXXXX। নিরাপত্তার জন্য দোকান যাচাই (ইমেইল আর মোবাইল) শেষ হলে তবেই দোকানে চালু হয়।"><input type="text" name="gtm_id" value={s.gtm_id ?? ""} maxlength={20} placeholder="GTM-XXXXXXX" /></F>
       </Section>
       <Section title="TikTok">
