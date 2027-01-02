@@ -292,3 +292,28 @@ body.ct-guddi main { padding: 0; }
   .ct-guddi .im-one .im-info { justify-content: center; padding: 28px; } .ct-guddi .im-one .im-info b { font-size: 1.4rem; } .ct-guddi .im-one .im-go { margin-top: 14px; }
 }
 .ct-guddi main:has(.im) ~ .gd-foot { padding-bottom: 24px; }
+
+/* ধন্যবাদ পেজ */
+.ct-guddi .ty { padding-bottom: 28px; background: var(--tint, #fff5f8); }
+.ct-guddi .ty-top { padding: 22px 16px 58px; background: var(--g); color: #fff; text-align: center; }
+.ct-guddi .ty-arch { display: grid; place-items: center; width: 62px; height: 70px; margin: 0 auto 8px; padding-top: 12px; background: #fff; color: #1c7a43; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 120' preserveAspectRatio='none'%3E%3Cpath d='M50 0C56 12 70 15 80 24C94 27 100 38 97 50C100 55 100 60 100 66V120H0V66C0 60 0 55 3 50C0 38 6 27 20 24C30 15 44 12 50 0Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 120' preserveAspectRatio='none'%3E%3Cpath d='M50 0C56 12 70 15 80 24C94 27 100 38 97 50C100 55 100 60 100 66V120H0V66C0 60 0 55 3 50C0 38 6 27 20 24C30 15 44 12 50 0Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+.ct-guddi .ty-arch .gd-ic { width: 32px; height: 32px; stroke-width: 3; }
+.ct-guddi .ty h1 { margin: 0; color: #fff; font-size: 1.6rem; line-height: 1.35; text-wrap: balance; }
+.ct-guddi .ty-top p { margin-top: 2px; color: #ffe6ee; }
+.ct-guddi .ty-no { display: inline-block; margin-top: 10px; padding: 4px 16px; border-radius: 999px; background: #a3134a; font-size: .95rem; }
+.ct-guddi .ty-call, .ct-guddi .ty-sum { padding: 18px 16px; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+.ct-guddi .ty-call { margin-top: -40px; text-align: center; }
+.ct-guddi .ty-sum { margin-top: 14px; }
+.ct-guddi .ty h2 { margin: 0; font-size: 1.28rem; line-height: 1.4; text-wrap: balance; }
+.ct-guddi .ty-call h2 { color: var(--g-d); }
+.ct-guddi .ty-sum h2 { font-size: 1.1rem; text-align: left; margin-bottom: 10px; }
+.ct-guddi .ty-call p { margin-top: 6px; line-height: 1.65; text-wrap: pretty; }
+.ct-guddi .ty-act { display: grid; gap: 10px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+.ct-guddi .ty-act h3 { margin: 0; font-size: 1rem; }
+.ct-guddi .ty-btn { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 16px; border-radius: 12px; text-align: left; text-decoration: none; }
+.ct-guddi .ty-btn .gd-ic { flex: none; width: 28px; height: 28px; }
+.ct-guddi .ty-btn b { display: block; font-size: 1.08rem; line-height: 1.4; }
+.ct-guddi .ty-btn small { display: block; font-size: .84rem; line-height: 1.4; }
+.ct-guddi .ty-wa { background: #0b7a4b; color: #fff; }
+.ct-guddi .ty-tel { border: 2px solid var(--g); color: var(--g-d); }
+.ct-guddi main:has(.ty) ~ .gd-foot { padding-bottom: 24px; }
