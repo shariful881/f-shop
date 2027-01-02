@@ -2,7 +2,7 @@
 চালানো: লোকাল সাইট চালু রেখে  python3 scripts/critical-css.py <key> <দোকানের slug> <পেজ> [<পেজ>…]
 যেমন:  python3 scripts/critical-css.py dreamdolna demoshop / /products /categories/chair-dolna /products/Golapi-18-Inch-baby-Dolna /cart
 পুরো CSS পরে এমনিই আসে, তাই এটা পুরনো হলেও পেজ ভাঙে না — শুধু প্রথম মুহূর্তের চেহারা পুরনো থাকে। লাগে: playwright, esbuild।"""
-import json, subprocess, sys
+import json, os, subprocess, sys
 from playwright.sync_api import sync_playwright
 
 key, shop, *pages = sys.argv[1:]
@@ -39,6 +39,8 @@ def out(rules):
 with sync_playwright() as p:
     b = p.chromium.launch(); c = b.new_context(viewport={"width": 412, "height": 823})
     c.add_cookies([{"name": "dev_shop", "value": shop, "url": "http://localhost:8000"}])
+    # অর্ডারের পরের /thanks পেজও ধরতে: LO=ORD-1001 (লোকালে আগে একটা অর্ডার দিয়ে)
+    if os.environ.get("LO"): c.add_cookies([{"name": "lo", "value": os.environ["LO"], "url": "http://localhost:8000"}])
     pg = c.new_page(); total = None
     for u in pages:
         pg.goto("http://localhost:8000" + u, wait_until="load"); pg.wait_for_timeout(400)

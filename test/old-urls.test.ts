@@ -10,6 +10,7 @@ import migration0050 from "../migrations/shop/0050_dreamdolna_facts.sql";
 import migration0048 from "../migrations/shop/0048_dreamdolna_26_photos.sql";
 import migration0053 from "../migrations/shop/0053_dreamdolna_app_design.sql";
 import { oldPath, rewriteLinks } from "../src/shop/lib/old-urls";
+import { callOpen } from "../src/shop/custom-themes/dreamdolna/theme";
 
 /** dreamdolna.com-এর আগের sitemap-এর সব লিংক — একটাও ভাঙা চলবে না */
 const PRODUCTS: [string, string, number][] = [
@@ -282,9 +283,16 @@ describe("পুরনো সাইটের লিংক (StoreX → SellxBD)",
     const send = (phone: string) => b.post("/order", { source: "landing", product_id: String(id), name: "রহিম", phone, address: "বাসা ১২, রোড ৩, ধানমন্ডি, ঢাকা", area: "outside" });
     expect(await (await send("123")).text()).toContain('data-sheet="open"');
     expect((await send("01712345678")).status).toBe(303);
+    await DB.prepare("INSERT INTO settings (key, value) VALUES ('whatsapp', '01300901666') ON CONFLICT(key) DO UPDATE SET value = excluded.value").run();
     const ty = await (await b.get("/thanks")).text();
     expect(ty).toContain("dd-thanks");
-    expect(ty).toContain("/products/blu-26-inch");
+    // অন্য পণ্য নেই (দ্বিতীয়বার অর্ডার ঠেকাতে); WhatsApp-এ অর্ডারের তথ্য লেখা থাকে
+    expect(ty).not.toContain("/products/blu-26-inch");
+    expect(ty).toContain("চাইলে নিজেই ভেরিফাই করে নিন");
+    const wa = decodeURIComponent(ty.match(/wa\.me\/\d+\?text=([^"]+)/)![1]!);
+    for (const x of ["অর্ডার নম্বর: ", "নাম: রহিম", "মোবাইল: 01712345678", "ঠিকানা: বাসা ১২", "ডেলিভারি চার্জসহ"]) expect(wa).toContain(x);
+    // ভেরিফাইয়ের কলের সময়, ঢাকার ঘড়িতে সকাল ১০টা - রাত ১০টা (ডাটাবেসে UTC)
+    expect(["2027-01-02 03:59:59", "2027-01-02 04:00:00", "2027-01-02 15:59:59", "2027-01-02 16:00:00"].map(callOpen)).toEqual([false, true, true, false]);
     expect(ty).not.toContain('href="/products/read-dolna26"');
   });
 

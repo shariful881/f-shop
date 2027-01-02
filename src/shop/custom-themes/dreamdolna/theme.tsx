@@ -303,13 +303,13 @@ const Facts = ({ list, p }: { list: string[]; p: Product }) => {
   );
 };
 /** বড় ছবির সারি: মোবাইলে নিজে সরে, দুই পাশে তীর, আঙুলেও টানা যায় (app.js [data-dd-strip]); কম্পিউটারে পাশাপাশি */
-const Strip = ({ list, small }: { list: Product[]; small?: boolean }) => (
+const Strip = ({ list }: { list: Product[] }) => (
   <div class="dd-slide" data-dd-strip>
-    <div class={small ? "dd-strip small" : "dd-strip"}>
+    <div class="dd-strip">
       {list.map((x) => (
         <a href={`/p/${x.slug}`}>
           <Swing p={x} small />
-          <span><b>{colorName(x)}</b><em>{taka(x.price)}</em>{!small && <u>এই কালারটা দেখুন</u>}</span>
+          <span><b>{colorName(x)}</b><em>{taka(x.price)}</em><u>এই কালারটা দেখুন</u></span>
         </a>
       ))}
     </div>
@@ -414,31 +414,81 @@ const Landing = ({ p, variants = [], settings: s, form, closed, cfg, reviews, si
 };
 
 /* ---------- ধন্যবাদ ---------- */
-const Thanks = ({ order: o, items, settings: s, others = [] }: ThanksProps) => {
+/**
+ * ধন্যবাদ পেজ: অন্য কোনো পণ্য দেখানো হয় না (মোঃ: ক্রেতা বিভ্রান্ত হয়, দ্বিতীয়বার অর্ডার করে ফেলে)।
+ * ভেরিফাইয়ের কল সকাল ১০টা থেকে রাত ১০টা (ঢাকার সময়); এর বাইরের অর্ডারে লেখা আলাদা। ক্রেতা চাইলে নিজেও WhatsApp বা কলে ভেরিফাই করে।
+ */
+export const callOpen = (createdAt: string) => {
+  const d = new Date(createdAt.replace(" ", "T") + (/Z$|[+-]\d\d:?\d\d$/.test(createdAt) ? "" : "Z"));
+  const h = new Date(d.getTime() + 6 * 3600_000).getUTCHours();
+  return h >= 10 && h < 22;
+};
+/** WhatsApp-এ আগে থেকে লেখা থাকে — ক্রেতা শুধু Send চাপে */
+const verifyText = (o: ThanksProps["order"], items: ThanksProps["items"], left: number) => [
+  "আমি আমার অর্ডারটা ভেরিফাই করতে চাই।", "",
+  `অর্ডার নম্বর: ${o.order_no}`,
+  ...items.map((i) => `পণ্য: ${i.product_name}${i.variant_label ? ` (${i.variant_label})` : ""}, ${bn(i.qty || 1)}টা`),
+  `মোট: ${taka(left)} (ডেলিভারি চার্জসহ)`,
+  `নাম: ${o.name}`,
+  `মোবাইল: ${enNum(o.phone)}`,
+  `ঠিকানা: ${o.address}`,
+].join("\n");
+/** ছবির চাবি থেকে একই দোলনার কাছ থেকে তোলা ছবি (ছোট ঘরে কালার বোঝা যায়) */
+const nearUrl = (key: string) => {
+  const f = (LIGHT[key] ?? key).match(/(?:dd-full-|dreamdolna-)(18|26)c?-([a-z]+)/);
+  return f ? lightUrl(`demo/dd-frame-${f[1]}-${f[2]}.jpg`) : lightUrl(key, true);
+};
+const Thanks = ({ order: o, items, settings: s, images }: ThanksProps) => {
   const phone = tel(s.contact_phone);
-  const mine = others.find((x) => x.id === items[0]?.product_id);
-  const more = others.filter((x) => !isOut(x) && x.category_id === mine?.category_id && !items.some((i) => i.product_id === x.id)).slice(0, 8);
+  const wa = waHref(s);
+  const open = callOpen(o.created_at);
   const left = Math.max(0, o.total - (o.pay_trx ? o.advance_amount ?? 0 : 0));
   return (
     <div class="dd dd-thanks">
       <div class="wrap">
-        <svg viewBox="0 0 80 80" width="72" height="72" aria-hidden="true">{raw('<circle cx="40" cy="40" r="40" fill="#14733f"/><path d="M23 41l12 12 23-25" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>')}</svg>
-        <h1>ধন্যবাদ, আপনার অর্ডার পেয়েছি</h1>
-        <p class="order-no">অর্ডার নম্বর: <strong>{o.order_no}</strong></p>
-        <div class="dd-cod"><b>এরপর কী হবে</b><span>{s.thanks_message ? fillThanks(s.thanks_message, o, s) : <>আমরা {enNum(o.phone)} নম্বরে কল করে অর্ডারটি কনফার্ম করব। {deliveryPromise(s.delivery_time_outside)}। খুলে দেখে পছন্দ হলে টাকা দিন।</>}</span></div>
-        <div class="summary">
-          {items.map((i) => <div><span>{i.product_name}{i.variant_label ? ` (${i.variant_label})` : ""}{(i.qty || 1) > 1 ? ` × ${bn(i.qty)}` : ""}</span><span>{taka(i.price * (i.qty || 1))}</span></div>)}
-          <div><span>ডেলিভারি চার্জ</span><span>{taka(o.delivery_charge)}</span></div>
-          {o.discount > 0 && <div><span>{o.coupon_code ? `কুপন ছাড় (${o.coupon_code})` : "ছাড়"}</span><span>-{taka(o.discount)}</span></div>}
-          {o.pay_trx && <div><span>অগ্রিম পাঠিয়েছেন (TrxID {o.pay_trx})</span><span>-{taka(o.advance_amount ?? 0)}</span></div>}
-          <div class="summary-total"><span>{o.pay_trx ? "বাকি (হাতে পেয়ে দেবেন)" : "মোট (হাতে পেয়ে দেবেন)"}</span><span>{taka(left)}</span></div>
-        </div>
+        <svg viewBox="0 0 80 80" width="72" height="72" aria-hidden="true">{raw('<circle cx="40" cy="40" r="39" fill="#14733f" stroke="none"/><path d="M23 41l12 12 23-25" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>')}</svg>
+        <h1>আপনার অর্ডারটা আমরা পেয়েছি</h1>
+        <p class="dd-ono">অর্ডার নম্বর <strong>{o.order_no}</strong></p>
+        <section class="dd-callbox">
+          <i><Icon name="phone" /></i>
+          {open ? (
+            <div>
+              <h2>কিছুক্ষণের মধ্যে আপনাকে কল করব</h2>
+              <p><b>{enNum(o.phone)}</b> নম্বরে কল করে অর্ডারটা ভেরিফাই করব, তারপর দোলনাটা পাঠিয়ে দেব।</p>
+            </div>
+          ) : (
+            <div>
+              <h2>সকাল ১০টা থেকে রাত ১০টার মধ্যে কল করব</h2>
+              <p><b>{enNum(o.phone)}</b> নম্বরে কল করে অর্ডারটা ভেরিফাই করব, তারপর দোলনাটা পাঠিয়ে দেব।</p>
+            </div>
+          )}
+        </section>
+        {(wa || phone) && (
+          <section class="dd-help">
+            <h2>চাইলে নিজেই ভেরিফাই করে নিন</h2>
+            <p>{wa ? "WhatsApp-এ অর্ডারের সব তথ্য লেখাই থাকবে, শুধু Send চাপবেন।" : "নিচের নম্বরে কল করুন।"}</p>
+            <div>
+              {wa && <a class="w" href={`${wa}?text=${encodeURIComponent(verifyText(o, items, left))}`} target="_blank" rel="noopener">{svg(CHAT)}<span><b>WhatsApp-এ ভেরিফাই করুন</b>{enNum(s.whatsapp ?? "")}</span></a>}
+              {phone && <a href={`tel:${phone}`}><Icon name="phone" /><span><b>কল করে ভেরিফাই করুন</b>{enNum(s.contact_phone ?? "")}{open ? "" : ", সকাল ১০টা থেকে"}</span></a>}
+            </div>
+          </section>
+        )}
+        {s.thanks_message && <p class="dd-note">{fillThanks(s.thanks_message, o, s)}</p>}
+        <section class="dd-bill">
+          {items.map((i) => {
+            const img = images?.[i.product_id ?? 0];
+            return <div class="dd-item">{img && <img src={nearUrl(img)} alt="" width="64" height="64" />}<span>{i.product_name}{i.variant_label ? ` (${i.variant_label})` : ""}{(i.qty || 1) > 1 ? ` × ${bn(i.qty)}` : ""}</span><b>{taka(i.price * (i.qty || 1))}</b></div>;
+          })}
+          <div><span>ডেলিভারি চার্জ</span><b>{taka(o.delivery_charge)}</b></div>
+          {o.discount > 0 && <div><span>{o.coupon_code ? `কুপন ছাড় (${o.coupon_code})` : "ছাড়"}</span><b>-{taka(o.discount)}</b></div>}
+          {o.pay_trx && <div><span>অগ্রিম পাঠিয়েছেন (TrxID {o.pay_trx})</span><b>-{taka(o.advance_amount ?? 0)}</b></div>}
+          <div class="dd-sum"><span>{o.pay_trx ? "বাকি" : "মোট"}<small>দোলনা হাতে পেয়ে দেবেন</small></span><b>{taka(left)}</b></div>
+          <p><b>ঠিকানা:</b> {o.address}</p>
+          <p>{deliveryPromise(s.delivery_time_outside)}।</p>
+        </section>
         {o.pay_trx && <p class="small">আপনার অগ্রিম পেমেন্ট মিলিয়ে দেখে অর্ডার কনফার্ম করা হবে।</p>}
-        <p class="muted">ঠিকানা: {o.address}</p>
-        {phone && <p>প্রশ্ন থাকলে কল করুন: <a href={`tel:${phone}`}>{s.contact_phone}</a></p>}
+        <p class="dd-once">অর্ডার একবার দিলেই হয়ে যায়, আবার দিতে হবে না।</p>
       </div>
-      {more.length > 0 && <section class="dd-others"><div class="wrap"><h2>অন্য কালারগুলোও দেখুন</h2><Strip list={more} small /></div></section>}
-      <div class="wrap"><a href="/" class="btn btn-outline btn-block btn-lg">হোমে ফিরে যান</a></div>
     </div>
   );
 };

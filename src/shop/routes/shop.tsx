@@ -1133,7 +1133,6 @@ shop.get("/thanks", async (c) => {
   }]);
   const CustomThanks = customThemeOf(s)?.Thanks;
   let images: Record<number, string | null> | undefined;
-  const others = CustomThanks && oldUrls(s) ? (await c.env.DB.prepare("SELECT * FROM products WHERE is_active = 1 ORDER BY sort_order, id LIMIT 24").all<Product>()).results : undefined;
   if (CustomThanks) {
     const ids = [...new Set(data.items.map((i) => i.product_id).filter((x): x is number => !!x))].slice(0, 20);
     images = {};
@@ -1160,7 +1159,7 @@ shop.get("/thanks", async (c) => {
   }
   return page(c,
     <Layout title="ধন্যবাদ" settings={s} cartCount={readCart(c).length} head={<>{head}{aw}</>} nav={c.var.navCats} pages={c.var.navPages}>
-      {CustomThanks ? <CustomThanks order={data.order} items={data.items} settings={s} images={images} others={others} /> : <ThanksPage order={data.order} items={data.items} settings={s} />}
+      {CustomThanks ? <CustomThanks order={data.order} items={data.items} settings={s} images={images} /> : <ThanksPage order={data.order} items={data.items} settings={s} />}
     </Layout>,
   );
 });
