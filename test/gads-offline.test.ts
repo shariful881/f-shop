@@ -14,7 +14,8 @@ describe("Google Ads অফলাইন কনভার্সন (সার্�
     const k = await key();
     expect(k).toMatch(/^[a-f0-9]{32}$/);
     const page = await (await a.get("/admin/settings/tracking")).text();
-    expect(page).toContain(`/gads/${k}.csv`);
+    expect(page).toContain("/gads/orders.csv");
+    expect(page).toContain(`value="${k}"`);
 
     const b1 = new Browser();
     await b1.get("/?gclid=Cj0KCQconfirmed_1");
@@ -33,13 +34,20 @@ describe("Google Ads অফলাইন কনভার্সন (সার্�
     expect(res.headers.get("content-type")).toContain("text/csv");
     const csv = await res.text();
     const lines = csv.trim().split("\r\n");
-    expect(lines[0]).toBe("Parameters:TimeZone=+0000");
-    expect(lines[1]).toBe("Google Click ID,Conversion Name,Conversion Time,Conversion Value,Conversion Currency,Order ID");
-    expect(lines.length).toBe(3);
+    expect(lines[0]).toBe("Google Click ID,Conversion Name,Conversion Time,Conversion Value,Conversion Currency,Order ID");
+    expect(lines.length).toBe(2);
     const mine = rows.find((r) => r.phone === "01712345601")!;
-    expect(lines[2]).toMatch(new RegExp(`^Cj0KCQconfirmed_1,Confirmed Order,\\d{4}-\\d\\d-\\d\\d \\d\\d:\\d\\d:\\d\\d,\\d+,BDT,${mine.order_no}$`));
+    expect(lines[1]).toMatch(new RegExp(`^Cj0KCQconfirmed_1,Confirmed Order,\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d\\+00:00,\\d+,BDT,${mine.order_no}$`));
     expect(csv).not.toContain("fake_2");
     expect(csv).not.toContain("0171234560");
+
+    // Data Manager: /gads/orders.csv + ইউজারনেম/পাসওয়ার্ড (পাসওয়ার্ড = চাবি)
+    const auth = (u: string, p: string) => ({ authorization: `Basic ${btoa(`${u}:${p}`)}` });
+    expect((await new Browser().get("/gads/orders.csv")).status).toBe(401);
+    expect((await new Browser().fetch("/gads/orders.csv", { headers: auth("sellxbd", "0".repeat(32)) })).status).toBe(401);
+    const ok = await new Browser().fetch("/gads/orders.csv", { headers: auth("sellxbd", k) });
+    expect(ok.status).toBe(200);
+    expect(await ok.text()).toBe(csv);
   });
 
   it("ভুল বা পুরনো চাবিতে কিছুই দেখায় না; নতুন লিংক বানালে আগেরটা বন্ধ", async () => {
@@ -60,6 +68,6 @@ describe("Google Ads অফলাইন কনভার্সন (সার্�
     expect(orderGclid({ click_id: null, source_url: "https://x.shop/p?gbraid=0AAAAbc123&gclid=Cj0old_1" })).toBe("Cj0old_1");
     expect(orderGclid({ click_id: "gbraid:0AAAAbc123", source_url: "https://x.shop/p?gbraid=0AAAAbc123" })).toBeNull();
     const csv = gadsFeedCsv([{ order_no: "ORD-1", total: 999.4, created_at: "2027-01-01 05:00:00", click_id: "gclid:Cj0abc_1", source_url: null }], "Order, Confirmed");
-    expect(csv).toContain('Cj0abc_1,"Order, Confirmed",2027-01-01 05:00:00,999,BDT,ORD-1');
+    expect(csv).toContain('Cj0abc_1,"Order, Confirmed",2027-01-01T05:00:00+00:00,999,BDT,ORD-1');
   });
 });

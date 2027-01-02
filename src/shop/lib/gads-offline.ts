@@ -50,16 +50,19 @@ export async function gadsFeedOrders(db: D1Database, days = GADS_FEED_DAYS): Pro
 
 const csvCell = (v: string) => (/[",\n\r]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
 
-/** Google Ads-এর "Conversions from clicks" টেমপ্লেট (সময় UTC-তে; অর্ডারের created_at UTC) */
+/** অর্ডারের created_at (UTC, "YYYY-MM-DD HH:MM:SS") → ISO 8601, সময় অঞ্চলসহ */
+export const isoUtc = (t: string) => `${t.trim().replace(" ", "T")}+00:00`;
+
+/**
+ * Google Ads Data Manager-এর CSV: প্রথম লাইনেই শিরোনাম, সময় ISO 8601 (অঞ্চলসহ)।
+ * কলামের নাম পুরনো টেমপ্লেটের মতোই, তাই ম্যাপিং নিজে থেকে মেলে।
+ */
 export function gadsFeedCsv(orders: GadsFeedOrder[], convName: string): string {
-  const lines = [
-    "Parameters:TimeZone=+0000",
-    "Google Click ID,Conversion Name,Conversion Time,Conversion Value,Conversion Currency,Order ID",
-  ];
+  const lines = ["Google Click ID,Conversion Name,Conversion Time,Conversion Value,Conversion Currency,Order ID"];
   for (const o of orders) {
     const g = orderGclid(o);
     if (!g) continue;
-    lines.push([g, convName, o.created_at, String(Math.max(0, Math.round(o.total || 0))), "BDT", o.order_no].map(csvCell).join(","));
+    lines.push([g, convName, isoUtc(o.created_at), String(Math.max(0, Math.round(o.total || 0))), "BDT", o.order_no].map(csvCell).join(","));
   }
   return lines.join("\r\n") + "\r\n";
 }
@@ -70,4 +73,16 @@ export function sameKey(a: string, b: string): boolean {
   let d = 0;
   for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return d === 0;
+}
+
+/** Data Manager-এর HTTPS সংযোগ ইউজারনেম আর পাসওয়ার্ড চায়: ইউজারনেম যেকোনো, পাসওয়ার্ড = দোকানের গোপন চাবি */
+export const GADS_FEED_USER = "sellxbd";
+export function basicAuthKey(header: string | undefined | null): string | null {
+  const m = /^Basic\s+([A-Za-z0-9+/=]+)$/i.exec((header || "").trim());
+  if (!m) return null;
+  try {
+    const raw = atob(m[1]);
+    const i = raw.indexOf(":");
+    return i >= 0 ? raw.slice(i + 1) : null;
+  } catch { return null; }
 }

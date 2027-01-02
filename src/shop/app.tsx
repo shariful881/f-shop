@@ -10,7 +10,7 @@ import type { AppEnv } from "./env";
 import type { ShopState } from "../platform/billing";
 import { withSettings, sameOriginPost, securityHeaders } from "./middleware/base";
 import { shop, notFound } from "./routes/shop";
-import { GADS_FEED_KEY_RE, gadsConvName, gadsFeedCsv, gadsFeedOrders, sameKey } from "./lib/gads-offline";
+import { GADS_FEED_KEY_RE, basicAuthKey, gadsConvName, gadsFeedCsv, gadsFeedOrders, sameKey } from "./lib/gads-offline";
 import { device } from "./middleware/device";
 import { admin } from "./routes/admin";
 import { voice } from "./routes/voice";
@@ -127,8 +127,15 @@ shopApp.use("*", async (c, next) => {
 /* Google Ads অফলাইন কনভার্সন: Google প্রতিদিন এই গোপন লিংক থেকে কনফার্ম অর্ডারের CSV নেয় */
 shopApp.get("/gads/:file", async (c) => {
   const key = c.var.settings.gads_feed_key || "";
-  const m = /^([a-f0-9]{32})\.csv$/.exec(c.req.param("file"));
-  if (!GADS_FEED_KEY_RE.test(key) || !m || !sameKey(m[1], key)) return c.text("Not found", 404);
+  if (!GADS_FEED_KEY_RE.test(key)) return c.text("Not found", 404);
+  const file = c.req.param("file");
+  const m = /^([a-f0-9]{32})\.csv$/.exec(file);
+  // দুই ভাবে খোলে: লিংকেই চাবি (/gads/<চাবি>.csv), অথবা /gads/orders.csv + ইউজারনেম/পাসওয়ার্ড (পাসওয়ার্ড = চাবি)
+  const ok = m ? sameKey(m[1], key) : file === "orders.csv" && sameKey(basicAuthKey(c.req.header("authorization")) ?? "", key);
+  if (!ok) {
+    if (file === "orders.csv") return c.text("Unauthorized", 401, { "WWW-Authenticate": 'Basic realm="gads"' });
+    return c.text("Not found", 404);
+  }
   const csv = gadsFeedCsv(await gadsFeedOrders(c.env.DB), gadsConvName(c.var.settings));
   return c.body(csv, 200, { "Content-Type": "text/csv; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex" });
 });

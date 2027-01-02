@@ -634,7 +634,7 @@ export const SettingsSeoPage = ({ s, url }: { s: Settings; url: string }) => (
   </>
 );
 
-export const SettingsTrackingPage = ({ s, feed }: { s: Settings; feed?: { url: string; count: number } | null }) => (
+export const SettingsTrackingPage = ({ s, feed }: { s: Settings; feed?: { origin: string; key: string; count: number } | null }) => (
   <>
     <Tabs active="tracking" />
     <SettingsForm section="tracking" action="/admin/settings/tracking">
@@ -680,19 +680,20 @@ export const SettingsTrackingPage = ({ s, feed }: { s: Settings; feed?: { url: s
           <F label="Google Ads-এ কনভার্সনের নাম" hint="Google Ads-এ যে নামে কনভার্সন বানাবেন, হুবহু সেই নাম (বড়-ছোট হাতের অক্ষরসহ)"><input type="text" name="gads_conv_name" value={s.gads_conv_name || "Confirmed Order"} maxlength={100} /></F>
           {feed ? (
             <>
-              <label class="gof-url">গোপন লিংক (Google Ads-এ বসাবেন, আর কাউকে দেবেন না)
-                <input type="text" readonly value={feed.url} onclick="this.select()" />
-              </label>
+              <div class="gof-creds">
+                <label class="gof-url">URL<input type="text" readonly value={`${feed.origin}/gads/orders.csv`} onclick="this.select()" /></label>
+                <label class="gof-url">Username<input type="text" readonly value="sellxbd" onclick="this.select()" /></label>
+                <label class="gof-url">Password (গোপন — আর কাউকে দেবেন না)<input type="text" readonly value={feed.key} onclick="this.select()" /></label>
+              </div>
               <div class={`track-status ${feed.count ? "ok" : "warn"}`}>{feed.count ? `✓ এখন লিংকে ${feed.count}টা কনফার্ম অর্ডার আছে (শেষ ৬০ দিন)` : "এখনো কোনো কনফার্ম Google অর্ডার নেই — অর্ডার কনফার্ম করলেই লিংকে আসবে"}</div>
-              <label class="small-check"><input type="checkbox" name="gads_feed_regen" value="1" /> নতুন লিংক বানান (আগের লিংক আর কাজ করবে না)</label>
+              <label class="small-check"><input type="checkbox" name="gads_feed_regen" value="1" /> নতুন পাসওয়ার্ড বানান (আগেরটা আর কাজ করবে না)</label>
             </>
-          ) : <div class="track-status warn">সেভ করলে গোপন লিংক তৈরি হবে</div>}
+          ) : <div class="track-status warn">সেভ করলে গোপন পাসওয়ার্ড তৈরি হবে</div>}
           <details class="gof-steps"><summary>Google Ads-এ কীভাবে বসাবেন</summary>
             <ol>
-              <li>Goals → Conversions → <b>New conversion action</b> → <b>Import</b> → "Other data sources or CRMs" → "Track conversions from clicks"।</li>
-              <li>ক্যাটাগরি <b>Purchase</b>, নাম উপরের নামটা হুবহু, Value: "Use different values" (ডিফল্ট ৳), Count: <b>Every</b>।</li>
-              <li>Goals → Conversions → <b>Uploads</b> → Schedules → নতুন → Source <b>HTTPS</b> → উপরের লিংক → প্রতিদিন।</li>
-              <li>কয়েক দিন ঠিকঠাক এলে পুরনো ব্রাউজারের "Purchase" কনভার্সনটা <b>Secondary</b> করে দিন, নাহলে একই বিক্রি দুবার গোনা হবে।</li>
+              <li>Google Ads → Tools → <b>Data manager</b> → <b>Connect product</b> → <b>HTTPS</b> → Conversions।</li>
+              <li>"Use HTTPS data to <b>improve website conversion measurement</b>" বেছে আপনার ওয়েবসাইটের <b>Purchase</b> কনভার্সন দিন — তাহলে একই অর্ডার দুবার গোনা হয় না (অর্ডার নম্বর মিলিয়ে)।</li>
+              <li>উপরের URL, Username আর Password বসান → কলাম মেলান (Google Click ID, Conversion Time, Value, Currency, Order ID) → সময়সূচি <b>প্রতিদিন</b>।</li>
             </ol>
           </details>
         </div>

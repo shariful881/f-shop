@@ -2105,7 +2105,7 @@ const SET_PAGES: Record<string, { title: string; view: (c: Ctx) => unknown }> = 
     title: "পিক্সেল ও ট্র্যাকিং",
     view: async (c) => {
       const key = c.var.settings.gads_feed_key || "";
-      const feed = GADS_FEED_KEY_RE.test(key) ? { url: `${await storeOrigin(c)}/gads/${key}.csv`, count: (await gadsFeedOrders(c.env.DB)).length } : null;
+      const feed = GADS_FEED_KEY_RE.test(key) ? { origin: await storeOrigin(c), key, count: (await gadsFeedOrders(c.env.DB)).length } : null;
       return <SettingsTrackingPage s={c.var.settings} feed={feed} />;
     },
   },
