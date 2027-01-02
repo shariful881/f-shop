@@ -648,7 +648,7 @@ describe("গুড্ডি (এক পণ্য, featured)", () => {
     const ok = await b.order({ product_id: 2, variant_id: v.id });
     expect(ok.status).toBe(303);
     const ty = await (await b.get(ok.headers.get("location")!.replace("https://shop.test", ""))).text();
-    expect(ty).toContain("ধন্যবাদ, অর্ডার পেয়েছি");
+    expect(ty).toContain("আপনার অর্ডারটি আমরা পেয়েছি");
     expect(ty).toContain("36");
   });
 });
