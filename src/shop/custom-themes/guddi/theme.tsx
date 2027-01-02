@@ -355,10 +355,10 @@ const Landing = (props: LandingProps) => {
 };
 
 /* ---------- ধন্যবাদ পেজ ---------- */
-/** কল করার সময় (ঢাকা): সকাল ১০টা – রাত ৮টা। "now" = এখন কল চলছে, "today" = আজ ১০টায় শুরু, "tomorrow" = রাত ৮টার পর */
-export const callWindow = (ms: number): "now" | "today" | "tomorrow" => {
+/** এখন কল করার সময় কিনা (ঢাকা, সকাল ১০টা – রাত ৮টা)। বাইরে হলে "আগামীকাল/আজ" লেখা হয় না, শুধু সময়টা (মোঃ) */
+export const callTime = (ms: number) => {
   const h = new Date(ms + 6 * 3600_000).getUTCHours();
-  return h < 10 ? "today" : h < 20 ? "now" : "tomorrow";
+  return h >= 10 && h < 20;
 };
 const WA = raw('<svg class="gd-ic gd-wa-ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M12 2a9.900 9.900 0 0 0-8.500 15L2 22l5.200-1.400A9.900 9.900 0 1 0 12 2zm0 18.100a8.200 8.200 0 0 1-4.200-1.200l-.3-.2-3.100.8.8-3-.2-.3A8.200 8.200 0 1 1 12 20.100zm4.500-6.100c-.2-.1-1.500-.7-1.700-.8s-.4-.1-.6.1-.6.800-.8 1-.3.200-.5.100a6.700 6.700 0 0 1-3.300-2.900c-.3-.4.300-.4.700-1.300a.5.5 0 0 0 0-.4l-.8-1.800c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.300 2.900 2.900 0 0 0-.9 2.200 5.100 5.100 0 0 0 1.100 2.700 11.600 11.600 0 0 0 4.400 3.900c1.600.7 2.300.8 3.100.6a2.600 2.600 0 0 0 1.700-1.200 2.100 2.100 0 0 0 .1-1.200c0-.1-.2-.2-.4-.3z"/></svg>');
 
@@ -366,7 +366,7 @@ const Thanks = ({ order: o, items, settings: s, images = {} }: ThanksProps) => {
   const advance = o.pay_trx ? o.advance_amount ?? 0 : 0;
   const due = Math.max(0, o.total - advance);
   const name = (o.name || "").trim();
-  const when = callWindow(Date.now());
+  const open = callTime(Date.now());
   // WhatsApp: অর্ডারের সব তথ্য আগে থেকে লেখা, ক্রেতা শুধু পাঠাবেন
   const wa = waHref(s) && `${waHref(s)}?text=${encodeURIComponent([
     "আসসালামু আলাইকুম, আমি অর্ডারটি কনফার্ম করতে চাই।", "",
@@ -385,22 +385,13 @@ const Thanks = ({ order: o, items, settings: s, images = {} }: ThanksProps) => {
       </section>
       <div class="gd-wrap gd-narrow">
         <section class="ty-call">
-          {when === "now" ? (
-            <>
-              <h2>অল্প সময়ের মধ্যেই কল পাবেন</h2>
-              <p>আমাদের কাস্টমার কেয়ার প্রতিনিধি <b>{o.phone}</b> নম্বরে কল করে অর্ডারটি কনফার্ম করবেন। ফোনটা কাছে রাখুন।</p>
-            </>
-          ) : (
-            <>
-              <h2>{when === "today" ? "আজ" : "আগামীকাল"} সকাল ১০টার পর কল পাবেন</h2>
-              <p>আমরা <b>{T.callHours}</b> মধ্যে কল করে অর্ডার কনফার্ম করি। <b>{o.phone}</b> নম্বরে কল যাবে, ফোনটা কাছে রাখুন।</p>
-            </>
-          )}
+          <h2>{open ? "অল্প সময়ের মধ্যেই কল পাবেন" : `${T.callHours} মধ্যে কল পাবেন`}</h2>
+          <p>আমাদের কাস্টমার কেয়ার প্রতিনিধি <b>{o.phone}</b> নম্বরে কল করে অর্ডারটি কনফার্ম করবেন। ফোনটা কাছে রাখুন।</p>
           {s.thanks_message && <p>{fillThanks(s.thanks_message, o, s)}</p>}
           <div class="ty-act">
-            <h3>{when === "now" ? "অথবা নিজেই যোগাযোগ করুন" : "চাইলে এখনই মেসেজ দিয়ে রাখুন"}</h3>
+            <h3>{open ? "অথবা নিজেই যোগাযোগ করুন" : "চাইলে এখনই মেসেজ দিয়ে রাখুন"}</h3>
             {wa && <a href={wa} target="_blank" rel="noopener" class="ty-btn ty-wa">{WA}<span><b>WhatsApp-এ অর্ডার পাঠান</b><small>অর্ডারের তথ্য লেখাই থাকবে</small></span></a>}
-            {tel(s) && <a href={`tel:${tel(s)}`} class="ty-btn ty-tel"><Ico n="phone" /><span><b>{tel(s)}</b><small>{when === "now" ? "চাপলেই কল যাবে" : "কল ধরা হয় সকাল ১০টা – রাত ৮টা"}</small></span></a>}
+            {tel(s) && <a href={`tel:${tel(s)}`} class="ty-btn ty-tel"><Ico n="phone" /><span><b>{tel(s)}</b><small>{open ? "চাপলেই কল যাবে" : "কল ধরা হয় সকাল ১০টা – রাত ৮টা"}</small></span></a>}
           </div>
         </section>
 

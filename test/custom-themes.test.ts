@@ -1,5 +1,5 @@
 import { env } from "cloudflare:test";
-import { callWindow } from "../src/shop/custom-themes/guddi/theme";
+import { callTime } from "../src/shop/custom-themes/guddi/theme";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { adminBrowser, Browser, DB, DEMO_SHOP_ID, resetDb } from "./helpers";
 import { clearShopCache } from "../src/platform/resolve";
@@ -622,9 +622,9 @@ describe("গুড্ডি (এক পণ্য, featured)", () => {
     await DB.prepare("UPDATE products SET show_on_home = 1 WHERE id = 1").run();
   });
 
-  it("ধন্যবাদ পেজ: কলের সময় ঢাকার ঘড়ি ধরে — ১০টার আগে আজ, ১০টা–৮টা এখনই, ৮টার পর আগামীকাল", () => {
-    const at = (h: number, m = 0) => callWindow(Date.UTC(2027, 0, 2, h, m) - 6 * 3600_000);
-    expect([at(0), at(9, 59), at(10), at(19, 59), at(20), at(23, 59)]).toEqual(["today", "today", "now", "now", "tomorrow", "tomorrow"]);
+  it("ধন্যবাদ পেজ: কলের সময় ঢাকার ঘড়ি ধরে, সকাল ১০টা – রাত ৮টা", () => {
+    const at = (h: number, m = 0) => callTime(Date.UTC(2027, 0, 2, h, m) - 6 * 3600_000);
+    expect([at(0), at(9, 59), at(10), at(19, 59), at(20), at(23, 59)]).toEqual([false, false, true, true, false, false]);
   });
 
   it("গুড্ডি পণ্য না থাকলে সাধারণ হোম; অন্য পণ্যের /p/ পেজে গুড্ডির লেখা যায় না", async () => {
